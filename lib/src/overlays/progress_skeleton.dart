@@ -2,13 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
-/// Linear botanical progress indicator drawing an undulating sinusoidal vine
-/// stem with alternating leaves and a blooming 5-petal bud at the progress tip.
+/// Linear minimalist progress indicator featuring a sleek `6px` rounded
+/// capsule trough, a smooth luminous progress fill, and a subtle `8px`
+/// glowing leading light-pearl at the active tip.
 class ShioriVineProgress extends StatefulWidget {
-  /// Creates a growing botanical vine progress bar.
+  /// Creates a minimalist capsule progress bar.
   const ShioriVineProgress({
     super.key,
     this.value,
@@ -24,7 +24,7 @@ class ShioriVineProgress extends StatefulWidget {
   /// Determinate completion ratio in `0.0..1.0`, or `null` for indeterminate.
   final double? value;
 
-  /// Vertical height allocated to the sinusoidal vine drawing.
+  /// Vertical height allocated to the progress track and leading pearl glow.
   final double height;
 
   /// Whether motion (indeterminate flow / determinate glide) is active.
@@ -36,16 +36,16 @@ class ShioriVineProgress extends StatefulWidget {
   /// Whether to display a percentage caption next to [label].
   final bool showPercent;
 
-  /// Optional serif label shown above the vine progress track.
+  /// Optional serif label shown above the progress track.
   final String? label;
 
-  /// Optional override for the active vine stem and leaf color.
+  /// Optional override for the active progress fill color.
   final Color? stemColor;
 
-  /// Optional override for the dormant track vine color.
+  /// Optional override for the dormant trough track color.
   final Color? trackColor;
 
-  /// Optional override for the blooming 5-petal bud tip color.
+  /// Optional override for the glowing leading light-pearl color.
   final Color? blossomColor;
 
   @override
@@ -62,7 +62,7 @@ class _ShioriVineProgressState extends State<ShioriVineProgress>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2200),
+      duration: const Duration(milliseconds: 1900),
       value: 0.35,
     );
   }
@@ -118,15 +118,9 @@ class _ShioriVineProgressState extends State<ShioriVineProgress>
       widget.animating,
     );
 
-    final Color effectiveStem = widget.stemColor ?? colors.primary;
-    final Color effectiveTrack =
-        widget.trackColor ??
-        Color.lerp(
-          colors.surfaceAlcove,
-          colors.inkMuted,
-          colors.isDark ? 0.24 : 0.20,
-        )!;
-    final Color effectiveBlossom = widget.blossomColor ?? colors.primary;
+    final Color effectiveFill = widget.stemColor ?? colors.primary;
+    final Color effectiveTrack = widget.trackColor ?? colors.surfaceAlcove;
+    final Color effectivePearl = widget.blossomColor ?? effectiveFill;
     final double? rawValue = widget.value?.clamp(0.0, 1.0);
 
     final Widget header =
@@ -170,20 +164,19 @@ class _ShioriVineProgressState extends State<ShioriVineProgress>
         height: widget.height,
         width: double.infinity,
         child: CustomPaint(
-          painter: _VineProgressPainter(
+          painter: _CapsuleProgressPainter(
             progress: progress,
             indeterminatePhase: widget.value == null ? phase : null,
-            stemColor: effectiveStem,
+            fillColor: effectiveFill,
             trackColor: effectiveTrack,
-            blossomColor: effectiveBlossom,
-            stamenColor: colors.gold,
-            petalFill: colors.primaryContainer,
+            pearlColor: effectivePearl,
+            isDark: colors.isDark,
           ),
         ),
       );
     }
 
-    final Widget vineBar = rawValue != null
+    final Widget progressBar = rawValue != null
         ? TweenAnimationBuilder<double>(
             tween: Tween<double>(end: rawValue),
             duration: reduceMotion
@@ -197,8 +190,7 @@ class _ShioriVineProgressState extends State<ShioriVineProgress>
         : AnimatedBuilder(
             animation: _controller,
             builder: (BuildContext context, _) {
-              final double t = _controller.value;
-              return paintTrack(0.42, t);
+              return paintTrack(0.36, _controller.value);
             },
           );
 
@@ -208,71 +200,57 @@ class _ShioriVineProgressState extends State<ShioriVineProgress>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[header, vineBar],
+        children: <Widget>[header, progressBar],
       ),
     );
   }
 }
 
-class _VineProgressPainter extends CustomPainter {
-  const _VineProgressPainter({
+class _CapsuleProgressPainter extends CustomPainter {
+  const _CapsuleProgressPainter({
     required this.progress,
     required this.indeterminatePhase,
-    required this.stemColor,
+    required this.fillColor,
     required this.trackColor,
-    required this.blossomColor,
-    required this.stamenColor,
-    required this.petalFill,
+    required this.pearlColor,
+    required this.isDark,
   });
 
   final double progress;
   final double? indeterminatePhase;
-  final Color stemColor;
+  final Color fillColor;
   final Color trackColor;
-  final Color blossomColor;
-  final Color stamenColor;
-  final Color petalFill;
+  final Color pearlColor;
+  final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.width <= 12.0 || size.height <= 4.0) {
+    if (size.width <= 8.0 || size.height <= 2.0) {
       return;
     }
 
-    const double padX = 8.0;
-    final double trackWidth = math.max(0.0, size.width - padX * 2.0);
+    final double trackH = math.min(6.0, size.height);
+    final double trackR = trackH * 0.5;
     final double midY = size.height * 0.5;
-    final double amplitude = math.min(3.4, size.height * 0.17);
-    const double wavelength = 56.0;
-    const double omega = (2.0 * math.pi) / wavelength;
-
-    double sampleY(double x) {
-      return midY + amplitude * math.sin((x - padX) * omega);
+    final double pearlR = math.min(4.0, size.height * 0.5);
+    final double padX = pearlR;
+    final double trackWidth = math.max(0.0, size.width - padX * 2.0);
+    if (trackWidth <= 0.0) {
+      return;
     }
 
-    // Dormant full-width sinusoidal vine track.
-    final Path fullTrack = buildSinusoidalVinePath(
-      width: trackWidth,
-      centerY: midY,
-      amplitude: amplitude,
-      wavelength: wavelength,
-      startX: padX,
+    final RRect trough = RRect.fromRectAndRadius(
+      Rect.fromLTWH(padX, midY - trackR, trackWidth, trackH),
+      Radius.circular(trackR),
     );
-    canvas.drawPath(
-      fullTrack,
-      Paint()
-        ..color = trackColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4
-        ..strokeCap = StrokeCap.round,
-    );
+    canvas.drawRRect(trough, Paint()..color = trackColor);
 
     final double segStartX;
     final double segEndX;
     if (indeterminatePhase != null) {
       final double t = indeterminatePhase!;
-      final double head = (t * 1.42) - 0.18;
-      const double span = 0.36;
+      final double head = (t * 1.40) - 0.16;
+      const double span = 0.34;
       segStartX = padX + trackWidth * (head - span).clamp(0.0, 1.0);
       segEndX = padX + trackWidth * head.clamp(0.0, 1.0);
     } else {
@@ -282,139 +260,67 @@ class _VineProgressPainter extends CustomPainter {
 
     final double segWidth = segEndX - segStartX;
     if (segWidth <= 0.5) {
-      // Render small closed bud waiting at the starting node.
-      final Offset tip = Offset(padX, sampleY(padX));
-      _paintBud(canvas, tip, size.height, 0.25);
       return;
     }
 
-    final double startPhase = (segStartX - padX) * omega;
-    final Path activePath = buildSinusoidalVinePath(
-      width: segWidth,
-      centerY: midY,
-      amplitude: amplitude,
-      wavelength: wavelength,
-      phase: startPhase,
-      startX: segStartX,
-    );
-    canvas.drawPath(
-      activePath,
-      Paint()
-        ..color = stemColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0
-        ..strokeCap = StrokeCap.round,
+    final RRect fillRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(segStartX, midY - trackR, segWidth, trackH),
+      Radius.circular(trackR),
     );
 
-    // Alternating small botanical leaves along the grown vine.
-    final Paint leafFill = Paint()
-      ..color = stemColor.withValues(alpha: 0.42)
-      ..style = PaintingStyle.fill;
-    final Paint leafStroke = Paint()
-      ..color = stemColor.withValues(alpha: 0.88)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
-      ..strokeJoin = StrokeJoin.round;
-
-    const double leafSpacing = 26.0;
-    final double leafLen = math.min(9.5, size.height * 0.46);
-    int nodeIndex = 0;
-    for (
-      double x = padX + 16.0;
-      x < padX + trackWidth - 10.0;
-      x += leafSpacing
-    ) {
-      if (x >= segStartX + 4.0 && x <= segEndX - 5.0) {
-        final double distFromTip = (segEndX - x).clamp(0.0, 14.0);
-        final double scale = (distFromTip / 14.0).clamp(0.25, 1.0);
-        final double dirY = nodeIndex.isEven ? -1.0 : 1.0;
-        final Offset base = Offset(x, sampleY(x));
-        final Offset tip = Offset(
-          x + leafLen * 0.72 * scale,
-          base.dy + dirY * leafLen * 0.82 * scale,
-        );
-        final Path leaf = buildNouveauLeafPath(
-          base: base,
-          tip: tip,
-          widthFactor: 0.48,
-          curveOffset: dirY * 0.14,
-        );
-        canvas
-          ..drawPath(leaf, leafFill)
-          ..drawPath(leaf, leafStroke);
-      }
-      nodeIndex++;
+    if (isDark) {
+      canvas.drawRRect(
+        fillRect,
+        Paint()
+          ..color = fillColor.withValues(alpha: 0.28)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0),
+      );
     }
 
-    // Blooming 5-petal bud tip at the exact active progress point.
-    final Offset tipCenter = Offset(segEndX, sampleY(segEndX));
-    final double bloomOpenness = indeterminatePhase != null
-        ? 0.72 + 0.24 * math.sin(indeterminatePhase! * math.pi * 2.0)
-        : 0.45 + 0.55 * progress.clamp(0.0, 1.0);
-    _paintBud(canvas, tipCenter, size.height, bloomOpenness);
-  }
+    final Paint fillPaint = Paint()
+      ..shader = LinearGradient(
+        colors: indeterminatePhase != null
+            ? <Color>[fillColor.withValues(alpha: 0.18), fillColor]
+            : <Color>[fillColor.withValues(alpha: 0.72), fillColor],
+      ).createShader(fillRect.outerRect);
+    canvas.drawRRect(fillRect, fillPaint);
 
-  void _paintBud(Canvas canvas, Offset center, double height, double openness) {
-    final double baseR = math.min(7.8, height * 0.36);
-    final double outerR = baseR * (0.72 + 0.28 * openness);
-    final double rotation = -math.pi * 0.5 + openness * 0.32;
-
-    canvas.drawCircle(
-      center,
-      outerR * 1.35,
-      Paint()..color = blossomColor.withValues(alpha: 0.18),
-    );
-
-    final Path blossom = buildBlossomPath(
-      center: center,
-      outerRadius: outerR,
-      petals: 5,
-      innerRadiusRatio: 0.28,
-      petalWidthRatio: 0.58,
-      rotation: rotation,
-    );
+    // Subtle 8px glowing leading light-pearl at the active tip.
+    final Offset tipCenter = Offset(segEndX, midY);
     canvas
-      ..drawPath(blossom, Paint()..color = petalFill)
-      ..drawPath(
-        blossom,
-        Paint()
-          ..color = blossomColor.withValues(alpha: 0.32)
-          ..style = PaintingStyle.fill,
-      )
-      ..drawPath(
-        blossom,
-        Paint()
-          ..color = blossomColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.05
-          ..strokeJoin = StrokeJoin.round,
-      )
       ..drawCircle(
-        center,
-        math.max(1.5, outerR * 0.28),
-        Paint()..color = stamenColor,
+        tipCenter,
+        pearlR * 1.75,
+        Paint()
+          ..color = pearlColor.withValues(alpha: isDark ? 0.42 : 0.28)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
+      )
+      ..drawCircle(tipCenter, pearlR, Paint()..color = pearlColor)
+      ..drawCircle(
+        tipCenter,
+        pearlR * 0.45,
+        Paint()
+          ..color = Color.lerp(pearlColor, const Color(0xFFFFFFFF), 0.65)!,
       );
   }
 
   @override
-  bool shouldRepaint(covariant _VineProgressPainter oldDelegate) {
+  bool shouldRepaint(covariant _CapsuleProgressPainter oldDelegate) {
     return oldDelegate.progress != progress ||
         oldDelegate.indeterminatePhase != indeterminatePhase ||
-        oldDelegate.stemColor != stemColor ||
+        oldDelegate.fillColor != fillColor ||
         oldDelegate.trackColor != trackColor ||
-        oldDelegate.blossomColor != blossomColor ||
-        oldDelegate.stamenColor != stamenColor ||
-        oldDelegate.petalFill != petalFill;
+        oldDelegate.pearlColor != pearlColor ||
+        oldDelegate.isDark != isDark;
   }
 }
 
-/// Custom-painted 6-petal stained-glass rosette loading spinner with gentle
-/// rotation (`2400ms` per turn) and petal breathing.
+/// Minimalist concentric dual-arc calligraphic ring loading spinner.
 ///
 /// Renders a static paused frame (`0.35` turn) with zero active tickers when
 /// [animating] is `false` or when platform reduced motion is enabled.
 class ShioriRosetteSpinner extends StatefulWidget {
-  /// Creates a stained-glass rosette loading indicator.
+  /// Creates a minimalist dual-arc loading indicator.
   const ShioriRosetteSpinner({
     super.key,
     this.size = 36.0,
@@ -424,16 +330,16 @@ class ShioriRosetteSpinner extends StatefulWidget {
     this.label,
   });
 
-  /// Square dimension of the rosette in logical pixels.
+  /// Square dimension of the spinner in logical pixels.
   final double size;
 
-  /// Primary stained-glass petal color.
+  /// Primary outer tapered arc color.
   final Color? color;
 
-  /// Alternating secondary stained-glass petal color.
+  /// Optional override for the subtle inner counter-arc tint.
   final Color? accentColor;
 
-  /// Whether rotation and breathing are active.
+  /// Whether rotation is active.
   final bool animating;
 
   /// Optional screen-reader announcement (defaults to localized loading text).
@@ -455,7 +361,7 @@ class _ShioriRosetteSpinnerState extends State<ShioriRosetteSpinner>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2400),
+      duration: const Duration(milliseconds: 1400),
       value: _pausedTurn,
     );
   }
@@ -504,8 +410,8 @@ class _ShioriRosetteSpinnerState extends State<ShioriRosetteSpinner>
     final ShioriColorScheme colors = theme.colorScheme;
     final ShioriLocalizations l10n = ShioriLocalizations.of(context);
 
-    final Color primaryPetal = widget.color ?? colors.primary;
-    final Color secondaryPetal = widget.accentColor ?? colors.wisteria;
+    final Color primaryColor = widget.color ?? colors.primary;
+    final Color innerColor = widget.accentColor ?? primaryColor;
 
     return Semantics(
       label: widget.label ?? l10n.loading,
@@ -515,13 +421,10 @@ class _ShioriRosetteSpinnerState extends State<ShioriRosetteSpinner>
           animation: _controller,
           builder: (BuildContext context, _) {
             return CustomPaint(
-              painter: _RosetteSpinnerPainter(
+              painter: _DualArcSpinnerPainter(
                 turn: _controller.value,
-                primaryColor: primaryPetal,
-                accentColor: secondaryPetal,
-                rimColor: colors.borderGold,
-                goldColor: colors.gold,
-                centerColor: colors.surfaceElevated,
+                primaryColor: primaryColor,
+                innerColor: innerColor,
               ),
             );
           },
@@ -531,22 +434,16 @@ class _ShioriRosetteSpinnerState extends State<ShioriRosetteSpinner>
   }
 }
 
-class _RosetteSpinnerPainter extends CustomPainter {
-  const _RosetteSpinnerPainter({
+class _DualArcSpinnerPainter extends CustomPainter {
+  const _DualArcSpinnerPainter({
     required this.turn,
     required this.primaryColor,
-    required this.accentColor,
-    required this.rimColor,
-    required this.goldColor,
-    required this.centerColor,
+    required this.innerColor,
   });
 
   final double turn;
   final Color primaryColor;
-  final Color accentColor;
-  final Color rimColor;
-  final Color goldColor;
-  final Color centerColor;
+  final Color innerColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -556,130 +453,70 @@ class _RosetteSpinnerPainter extends CustomPainter {
       return;
     }
 
-    final double baseAngle = turn * math.pi * 2.0;
-    final double breath = 1.0 + 0.055 * math.sin(baseAngle * 2.0);
-    final double outerRimR = radius * 0.94;
+    final double outerAngle = turn * math.pi * 2.0;
+    final double outerR = radius - 1.5;
+    final double innerR = outerR * 0.68;
 
-    // Subtle crystal outer filigree ring.
-    canvas.drawCircle(
-      center,
-      outerRimR,
+    // Faint 0.9px counter-rotating inner calligraphic arc.
+    final double innerAngle = -outerAngle;
+    const double innerSweep = math.pi * 1.25;
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: innerR),
+      innerAngle,
+      innerSweep,
+      false,
       Paint()
-        ..color = rimColor
+        ..color = innerColor.withValues(alpha: 0.24)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(0.85, radius * 0.048),
+        ..strokeWidth = 0.9
+        ..strokeCap = StrokeCap.round,
     );
 
-    const int petalCount = 6;
-    const double sector = (math.pi * 2.0) / petalCount;
-
-    for (int i = 0; i < petalCount; i++) {
-      final double angle = baseAngle + i * sector - math.pi * 0.5;
-      // Subtle luminosity cascade traveling around the rosette.
-      final double wave = 0.5 + 0.5 * math.cos(i * sector);
-      final double petalLen = radius * (0.76 + 0.08 * wave) * breath;
-      final double petalW = radius * 0.38;
-
-      final double ux = math.cos(angle);
-      final double uy = math.sin(angle);
-      final double nx = -uy;
-      final double ny = ux;
-
-      final Offset base =
-          center + Offset(ux * radius * 0.16, uy * radius * 0.16);
-      final Offset tip = center + Offset(ux * petalLen, uy * petalLen);
-      final Offset leftCtrl =
-          center +
-          Offset(
-            ux * petalLen * 0.58 + nx * petalW,
-            uy * petalLen * 0.58 + ny * petalW,
-          );
-      final Offset rightCtrl =
-          center +
-          Offset(
-            ux * petalLen * 0.58 - nx * petalW,
-            uy * petalLen * 0.58 - ny * petalW,
-          );
-
-      final Path petal = Path()
-        ..moveTo(base.dx, base.dy)
-        ..quadraticBezierTo(leftCtrl.dx, leftCtrl.dy, tip.dx, tip.dy)
-        ..quadraticBezierTo(rightCtrl.dx, rightCtrl.dy, base.dx, base.dy)
-        ..close();
-
-      final Color glassColor = i.isEven ? primaryColor : accentColor;
-      final double fillAlpha = 0.28 + 0.56 * wave;
-      canvas
-        ..drawPath(
-          petal,
-          Paint()
-            ..color = glassColor.withValues(alpha: fillAlpha)
-            ..style = PaintingStyle.fill,
-        )
-        ..drawPath(
-          petal,
-          Paint()
-            ..color = glassColor.withValues(alpha: 0.45 + 0.30 * wave)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(0.75, radius * 0.044)
-            ..strokeJoin = StrokeJoin.round,
-        );
-
-      // Luminous inner petal spine.
-      canvas.drawLine(
-        center + Offset(ux * radius * 0.24, uy * radius * 0.24),
-        center + Offset(ux * petalLen * 0.72, uy * petalLen * 0.72),
-        Paint()
-          ..color = centerColor.withValues(alpha: 0.65)
-          ..strokeWidth = math.max(0.55, radius * 0.032)
-          ..strokeCap = StrokeCap.round,
-      );
-
-      // Tiny outer dewdrop bead aligned to each petal axis.
-      final Offset bead = center + Offset(ux * outerRimR, uy * outerRimR);
-      canvas.drawCircle(
-        bead,
-        math.max(1.0, radius * 0.048),
-        Paint()..color = glassColor.withValues(alpha: 0.42 + 0.45 * wave),
-      );
-    }
-
-    // Center cameo medallion with crisp ring & tiny sunlit gold pearl.
+    // Tapered 1.6px primary outer arc rotating forward.
+    const double outerSweep = math.pi * 1.55;
+    final Rect outerBounds = Rect.fromCircle(center: center, radius: outerR);
     canvas
-      ..drawCircle(center, radius * 0.21, Paint()..color = centerColor)
-      ..drawCircle(
-        center,
-        radius * 0.21,
+      ..save()
+      ..translate(center.dx, center.dy)
+      ..rotate(outerAngle)
+      ..translate(-center.dx, -center.dy)
+      ..drawArc(
+        outerBounds,
+        0.0,
+        outerSweep,
+        false,
         Paint()
-          ..color = rimColor
+          ..shader = SweepGradient(
+            startAngle: 0.0,
+            endAngle: outerSweep,
+            colors: <Color>[primaryColor.withValues(alpha: 0.0), primaryColor],
+          ).createShader(outerBounds)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(0.85, radius * 0.048),
+          ..strokeWidth = 1.6
+          ..strokeCap = StrokeCap.round,
       )
-      ..drawCircle(center, radius * 0.09, Paint()..color = goldColor);
+      ..restore();
   }
 
   @override
-  bool shouldRepaint(covariant _RosetteSpinnerPainter oldDelegate) {
+  bool shouldRepaint(covariant _DualArcSpinnerPainter oldDelegate) {
     return oldDelegate.turn != turn ||
         oldDelegate.primaryColor != primaryColor ||
-        oldDelegate.accentColor != accentColor ||
-        oldDelegate.rimColor != rimColor ||
-        oldDelegate.goldColor != goldColor ||
-        oldDelegate.centerColor != centerColor;
+        oldDelegate.innerColor != innerColor;
   }
 }
 
-/// Organic rounded placeholder with a silky neutral-mist diagonal shimmer.
+/// Clean rounded placeholder with a silky neutral-mist diagonal shimmer.
 ///
 /// Renders a calm static mist frame at the shimmer midpoint with zero
 /// active tickers when [animating] is `false` or when reduced motion is enabled.
 class ShioriSkeleton extends StatefulWidget {
-  /// Creates a silky neutral-mist loading skeleton.
+  /// Creates a neutral-mist loading skeleton.
   const ShioriSkeleton({
     super.key,
     this.width,
     this.height,
-    this.borderRadius = 20.0,
+    this.borderRadius = 16.0,
     this.animating = true,
     this.child,
   });
@@ -690,7 +527,7 @@ class ShioriSkeleton extends StatefulWidget {
   /// Explicit height when not wrapping a [child].
   final double? height;
 
-  /// Corner radius applied to the organic placeholder silhouette.
+  /// Corner radius applied to the placeholder capsule silhouette.
   final double borderRadius;
 
   /// Whether the neutral-mist diagonal shimmer sweep animates.
@@ -789,10 +626,9 @@ class _ShioriSkeletonState extends State<ShioriSkeleton>
             decoration: BoxDecoration(
               color: baseColor,
               borderRadius: radius,
-              border: Border.all(color: colors.borderGold, width: 0.85),
               gradient: LinearGradient(
-                begin: Alignment(center - 0.9, -0.45),
-                end: Alignment(center + 0.9, 0.45),
+                begin: Alignment(center - 0.9, -0.35),
+                end: Alignment(center + 0.9, 0.35),
                 colors: <Color>[
                   baseColor,
                   midMist,

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
 /// Identifies which corner of a frame a [ShioriCornerVine] anchors to.
@@ -68,10 +67,7 @@ class ShioriCornerVine extends StatelessWidget {
   Widget build(BuildContext context) {
     final ShioriColorScheme colors = ShioriTheme.of(context).colorScheme;
     final Color effectiveStroke =
-        goldColor ?? colors.primary.withValues(alpha: 0.34);
-    final Color effectivePearl = goldColor ?? colors.gold;
-    final Color effectiveLeaf = leafColor ?? colors.leaf;
-    final Color effectiveBud = budColor ?? colors.wisteria;
+        goldColor ?? colors.ink.withValues(alpha: 0.14);
     final Duration duration = ShioriMotion.resolveDuration(
       context,
       ShioriMotion.bloomDuration,
@@ -90,12 +86,6 @@ class ShioriCornerVine extends StatelessWidget {
               painter: _CornerVinePainter(
                 position: position,
                 strokeColor: effectiveStroke,
-                pearlColor: effectivePearl,
-                leafColor: effectiveLeaf,
-                budColor: effectiveBud,
-                highlightColor: colors.isDark
-                    ? colors.ink.withValues(alpha: 0.72)
-                    : ShioriGardenTokens.pureWhite.withValues(alpha: 0.88),
               ),
             ),
           ),
@@ -109,18 +99,10 @@ class _CornerVinePainter extends CustomPainter {
   const _CornerVinePainter({
     required this.position,
     required this.strokeColor,
-    required this.pearlColor,
-    required this.leafColor,
-    required this.budColor,
-    required this.highlightColor,
   });
 
   final ShioriCornerPosition position;
   final Color strokeColor;
-  final Color pearlColor;
-  final Color leafColor;
-  final Color budColor;
-  final Color highlightColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -148,136 +130,33 @@ class _CornerVinePainter extends CustomPainter {
     final double margin = (dim * 0.07).clamp(2.0, 6.0);
     final double span = dim - margin * 2.0;
 
-    Offset pt(double u, double v) =>
-        Offset(margin + u * span, margin + v * span);
-
-    // Secondary botanical stem nestled inside the primary sweep.
-    final Path secondaryStem = buildSecondaryCornerStemPath(
-      size: dim,
-      margin: margin,
-    );
-    final Paint stemPaint = Paint()
-      ..color = leafColor.withValues(alpha: 0.42)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.017).clamp(0.75, 0.95)
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(secondaryStem, stemPaint);
-
-    // Tilted elliptical Art Nouveau leaves sprouting along the stem.
-    final Paint leafFill = Paint()
-      ..color = leafColor.withValues(alpha: 0.18)
-      ..style = PaintingStyle.fill;
-    final Paint leafStroke = Paint()
-      ..color = leafColor.withValues(alpha: 0.46)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.013).clamp(0.65, 0.85)
-      ..strokeCap = StrokeCap.round;
-
-    final List<(Offset, Offset, double, double)> leaves =
-        <(Offset, Offset, double, double)>[
-          (pt(0.56, 0.13), pt(0.72, 0.25), 0.46, 0.14),
-          (pt(0.37, 0.18), pt(0.52, 0.33), 0.44, -0.10),
-          (pt(0.16, 0.42), pt(0.31, 0.56), 0.42, 0.16),
-          (pt(0.13, 0.62), pt(0.24, 0.78), 0.44, -0.14),
-        ];
-
-    for (final (Offset base, Offset tip, double widthFactor, double bend)
-        in leaves) {
-      final Path leafPath = buildNouveauLeafPath(
-        base: base,
-        tip: tip,
-        widthFactor: widthFactor,
-        curveOffset: bend,
+    final Path arc = Path()
+      ..moveTo(margin + span, margin)
+      ..cubicTo(
+        margin + span * 0.42,
+        margin,
+        margin,
+        margin + span * 0.42,
+        margin,
+        margin + span,
       );
-      canvas
-        ..drawPath(leafPath, leafFill)
-        ..drawPath(leafPath, leafStroke);
 
-      // Delicate central mid-vein.
-      final Offset mid = Offset(
-        (base.dx + tip.dx) * 0.5 + (tip.dy - base.dy) * bend * 0.25,
-        (base.dy + tip.dy) * 0.5 - (tip.dx - base.dx) * bend * 0.25,
-      );
-      final Path vein = Path()
-        ..moveTo(base.dx, base.dy)
-        ..quadraticBezierTo(mid.dx, mid.dy, tip.dx, tip.dy);
-      canvas.drawPath(
-        vein,
-        leafStroke
-          ..strokeWidth = (dim * 0.008).clamp(0.4, 0.6)
-          ..color = leafColor.withValues(alpha: 0.30),
-      );
-      leafStroke
-        ..strokeWidth = (dim * 0.013).clamp(0.65, 0.85)
-        ..color = leafColor.withValues(alpha: 0.46);
-    }
-
-    // Primary sleek whiplash curve.
-    final Path vinePath = buildCornerVinePath(size: dim, margin: margin);
-    final Paint vineGlow = Paint()
-      ..color = strokeColor.withValues(alpha: strokeColor.a * 0.25)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.04).clamp(1.8, 2.6)
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final Paint vinePaint = Paint()
-      ..color = strokeColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.020).clamp(0.85, 1.1)
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
     canvas
-      ..drawPath(vinePath, vineGlow)
-      ..drawPath(vinePath, vinePaint);
-
-    // Dewdrop berry buds tucked at shoulder curls and tiny gold pearl terminals.
-    final double baseBudR = (dim * 0.036).clamp(1.4, 2.5);
-    final List<(Offset, double, Color)> buds = <(Offset, double, Color)>[
-      (pt(0.15, 0.32), baseBudR * 1.08, budColor.withValues(alpha: 0.86)),
-      (pt(0.26, 0.48), baseBudR * 0.84, budColor.withValues(alpha: 0.76)),
-      (pt(0.12, 0.12), baseBudR * 0.80, pearlColor),
-      (pt(0.76, 0.14), baseBudR * 0.56, pearlColor.withValues(alpha: 0.82)),
-      (pt(0.15, 0.78), baseBudR * 0.56, pearlColor.withValues(alpha: 0.82)),
-    ];
-
-    for (final (Offset center, double r, Color color) in buds) {
-      canvas
-        ..drawCircle(
-          center,
-          r,
-          Paint()
-            ..color = color
-            ..style = PaintingStyle.fill,
-        )
-        ..drawCircle(
-          center,
-          r,
-          Paint()
-            ..color = strokeColor.withValues(alpha: strokeColor.a * 0.65)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = (dim * 0.010).clamp(0.45, 0.65),
-        )
-        ..drawCircle(
-          center + Offset(-r * 0.28, -r * 0.28),
-          r * 0.30,
-          Paint()
-            ..color = highlightColor
-            ..style = PaintingStyle.fill,
-        );
-    }
-
-    canvas.restore();
+      ..drawPath(
+        arc,
+        Paint()
+          ..color = strokeColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.75
+          ..strokeCap = StrokeCap.round,
+      )
+      ..restore();
   }
 
   @override
   bool shouldRepaint(covariant _CornerVinePainter oldDelegate) {
     return oldDelegate.position != position ||
-        oldDelegate.strokeColor != strokeColor ||
-        oldDelegate.pearlColor != pearlColor ||
-        oldDelegate.leafColor != leafColor ||
-        oldDelegate.budColor != budColor ||
-        oldDelegate.highlightColor != highlightColor;
+        oldDelegate.strokeColor != strokeColor;
   }
 }
 

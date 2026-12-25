@@ -39,28 +39,28 @@ class _LawsTokensPavilionState extends State<LawsTokensPavilion> {
 
     final List<({String name, Color color, Color compareAgainst, String compareLabel})> swatches =
         <({String name, Color color, Color compareAgainst, String compareLabel})>[
-          (name: s.t('主翡翠色 Primary', 'Primary'), color: colors.primary, compareAgainst: colors.onPrimary, compareLabel: 'onPrimary'),
-          (name: s.t('蜜金琥珀 Gold', 'Gold'), color: colors.gold, compareAgainst: colors.onGold, compareLabel: 'onGold'),
-          (name: s.t('鸢尾紫藤 Wisteria', 'Wisteria'), color: colors.wisteria, compareAgainst: colors.onWisteria, compareLabel: 'onWisteria'),
-          (name: s.t('叶脉青绿 Leaf', 'Leaf'), color: colors.leaf, compareAgainst: colors.onLeaf, compareLabel: 'onLeaf'),
-          (name: s.t('新芽嫩绿 SpringBud', 'SpringBud'), color: colors.springBud, compareAgainst: shioriOnSolidColor(colors.springBud), compareLabel: 'ink'),
+          (name: s.t('主焦点色 Primary', 'Primary'), color: colors.primary, compareAgainst: colors.onPrimary, compareLabel: 'onPrimary'),
+          (name: s.t('淡香槟金 Champagne', 'Champagne'), color: colors.gold, compareAgainst: colors.onGold, compareLabel: 'onGold'),
           (
             name: colors.isDark
-                ? s.t('午夜岩灰 Background', 'Background')
-                : s.t('雪白画底 Background', 'Background'),
+                ? s.t('炭灰画底 Background', 'Background')
+                : s.t('瓷白画底 Background', 'Background'),
             color: colors.background,
             compareAgainst: colors.ink,
             compareLabel: 'ink',
           ),
           (
             name: colors.isDark
-                ? s.t('清透深层 Surface', 'Surface')
-                : s.t('纯净画纸 Surface', 'Surface'),
+                ? s.t('深石雕塑层 Surface', 'Surface')
+                : s.t('纯白画纸 Surface', 'Surface'),
             color: colors.surface,
             compareAgainst: colors.ink,
             compareLabel: 'ink',
           ),
-          (name: s.t('绯莓警示 Error', 'Error'), color: colors.error, compareAgainst: colors.onError, compareLabel: 'onError'),
+          (name: s.t('谐调副色 Wisteria', 'Secondary'), color: colors.wisteria, compareAgainst: colors.onWisteria, compareLabel: 'onWisteria'),
+          (name: s.t('草木辅色 Leaf', 'Leaf'), color: colors.leaf, compareAgainst: colors.onLeaf, compareLabel: 'onLeaf'),
+          (name: s.t('新芽强调 SpringBud', 'SpringBud'), color: colors.springBud, compareAgainst: shioriOnSolidColor(colors.springBud), compareLabel: 'ink'),
+          (name: s.t('警示玫红 Error', 'Error'), color: colors.error, compareAgainst: colors.onError, compareLabel: 'onError'),
         ];
 
     return LayoutBuilder(
@@ -310,9 +310,8 @@ class _LawsTokensPavilionState extends State<LawsTokensPavilion> {
 
                   // Dual-Layered Typography Specimen
                   ShioriCard(
-                    cornerOrnaments: true,
                     padding: EdgeInsets.all(
-                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                     ),
                     header: AtelierSubHeading(
                       title: s.t('双层中西衬线字体标本', 'Dual-Layered Typography Specimen'),
@@ -334,7 +333,7 @@ class _LawsTokensPavilionState extends State<LawsTokensPavilion> {
                         ),
                         _TypeRow(
                           role: 'heading · Playfair × 霞鹜新致宋',
-                          sample: s.t('花窗琉璃与有机曲线', 'Stained Glass & Organic Curves'),
+                          sample: s.t('蚀刻琉璃与有机曲线', 'Etched Glass & Organic Curves'),
                           style: text.heading.copyWith(
                             fontSize: isCompact ? 26.0 : 34.0,
                             color: colors.ink,
@@ -350,25 +349,28 @@ class _LawsTokensPavilionState extends State<LawsTokensPavilion> {
                         ),
                         _TypeRow(
                           role: 'title · Playfair × 霞鹜新致宋',
-                          sample: s.t('穆夏画框与攀缘常春藤', 'Mucha Frame & Climbing Ivy'),
+                          sample: s.t('双层细边画框与极简留白', 'Double-Hairline Frame & Poise'),
                           style: text.title.copyWith(color: colors.ink),
                         ),
                         _TypeRow(
                           role: 'label / rubric · Playfair × 霞鹜新致宋',
                           sample: s.t('温室典藏 · ARCHIVE VOL. I', 'CONSERVATORY · ARCHIVE VOL. I'),
-                          style: text.rubric.copyWith(color: colors.gold),
+                          style: text.rubric.copyWith(color: colors.primary),
                         ),
                         const SizedBox(height: ShioriSpacing.sm),
-                        const ShioriWaveDivider(blossom: true, height: 24.0),
-                        const SizedBox(height: ShioriSpacing.md),
+                        DecoratedBox(
+                          decoration: BoxDecoration(color: colors.borderGold),
+                          child: const SizedBox(height: 1.0, width: double.infinity),
+                        ),
+                        const SizedBox(height: ShioriSpacing.lg),
                         _TypeRow(
                           role: 'subheading · Cormorant × 朱雀仿宋',
                           sample: s.t(
-                            '雪白画卷，细若游丝的微光边框，万物皆生自柔软的贝塞尔弧线。',
-                            'Crisp alabaster canvas, slender luminous hairlines, and living Bézier geometry.',
+                            '瓷白画卷，细若游丝的微光边框，万物皆生自柔软的贝塞尔弧线。',
+                            'Crisp porcelain canvas, slender hairlines, and serene Bézier geometry.',
                           ),
                           style: text.subheading.copyWith(
-                            fontSize: isCompact ? 18.0 : 22.0,
+                            fontSize: isCompact ? 18.0 : 21.0,
                             color: colors.inkMuted,
                           ),
                         ),
@@ -401,7 +403,7 @@ class _LawsTokensPavilionState extends State<LawsTokensPavilion> {
                     ),
                   ),
 
-                  const SizedBox(height: ShioriSpacing.xl + 8.0),
+                  const SizedBox(height: ShioriSpacing.xl + 12.0),
 
                   // What Blooms vs What Withers (ShioriTabView + comparison cards)
                   ShioriTabView(
@@ -427,18 +429,18 @@ class _LawsTokensPavilionState extends State<LawsTokensPavilion> {
                             title: s.t('何者盛放 · What Blooms', 'What Blooms'),
                             items: s.isZh
                                 ? const <String>[
-                                    '清透雪白画布（#F6FAF8）与午夜岩灰深色底',
-                                    '连续三次贝塞尔拱顶、藤蔓与有机圆角（20–48px）',
-                                    '550ms–700ms 缓慢舒展的物理弹簧动效',
+                                    '85 / 12 / 3 色彩纪律：瓷白（#F7F8F7）/ 炭灰（#0E1110）留白为主',
+                                    '单一通透主焦点色（青瓷 / 月鸢 / 晴海 / 山茶）凝聚视线',
+                                    '默认 subtle 清简密度与 1px 单色细线装饰',
                                     'Playfair Display × 霞鹜新致宋 与 朱雀仿宋 双层衬线',
-                                    '空气感环境微光阴影与翡翠/鸢尾色晕',
+                                    '550ms–700ms 缓慢舒展的物理弹簧动效',
                                   ]
                                 : const <String>[
-                                    'Crisp snow-alabaster (#F6FAF8) and midnight-slate grounds',
-                                    'Continuous cubic-Bézier arches, vines, and organic radii (20–48px)',
-                                    'Serene 550ms–700ms botanical unfurl spring motion',
+                                    '85 / 12 / 3 discipline: sculpted porcelain (#F7F8F7) and charcoal (#0E1110) grounds',
+                                    'One cohesive luminous focal pigment per palette (Celadon / Iris / Fjord / Rose)',
+                                    'Quiet subtle ornament default with crisp 1px monochrome hairlines',
                                     'Dual-layered CJK + Latin serif typography pairing',
-                                    'Airy ambient elevation and luminous emerald/iris blooms',
+                                    'Serene 550ms–700ms botanical unfurl motion',
                                   ],
                           ),
                           _LawComparisonCard(
@@ -446,29 +448,29 @@ class _LawsTokensPavilionState extends State<LawsTokensPavilion> {
                             title: s.t('何者枯萎 · What Withers', 'What Withers'),
                             items: s.isZh
                                 ? const <String>[
+                                    '彩虹式多色徽章并排堆叠与刺眼荧光色块',
                                     '沉闷泛黄的做旧泥灰底或死板纯黑 #000000 背景',
-                                    '僵硬的直角方框与 1px 灰色分割直线',
+                                    '僵硬的直角方框、喧宾夺主的厚重花边',
                                     '急促弹跳的霓虹闪烁与 Material 水波纹',
                                     '冷漠机械的无衬线系统默认字体堆砌',
-                                    '大面积刺目荧光绿（springBud 仅用于小型新芽徽记）',
                                   ]
                                 : const <String>[
+                                    'Rainbow multi-color badge walls and loud competing accents',
                                     'Muddy sepia slabs or flat lifeless #000000 backgrounds',
-                                    'Rigid 90° sharp rectangles and flat gray divider rules',
+                                    'Rigid 90° sharp rectangles and heavy distracting filigree',
                                     'Snappy neon flashes and Material ink ripples',
                                     'Generic cold sans-serif text walls without editorial rhythm',
-                                    'Overuse of bright springBud accents (reserved for compact tags)',
                                   ],
                           ),
                         ],
                       ),
                       ShioriCard(
                         padding: EdgeInsets.all(
-                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                         ),
                         child: Text(
                           s.t(
-                            '所有组件共享一套空间韵律（ShioriSpacing：4 / 8 / 16 / 24 / 32 / 48）、有机圆角（ShioriRadius：seed 10 · petal 20 · alcove 28 · card 32 · frame 48 · pill 999）与双层光影（ShioriShadows.softForest / goldBloom / wisteriaBloom）。',
+                            '所有组件共享一套空间韵律（ShioriSpacing：4 / 8 / 16 / 24 / 32 / 48）、有机圆角（ShioriRadius：seed 10 · petal 20 · alcove 28 · card 32 · frame 48 · pill 999）与空气感双层阴影（ShioriShadows.softForest / goldBloom / wisteriaBloom）。',
                             'Every widget shares one rhythmic spacing scale (ShioriSpacing: 4–48), organic corner radii (ShioriRadius: seed 10, petal 20, alcove 28, card 32, frame 48, pill 999), and atmospheric shadows (softForest, goldBloom, wisteriaBloom).',
                           ),
                           style: text.bodyLg.copyWith(color: colors.ink),
@@ -504,7 +506,7 @@ class _TypeRow extends StatelessWidget {
     final ShioriColorScheme colors = context.shioriColors;
     final ShioriTypography text = context.shioriText;
     return Padding(
-      padding: EdgeInsets.only(bottom: isLast ? 0.0 : ShioriSpacing.md + 4.0),
+      padding: EdgeInsets.only(bottom: isLast ? 0.0 : ShioriSpacing.md + 6.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -515,7 +517,7 @@ class _TypeRow extends StatelessWidget {
               color: colors.inkSubtle,
             ),
           ),
-          const SizedBox(height: 3.0),
+          const SizedBox(height: 4.0),
           Text(sample, style: style),
         ],
       ),
@@ -538,22 +540,20 @@ class _LawComparisonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ShioriColorScheme colors = context.shioriColors;
     final ShioriTypography text = context.shioriText;
-    final Color accent = positive ? colors.leaf : colors.error;
+    final Color accent = positive ? colors.primary : colors.inkMuted;
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: positive
-            ? Color.lerp(colors.surface, colors.leafContainer, 0.35)
-            : Color.lerp(colors.surface, colors.errorContainer, 0.35),
+        color: colors.surface,
         borderRadius: ShioriRadius.cardBorder,
         border: Border.all(
-          color: accent.withValues(alpha: 0.45),
-          width: 1.2,
+          color: colors.borderGold,
+          width: 1.0,
         ),
         boxShadow: ShioriShadows.softForest(colors),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(ShioriSpacing.lg + 4.0),
+        padding: const EdgeInsets.all(ShioriSpacing.lg + 8.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -561,8 +561,9 @@ class _LawComparisonCard extends StatelessWidget {
               children: <Widget>[
                 ShioriGlyphIcon(
                   positive ? ShioriGlyphs.sproutCheck : ShioriGlyphs.warningThorn,
-                  size: 20.0,
+                  size: 18.0,
                   color: accent,
+                  accentColor: colors.inkSubtle,
                   stamenColor: colors.gold,
                 ),
                 const SizedBox(width: ShioriSpacing.sm + 2.0),
@@ -574,28 +575,31 @@ class _LawComparisonCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: ShioriSpacing.md),
+            const SizedBox(height: ShioriSpacing.md + 2.0),
             for (final String item in items)
               Padding(
-                padding: const EdgeInsets.only(bottom: ShioriSpacing.sm + 2.0),
+                padding: const EdgeInsets.only(bottom: ShioriSpacing.sm + 4.0),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Padding(
-                      padding: const EdgeInsets.only(top: 8.0),
+                      padding: const EdgeInsets.only(top: 8.5),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: accent,
                           shape: BoxShape.circle,
                         ),
-                        child: const SizedBox.square(dimension: 5.0),
+                        child: const SizedBox.square(dimension: 4.5),
                       ),
                     ),
-                    const SizedBox(width: ShioriSpacing.sm + 2.0),
+                    const SizedBox(width: ShioriSpacing.sm + 4.0),
                     Expanded(
                       child: Text(
                         item,
-                        style: text.bodySm.copyWith(color: colors.ink),
+                        style: text.bodySm.copyWith(
+                          color: colors.inkMuted,
+                          height: 1.55,
+                        ),
                       ),
                     ),
                   ],

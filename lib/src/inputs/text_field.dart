@@ -5,16 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../glyphs/glyphs_barrel.dart';
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
-/// An Art Nouveau botanical text input built purely on Flutter's [EditableText]
-/// and [TextSelectionGestureDetectorBuilder].
+/// A clean text input built purely on Flutter's [EditableText] and
+/// [TextSelectionGestureDetectorBuilder].
 ///
 /// Renders as a recessed `999px` capsule for single-line input (`maxLines == 1`)
-/// and a `28px` organic alcove for multiline input (`maxLines != 1`). On focus,
-/// the frame blooms over `550ms` into a gilded border with a soft golden aura
-/// and delicate sprouting leaf buds at the top-left and bottom-right curves.
+/// and a `28px` alcove for multiline input (`maxLines != 1`). On focus, the
+/// hairline frame smoothly transitions to `colors.primary` with a soft
+/// luminous focus halo.
 class ShioriTextField extends StatefulWidget {
   const ShioriTextField({
     super.key,
@@ -61,8 +60,7 @@ class ShioriTextField extends StatefulWidget {
   /// and disposed automatically.
   final FocusNode? focusNode;
 
-  /// Tracked small-caps serif label displayed above the field with flanking
-  /// gold dots.
+  /// Tracked small-caps serif label displayed above the field.
   final String? label;
 
   /// Italic editorial hint shown when the field is empty.
@@ -462,10 +460,10 @@ class _ShioriTextFieldState extends State<ShioriTextField>
         final Color activeFill = Color.lerp(
           idleFill,
           isDark ? colors.surface : colors.surfaceElevated,
-          isDark ? 0.42 : 0.72,
+          isDark ? 0.38 : 0.72,
         )!;
         final Color fillColor = Color.lerp(
-          Color.lerp(idleFill, activeFill, hoverT * 0.35)!,
+          Color.lerp(idleFill, activeFill, hoverT * 0.30)!,
           activeFill,
           focusT,
         )!;
@@ -474,7 +472,7 @@ class _ShioriTextFieldState extends State<ShioriTextField>
             ? colors.error.withValues(alpha: 0.72)
             : Color.lerp(
                 colors.borderGold,
-                colors.primary.withValues(alpha: 0.35),
+                colors.primary.withValues(alpha: 0.32),
                 hoverT,
               )!;
         final Color focusedBorder = hasError ? colors.error : colors.primary;
@@ -482,8 +480,8 @@ class _ShioriTextFieldState extends State<ShioriTextField>
             Color.lerp(idleBorder, focusedBorder, focusT)!;
 
         final double borderWidth = lerpDouble(
-          hasError ? 1.2 : lerpDouble(1.0, 1.15, hoverT)!,
-          1.6,
+          hasError ? 1.2 : 1.0,
+          1.35,
           focusT,
         )!;
 
@@ -491,29 +489,12 @@ class _ShioriTextFieldState extends State<ShioriTextField>
         final List<BoxShadow>? shadows = focusT > 0.001
             ? <BoxShadow>[
                 BoxShadow(
-                  color: auraBase.withValues(
-                    alpha: (hasError ? (isDark ? 0.24 : 0.18) : 0.16) * focusT,
-                  ),
-                  blurRadius: 18.0 * focusT,
-                  spreadRadius: 0.5 * focusT,
-                ),
-                BoxShadow(
-                  color: auraBase.withValues(
-                    alpha: (hasError ? 0.12 : 0.08) * focusT,
-                  ),
-                  blurRadius: 6.0 * focusT,
+                  color: auraBase.withValues(alpha: 0.12 * focusT),
+                  blurRadius: 12.0 * focusT,
+                  spreadRadius: 4.0 * focusT,
                 ),
               ]
-            : (hoverT > 0.001 && widget.enabled
-                ? <BoxShadow>[
-                    BoxShadow(
-                      color: auraBase.withValues(
-                        alpha: (hasError ? 0.10 : 0.08) * hoverT,
-                      ),
-                      blurRadius: 10.0 * hoverT,
-                    ),
-                  ]
-                : null);
+            : null;
 
         final Color glyphColor = Color.lerp(
           hasError
@@ -537,9 +518,7 @@ class _ShioriTextFieldState extends State<ShioriTextField>
                     widget.prefixGlyph!,
                     size: 18.0,
                     color: glyphColor,
-                    stamenColor: hasError
-                        ? colors.error
-                        : Color.lerp(colors.inkSubtle, colors.gold, focusT)!,
+                    stamenColor: glyphColor,
                   ),
                 ),
                 const SizedBox(width: ShioriSpacing.sm + 2.0),
@@ -561,9 +540,7 @@ class _ShioriTextFieldState extends State<ShioriTextField>
                     widget.suffixGlyph!,
                     size: 18.0,
                     color: glyphColor,
-                    stamenColor: hasError
-                        ? colors.error
-                        : Color.lerp(colors.inkSubtle, colors.gold, focusT)!,
+                    stamenColor: glyphColor,
                   ),
                 ),
               ],
@@ -582,12 +559,6 @@ class _ShioriTextFieldState extends State<ShioriTextField>
               cornerRadius: cornerRadius,
               borderColor: borderColor,
               borderWidth: borderWidth,
-              focusProgress: focusT,
-              sproutColor: hasError ? colors.error : colors.primary,
-              goldColor: hasError ? colors.error : colors.primary,
-              isDark: isDark,
-              textDirection:
-                  Directionality.maybeOf(context) ?? TextDirection.ltr,
             ),
             child: _selectionGestureDetectorBuilder.buildGestureDetector(
               behavior: HitTestBehavior.translucent,
@@ -708,52 +679,19 @@ class _ShioriFieldLabel extends StatelessWidget {
                       ),
                 t,
               )!;
-        final Color dotColor = !enabled
-            ? colors.borderGold
-            : Color.lerp(
-                hasError ? colors.error : colors.primary.withValues(alpha: 0.55),
-                hasError ? colors.error : colors.primary,
-                t,
-              )!;
-        final double dotSize = lerpDouble(3.5, 4.2, t)!;
 
         return Align(
           alignment: AlignmentDirectional.centerStart,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10.0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Container(
-                  width: dotSize,
-                  height: dotSize,
-                  decoration: BoxDecoration(
-                    color: dotColor,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: ShioriSpacing.sm - 1.0),
-                Flexible(
-                  child: Text(
-                    label.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.rubric.copyWith(
-                      color: labelColor,
-                      letterSpacing: 1.9,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: ShioriSpacing.sm - 1.0),
-                Container(
-                  width: dotSize,
-                  height: dotSize,
-                  decoration: BoxDecoration(
-                    color: dotColor,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ],
+            child: Text(
+              label.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.rubric.copyWith(
+                color: labelColor,
+                letterSpacing: 1.8,
+              ),
             ),
           ),
         );
@@ -798,7 +736,7 @@ class _ShioriFieldMessage extends StatelessWidget {
                 ShioriGlyphs.warningThorn,
                 size: 15.0,
                 color: colors.error,
-                stamenColor: colors.gold,
+                stamenColor: colors.error,
               ),
             ),
             const SizedBox(width: 6.0),
@@ -844,28 +782,17 @@ class _ShioriFieldMessage extends StatelessWidget {
   }
 }
 
-/// Paints the organic rim border, faint inner bevel highlight, and focus-driven
-/// sprouting botanical leaf buds on the top-left and bottom-right outer curves.
+/// Paints the crisp rounded hairline frame border without shifting child layout.
 class _ShioriFieldFramePainter extends CustomPainter {
   const _ShioriFieldFramePainter({
     required this.cornerRadius,
     required this.borderColor,
     required this.borderWidth,
-    required this.focusProgress,
-    required this.sproutColor,
-    required this.goldColor,
-    required this.isDark,
-    required this.textDirection,
   });
 
   final double cornerRadius;
   final Color borderColor;
   final double borderWidth;
-  final double focusProgress;
-  final Color sproutColor;
-  final Color goldColor;
-  final bool isDark;
-  final TextDirection textDirection;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -881,131 +808,19 @@ class _ShioriFieldFramePainter extends CustomPainter {
       Radius.circular(math.max(0.0, r - borderWidth * 0.5)),
     );
 
-    // Subtle inner vellum recess sheen along the lower curve.
-    final RRect innerRRect = RRect.fromRectAndRadius(
-      outerRect.deflate(borderWidth + 1.0),
-      Radius.circular(math.max(0.0, r - borderWidth - 1.0)),
+    canvas.drawRRect(
+      frameRRect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = borderWidth
+        ..color = borderColor,
     );
-    final Paint innerSheenPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.75
-      ..color = goldColor.withValues(
-        alpha: (isDark ? 0.08 : 0.10) * focusProgress,
-      );
-    canvas.drawRRect(innerRRect, innerSheenPaint);
-
-    // Primary organic border stroke.
-    final Paint borderPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = borderWidth
-      ..color = borderColor;
-    canvas.drawRRect(frameRRect, borderPaint);
-
-    if (focusProgress <= 0.01) {
-      return;
-    }
-
-    // Sprouting leaf buds hugging the top-left and bottom-right outer curves.
-    final double diag = r * (1.0 - math.sqrt1_2);
-    final bool mirror = textDirection == TextDirection.rtl;
-
-    final Offset topAnchor = mirror
-        ? Offset(size.width - diag, diag)
-        : Offset(diag, diag);
-    final Offset bottomAnchor = mirror
-        ? Offset(diag, size.height - diag)
-        : Offset(size.width - diag, size.height - diag);
-
-    _paintCornerSprout(
-      canvas: canvas,
-      anchor: topAnchor,
-      angle: mirror ? -math.pi * 0.25 : -math.pi * 0.75,
-      progress: focusProgress,
-      flipBlade: mirror,
-    );
-    _paintCornerSprout(
-      canvas: canvas,
-      anchor: bottomAnchor,
-      angle: mirror ? math.pi * 0.75 : math.pi * 0.25,
-      progress: focusProgress,
-      flipBlade: !mirror,
-    );
-  }
-
-  void _paintCornerSprout({
-    required Canvas canvas,
-    required Offset anchor,
-    required double angle,
-    required double progress,
-    required bool flipBlade,
-  }) {
-    final double ease = ShioriMotion.unfurlCurve.transform(
-      progress.clamp(0.0, 1.0),
-    );
-    final double stemLen = 9.0 * ease;
-    final double sideLen = 6.2 * ease;
-
-    canvas.save();
-    canvas.translate(anchor.dx, anchor.dy);
-    canvas.rotate(angle);
-
-    // Primary arching leaf emerging outward from the gilded rim.
-    final Offset leafBase = Offset(-1.0, flipBlade ? -0.6 : 0.6);
-    final Offset leafTip = Offset(
-      stemLen,
-      (flipBlade ? -1.0 : 1.0) * (3.8 * ease),
-    );
-    final Path primaryLeaf = buildNouveauLeafPath(
-      base: leafBase,
-      tip: leafTip,
-      widthFactor: 0.56,
-      curveOffset: flipBlade ? -0.18 : 0.18,
-    );
-
-    // Secondary tucked bud curling along the opposite tangent.
-    final Offset budTip = Offset(
-      sideLen * 0.85,
-      (flipBlade ? 1.0 : -1.0) * (sideLen * 0.8),
-    );
-    final Path secondaryBud = buildNouveauLeafPath(
-      base: Offset.zero,
-      tip: budTip,
-      widthFactor: 0.62,
-      curveOffset: flipBlade ? 0.14 : -0.14,
-    );
-
-    final Paint leafFill = Paint()
-      ..style = PaintingStyle.fill
-      ..color = sproutColor.withValues(alpha: (isDark ? 0.86 : 0.78) * ease);
-    final Paint leafStroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
-      ..strokeJoin = StrokeJoin.round
-      ..color = goldColor.withValues(alpha: 0.92 * ease);
-
-    canvas.drawPath(secondaryBud, leafFill);
-    canvas.drawPath(secondaryBud, leafStroke);
-    canvas.drawPath(primaryLeaf, leafFill);
-    canvas.drawPath(primaryLeaf, leafStroke);
-
-    // Tiny gilded dewdrop node anchored where the twin shoots part.
-    final Paint dewPaint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = goldColor.withValues(alpha: ease);
-    canvas.drawCircle(Offset(0.8 * ease, 0.0), 1.65 * ease, dewPaint);
-
-    canvas.restore();
   }
 
   @override
   bool shouldRepaint(_ShioriFieldFramePainter oldDelegate) {
     return oldDelegate.cornerRadius != cornerRadius ||
         oldDelegate.borderColor != borderColor ||
-        oldDelegate.borderWidth != borderWidth ||
-        oldDelegate.focusProgress != focusProgress ||
-        oldDelegate.sproutColor != sproutColor ||
-        oldDelegate.goldColor != goldColor ||
-        oldDelegate.isDark != isDark ||
-        oldDelegate.textDirection != textDirection;
+        oldDelegate.borderWidth != borderWidth;
   }
 }

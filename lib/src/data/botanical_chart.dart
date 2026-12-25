@@ -228,8 +228,10 @@ class _ShioriBotanicalChartState extends State<ShioriBotanicalChart>
         widget.valueFormatter ?? _defaultNumberFormat;
     final Color primaryLine = widget.lineColor ?? colors.primary;
     final Color primaryFill = widget.fillColor ?? colors.primary;
-    final Color secondaryLine = widget.secondaryLineColor ?? colors.wisteria;
-    final Color secondaryFill = widget.secondaryFillColor ?? colors.wisteria;
+    final Color secondaryLine =
+        widget.secondaryLineColor ?? colors.inkMuted.withValues(alpha: 0.55);
+    final Color secondaryFill =
+        widget.secondaryFillColor ?? colors.inkMuted.withValues(alpha: 0.25);
     final bool displayLegend =
         widget.showLegend ??
         (widget.primaryLabel != null || widget.secondaryLabel != null);
@@ -558,26 +560,22 @@ class _BotanicalChartPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // 1. Whisper-fine wavy baseline guides + Y-axis serif tick labels.
+    // 1. Clean straight 0.75px horizontal guide hairlines + Y-axis tick labels.
     final int intervals = yTickCount - 1;
     final Paint guidePaint = Paint()
       ..color = guideColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
+      ..strokeWidth = 0.75
       ..strokeCap = StrokeCap.round;
 
     for (int i = 0; i <= intervals; i++) {
       final double frac = intervals == 0 ? 0.0 : i / intervals;
       final double y = plotRect.bottom - frac * plotRect.height;
-      final Path waveGuide = buildSinusoidalVinePath(
-        width: plotRect.width,
-        startX: plotRect.left,
-        centerY: y,
-        amplitude: i == 0 ? 0.8 : 1.2,
-        wavelength: 96.0,
-        phase: i * 0.7,
+      canvas.drawLine(
+        Offset(plotRect.left, y),
+        Offset(plotRect.right, y),
+        guidePaint,
       );
-      canvas.drawPath(waveGuide, guidePaint);
 
       final double tickVal = minVal + frac * (maxVal - minVal);
       final TextPainter tp = TextPainter(
@@ -643,8 +641,8 @@ class _BotanicalChartPainter extends CustomPainter {
         secondaryCoords,
         secondaryLine,
         secondaryFill,
-        fillAlpha: isDark ? 0.14 : 0.11,
-        strokeWidth: 1.65,
+        fillAlpha: isDark ? 0.10 : 0.07,
+        strokeWidth: 1.4,
       );
     }
 
@@ -654,8 +652,8 @@ class _BotanicalChartPainter extends CustomPainter {
         primaryCoords,
         primaryLine,
         primaryFill,
-        fillAlpha: isDark ? 0.24 : 0.18,
-        strokeWidth: 2.25,
+        fillAlpha: isDark ? 0.20 : 0.14,
+        strokeWidth: 2.1,
       );
     } else if (primaryCoords.length == 1) {
       canvas.drawCircle(
@@ -667,7 +665,7 @@ class _BotanicalChartPainter extends CustomPainter {
 
     canvas.restore();
 
-    // 4. Crisp ambient datum pearls when idle.
+    // 4. Clean crisp circular ring data points when idle.
     for (int i = 0; i < primaryCoords.length; i++) {
       final Offset p = primaryCoords[i];
       if (p.dx > clipRight - 6.0) continue;
@@ -675,21 +673,22 @@ class _BotanicalChartPainter extends CustomPainter {
       canvas
         ..drawCircle(
           p,
-          3.2,
+          3.1,
           Paint()
-            ..color = primaryLine.withValues(alpha: 0.92)
+            ..color = dotCoreColor
             ..style = PaintingStyle.fill,
         )
         ..drawCircle(
           p,
-          1.4,
+          3.1,
           Paint()
-            ..color = dotCoreColor
-            ..style = PaintingStyle.fill,
+            ..color = primaryLine
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
         );
     }
 
-    // 5. Interactive blossom data node & vertical drop stem.
+    // 5. Active ring data node & subtle vertical drop line.
     final int? idx = activeIndex;
     if (idx != null && idx >= 0 && idx < primaryCoords.length) {
       final Offset focus = primaryCoords[idx];
@@ -697,8 +696,8 @@ class _BotanicalChartPainter extends CustomPainter {
         Offset(focus.dx, plotRect.top),
         Offset(focus.dx, plotRect.bottom),
         Paint()
-          ..color = primaryLine.withValues(alpha: 0.34)
-          ..strokeWidth = 1.0,
+          ..color = guideColor
+          ..strokeWidth = 0.85,
       );
 
       if (idx < secondaryCoords.length) {
@@ -706,13 +705,22 @@ class _BotanicalChartPainter extends CustomPainter {
         canvas
           ..drawCircle(
             sec,
-            6.5,
-            Paint()..color = secondaryLine.withValues(alpha: 0.22),
+            3.5,
+            Paint()
+              ..color = dotCoreColor
+              ..style = PaintingStyle.fill,
           )
-          ..drawCircle(sec, 3.6, Paint()..color = secondaryLine);
+          ..drawCircle(
+            sec,
+            3.5,
+            Paint()
+              ..color = secondaryLine
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.4,
+          );
       }
 
-      _paintBlossomNode(canvas, focus, primaryLine);
+      _paintActiveRingNode(canvas, focus, primaryLine);
     }
   }
 
@@ -738,7 +746,7 @@ class _BotanicalChartPainter extends CustomPainter {
           end: Alignment.bottomCenter,
           colors: <Color>[
             washColor.withValues(alpha: fillAlpha),
-            washColor.withValues(alpha: fillAlpha * 0.28),
+            washColor.withValues(alpha: fillAlpha * 0.25),
             washColor.withValues(alpha: 0.0),
           ],
           stops: const <double>[0.0, 0.62, 1.0],
@@ -757,47 +765,34 @@ class _BotanicalChartPainter extends CustomPainter {
     );
   }
 
-  void _paintBlossomNode(Canvas canvas, Offset center, Color color) {
-    canvas.drawCircle(
-      center,
-      14.0,
-      Paint()
-        ..shader = RadialGradient(
-          colors: <Color>[
-            color.withValues(alpha: isDark ? 0.36 : 0.26),
-            secondaryLine.withValues(alpha: 0.14),
-            color.withValues(alpha: 0.0),
-          ],
-          stops: const <double>[0.0, 0.54, 1.0],
-        ).createShader(Rect.fromCircle(center: center, radius: 14.0)),
-    );
-    final Path blossom = buildBlossomPath(
-      center: center,
-      outerRadius: 8.0,
-      petals: 5,
-      innerRadiusRatio: 0.34,
-      rotation: -math.pi / 2.0,
-    );
+  void _paintActiveRingNode(Canvas canvas, Offset center, Color color) {
     canvas
-      ..drawPath(
-        blossom,
+      ..drawCircle(
+        center,
+        12.0,
         Paint()
-          ..color = primaryFill.withValues(alpha: 0.26)
-          ..style = PaintingStyle.fill,
-      )
-      ..drawPath(
-        blossom,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.15,
+          ..shader = RadialGradient(
+            colors: <Color>[
+              color.withValues(alpha: isDark ? 0.28 : 0.18),
+              color.withValues(alpha: 0.0),
+            ],
+            stops: const <double>[0.0, 1.0],
+          ).createShader(Rect.fromCircle(center: center, radius: 12.0)),
       )
       ..drawCircle(
         center,
-        2.3,
+        5.0,
         Paint()
-          ..color = stamenColor
+          ..color = dotCoreColor
           ..style = PaintingStyle.fill,
+      )
+      ..drawCircle(
+        center,
+        5.0,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0,
       );
   }
 
@@ -889,11 +884,9 @@ class ShioriProportionBar extends StatelessWidget {
   Color _defaultSegmentColor(ShioriColorScheme colors, int index) {
     final List<Color> palette = <Color>[
       colors.primary,
+      colors.primary.withValues(alpha: 0.62),
       colors.wisteria,
       colors.leaf,
-      colors.gold,
-      colors.springBud,
-      colors.error,
     ];
     return palette[index % palette.length];
   }
@@ -923,16 +916,7 @@ class ShioriProportionBar extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: ShioriRadius.pillBorder,
           color: colors.surfaceAlcove,
-          border: Border.all(color: colors.borderGold, width: 1.0),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: colors.auraForest.withValues(
-                alpha: colors.auraForest.a * 0.45,
-              ),
-              blurRadius: 8.0,
-              offset: const Offset(0.0, 2.0),
-            ),
-          ],
+          border: Border.all(color: colors.borderGold, width: 0.85),
         ),
         child: ClipRRect(
           borderRadius: ShioriRadius.pillBorder,
@@ -943,7 +927,7 @@ class ShioriProportionBar extends StatelessWidget {
                     segments: resolved
                         .map((item) => (color: item.color, fraction: item.value / total))
                         .toList(),
-                    seamColor: colors.surface.withValues(alpha: 0.85),
+                    seamColor: colors.surface,
                   ),
                 ),
         ),
@@ -972,7 +956,7 @@ class ShioriProportionBar extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
-                      _DewdropDot(color: item.color, size: 9.0),
+                      _DewdropDot(color: item.color, size: 7.5),
                       const SizedBox(width: 6.0),
                       Text(
                         item.segment.label,
@@ -1018,7 +1002,7 @@ class _StainedGlassBarPainter extends CustomPainter {
     double cursorX = 0.0;
     final Paint seamPaint = Paint()
       ..color = seamColor
-      ..strokeWidth = 1.25;
+      ..strokeWidth = 1.5;
 
     for (int i = 0; i < segments.length; i++) {
       final ({Color color, double fraction}) seg = segments[i];
@@ -1028,20 +1012,9 @@ class _StainedGlassBarPainter extends CustomPainter {
           : size.width * seg.fraction;
       final Rect rect = Rect.fromLTWH(cursorX, 0.0, segW, size.height);
 
-      // Clean luminous top-lit stained-glass sheen across each vibrant pane.
-      final Color highlight =
-          Color.lerp(seg.color, const Color(0xFFFFFFFF), 0.22) ?? seg.color;
-      final Color shade =
-          Color.lerp(seg.color, const Color(0xFF0B1220), 0.08) ?? seg.color;
       canvas.drawRect(
         rect,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: <Color>[highlight, seg.color, shade],
-            stops: const <double>[0.0, 0.45, 1.0],
-          ).createShader(rect),
+        Paint()..color = seg.color,
       );
 
       if (i > 0 && cursorX > 1.0) {
@@ -1078,7 +1051,7 @@ class _DewdropLegendItem extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        _DewdropDot(color: color, size: 8.5),
+        _DewdropDot(color: color, size: 7.5),
         const SizedBox(width: 6.0),
         Text(
           label,
@@ -1094,7 +1067,7 @@ class _DewdropLegendItem extends StatelessWidget {
 }
 
 class _DewdropDot extends StatelessWidget {
-  const _DewdropDot({required this.color, this.size = 8.0});
+  const _DewdropDot({required this.color, this.size = 7.5});
 
   final Color color;
   final double size;
@@ -1103,35 +1076,12 @@ class _DewdropDot extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: size,
-      child: CustomPaint(painter: _DewdropPainter(color: color)),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color,
+        ),
+      ),
     );
-  }
-}
-
-class _DewdropPainter extends CustomPainter {
-  const _DewdropPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double w = size.width;
-    final double h = size.height;
-    final Path drop = Path()
-      ..moveTo(w * 0.5, 0.0)
-      ..cubicTo(w * 0.85, h * 0.36, w, h * 0.62, w * 0.5, h)
-      ..cubicTo(0.0, h * 0.62, w * 0.15, h * 0.36, w * 0.5, 0.0)
-      ..close();
-    canvas.drawPath(
-      drop,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.fill,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _DewdropPainter oldDelegate) {
-    return oldDelegate.color != color;
   }
 }

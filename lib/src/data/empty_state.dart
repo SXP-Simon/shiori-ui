@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 
 import '../shapes/shapes_barrel.dart';
@@ -99,25 +97,15 @@ class _ConservatoryEmptyPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final double w = size.width;
     final double h = size.height;
-    final Offset center = Offset(w * 0.5, h * 0.5);
-
-    // 1. Soft atmospheric radial aura behind the conservatory arch.
-    canvas.drawCircle(
-      Offset(center.dx, h * 0.48),
-      w * 0.48,
-      Paint()
-        ..shader = RadialGradient(
-          colors: <Color>[
-            colors.wisteria.withValues(alpha: colors.isDark ? 0.18 : 0.12),
-            colors.primary.withValues(alpha: colors.isDark ? 0.12 : 0.08),
-            colors.primary.withValues(alpha: 0.0),
-          ],
-          stops: const <double>[0.0, 0.52, 1.0],
-        ).createShader(Rect.fromCircle(center: center, radius: w * 0.48)),
+    final Color monoStroke = colors.ink.withValues(
+      alpha: colors.isDark ? 0.24 : 0.20,
+    );
+    final Color accentStroke = colors.primary.withValues(
+      alpha: colors.isDark ? 0.78 : 0.68,
     );
 
-    // 2. Cathedral arch silhouette & airy pastel glass wash.
-    final Rect archBounds = Rect.fromLTWH(w * 0.14, h * 0.06, w * 0.72, h * 0.84);
+    // 1. Whisper-thin architectural arch hairline (monochrome).
+    final Rect archBounds = Rect.fromLTWH(w * 0.16, h * 0.08, w * 0.68, h * 0.80);
     final Path outerArch = buildArchClipPath(
       archBounds.size,
       archHeightRatio: 0.46,
@@ -127,57 +115,24 @@ class _ConservatoryEmptyPainter extends CustomPainter {
     canvas.drawPath(
       outerArch,
       Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[
-            colors.wisteriaContainer.withValues(alpha: colors.isDark ? 0.68 : 0.72),
-            colors.primaryContainer.withValues(alpha: colors.isDark ? 0.42 : 0.48),
-            colors.surface.withValues(alpha: 0.92),
-          ],
-          stops: const <double>[0.0, 0.60, 1.0],
-        ).createShader(archBounds),
+        ..color = monoStroke
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.85,
     );
 
-    // Delicate inner concentric arch hairline.
-    final Rect innerBounds = archBounds.deflate(w * 0.038);
-    final Path innerArch = buildArchClipPath(
-      innerBounds.size,
-      archHeightRatio: 0.45,
-      bottomRadius: w * 0.06,
-    ).shift(innerBounds.topLeft);
-
-    canvas
-      ..drawPath(
-        outerArch,
-        Paint()
-          ..color = colors.primary.withValues(alpha: 0.42)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.05,
-      )
-      ..drawPath(
-        innerArch,
-        Paint()
-          ..color = colors.borderGold
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.85,
-      );
-
-    // Clip interior celestial & lily artwork inside the arch window.
-    canvas
-      ..save()
-      ..clipPath(innerArch);
-
-    // 3. Luminous pastel crescent moon nestled in upper-right vault.
-    final Offset moonCenter = Offset(w * 0.58, h * 0.30);
-    final double moonR = w * 0.135;
+    // 2. Single-accent fine-line celestial crescent moon.
+    final Offset moonCenter = Offset(w * 0.57, h * 0.32);
+    final double moonR = w * 0.12;
     final Path outerMoon = Path()
       ..addOval(Rect.fromCircle(center: moonCenter, radius: moonR));
     final Path innerCut = Path()
       ..addOval(
         Rect.fromCircle(
-          center: Offset(moonCenter.dx - moonR * 0.36, moonCenter.dy - moonR * 0.22),
-          radius: moonR * 0.86,
+          center: Offset(
+            moonCenter.dx - moonR * 0.38,
+            moonCenter.dy - moonR * 0.20,
+          ),
+          radius: moonR * 0.88,
         ),
       );
     final Path crescent = Path.combine(
@@ -188,159 +143,115 @@ class _ConservatoryEmptyPainter extends CustomPainter {
     canvas.drawPath(
       crescent,
       Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[
-            colors.wisteria.withValues(alpha: colors.isDark ? 0.90 : 0.78),
-            colors.primary.withValues(alpha: colors.isDark ? 0.86 : 0.72),
-          ],
-        ).createShader(Rect.fromCircle(center: moonCenter, radius: moonR))
-        ..style = PaintingStyle.fill,
+        ..color = accentStroke
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.9
+        ..strokeJoin = StrokeJoin.round,
     );
 
-    // 4. Delicate four-pointed stars & gold pinpoint specks.
-    _paintStar(canvas, Offset(w * 0.34, h * 0.26), w * 0.044, colors.gold);
-    _paintStar(
+    // 3. Single quiet monochrome 4-point starlet.
+    _paintStarOutline(
       canvas,
-      Offset(w * 0.44, h * 0.40),
-      w * 0.028,
-      colors.wisteria.withValues(alpha: 0.82),
-    );
-    _paintStar(
-      canvas,
-      Offset(w * 0.69, h * 0.47),
-      w * 0.025,
-      colors.gold.withValues(alpha: 0.90),
+      Offset(w * 0.35, h * 0.30),
+      w * 0.036,
+      monoStroke,
     );
 
-    final Paint speckPaint = Paint()
-      ..color = colors.gold.withValues(alpha: 0.72)
-      ..style = PaintingStyle.fill;
-    canvas
-      ..drawCircle(Offset(w * 0.31, h * 0.42), w * 0.010, speckPaint)
-      ..drawCircle(Offset(w * 0.50, h * 0.20), w * 0.0085, speckPaint)
-      ..drawCircle(Offset(w * 0.66, h * 0.58), w * 0.009, speckPaint);
-
-    // 5. Poised arched minimalist lily stem, twin leaves, and bloom.
+    // 4. Minimalist fine-line single botanical stem & slender hollow leaf.
     final Path stem = Path()
-      ..moveTo(w * 0.50, h * 0.92)
-      ..cubicTo(w * 0.42, h * 0.78, w * 0.40, h * 0.62, w * 0.48, h * 0.52);
+      ..moveTo(w * 0.50, h * 0.88)
+      ..cubicTo(w * 0.46, h * 0.72, w * 0.44, h * 0.58, w * 0.52, h * 0.46);
     canvas.drawPath(
       stem,
       Paint()
-        ..color = colors.primary.withValues(alpha: 0.68)
+        ..color = colors.ink.withValues(alpha: colors.isDark ? 0.36 : 0.30)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.25
+        ..strokeWidth = 0.9
         ..strokeCap = StrokeCap.round,
     );
 
-    final Path leftLeaf = buildNouveauLeafPath(
-      base: Offset(w * 0.47, h * 0.84),
-      tip: Offset(w * 0.24, h * 0.62),
-      widthFactor: 0.38,
-      curveOffset: 0.16,
-    );
-    final Path rightLeaf = buildNouveauLeafPath(
-      base: Offset(w * 0.48, h * 0.82),
-      tip: Offset(w * 0.74, h * 0.65),
-      widthFactor: 0.34,
-      curveOffset: -0.18,
-    );
-    final Paint leafFill = Paint()
-      ..color = colors.primary.withValues(alpha: 0.22)
-      ..style = PaintingStyle.fill;
-    final Paint leafEdge = Paint()
-      ..color = colors.primary.withValues(alpha: 0.48)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8;
-    canvas
-      ..drawPath(leftLeaf, leafFill)
-      ..drawPath(rightLeaf, leafFill)
-      ..drawPath(leftLeaf, leafEdge)
-      ..drawPath(rightLeaf, leafEdge);
-
-    final Offset bloomCenter = Offset(w * 0.50, h * 0.50);
-    final Path lily = buildBlossomPath(
-      center: bloomCenter,
-      outerRadius: w * 0.115,
-      petals: 5,
-      innerRadiusRatio: 0.28,
-      petalWidthRatio: 0.58,
-      rotation: -math.pi * 0.42,
+    final Path leaf = buildNouveauLeafPath(
+      base: Offset(w * 0.47, h * 0.74),
+      tip: Offset(w * 0.32, h * 0.56),
+      widthFactor: 0.30,
+      curveOffset: 0.14,
     );
     canvas
       ..drawPath(
-        lily,
+        leaf,
         Paint()
-          ..color = colors.surfaceElevated.withValues(alpha: 0.96)
-          ..style = PaintingStyle.fill,
-      )
-      ..drawPath(
-        lily,
-        Paint()
-          ..color = colors.primary.withValues(alpha: 0.62)
+          ..color = monoStroke
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.95
+          ..strokeWidth = 0.85
           ..strokeJoin = StrokeJoin.round,
       )
       ..drawCircle(
-        bloomCenter,
-        w * 0.019,
-        Paint()
-          ..color = colors.gold
-          ..style = PaintingStyle.fill,
-      );
-
-    canvas.restore();
-
-    // 6. Grounding sinusoidal vine hairline beneath the arch plinth.
-    final Path plinthWave = buildSinusoidalVinePath(
-      width: w * 0.84,
-      startX: w * 0.08,
-      centerY: h * 0.94,
-      amplitude: 2.0,
-      wavelength: w * 0.42,
-    );
-    canvas
-      ..drawPath(
-        plinthWave,
-        Paint()
-          ..shader = LinearGradient(
-            colors: <Color>[
-              colors.borderGoldHover.withValues(alpha: 0.0),
-              colors.borderGoldHover,
-              colors.borderGoldHover.withValues(alpha: 0.0),
-            ],
-            stops: const <double>[0.0, 0.5, 1.0],
-          ).createShader(Rect.fromLTWH(w * 0.08, h * 0.90, w * 0.84, h * 0.08))
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.9
-          ..strokeCap = StrokeCap.round,
-      )
-      ..drawCircle(
-        Offset(w * 0.50, h * 0.06),
+        Offset(w * 0.52, h * 0.45),
         w * 0.018,
         Paint()
-          ..color = colors.gold
-          ..style = PaintingStyle.fill,
+          ..color = accentStroke
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.9,
       );
+
+    // 5. Calm straight grounding baseline hairline.
+    canvas.drawLine(
+      Offset(w * 0.10, h * 0.88),
+      Offset(w * 0.90, h * 0.88),
+      Paint()
+        ..shader = LinearGradient(
+          colors: <Color>[
+            colors.borderGold.withValues(alpha: 0.0),
+            colors.borderGold,
+            colors.borderGold.withValues(alpha: 0.0),
+          ],
+          stops: const <double>[0.0, 0.5, 1.0],
+        ).createShader(Rect.fromLTWH(w * 0.10, h * 0.87, w * 0.80, 2.0))
+        ..strokeWidth = 0.85
+        ..strokeCap = StrokeCap.round,
+    );
   }
 
-  void _paintStar(Canvas canvas, Offset center, double radius, Color color) {
-    final double pinch = radius * 0.24;
+  void _paintStarOutline(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    Color color,
+  ) {
+    final double pinch = radius * 0.22;
     final Path star = Path()
       ..moveTo(center.dx, center.dy - radius)
-      ..quadraticBezierTo(center.dx + pinch, center.dy - pinch, center.dx + radius, center.dy)
-      ..quadraticBezierTo(center.dx + pinch, center.dy + pinch, center.dx, center.dy + radius)
-      ..quadraticBezierTo(center.dx - pinch, center.dy + pinch, center.dx - radius, center.dy)
-      ..quadraticBezierTo(center.dx - pinch, center.dy - pinch, center.dx, center.dy - radius)
+      ..quadraticBezierTo(
+        center.dx + pinch,
+        center.dy - pinch,
+        center.dx + radius,
+        center.dy,
+      )
+      ..quadraticBezierTo(
+        center.dx + pinch,
+        center.dy + pinch,
+        center.dx,
+        center.dy + radius,
+      )
+      ..quadraticBezierTo(
+        center.dx - pinch,
+        center.dy + pinch,
+        center.dx - radius,
+        center.dy,
+      )
+      ..quadraticBezierTo(
+        center.dx - pinch,
+        center.dy - pinch,
+        center.dx,
+        center.dy - radius,
+      )
       ..close();
     canvas.drawPath(
       star,
       Paint()
         ..color = color
-        ..style = PaintingStyle.fill,
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8,
     );
   }
 

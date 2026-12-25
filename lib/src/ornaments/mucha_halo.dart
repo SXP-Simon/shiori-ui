@@ -100,13 +100,12 @@ class _ShioriMuchaHaloState extends State<ShioriMuchaHalo>
   @override
   Widget build(BuildContext context) {
     final ShioriColorScheme colors = ShioriTheme.of(context).colorScheme;
-    final Color effectiveLine =
-        widget.goldColor ??
-        colors.primary.withValues(alpha: colors.isDark ? 0.42 : 0.34);
-    final Color effectivePearl = widget.goldColor ?? colors.gold;
-    final Color effectiveAccent = widget.accentColor ?? colors.wisteria;
-    final Color effectiveLeaf = widget.leafColor ?? colors.leaf;
-    final Color effectiveSurface = widget.surfaceColor ?? colors.surfaceElevated;
+    final Color effectiveOuterArc =
+        widget.goldColor ?? colors.borderGoldHover;
+    final Color effectiveInnerArc =
+        widget.goldColor?.withValues(alpha: 0.48) ?? colors.borderGold;
+    final Color effectiveSpotlight = widget.accentColor ?? colors.primary;
+    final Color effectiveSurface = widget.surfaceColor ?? const Color(0x00000000);
     final int safePetals = widget.petals.clamp(6, 24);
 
     final Widget haloArtwork = ExcludeSemantics(
@@ -115,21 +114,17 @@ class _ShioriMuchaHaloState extends State<ShioriMuchaHalo>
         child: CustomPaint(
           painter: _MuchaHaloPainter(
             petals: safePetals,
-            lineColor: effectiveLine,
-            pearlColor: effectivePearl,
-            accentColor: effectiveAccent,
-            leafColor: effectiveLeaf,
+            outerArcColor: effectiveOuterArc,
+            innerArcColor: effectiveInnerArc,
+            spotlightColor: effectiveSpotlight,
             surfaceColor: effectiveSurface,
-            highlightColor: colors.isDark
-                ? colors.ink
-                : ShioriGardenTokens.pureWhite,
             isDark: colors.isDark,
           ),
         ),
       ),
     );
 
-    final double innerSize = widget.size * 0.50;
+    final double innerSize = widget.size * 0.56;
 
     return Semantics(
       label: widget.semanticLabel,
@@ -155,22 +150,18 @@ class _ShioriMuchaHaloState extends State<ShioriMuchaHalo>
 class _MuchaHaloPainter extends CustomPainter {
   const _MuchaHaloPainter({
     required this.petals,
-    required this.lineColor,
-    required this.pearlColor,
-    required this.accentColor,
-    required this.leafColor,
+    required this.outerArcColor,
+    required this.innerArcColor,
+    required this.spotlightColor,
     required this.surfaceColor,
-    required this.highlightColor,
     required this.isDark,
   });
 
   final int petals;
-  final Color lineColor;
-  final Color pearlColor;
-  final Color accentColor;
-  final Color leafColor;
+  final Color outerArcColor;
+  final Color innerArcColor;
+  final Color spotlightColor;
   final Color surfaceColor;
-  final Color highlightColor;
   final bool isDark;
 
   @override
@@ -179,296 +170,90 @@ class _MuchaHaloPainter extends CustomPainter {
     if (dim <= 8.0) return;
 
     final Offset center = Offset(size.width * 0.5, size.height * 0.5);
-    final double outerR = dim * 0.48;
-    final double pearlRingR = dim * 0.445;
-    final double archOuterR = dim * 0.415;
-    final double mosaicOuterR = dim * 0.39;
-    final double mosaicInnerR = dim * 0.295;
-    final double innerBezelR = dim * 0.275;
-    final double sector = (2.0 * math.pi) / petals;
+    final double outerR = dim * 0.46;
+    final double innerR = dim * 0.36;
 
-    // 1. Soft atmospheric radial aura behind the halo.
+    // 1. Soft radial primary center spotlight.
     canvas.drawCircle(
       center,
-      outerR * 1.03,
+      outerR * 1.04,
       Paint()
         ..shader = RadialGradient(
           colors: <Color>[
-            lineColor.withValues(alpha: isDark ? 0.16 : 0.12),
-            accentColor.withValues(alpha: isDark ? 0.12 : 0.08),
-            accentColor.withValues(alpha: 0.0),
+            spotlightColor.withValues(alpha: isDark ? 0.11 : 0.06),
+            spotlightColor.withValues(alpha: isDark ? 0.04 : 0.02),
+            spotlightColor.withValues(alpha: 0.0),
           ],
-          stops: const <double>[0.42, 0.78, 1.0],
-        ).createShader(Rect.fromCircle(center: center, radius: outerR * 1.03)),
+          stops: const <double>[0.0, 0.58, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: outerR * 1.04)),
     );
 
-    // 2. Mosaic-like soft translucent annular sector ring.
-    final Rect mosaicOuterRect = Rect.fromCircle(center: center, radius: mosaicOuterR);
-    final Rect mosaicInnerRect = Rect.fromCircle(center: center, radius: mosaicInnerR);
-    final Paint dividerPaint = Paint()
-      ..color = lineColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.004).clamp(0.75, 1.0);
-
-    for (int i = 0; i < petals; i++) {
-      final double startAngle = -math.pi * 0.5 + i * sector;
-      final Color tileColor = switch (i % 3) {
-        0 => lineColor.withValues(alpha: isDark ? 0.16 : 0.11),
-        1 => accentColor.withValues(alpha: isDark ? 0.18 : 0.12),
-        _ => leafColor.withValues(alpha: isDark ? 0.16 : 0.11),
-      };
-
-      final Path sectorPath = Path()
-        ..arcTo(mosaicOuterRect, startAngle, sector, true)
-        ..arcTo(mosaicInnerRect, startAngle + sector, -sector, false)
-        ..close();
-
-      canvas
-        ..drawPath(
-          sectorPath,
-          Paint()
-            ..color = tileColor
-            ..style = PaintingStyle.fill,
-        )
-        ..drawPath(sectorPath, dividerPaint);
-    }
-
-    // 3. Radiating pointed lily/petal silhouettes across the mosaic band.
-    final double petalBaseR = mosaicInnerR + (dim * 0.005);
-    final double petalTipR = mosaicOuterR - (dim * 0.008);
-    final double petalSpan = sector * 0.34;
-
-    final Paint petalStroke = Paint()
-      ..color = lineColor.withValues(alpha: (lineColor.a * 1.15).clamp(0.0, 1.0))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.0042).clamp(0.75, 1.05)
-      ..strokeJoin = StrokeJoin.round;
-
-    for (int i = 0; i < petals; i++) {
-      final double midAngle = -math.pi * 0.5 + (i + 0.5) * sector;
-      Offset polar(double r, double a) => Offset(
-        center.dx + r * math.cos(a),
-        center.dy + r * math.sin(a),
-      );
-
-      final Offset base = polar(petalBaseR, midAngle);
-      final Offset leftCtrl1 = polar(
-        petalBaseR + (petalTipR - petalBaseR) * 0.38,
-        midAngle - petalSpan,
-      );
-      final Offset leftCtrl2 = polar(
-        petalBaseR + (petalTipR - petalBaseR) * 0.78,
-        midAngle - petalSpan * 0.45,
-      );
-      final Offset tip = polar(petalTipR, midAngle);
-      final Offset rightCtrl1 = polar(
-        petalBaseR + (petalTipR - petalBaseR) * 0.78,
-        midAngle + petalSpan * 0.45,
-      );
-      final Offset rightCtrl2 = polar(
-        petalBaseR + (petalTipR - petalBaseR) * 0.38,
-        midAngle + petalSpan,
-      );
-
-      final Path petal = Path()
-        ..moveTo(base.dx, base.dy)
-        ..cubicTo(
-          leftCtrl1.dx,
-          leftCtrl1.dy,
-          leftCtrl2.dx,
-          leftCtrl2.dy,
-          tip.dx,
-          tip.dy,
-        )
-        ..cubicTo(
-          rightCtrl1.dx,
-          rightCtrl1.dy,
-          rightCtrl2.dx,
-          rightCtrl2.dy,
-          base.dx,
-          base.dy,
-        )
-        ..close();
-
-      final Color petalTint = i.isEven
-          ? Color.lerp(highlightColor, leafColor, 0.22)!
-          : Color.lerp(highlightColor, accentColor, 0.28)!;
-      canvas
-        ..drawPath(
-          petal,
-          Paint()
-            ..shader = RadialGradient(
-              colors: <Color>[
-                petalTint.withValues(alpha: isDark ? 0.42 : 0.78),
-                petalTint.withValues(alpha: isDark ? 0.16 : 0.38),
-              ],
-            ).createShader(Rect.fromCircle(center: center, radius: petalTipR))
-            ..style = PaintingStyle.fill,
-        )
-        ..drawPath(petal, petalStroke)
-        ..drawLine(
-          polar(petalBaseR + dim * 0.015, midAngle),
-          polar(petalTipR - dim * 0.02, midAngle),
-          Paint()
-            ..color = lineColor.withValues(alpha: lineColor.a * 0.62)
-            ..strokeWidth = (dim * 0.0028).clamp(0.5, 0.8),
-        );
-
-      // Interstitial bud pearl aligned with the dividing spoke.
-      final double spokeAngle = -math.pi * 0.5 + i * sector;
+    if (surfaceColor.a > 0.001) {
       canvas.drawCircle(
-        polar((mosaicInnerR + mosaicOuterR) * 0.5, spokeAngle),
-        (dim * 0.0095).clamp(1.1, 2.5),
+        center,
+        innerR * 0.86,
         Paint()
-          ..color = highlightColor.withValues(alpha: 0.86)
+          ..color = surfaceColor
           ..style = PaintingStyle.fill,
       );
     }
 
-    // 4. Delicate concentric double arch filigree ring around the perimeter.
-    final Paint archPaint = Paint()
-      ..color = lineColor
+    // 2. Two whisper-thin (0.8px) broken concentric crescent arcs.
+    final Paint outerPaint = Paint()
+      ..color = outerArcColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.004).clamp(0.75, 1.0);
-    final Paint innerArchPaint = Paint()
-      ..color = lineColor.withValues(alpha: lineColor.a * 0.58)
+      ..strokeWidth = 0.8
+      ..strokeCap = StrokeCap.round;
+
+    final Paint innerPaint = Paint()
+      ..color = innerArcColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.003).clamp(0.55, 0.85);
+      ..strokeWidth = 0.8
+      ..strokeCap = StrokeCap.round;
 
-    for (int i = 0; i < petals; i++) {
-      final double a0 = -math.pi * 0.5 + i * sector;
-      final double a1 = a0 + sector;
-      final double aMid = (a0 + a1) * 0.5;
-      final Offset p0 = Offset(
-        center.dx + mosaicOuterR * math.cos(a0),
-        center.dy + mosaicOuterR * math.sin(a0),
-      );
-      final Offset p1 = Offset(
-        center.dx + mosaicOuterR * math.cos(a1),
-        center.dy + mosaicOuterR * math.sin(a1),
-      );
-      final Offset ctrl = Offset(
-        center.dx + (archOuterR + dim * 0.014) * math.cos(aMid),
-        center.dy + (archOuterR + dim * 0.014) * math.sin(aMid),
-      );
-      final Path scallop = Path()
-        ..moveTo(p0.dx, p0.dy)
-        ..quadraticBezierTo(ctrl.dx, ctrl.dy, p1.dx, p1.dy);
-      canvas.drawPath(scallop, archPaint);
+    final Rect outerRect = Rect.fromCircle(center: center, radius: outerR);
+    final Rect innerRect = Rect.fromCircle(center: center, radius: innerR);
 
-      final Offset ip0 = Offset(
-        center.dx + (mosaicOuterR - dim * 0.008) * math.cos(a0),
-        center.dy + (mosaicOuterR - dim * 0.008) * math.sin(a0),
-      );
-      final Offset ip1 = Offset(
-        center.dx + (mosaicOuterR - dim * 0.008) * math.cos(a1),
-        center.dy + (mosaicOuterR - dim * 0.008) * math.sin(a1),
-      );
-      final Offset ictrl = Offset(
-        center.dx + archOuterR * math.cos(aMid),
-        center.dy + archOuterR * math.sin(aMid),
-      );
-      canvas.drawPath(
-        Path()
-          ..moveTo(ip0.dx, ip0.dy)
-          ..quadraticBezierTo(ictrl.dx, ictrl.dy, ip1.dx, ip1.dy),
-        innerArchPaint,
-      );
-    }
-
-    // 5. Outer beaded pearl ring enclosed by delicate hairlines.
+    // Outer broken crescent arcs leaving calm breathing gaps at the cardinals.
     canvas
-      ..drawCircle(
-        center,
-        outerR,
-        Paint()
-          ..color = lineColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = (dim * 0.0046).clamp(0.85, 1.1),
-      )
-      ..drawCircle(
-        center,
-        archOuterR + dim * 0.004,
-        Paint()
-          ..color = lineColor.withValues(alpha: lineColor.a * 0.6)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = (dim * 0.0034).clamp(0.6, 0.85),
-      );
+      ..drawArc(outerRect, -math.pi * 0.44, math.pi * 0.38, false, outerPaint)
+      ..drawArc(outerRect, math.pi * 0.06, math.pi * 0.38, false, outerPaint)
+      ..drawArc(outerRect, math.pi * 0.56, math.pi * 0.38, false, outerPaint)
+      ..drawArc(outerRect, math.pi * 1.06, math.pi * 0.38, false, outerPaint);
 
-    final int pearlCount = petals * 3;
-    final double pearlStep = (2.0 * math.pi) / pearlCount;
-    for (int i = 0; i < pearlCount; i++) {
-      final double a = -math.pi * 0.5 + i * pearlStep;
-      final bool major = i % 3 == 0;
-      final double r = major
-          ? (dim * 0.011).clamp(1.4, 3.0)
-          : (dim * 0.0072).clamp(0.9, 1.9);
-      final Offset pos = Offset(
-        center.dx + pearlRingR * math.cos(a),
-        center.dy + pearlRingR * math.sin(a),
-      );
-      canvas
-        ..drawCircle(
-          pos,
-          r,
-          Paint()
-            ..color = major
-                ? pearlColor.withValues(alpha: 0.90)
-                : highlightColor.withValues(alpha: 0.84)
-            ..style = PaintingStyle.fill,
-        )
-        ..drawCircle(
-          pos,
-          r,
-          Paint()
-            ..color = lineColor.withValues(alpha: lineColor.a * 0.72)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.5,
-        );
-    }
-
-    // 6. Inner hairline bezel ring & central medallion ground.
+    // Inner offset broken crescent arcs for quiet astrolabe balance.
     canvas
-      ..drawCircle(
-        center,
-        innerBezelR,
-        Paint()
-          ..shader = RadialGradient(
-            center: const Alignment(-0.25, -0.25),
-            colors: <Color>[
-              Color.lerp(surfaceColor, highlightColor, isDark ? 0.10 : 0.42)!,
-              surfaceColor,
-            ],
-          ).createShader(Rect.fromCircle(center: center, radius: innerBezelR))
-          ..style = PaintingStyle.fill,
-      )
-      ..drawCircle(
-        center,
-        mosaicInnerR,
-        Paint()
-          ..color = lineColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = (dim * 0.005).clamp(0.85, 1.1),
-      )
-      ..drawCircle(
-        center,
-        innerBezelR,
-        Paint()
-          ..color = lineColor.withValues(alpha: lineColor.a * 0.65)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = (dim * 0.0036).clamp(0.65, 0.9),
+      ..drawArc(innerRect, -math.pi * 0.72, math.pi * 0.62, false, innerPaint)
+      ..drawArc(innerRect, math.pi * 0.28, math.pi * 0.62, false, innerPaint);
+
+    // 3. Four tiny 2px cardinal diamond points.
+    final Paint diamondPaint = Paint()
+      ..color = outerArcColor.withValues(alpha: (outerArcColor.a * 1.15).clamp(0.0, 0.9))
+      ..style = PaintingStyle.fill;
+    const double half = 2.0;
+    for (int i = 0; i < 4; i++) {
+      final double angle = -math.pi * 0.5 + i * (math.pi * 0.5);
+      final Offset p = Offset(
+        center.dx + outerR * math.cos(angle),
+        center.dy + outerR * math.sin(angle),
       );
+      final Path diamond = Path()
+        ..moveTo(p.dx, p.dy - half)
+        ..lineTo(p.dx + half, p.dy)
+        ..lineTo(p.dx, p.dy + half)
+        ..lineTo(p.dx - half, p.dy)
+        ..close();
+      canvas.drawPath(diamond, diamondPaint);
+    }
   }
 
   @override
   bool shouldRepaint(covariant _MuchaHaloPainter oldDelegate) {
     return oldDelegate.petals != petals ||
-        oldDelegate.lineColor != lineColor ||
-        oldDelegate.pearlColor != pearlColor ||
-        oldDelegate.accentColor != accentColor ||
-        oldDelegate.leafColor != leafColor ||
+        oldDelegate.outerArcColor != outerArcColor ||
+        oldDelegate.innerArcColor != innerArcColor ||
+        oldDelegate.spotlightColor != spotlightColor ||
         oldDelegate.surfaceColor != surfaceColor ||
-        oldDelegate.highlightColor != highlightColor ||
         oldDelegate.isDark != isDark;
   }
 }

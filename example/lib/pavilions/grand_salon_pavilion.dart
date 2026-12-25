@@ -30,7 +30,6 @@ class GrandSalonPavilion extends StatefulWidget {
 class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
   bool _glassShimmer = false;
   bool _quickSwitch = true;
-  bool _haloSpin = false;
 
   @override
   Widget build(BuildContext context) {
@@ -51,77 +50,62 @@ class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  // Hero inside ShioriMuchaFrame with ShioriMuchaHalo centerpiece
+                  // Gallery-grade Hero inside clean double-hairline passe-partout frame
                   ShioriMuchaFrame(
-                    cartoucheTitle: s.t('新艺术晨雾温室 · NEO-NOUVEAU', 'NEO-NOUVEAU CONSERVATORY'),
-                    padding: EdgeInsets.fromLTRB(
-                      isCompact ? ShioriSpacing.md + 4.0 : ShioriSpacing.xxl,
-                      isCompact ? ShioriSpacing.xl + 8.0 : ShioriSpacing.xxl,
-                      isCompact ? ShioriSpacing.md + 4.0 : ShioriSpacing.xxl,
-                      isCompact ? ShioriSpacing.xl + 10.0 : ShioriSpacing.xxl + 8.0,
+                    cartoucheTitle: null,
+                    showCrest: false,
+                    showCornerFiligree: false,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isCompact ? ShioriSpacing.lg : ShioriSpacing.xxl,
+                      vertical: isCompact ? 40.0 : 56.0,
                     ),
                     child: Column(
                       children: <Widget>[
-                        ShioriBadge(
-                          label: s.t('v0.1 · 新芽初绽', 'v0.1 · SPRING SHOOT'),
-                          variant: ShioriBadgeVariant.springBud,
-                          leadingGlyph: ShioriGlyphs.sprout,
-                          showDot: true,
+                        const ShioriRubricLabel(
+                          label: "L'ATELIER SHIORI · EDITION I",
                         ),
-                        const SizedBox(height: ShioriSpacing.lg),
+                        const SizedBox(height: ShioriSpacing.lg + 4.0),
                         ShioriMuchaHalo(
-                          size: isCompact ? 176.0 : 228.0,
-                          animate: _haloSpin,
-                          petals: 12,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              ShioriAnimatedGlyph(
-                                ShioriGlyphs.shioriBookmark,
-                                size: isCompact ? 46.0 : 60.0,
-                                color: colors.isDark ? colors.gold : colors.primary,
-                                accentColor: colors.wisteria,
-                                stamenColor: colors.gold,
-                              ),
-                              const SizedBox(height: 4.0),
-                              Text(
-                                '栞',
-                                style: text.headingSm.copyWith(
-                                  fontSize: isCompact ? 20.0 : 24.0,
-                                  color: colors.ink,
-                                  height: 1.1,
-                                ),
-                              ),
-                            ],
+                          size: 112.0,
+                          animate: false,
+                          child: Text(
+                            '栞',
+                            style: text.heading.copyWith(
+                              fontSize: 34.0,
+                              fontWeight: FontWeight.w500,
+                              color: colors.ink,
+                              height: 1.0,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: ShioriSpacing.lg),
+                        const SizedBox(height: ShioriSpacing.lg + 4.0),
                         Text(
                           s.t("栞 · L'Atelier Shiori", "L'Atelier Shiori · 栞"),
                           textAlign: TextAlign.center,
                           style: (isCompact ? text.heading : text.display).copyWith(
-                            fontSize: isCompact ? 34.0 : 54.0,
+                            fontSize: isCompact ? 34.0 : 52.0,
                             color: colors.ink,
+                            height: 1.12,
+                            letterSpacing: isCompact ? 0.2 : 0.6,
                           ),
                         ),
-                        const SizedBox(height: ShioriSpacing.sm + 2.0),
+                        const SizedBox(height: ShioriSpacing.md),
                         ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 620.0),
+                          constraints: const BoxConstraints(maxWidth: 560.0),
                           child: Text(
                             s.t(
-                              '致敬穆夏海报、蒂芙尼琉璃花窗与中世纪彩绘手稿——纯粹构建于 Flutter widgets 之上的有机新艺术组件库。',
-                              'Inspired by Alphonse Mucha, Tiffany Favrile glass, and illuminated manuscripts — built purely on Flutter widgets with zero Material or Cupertino dependencies.',
+                              '克制而优雅，简约而不简单——纯粹构筑于 Flutter widgets 之上的现代编辑式设计系统。',
+                              'Restrained, luminous, and timeless — a modern editorial UI library built purely on Flutter widgets with zero Material or Cupertino dependencies.',
                             ),
                             textAlign: TextAlign.center,
                             style: text.subheading.copyWith(
-                              fontSize: isCompact ? 16.0 : 20.0,
+                              fontSize: isCompact ? 16.0 : 19.0,
                               color: colors.inkMuted,
+                              height: 1.5,
                             ),
                           ),
                         ),
-                        const SizedBox(height: ShioriSpacing.lg),
-                        const ShioriWaveDivider(blossom: true, height: 24.0),
-                        const SizedBox(height: ShioriSpacing.lg),
+                        const SizedBox(height: ShioriSpacing.xl + 4.0),
                         Wrap(
                           spacing: ShioriSpacing.md,
                           runSpacing: ShioriSpacing.sm + 4.0,
@@ -129,8 +113,7 @@ class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
                           children: <Widget>[
                             ShioriButton(
                               label: s.t('探索工坊', 'Explore Atelier'),
-                              leadingGlyph: ShioriGlyphs.lily,
-                              showTrailingTendril: true,
+                              variant: ShioriButtonVariant.primary,
                               size: isCompact
                                   ? ShioriButtonSize.md
                                   : ShioriButtonSize.lg,
@@ -139,7 +122,6 @@ class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
                             ShioriButton(
                               label: s.t('查看法则', 'Read Garden Laws'),
                               variant: ShioriButtonVariant.outline,
-                              leadingGlyph: ShioriGlyphs.manuscriptScroll,
                               size: isCompact
                                   ? ShioriButtonSize.md
                                   : ShioriButtonSize.lg,
@@ -147,137 +129,107 @@ class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: ShioriSpacing.md),
-                        ShioriSwitch(
-                          value: _haloSpin,
-                          onChanged: (bool v) => setState(() => _haloSpin = v),
-                          label: s.t('星轮缓转', 'Serene Halo Rotation'),
-                        ),
                       ],
                     ),
                   ),
 
-                  const SizedBox(height: ShioriSpacing.xl + 8.0),
+                  const SizedBox(height: ShioriSpacing.xl + 12.0),
 
-                  // Interactive Tiffany Glass + Quick Atelier split
+                  // Serene Etched Glass + Quick Atelier split
                   AtelierResponsiveGrid(
                     desktopBreakpoint: 900.0,
                     tabletBreakpoint: 900.0,
                     children: <Widget>[
-                      // Favrile Stained Glass Panel
+                      // Calm frosted etched dichroic glass — typography sits directly on the glass
                       ShioriTiffanyGlass(
                         animate: _glassShimmer,
-                        alpha: 0.90,
+                        alpha: 0.92,
                         padding: EdgeInsets.all(
-                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                         ),
-                        child: Builder(
-                          builder: (BuildContext context) {
-                            const Color glassInk = Color(0xFFFFFFFF);
-                            const Color glassSub = Color(0xFFEBF6FA);
-                            return DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: colors.isDark
-                                    ? const Color(0xFF09131B).withValues(alpha: 0.62)
-                                    : const Color(0xFF0B1F2A).withValues(alpha: 0.46),
-                                borderRadius: ShioriRadius.alcoveBorder,
-                                border: Border.all(
-                                  color: const Color(0xFFFFFFFF).withValues(alpha: 0.34),
-                                  width: 1.0,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Row(
+                              children: <Widget>[
+                                ShioriGlyphIcon(
+                                  ShioriGlyphs.sparkleDew,
+                                  size: 18.0,
+                                  color: colors.primary,
+                                  accentColor: colors.inkMuted,
+                                  stamenColor: colors.gold,
                                 ),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(ShioriSpacing.lg),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Row(
-                                      children: <Widget>[
-                                        ShioriGlyphIcon(
-                                          ShioriGlyphs.sparkleDew,
-                                          size: 20.0,
-                                          color: colors.gold,
-                                          stamenColor: glassInk,
-                                        ),
-                                        const SizedBox(width: ShioriSpacing.sm),
-                                        Expanded(
-                                          child: Text(
-                                            s.t('晴海琉璃花窗', 'Favrile Stained Glass'),
-                                            style: text.title.copyWith(color: glassInk),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: ShioriSpacing.sm + 2.0),
-                                    Text(
-                                      s.t(
-                                        '移动指针可实时观察清透琉璃内的焦散高光游走；由 tiffany_glass.frag GLSL 着色器与 Voronoi 程序回退共同驱动。',
-                                        'Move your pointer across the pane to sweep luminous caustics across the crystal glass. Backed by tiffany_glass.frag with a procedural Voronoi fallback.',
-                                      ),
-                                      style: text.bodySm.copyWith(color: glassSub),
-                                    ),
-                                    const SizedBox(height: ShioriSpacing.lg),
-                                    Wrap(
-                                      spacing: ShioriSpacing.md,
-                                      runSpacing: ShioriSpacing.sm,
-                                      crossAxisAlignment: WrapCrossAlignment.center,
-                                      children: <Widget>[
-                                        ShioriButton(
-                                          label: _glassShimmer
-                                              ? s.t('暂停微光', 'Pause Shimmer')
-                                              : s.t('点亮流光', 'Awaken Shimmer'),
-                                          variant: ShioriButtonVariant.gilded,
-                                          size: ShioriButtonSize.sm,
-                                          leadingGlyph: ShioriGlyphs.sunburst,
-                                          onPressed: () {
-                                            setState(() => _glassShimmer = !_glassShimmer);
-                                          },
-                                        ),
-                                        ShioriBadge(
-                                          label: _glassShimmer
-                                              ? s.t('流光律动中', 'SHIMMERING')
-                                              : s.t('静谧陈列', 'STILL GLASS'),
-                                          variant: ShioriBadgeVariant.gilded,
-                                          compact: true,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                                const SizedBox(width: ShioriSpacing.sm + 2.0),
+                                Expanded(
+                                  child: Text(
+                                    s.t('蚀刻琉璃画片', 'Etched Dichroic Glass'),
+                                    style: text.title.copyWith(color: colors.ink),
+                                  ),
                                 ),
+                              ],
+                            ),
+                            const SizedBox(height: ShioriSpacing.md),
+                            Text(
+                              s.t(
+                                '移动指针可观察极柔和的焦散微光掠过蚀刻接缝；由 tiffany_glass.frag GLSL 着色器与程序化 Voronoi 回退协同渲染，文字直接印于清透雾面之上。',
+                                'Move your pointer to glide a hushed caustic sheen across etched glass seams. Powered by tiffany_glass.frag with a tonal Voronoi fallback — typography sits directly on the pane.',
                               ),
-                            );
-                          },
+                              style: text.bodySm.copyWith(
+                                color: colors.inkMuted,
+                                height: 1.65,
+                              ),
+                            ),
+                            const SizedBox(height: ShioriSpacing.xl),
+                            Wrap(
+                              spacing: ShioriSpacing.md,
+                              runSpacing: ShioriSpacing.sm,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: <Widget>[
+                                ShioriButton(
+                                  label: _glassShimmer
+                                      ? s.t('暂停微光', 'Pause Shimmer')
+                                      : s.t('点亮微光', 'Awaken Shimmer'),
+                                  variant: ShioriButtonVariant.outline,
+                                  size: ShioriButtonSize.sm,
+                                  onPressed: () {
+                                    setState(() => _glassShimmer = !_glassShimmer);
+                                  },
+                                ),
+                                ShioriBadge(
+                                  label: _glassShimmer
+                                      ? s.t('流光律动中', 'SHIMMERING')
+                                      : s.t('静谧陈列', 'STILL GLASS'),
+                                  variant: ShioriBadgeVariant.neutral,
+                                  compact: true,
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
 
-                      // Live Interactive Quick-Atelier Card
+                      // Quiet Quick-Atelier Card
                       ShioriCard(
-                        cornerOrnaments: true,
                         hoverable: true,
                         padding: EdgeInsets.all(
-                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                         ),
-                        header: Row(
-                          children: <Widget>[
-                            const ShioriBlossomMark(size: 30.0),
-                            const SizedBox(width: ShioriSpacing.sm + 4.0),
-                            Expanded(
-                              child: AtelierSubHeading(
-                                title: s.t('即时工坊调校', 'Quick Atelier'),
-                                caption: s.t(
-                                  '实时切换繁饰密度与昼夜温室',
-                                  'Tune ornament density & conservatory lighting',
-                                ),
-                              ),
-                            ),
-                          ],
+                        header: AtelierSubHeading(
+                          title: s.t('即时工坊调校', 'Quick Atelier'),
+                          caption: s.t(
+                            '切换繁饰密度与昼夜雕塑光影',
+                            'Tune ornament density & daylight/moonlight lighting',
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             Text(
                               s.densityLabel,
-                              style: text.rubric.copyWith(color: colors.inkMuted),
+                              style: text.rubric.copyWith(
+                                fontSize: 10.5,
+                                color: colors.inkMuted,
+                              ),
                             ),
                             const SizedBox(height: ShioriSpacing.sm),
                             SingleChildScrollView(
@@ -307,8 +259,8 @@ class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
                               value: widget.isDark,
                               onChanged: (_) => widget.onToggleDark(),
                               label: widget.isDark
-                                  ? s.t('月夜温室（深色）', 'Moonlight Conservatory')
-                                  : s.t('日光花园（浅色）', 'Daylight Garden'),
+                                  ? s.t('月夜画廊（深色）', 'Moonlight Gallery')
+                                  : s.t('瓷白日光（浅色）', 'Daylight Porcelain'),
                               subtitle: s.t(
                                 '所有色彩与阴影以 650ms 温柔渐变',
                                 'Transitions smoothly over 650ms',
@@ -318,27 +270,26 @@ class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
                             ShioriSwitch(
                               value: _quickSwitch,
                               onChanged: (bool v) => setState(() => _quickSwitch = v),
-                              label: s.t('花苞拨动演示', 'Blossom Switch Specimen'),
+                              label: s.t('极简拨动演示', 'Minimal Switch Specimen'),
                             ),
-                            const SizedBox(height: ShioriSpacing.md),
+                            const SizedBox(height: ShioriSpacing.lg),
                             Wrap(
                               spacing: ShioriSpacing.sm,
                               runSpacing: ShioriSpacing.sm,
                               children: <Widget>[
                                 ShioriButton(
                                   label: s.t('轻触提示', 'Show Toast'),
-                                  variant: ShioriButtonVariant.sage,
+                                  variant: ShioriButtonVariant.outline,
                                   size: ShioriButtonSize.sm,
-                                  leadingGlyph: ShioriGlyphs.bellflower,
                                   onPressed: () {
                                     ShioriToast.show(
                                       context,
-                                      title: s.t('问候来自栞工坊', 'Greetings from L\'Atelier'),
+                                      title: s.t('问候来自栞工坊', "Greetings from L'Atelier"),
                                       message: s.t(
-                                        '当前为${widget.isDark ? "月夜" : "日光"}温室 · ${_densityName(s, widget.density)}繁饰。',
+                                        '当前为${widget.isDark ? "月夜" : "日光"}模式 · ${_densityName(s, widget.density)}繁饰。',
                                         'Viewing ${widget.isDark ? "Moonlight" : "Daylight"} mode · ${_densityName(s, widget.density)}.',
                                       ),
-                                      variant: ShioriFeedbackVariant.gilded,
+                                      variant: ShioriFeedbackVariant.info,
                                     );
                                   },
                                 ),
@@ -346,7 +297,6 @@ class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
                                   label: s.t('四十四纹章', '44 Glyphs'),
                                   variant: ShioriButtonVariant.ghost,
                                   size: ShioriButtonSize.sm,
-                                  showTrailingTendril: true,
                                   onPressed: () => widget.onNavigate(2),
                                 ),
                               ],
@@ -357,26 +307,26 @@ class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
                     ],
                   ),
 
-                  const SizedBox(height: ShioriSpacing.xl + 8.0),
+                  const SizedBox(height: ShioriSpacing.xl + 12.0),
 
-                  // Drop Cap Botanical Manifesto
+                  // Drop Cap Editorial Manifesto
                   ShioriCard(
                     padding: EdgeInsets.all(
-                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
+                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 8.0,
                     ),
                     header: ShioriWaveDivider(
-                      label: s.t('植物学宣言 · MANIFESTO', 'BOTANICAL MANIFESTO'),
+                      label: s.t('设计宣言 · MANIFESTO', 'DESIGN MANIFESTO'),
                     ),
                     child: ShioriDropCap(
                       initial: s.manifestoInitial,
                       text: s.manifestoText,
-                      dropCapSize: isCompact ? 60.0 : 74.0,
+                      dropCapSize: isCompact ? 56.0 : 68.0,
                     ),
                   ),
 
-                  const SizedBox(height: ShioriSpacing.xl),
+                  const SizedBox(height: ShioriSpacing.xl + 4.0),
 
-                  // Concise Conservatory Metrics strip
+                  // Restrained Gallery Metrics Strip
                   AtelierResponsiveGrid(
                     desktopColumns: 4,
                     tabletColumns: 2,
@@ -394,7 +344,7 @@ class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
                       _AtelierStatTile(
                         glyph: ShioriGlyphs.palette,
                         value: '4 × 2',
-                        label: s.t('新艺术昼夜色板', 'Day & Night Palettes'),
+                        label: s.t('单一焦点昼夜色板', 'Day & Night Palettes'),
                       ),
                       _AtelierStatTile(
                         glyph: ShioriGlyphs.quill,
@@ -450,22 +400,31 @@ class _AtelierStatTile extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: ShioriSpacing.md,
-          vertical: ShioriSpacing.lg,
+          vertical: ShioriSpacing.lg + 4.0,
         ),
         child: Column(
           children: <Widget>[
-            ShioriIconSeal(glyph: glyph, size: 40.0, gilded: true),
-            const SizedBox(height: ShioriSpacing.sm + 2.0),
+            ShioriGlyphIcon(
+              glyph,
+              size: 20.0,
+              color: colors.inkMuted,
+              accentColor: colors.inkSubtle,
+              stamenColor: colors.gold,
+            ),
+            const SizedBox(height: ShioriSpacing.sm + 4.0),
             Text(
               value,
-              style: text.headingSm.copyWith(color: colors.ink),
+              style: text.headingSm.copyWith(
+                color: colors.ink,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-            const SizedBox(height: 2.0),
+            const SizedBox(height: 4.0),
             Text(
               label,
               textAlign: TextAlign.center,
               style: text.captionItalic.copyWith(
-                fontSize: 13.0,
+                fontSize: 12.5,
                 color: colors.inkMuted,
               ),
             ),

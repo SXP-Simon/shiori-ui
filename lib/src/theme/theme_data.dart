@@ -21,7 +21,7 @@ class ShioriThemeData {
   factory ShioriThemeData({
     ShioriColorScheme? colorScheme,
     ShioriTypography? typography,
-    ShioriOrnamentDensity ornamentDensity = ShioriOrnamentDensity.balanced,
+    ShioriOrnamentDensity ornamentDensity = ShioriOrnamentDensity.subtle,
     bool enableShaders = true,
   }) {
     final ShioriColorScheme resolvedColors =
@@ -51,6 +51,7 @@ class ShioriThemeData {
   factory ShioriThemeData.muchaLight() {
     return ShioriThemeData(
       colorScheme: ShioriColorScheme.muchaGarden(brightness: Brightness.light),
+      ornamentDensity: ShioriOrnamentDensity.subtle,
     );
   }
 
@@ -58,6 +59,7 @@ class ShioriThemeData {
   factory ShioriThemeData.muchaDark() {
     return ShioriThemeData(
       colorScheme: ShioriColorScheme.muchaGarden(brightness: Brightness.dark),
+      ornamentDensity: ShioriOrnamentDensity.subtle,
     );
   }
 

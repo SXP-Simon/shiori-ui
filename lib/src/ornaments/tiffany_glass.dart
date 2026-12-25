@@ -224,7 +224,6 @@ class _ShioriTiffanyGlassState extends State<ShioriTiffanyGlass>
   Widget build(BuildContext context) {
     final ShioriThemeData theme = ShioriTheme.of(context);
     final ShioriColorScheme colors = theme.colorScheme;
-    final ShioriOrnamentDensity density = theme.ornamentDensity;
     final bool useShader = theme.enableShaders && _shader != null;
 
     final Color effectivePrimary = widget.primaryColor ?? colors.primary;
@@ -245,7 +244,8 @@ class _ShioriTiffanyGlassState extends State<ShioriTiffanyGlass>
         cycleSeconds: _cycleSeconds,
         primaryColor: effectivePrimary,
         accentColor: effectiveAccent,
-        leafColor: colors.leaf,
+        surfaceColor: colors.surface,
+        inkColor: colors.ink,
         goldColor: effectiveGold,
         alpha: clampedAlpha,
         isDark: colors.isDark,
@@ -299,19 +299,18 @@ class _ShioriTiffanyGlassState extends State<ShioriTiffanyGlass>
               borderRadius: radius,
               side: BorderSide(
                 color: widget.goldColor != null
-                    ? widget.goldColor!.withValues(alpha: 0.38 + 0.30 * hover)
+                    ? widget.goldColor!.withValues(alpha: 0.30 + 0.25 * hover)
                     : rimColor,
                 width: 1.0,
               ),
-              doubleRule: density == ShioriOrnamentDensity.opulent,
-              ruleInset: 3.5,
-              cornerCurls: density == ShioriOrnamentDensity.opulent,
+              doubleRule: false,
+              cornerCurls: false,
             );
 
         final List<BoxShadow> shadows = <BoxShadow>[
           ...ShioriShadows.softForest(colors),
           if (hover > 0.01)
-            ...ShioriShadows.goldBloom(colors, intensity: hover * 0.65),
+            ...ShioriShadows.goldBloom(colors, intensity: hover * 0.45),
         ];
 
         return DecoratedBox(
@@ -395,7 +394,8 @@ class _TiffanyGlassPainter extends CustomPainter {
     required this.cycleSeconds,
     required this.primaryColor,
     required this.accentColor,
-    required this.leafColor,
+    required this.surfaceColor,
+    required this.inkColor,
     required this.goldColor,
     required this.alpha,
     required this.isDark,
@@ -414,7 +414,8 @@ class _TiffanyGlassPainter extends CustomPainter {
   final double cycleSeconds;
   final Color primaryColor;
   final Color accentColor;
-  final Color leafColor;
+  final Color surfaceColor;
+  final Color inkColor;
   final Color goldColor;
   final double alpha;
   final bool isDark;
@@ -473,58 +474,32 @@ class _TiffanyGlassPainter extends CustomPainter {
     Offset pointer,
   ) {
     final Rect bounds = Offset.zero & size;
-    final double avgLum =
-        (primaryColor.computeLuminance() + accentColor.computeLuminance()) * 0.5;
-    // Preserve explicit deep jewel overrides (e.g. dark forest/plum glass tests),
-    // while rendering default Light themes as airy pastel pearl prism glass.
-    final bool deepJewel = isDark || avgLum <= 0.08;
-    final Color pearl = deepJewel
-        ? const Color(0xFFEAF6FF)
-        : const Color(0xFFFFFFFF);
-    const Color jewelSlate = Color(0xFF0C1622);
+    // Calm translucent frosted architectural glass base: mix(surface, primary, 0.14).
+    final Color frostedBase = Color.lerp(surfaceColor, primaryColor, 0.14)!;
+    final Color liftTint = isDark
+        ? Color.lerp(frostedBase, const Color(0xFFFFFFFF), 0.10)!
+        : Color.lerp(frostedBase, const Color(0xFFFFFFFF), 0.55)!;
+    final Color depthTint = isDark
+        ? Color.lerp(frostedBase, const Color(0xFF000000), 0.14)!
+        : Color.lerp(frostedBase, inkColor, 0.04)!;
+    final Color accentWhisper = Color.lerp(frostedBase, accentColor, 0.08)!;
 
-    Color facetTint(Color raw, double lightMix, double darkMix) {
-      if (deepJewel) {
-        return Color.lerp(raw, jewelSlate, darkMix)!;
-      }
-      return Color.lerp(raw, pearl, lightMix)!;
-    }
-
-    final Color prismPrimary = facetTint(primaryColor, 0.54, 0.24);
-    final Color prismWisteria = facetTint(accentColor, 0.56, 0.22);
-    final Color prismLeaf = facetTint(leafColor, 0.58, 0.28);
-
-    // Airy luminous iridescent base wash underneath facets to avoid subpixel seams.
+    // Seamless frosted base wash underneath facets.
     canvas.drawRect(
       bounds,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[
-            prismPrimary.withValues(alpha: alpha * 0.94),
-            prismWisteria.withValues(alpha: alpha * 0.90),
-            prismLeaf.withValues(alpha: alpha * 0.92),
-          ],
-        ).createShader(bounds),
+      Paint()..color = frostedBase.withValues(alpha: alpha),
     );
 
     final List<_VoronoiCell> cells = _cellsForSize(size);
-    final double shimmer = timeSeconds * 0.35;
+    final double shimmer = timeSeconds * 0.25;
 
-    final Color seamTint = deepJewel
-        ? Color.lerp(pearl, goldColor, 0.20)!
-        : Color.lerp(const Color(0xFFFFFCF7), goldColor, 0.16)!;
+    final Color seamColor = (isDark ? const Color(0xFFFFFFFF) : inkColor)
+        .withValues(alpha: 0.16 * alpha);
     final Paint seamPaint = Paint()
-      ..color = seamTint.withValues(alpha: (deepJewel ? 0.38 : 0.44) * alpha)
+      ..color = seamColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
+      ..strokeWidth = 0.6
       ..strokeJoin = StrokeJoin.round;
-
-    final Paint bevelPaint = Paint()
-      ..color = pearl.withValues(alpha: (deepJewel ? 0.14 : 0.28) * alpha)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.75;
 
     final Offset pointerPos = Offset(
       pointer.dx * size.width,
@@ -532,77 +507,40 @@ class _TiffanyGlassPainter extends CustomPainter {
     );
     final double minDim = math.max(1.0, math.min(size.width, size.height));
 
+    // Tight tonal facet variation strictly within ~10%-12% of the frosted base.
     for (final _VoronoiCell cell in cells) {
-      final Color baseA = switch (cell.bucket) {
-        0 => Color.lerp(prismPrimary, prismWisteria, cell.mixFactor * 0.65)!,
-        1 => Color.lerp(prismWisteria, prismLeaf, cell.mixFactor * 0.60)!,
-        _ => Color.lerp(prismLeaf, prismPrimary, cell.mixFactor * 0.68)!,
-      };
-      final double filmWave =
+      final double wave =
           0.5 + 0.5 * math.sin(shimmer + cell.seed * 6.2831853);
-      final Color domeColor = Color.lerp(
-        baseA,
-        pearl,
-        deepJewel ? (0.14 + 0.12 * filmWave) : (0.34 + 0.18 * filmWave),
+      final double toneMix = ((cell.tint * 0.72) + (wave * 0.28)).clamp(0.0, 1.0);
+      final Color facetBase = switch (cell.bucket) {
+        0 => Color.lerp(frostedBase, liftTint, toneMix * 0.12)!,
+        1 => Color.lerp(frostedBase, accentWhisper, 0.35 + toneMix * 0.45)!,
+        _ => Color.lerp(frostedBase, depthTint, toneMix * 0.12)!,
+      };
+      final Color facetEdge = Color.lerp(
+        facetBase,
+        depthTint,
+        0.10,
       )!;
-      final Color edgeColor = deepJewel
-          ? Color.lerp(baseA, jewelSlate, 0.32)!
-          : Color.lerp(baseA, primaryColor, 0.14)!;
 
       final Rect cellBounds = cell.path.getBounds();
       canvas.drawPath(
         cell.path,
         Paint()
-          ..shader = RadialGradient(
-            center: Alignment(
-              (cell.center.dx - cellBounds.center.dx) /
-                  math.max(1.0, cellBounds.width * 0.5),
-              (cell.center.dy - cellBounds.center.dy) /
-                  math.max(1.0, cellBounds.height * 0.5),
-            ),
-            radius: 0.94,
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
             colors: <Color>[
-              domeColor.withValues(alpha: alpha * (0.86 + 0.10 * cell.tint)),
-              baseA.withValues(alpha: alpha * 0.90),
-              edgeColor.withValues(alpha: alpha * 0.94),
+              facetBase.withValues(alpha: alpha),
+              facetEdge.withValues(alpha: alpha),
             ],
-            stops: const <double>[0.0, 0.56, 1.0],
           ).createShader(cellBounds)
           ..style = PaintingStyle.fill,
       );
-
-      // Subtle iridescent crystal micro-bubble glint inside select panes.
-      if (cell.seed > 0.38) {
-        final Offset bubbleCenter = Offset(
-          cell.center.dx + (cell.bubbleDx - 0.5) * cellBounds.width * 0.34,
-          cell.center.dy + (cell.bubbleDy - 0.5) * cellBounds.height * 0.34,
-        );
-        final double bubbleR = 1.4 + cell.seed * 1.6;
-        canvas
-          ..drawCircle(
-            bubbleCenter,
-            bubbleR,
-            Paint()
-              ..color = pearl.withValues(alpha: (deepJewel ? 0.18 : 0.34) * alpha)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 0.65,
-          )
-          ..drawCircle(
-            bubbleCenter + Offset(-bubbleR * 0.3, -bubbleR * 0.3),
-            bubbleR * 0.32,
-            Paint()
-              ..color = pearl.withValues(alpha: (deepJewel ? 0.30 : 0.48) * alpha)
-              ..style = PaintingStyle.fill,
-          );
-      }
-
-      // Soft inner crystal bevel gleam.
-      canvas.drawPath(cell.path, bevelPaint);
     }
 
-    // Gentle diagonal opalescent backlight sheen.
-    final double sweepOffset =
-        ((timeSeconds * 0.055) % 1.0) * (size.width + size.height);
+    // Silky understated diagonal sheen.
+    final double sweep = ((timeSeconds * 0.04) % 1.0);
     canvas.drawRect(
       bounds,
       Paint()
@@ -610,61 +548,43 @@ class _TiffanyGlassPainter extends CustomPainter {
           begin: const Alignment(-1.0, -0.8),
           end: const Alignment(1.0, 0.8),
           colors: <Color>[
-            pearl.withValues(alpha: 0.0),
-            pearl.withValues(alpha: (deepJewel ? 0.12 : 0.24) * alpha),
-            accentColor.withValues(alpha: (deepJewel ? 0.08 : 0.10) * alpha),
-            pearl.withValues(alpha: 0.0),
+            const Color(0xFFFFFFFF).withValues(alpha: 0.0),
+            const Color(0xFFFFFFFF).withValues(
+              alpha: (isDark ? 0.04 : 0.14) * alpha,
+            ),
+            const Color(0xFFFFFFFF).withValues(alpha: 0.0),
           ],
           stops: <double>[
-            ((sweepOffset / (size.width + size.height)) - 0.30).clamp(0.0, 1.0),
-            ((sweepOffset / (size.width + size.height)) - 0.04).clamp(0.0, 1.0),
-            ((sweepOffset / (size.width + size.height)) + 0.08).clamp(0.0, 1.0),
-            ((sweepOffset / (size.width + size.height)) + 0.32).clamp(0.0, 1.0),
+            (sweep - 0.28).clamp(0.0, 1.0),
+            sweep.clamp(0.0, 1.0),
+            (sweep + 0.28).clamp(0.0, 1.0),
           ],
         ).createShader(bounds),
     );
 
-    // Interactive pointer-following bioluminescent caustic glow.
+    // Restrained hover light sheen following the pointer.
     if (hover > 0.001) {
-      final double causticR = minDim * 0.82;
+      final double sheenR = minDim * 0.78;
       canvas.drawCircle(
         pointerPos,
-        causticR,
+        sheenR,
         Paint()
           ..shader = RadialGradient(
             colors: <Color>[
-              pearl.withValues(alpha: (deepJewel ? 0.28 : 0.42) * hover * alpha),
-              primaryColor.withValues(alpha: 0.16 * hover * alpha),
-              accentColor.withValues(alpha: 0.0),
+              const Color(0xFFFFFFFF).withValues(
+                alpha: (isDark ? 0.08 : 0.22) * hover * alpha,
+              ),
+              primaryColor.withValues(alpha: 0.06 * hover * alpha),
+              const Color(0xFFFFFFFF).withValues(alpha: 0.0),
             ],
-            stops: const <double>[0.0, 0.48, 1.0],
-          ).createShader(Rect.fromCircle(center: pointerPos, radius: causticR)),
+            stops: const <double>[0.0, 0.45, 1.0],
+          ).createShader(Rect.fromCircle(center: pointerPos, radius: sheenR)),
       );
     }
 
-    // Ultra-fine translucent champagne-pearl / crystal facet seams.
+    // Razor-fine 0.6px translucent architectural facet hairlines.
     for (final _VoronoiCell cell in cells) {
       canvas.drawPath(cell.path, seamPaint);
-    }
-
-    // Subtle crystalline glint over seams near the hovered pointer.
-    if (hover > 0.001) {
-      final double ridgeR = minDim * 0.55;
-      final Paint glintPaint = Paint()
-        ..shader = RadialGradient(
-          colors: <Color>[
-            pearl.withValues(alpha: 0.58 * hover),
-            goldColor.withValues(alpha: 0.0),
-          ],
-        ).createShader(Rect.fromCircle(center: pointerPos, radius: ridgeR))
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.05
-        ..strokeJoin = StrokeJoin.round;
-      for (final _VoronoiCell cell in cells) {
-        if (cell.path.getBounds().inflate(ridgeR * 0.5).contains(pointerPos)) {
-          canvas.drawPath(cell.path, glintPaint);
-        }
-      }
     }
   }
 
@@ -674,8 +594,8 @@ class _TiffanyGlassPainter extends CustomPainter {
       return _cachedCells;
     }
 
-    final int cols = (size.width / 82.0).round().clamp(3, 7);
-    final int rows = (size.height / 76.0).round().clamp(2, 6);
+    final int cols = (size.width / 88.0).round().clamp(3, 7);
+    final int rows = (size.height / 80.0).round().clamp(2, 6);
     final double cellW = size.width / cols;
     final double cellH = size.height / rows;
     final math.Random rng = math.Random(1899);
@@ -683,8 +603,8 @@ class _TiffanyGlassPainter extends CustomPainter {
     final List<Offset> seeds = <Offset>[];
     for (int gy = 0; gy < rows; gy++) {
       for (int gx = 0; gx < cols; gx++) {
-        final double jx = 0.18 + rng.nextDouble() * 0.64;
-        final double jy = 0.18 + rng.nextDouble() * 0.64;
+        final double jx = 0.20 + rng.nextDouble() * 0.60;
+        final double jy = 0.20 + rng.nextDouble() * 0.60;
         seeds.add(Offset((gx + jx) * cellW, (gy + jy) * cellH));
       }
     }
@@ -777,7 +697,8 @@ class _TiffanyGlassPainter extends CustomPainter {
     return oldDelegate.shader != shader ||
         oldDelegate.primaryColor != primaryColor ||
         oldDelegate.accentColor != accentColor ||
-        oldDelegate.leafColor != leafColor ||
+        oldDelegate.surfaceColor != surfaceColor ||
+        oldDelegate.inkColor != inkColor ||
         oldDelegate.goldColor != goldColor ||
         oldDelegate.alpha != alpha ||
         oldDelegate.isDark != isDark;

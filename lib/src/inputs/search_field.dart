@@ -346,7 +346,7 @@ class _SearchTrailingButtonState extends State<_SearchTrailingButton> {
                 widget.glyph,
                 size: 16.0,
                 color: tinted ? colors.primary : colors.inkMuted,
-                stamenColor: tinted ? colors.gold : colors.inkSubtle,
+                stamenColor: tinted ? colors.primary : colors.inkSubtle,
               ),
             ),
           ),

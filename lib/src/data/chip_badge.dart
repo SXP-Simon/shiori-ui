@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../glyphs/glyphs_barrel.dart';
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
 /// Semantic pigment variants for [ShioriBadge] and [ShioriChip].
@@ -658,9 +657,8 @@ class ShioriAvatar extends StatelessWidget {
                 child: IgnorePointer(
                   child: CustomPaint(
                     painter: _LaurelWreathPainter(
-                      primaryColor: colors.primary,
-                      wisteriaColor: colors.wisteria,
-                      goldColor: colors.gold,
+                      innerRingColor: colors.borderGold,
+                      outerRingColor: colors.borderGoldHover,
                     ),
                   ),
                 ),
@@ -670,7 +668,7 @@ class ShioriAvatar extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: colors.borderGoldHover, width: 1.1),
+                    border: Border.all(color: colors.borderGold, width: 1.0),
                   ),
                 ),
               ),
@@ -703,101 +701,43 @@ class ShioriAvatar extends StatelessWidget {
 
 class _LaurelWreathPainter extends CustomPainter {
   const _LaurelWreathPainter({
-    required this.primaryColor,
-    required this.wisteriaColor,
-    required this.goldColor,
+    required this.innerRingColor,
+    required this.outerRingColor,
   });
 
-  final Color primaryColor;
-  final Color wisteriaColor;
-  final Color goldColor;
+  final Color innerRingColor;
+  final Color outerRingColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final Offset center = Offset(size.width * 0.5, size.height * 0.5);
-    final double outerR = math.min(size.width, size.height) * 0.46;
+    final double outerR = math.min(size.width, size.height) * 0.48;
     final double innerR = outerR * 0.80;
 
-    final Paint ringPaint = Paint()
-      ..color = primaryColor.withValues(alpha: 0.45)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.85, size.width * 0.019);
-
-    final Paint stemPaint = Paint()
-      ..color = primaryColor.withValues(alpha: 0.36)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.75, size.width * 0.016)
-      ..strokeCap = StrokeCap.round;
-
-    final Paint leafFill = Paint()
-      ..color = primaryColor.withValues(alpha: 0.42)
-      ..style = PaintingStyle.fill;
-
-    final Paint wisteriaAccent = Paint()
-      ..color = wisteriaColor.withValues(alpha: 0.40)
-      ..style = PaintingStyle.fill;
-
-    // Inner portrait hairline ring.
-    canvas.drawCircle(center, innerR, ringPaint);
-
-    // Twin semicircular wreath stems sweeping from bottom knot toward crown.
-    final Rect stemRect = Rect.fromCircle(center: center, radius: outerR * 0.94);
-    canvas
-      ..drawArc(stemRect, math.pi * 0.56, math.pi * 0.82, false, stemPaint)
-      ..drawArc(stemRect, math.pi * 0.44, -math.pi * 0.82, false, stemPaint);
-
-    // Paired tapering laurel leaves along left and right arcs.
-    final int leafPairs = size.width >= 60.0 ? 7 : 5;
-    final double leafLen = (size.width * 0.125).clamp(4.8, 13.0);
-
-    for (final double side in <double>[-1.0, 1.0]) {
-      for (int i = 0; i < leafPairs; i++) {
-        final double t = (i + 0.55) / (leafPairs + 0.35);
-        // Sweep from bottom (pi/2) upward toward top crown (-pi/2).
-        final double angle = math.pi * 0.5 + side * (0.20 + t * 2.28);
-        final Offset base =
-            center + Offset(math.cos(angle), math.sin(angle)) * (outerR * 0.94);
-        final double tangentAngle = angle + side * (math.pi * 0.5);
-        final double flare = i.isEven ? 0.38 : -0.34;
-        final double tipAngle = tangentAngle + side * flare;
-        final Offset tip =
-            base +
-            Offset(math.cos(tipAngle), math.sin(tipAngle)) *
-                (leafLen * (1.0 - t * 0.18));
-
-        final Path blade = buildNouveauLeafPath(
-          base: base,
-          tip: tip,
-          widthFactor: 0.48,
-          curveOffset: side * (i.isEven ? 0.10 : -0.10),
-        );
-        canvas.drawPath(blade, i % 3 == 1 ? wisteriaAccent : leafFill);
-      }
-    }
-
-    // Tiny bottom gold knot pearl & delicate wisteria crown bud.
-    final double pearlR = math.max(1.3, size.width * 0.036);
     canvas
       ..drawCircle(
-        Offset(center.dx, center.dy + outerR * 0.95),
-        pearlR,
+        center,
+        innerR,
         Paint()
-          ..color = goldColor
-          ..style = PaintingStyle.fill,
+          ..color = innerRingColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.85,
       )
       ..drawCircle(
-        Offset(center.dx, center.dy - outerR * 0.95),
-        pearlR * 0.78,
+        center,
+        outerR,
         Paint()
-          ..color = wisteriaColor.withValues(alpha: 0.86)
-          ..style = PaintingStyle.fill,
+          ..color = outerRingColor.withValues(
+            alpha: (outerRingColor.a * 0.65).clamp(0.0, 1.0),
+          )
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.75,
       );
   }
 
   @override
   bool shouldRepaint(covariant _LaurelWreathPainter oldDelegate) {
-    return oldDelegate.primaryColor != primaryColor ||
-        oldDelegate.wisteriaColor != wisteriaColor ||
-        oldDelegate.goldColor != goldColor;
+    return oldDelegate.innerRingColor != innerRingColor ||
+        oldDelegate.outerRingColor != outerRingColor;
   }
 }

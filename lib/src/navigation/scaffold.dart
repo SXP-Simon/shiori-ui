@@ -62,28 +62,58 @@ class ShioriScaffold extends StatefulWidget {
 
 class _ShioriScaffoldState extends State<ShioriScaffold> {
   FragmentProgram? _parchmentProgram;
-  bool _shaderAttempted = false;
+  FragmentShader? _parchmentShader;
+  bool _loadingShader = false;
 
   @override
   void initState() {
     super.initState();
     _parchmentProgram = ShioriShaders.cachedGildedParchment;
+    if (_parchmentProgram != null) {
+      _parchmentShader = _parchmentProgram!.fragmentShader();
+    }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final bool wantsShader =
-        widget.useParchmentBackdrop && ShioriTheme.of(context).enableShaders;
-    if (wantsShader && _parchmentProgram == null && !_shaderAttempted) {
-      _shaderAttempted = true;
-      ShioriShaders.loadGildedParchment().then((FragmentProgram? program) {
-        if (!mounted || program == null) return;
-        setState(() {
-          _parchmentProgram = program;
-        });
-      });
+    _maybeLoadShader();
+  }
+
+  @override
+  void didUpdateWidget(covariant ShioriScaffold oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _maybeLoadShader();
+  }
+
+  void _maybeLoadShader() {
+    if (!widget.useParchmentBackdrop || !ShioriTheme.of(context).enableShaders) {
+      return;
     }
+    if (_parchmentShader != null || _loadingShader) return;
+
+    final FragmentProgram? cached = ShioriShaders.cachedGildedParchment;
+    if (cached != null) {
+      _parchmentProgram = cached;
+      _parchmentShader = cached.fragmentShader();
+      return;
+    }
+
+    _loadingShader = true;
+    ShioriShaders.loadGildedParchment().then((FragmentProgram? program) {
+      _loadingShader = false;
+      if (!mounted || program == null) return;
+      setState(() {
+        _parchmentProgram = program;
+        _parchmentShader = program.fragmentShader();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _parchmentShader?.dispose();
+    super.dispose();
   }
 
   @override
@@ -92,9 +122,9 @@ class _ShioriScaffoldState extends State<ShioriScaffold> {
     final ShioriColorScheme colors = theme.colorScheme;
     final Color baseColor = widget.backgroundColor ?? colors.background;
     final EdgeInsets safePadding = MediaQuery.paddingOf(context);
-    final FragmentProgram? activeProgram =
+    final FragmentShader? activeShader =
         widget.useParchmentBackdrop && theme.enableShaders
-        ? (_parchmentProgram ?? ShioriShaders.cachedGildedParchment)
+        ? _parchmentShader
         : null;
 
     final Widget backdrop = widget.useParchmentBackdrop
@@ -103,13 +133,13 @@ class _ShioriScaffoldState extends State<ShioriScaffold> {
               painter: _ShioriParchmentBackdropPainter(
                 baseColor: baseColor,
                 bloomPrimary: colors.primary.withValues(
-                  alpha: colors.isDark ? 0.14 : 0.08,
+                  alpha: colors.isDark ? 0.10 : 0.04,
                 ),
                 bloomGold: colors.wisteria.withValues(
-                  alpha: colors.isDark ? 0.14 : 0.07,
+                  alpha: colors.isDark ? 0.04 : 0.02,
                 ),
                 isDark: colors.isDark,
-                program: activeProgram,
+                shader: activeShader,
               ),
               child: const SizedBox.expand(),
             ),
@@ -244,23 +274,25 @@ class _ShioriParchmentBackdropPainter extends CustomPainter {
     required this.bloomPrimary,
     required this.bloomGold,
     required this.isDark,
-    required this.program,
+    required this.shader,
   });
 
   final Color baseColor;
   final Color bloomPrimary;
   final Color bloomGold;
   final bool isDark;
-  final FragmentProgram? program;
+  final FragmentShader? shader;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
 
     final Rect bounds = Offset.zero & size;
-    final FragmentProgram? shaderProgram = program;
-    if (shaderProgram != null) {
-      final FragmentShader shader = shaderProgram.fragmentShader()
+    canvas.drawRect(bounds, Paint()..color = baseColor);
+
+    final FragmentShader? activeShader = shader;
+    if (activeShader != null) {
+      activeShader
         ..setFloat(0, size.width)
         ..setFloat(1, size.height)
         ..setFloat(2, baseColor.r)
@@ -275,79 +307,43 @@ class _ShioriParchmentBackdropPainter extends CustomPainter {
         ..setFloat(11, bloomGold.g)
         ..setFloat(12, bloomGold.b)
         ..setFloat(13, bloomGold.a)
-        ..setFloat(14, 0.010)
-        ..setFloat(15, 0.04);
-      canvas.drawRect(bounds, Paint()..shader = shader);
+        ..setFloat(14, 0.008)
+        ..setFloat(15, 0.025);
+      canvas.drawRect(bounds, Paint()..shader = activeShader);
       return;
     }
 
-    // Procedural cotton-rag fallback with dual diagonal floral radial blooms.
-    canvas.drawRect(bounds, Paint()..color = baseColor);
-
-    final double maxDim = math.max(size.width, size.height);
-
-    // Bottom-left primary aurora wash.
-    final Offset blCenter = Offset(size.width * 0.06, size.height * 0.94);
-    final Paint blPaint = Paint()
-      ..shader = RadialGradient(
-        colors: <Color>[
-          bloomPrimary,
-          bloomPrimary.withValues(alpha: bloomPrimary.a * 0.35),
-          bloomPrimary.withValues(alpha: 0.0),
-        ],
-        stops: const <double>[0.0, 0.52, 1.0],
-      ).createShader(Rect.fromCircle(center: blCenter, radius: maxDim * 0.72));
-    canvas.drawRect(bounds, blPaint);
-
-    // Top-right wisteria aurora wash.
-    final Offset trCenter = Offset(size.width * 0.94, size.height * 0.06);
-    final Paint trPaint = Paint()
-      ..shader = RadialGradient(
-        colors: <Color>[
-          bloomGold,
-          bloomGold.withValues(alpha: bloomGold.a * 0.35),
-          bloomGold.withValues(alpha: 0.0),
-        ],
-        stops: const <double>[0.0, 0.54, 1.0],
-      ).createShader(Rect.fromCircle(center: trCenter, radius: maxDim * 0.70));
-    canvas.drawRect(bounds, trPaint);
-
-    // Whisper-subtle sweeping botanical vine watermarks.
-    final Color watermarkColor = bloomPrimary.withValues(
-      alpha: isDark ? 0.035 : 0.04,
+    // Serene architectural fallback with a single top-center stage spotlight.
+    final double spotlightRadius = math.max(size.width, size.height) * 0.78;
+    final Offset spotlightCenter = Offset(
+      size.width * 0.5,
+      size.height * (1.0 - 1.08) * 0.5,
     );
-    final Paint watermarkPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.25
-      ..color = watermarkColor;
+    final Paint spotlightPaint = Paint()
+      ..shader =
+          RadialGradient(
+            center: Alignment.center,
+            radius: 1.0,
+            colors: <Color>[
+              bloomPrimary,
+              bloomPrimary.withValues(alpha: bloomPrimary.a * 0.35),
+              bloomPrimary.withValues(alpha: 0.0),
+            ],
+            stops: const <double>[0.0, 0.50, 1.0],
+          ).createShader(
+            Rect.fromCircle(center: spotlightCenter, radius: spotlightRadius),
+          );
+    canvas.drawRect(bounds, spotlightPaint);
 
-    final Path lowerVine = buildSinusoidalVinePath(
-      width: size.width,
-      centerY: size.height * 0.76,
-      amplitude: math.min(48.0, size.height * 0.08),
-      wavelength: math.max(320.0, size.width * 0.65),
-      phase: 0.45,
-    );
-    canvas.drawPath(lowerVine, watermarkPaint);
-
-    final Path upperVine = buildSinusoidalVinePath(
-      width: size.width,
-      centerY: size.height * 0.24,
-      amplitude: math.min(42.0, size.height * 0.07),
-      wavelength: math.max(360.0, size.width * 0.72),
-      phase: 2.35,
-    );
-    canvas.drawPath(upperVine, watermarkPaint);
-
-    // Clean gossamer edge vignette matching vignetteIntensity = 0.04.
+    // Whisper-subtle edge vignette matching vignetteIntensity = 0.025.
     final Color vignetteEdge = isDark
-        ? const Color(0xFF02060C).withValues(alpha: 0.08)
-        : bloomPrimary.withValues(alpha: 0.04);
+        ? const Color(0xFF02060C).withValues(alpha: 0.05)
+        : bloomPrimary.withValues(alpha: 0.025);
     final Paint vignettePaint = Paint()
       ..shader = RadialGradient(
         radius: 1.05,
         colors: <Color>[vignetteEdge.withValues(alpha: 0.0), vignetteEdge],
-        stops: const <double>[0.62, 1.0],
+        stops: const <double>[0.65, 1.0],
       ).createShader(bounds);
     canvas.drawRect(bounds, vignettePaint);
   }
@@ -358,6 +354,6 @@ class _ShioriParchmentBackdropPainter extends CustomPainter {
         oldDelegate.bloomPrimary != bloomPrimary ||
         oldDelegate.bloomGold != bloomGold ||
         oldDelegate.isDark != isDark ||
-        oldDelegate.program != program;
+        oldDelegate.shader != shader;
   }
 }

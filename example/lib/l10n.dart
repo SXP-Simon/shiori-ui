@@ -30,29 +30,29 @@ extension AtelierPalettePresetX on AtelierPalettePreset {
   Color swatchAccent(Brightness brightness) => scheme(brightness).wisteria;
 
   String label(bool isZh) => switch (this) {
-    AtelierPalettePreset.verdantSpring => isZh ? '清露新芽' : 'Verdant Spring',
-    AtelierPalettePreset.irisSakura => isZh ? '星夜鸢尾' : 'Iris & Sakura',
-    AtelierPalettePreset.lagoonCrystal => isZh ? '琉璃晴海' : 'Lagoon Crystal',
-    AtelierPalettePreset.camelliaRose => isZh ? '朝露山茶' : 'Camellia Rosé',
+    AtelierPalettePreset.verdantSpring => isZh ? '青瓷' : 'Celadon',
+    AtelierPalettePreset.irisSakura => isZh ? '月鸢' : 'Moonlit Iris',
+    AtelierPalettePreset.lagoonCrystal => isZh ? '晴海' : 'Fjord Glass',
+    AtelierPalettePreset.camelliaRose => isZh ? '山茶' : 'Cashmere Rose',
   };
 
   String description(bool isZh) => switch (this) {
     AtelierPalettePreset.verdantSpring =>
       isZh
-          ? '雪白画布与清脆翡翠新芽，点缀鸢尾紫微光。'
-          : 'Crisp snow-alabaster canvas with spring jade and iris accents.',
+          ? '雕塑感瓷白/炭灰基底，单一青瓷玉绿焦点与淡香槟金细线。'
+          : 'Porcelain and charcoal grounds with one celadon focal accent and pale champagne hairlines.',
     AtelierPalettePreset.irisSakura =>
       isZh
-          ? '晨雾微紫配星夜鸢尾与绯樱柔粉。'
-          : 'Luminous iris violet paired with sakura pink over mist slate.',
+          ? '微灰月色基底，单一月鸢紫蓝焦点与克制金属细边。'
+          : 'Hushed slate and porcelain grounds spotlighting moonlit iris violet.',
     AtelierPalettePreset.lagoonCrystal =>
       isZh
-          ? '清透晴海青与天蓝琉璃辉光，宛若日光水波。'
-          : 'Clear lagoon cyan and sky-glow crystal glass inspired by water.',
+          ? '清透海湾岩灰基底，单一晴海青蓝玻璃折射焦点。'
+          : 'Quiet harbor stone grounds accented by a single fjord glass cyan hue.',
     AtelierPalettePreset.camelliaRose =>
       isZh
-          ? '朝露山茶玫红与兰花紫交织的明净花瓣画卷。'
-          : 'Dew-fresh camellia rose and orchid violet over petal snow.',
+          ? '温润矿石基底，单一山茶玫瑰焦点与淡香槟点缀。'
+          : 'Warm mineral stone grounds illuminated by one cashmere rose accent.',
   };
 }
 
@@ -68,13 +68,13 @@ class AtelierStrings {
   String get appTitle => isZh ? '栞 · L\'Atelier Shiori' : 'L\'Atelier Shiori · 栞';
   String get appTitleCompact => isZh ? '栞工坊' : 'L\'Atelier';
   String get appSubtitle =>
-      isZh ? '新艺术晨雾 UI 温室展厅' : 'Modern Neo-Nouveau UI Conservatory';
+      isZh ? '克制而优雅的现代编辑式 UI 工坊' : 'Minimalist Neo-Nouveau Editorial UI';
   String get sidebarBrandTitle => isZh ? '栞工坊' : 'Shiori';
   String get sidebarBrandSub =>
-      isZh ? '新艺术设计系统 · v0.1' : 'Neo-Nouveau UI · v0.1';
+      isZh ? '现代新艺术设计系统 · v0.1' : 'Editorial UI System · v0.1';
   String get sectionPavilions => isZh ? '温室展馆' : 'Pavilions';
   String get sectionAtelier => isZh ? '典藏与法则' : 'Atelier & Laws';
-  String get paletteHeading => isZh ? '琉璃色板' : 'Palettes';
+  String get paletteHeading => isZh ? '单一焦点色' : 'Focal Pigment';
   String get daylight => isZh ? '日光' : 'Day';
   String get moonlight => isZh ? '月夜' : 'Night';
   String get toggleModeTooltip =>
@@ -88,7 +88,7 @@ class AtelierStrings {
   String get densityOpulent => isZh ? '繁华' : 'Opulent';
   String get shadersToggle => isZh ? '着色器光晕' : 'GLSL Shaders';
   String get shadersHint =>
-      isZh ? '启用清透琉璃与晨雾画卷着色器' : 'Enable Favrile glass & mist-canvas shaders';
+      isZh ? '启用蚀刻琉璃与微光画布着色器' : 'Enable etched glass & ambient canvas shaders';
 
   // Pavilion Navigation Items
   List<String> get pavilionLabels => isZh
@@ -127,33 +127,33 @@ class AtelierStrings {
   // Artwork titles
   String get artMoonTitle => isZh ? '月光鸢尾' : 'La Lune & Iris';
   String get artMoonSub =>
-      isZh ? '新月星轮与樱粉鸢尾习作' : 'Luminous crescent halo & sakura iris study';
-  String get artMoonBadge => isZh ? '典藏 · 壹' : 'Plate I';
+      isZh ? '细线新月星轮与单色鸢尾版画' : 'Fine-line crescent astrolabe & iris engraving';
+  String get artMoonBadge => isZh ? '版画 · 壹' : 'Plate I';
   String get artMoonBody => isZh
-      ? '以珠光马赛克星轮托起清亮弯月，鸢尾紫与绯樱花瓣随丝滑弧线在晨雾天幕中轻盈舒展。'
-      : 'A pearlescent mosaic halo cradles a bright crescent above jewel iris and sakura blooms drifting through luminous mist.';
+      ? '以极细单色墨线勾勒星轮弧度与新月，仅以一层半透明主焦点晕染鸢尾花瓣，诠释克制的博物版画之美。'
+      : 'Hairline ink geometry frames a slender crescent above a delicate iris study washed in a single translucent accent.';
 
   String get artDragonflyTitle => isZh ? '晴海蜻蜓花窗' : 'Crystal Dragonfly';
   String get artDragonflySub =>
-      isZh ? '清透晴海琉璃与莲芦水岸' : 'Iridescent aqua glass over sunlit lotus reeds';
-  String get artDragonflyBadge => isZh ? '典藏 · 贰' : 'Plate II';
+      isZh ? '建筑几何窗棂与细线蜻蜓版画' : 'Architectural rose window & dragonfly etching';
+  String get artDragonflyBadge => isZh ? '版画 · 贰' : 'Plate II';
   String get artDragonflyBody => isZh
-      ? '晴海青、薄荷翡翠与天蓝琉璃折射晨曦水波，透明双翼轻盈如露珠，停驻于拱形荷塘窗棂之上。'
-      : 'Lagoon cyan, mint emerald, and sky-glow panes refract sunlit ripples beneath delicate crystal dragonfly wings.';
+      ? '借由细密直线与同心弧线构筑静谧窗棂，透明双翼点染淡泊主色微光，悬停于涟漪之上。'
+      : 'Concentric hairline mullions and calm water rules support an etched dragonfly tinted with a whisper of focal pigment.';
 
   String get artPanacheTitle => isZh ? '羽笔手稿工坊' : 'Panache Scriptorium';
   String get artPanacheSub =>
       isZh ? '致敬 SXP-Simon/Panache 手稿美学' : 'Homage to SXP-Simon/Panache';
-  String get artPanacheBadge => isZh ? '典藏 · 叁' : 'Plate III';
+  String get artPanacheBadge => isZh ? '版画 · 叁' : 'Plate III';
   String get artPanacheBody => isZh
-      ? '铺展雪白晨雾书页，翡翠琉璃墨水瓶旁斜倚白羽钢笔，清脆常春藤沿花押字边缘悄然蔓生。'
-      : 'A crisp snow-canvas folio paired with an emerald glass inkwell, resting pearl quill, and fresh ivy flourishes.';
+      ? '双层细边手稿页搭配极简墨瓶与羽笔铜版画线描，以大量留白承载东西方排印的呼吸感。'
+      : 'A double-hairline folio, minimalist inkwell, and fine-nibbed quill engraving celebrating generous negative space.';
 
   // Manifesto Drop Cap Copy
-  String get manifestoInitial => isZh ? '新' : 'A';
+  String get manifestoInitial => isZh ? '克' : 'R';
   String get manifestoText => isZh
-      ? '艺术运动并非将装饰堆叠于冷硬骨架之上，而是令每一条边框如茎蔓般自然生发，令每一束光晕如清透琉璃般轻盈呼吸。栞工坊（Shiori UI）完全构筑于 Flutter widgets 层之上，零 Material、零 Cupertino 依赖，以雪白画布与鲜活宝石色调衬托 Playfair Display × 霞鹜新致宋 与 Cormorant Garamond × 朱雀仿宋 双层典雅字体，为东西方排印共筑一座明朗现代的数字植物温室。'
-      : 'rt Nouveau never bolts ornament onto a rigid box — it grows structure out of living stems and lets luminous color breathe like sunlit stained glass. Shiori UI is crafted purely on Flutter widgets with zero Material or Cupertino dependencies, pairing fresh alabaster and jewel hues with Playfair Display × LXGW Neo ZhiSong and Cormorant Garamond × Zhuque Fangsong for bright, modern bilingual craft.';
+      ? '制而优雅，方显简约而不简单。栞工坊（Shiori UI）遵循 85 / 12 / 3 色彩纪律：85% 雕塑感瓷白与炭灰留白，12% 单一通透主焦点色，3% 淡香槟金属细线。组件库完全构筑于 Flutter widgets 层之上，零 Material、零 Cupertino 依赖，以 Playfair Display × 霞鹜新致宋 与 Cormorant Garamond × 朱雀仿宋 双层典雅字体，为东西方排印打造安静而具雕塑感的数字画廊。'
+      : 'estraint gives ornament its quiet power. Shiori UI honors the 85 / 12 / 3 discipline: 85% sculpted alabaster or charcoal neutrals, 12% one cohesive luminous focal pigment, and 3% pale brushed champagne hairlines. Built purely on Flutter widgets with zero Material or Cupertino dependencies, pairing Playfair Display × LXGW Neo ZhiSong and Cormorant Garamond × Zhuque Fangsong in a serene modern gallery.';
 
   // Common Labels
   String get replayHint =>

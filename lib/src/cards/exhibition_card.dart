@@ -201,7 +201,8 @@ class _ShioriExhibitionCardState extends State<ShioriExhibitionCard>
           ShioriShadows.goldBloom(colors),
           t,
         );
-        final double artworkScale = 1.0 + t * 0.04;
+        final double bloomAlpha = (colors.isDark ? 0.06 : 0.035) * t;
+        final double artworkScale = 1.0 + t * 0.025;
 
         return DecoratedBox(
           decoration: BoxDecoration(
@@ -224,15 +225,10 @@ class _ShioriExhibitionCardState extends State<ShioriExhibitionCard>
                             center: const Alignment(0.0, -0.65),
                             radius: 1.4,
                             colors: <Color>[
-                              colors.primary.withValues(
-                                alpha: (colors.isDark ? 0.11 : 0.08) * t,
-                              ),
-                              colors.wisteria.withValues(
-                                alpha: (colors.isDark ? 0.08 : 0.06) * t,
-                              ),
+                              colors.primary.withValues(alpha: bloomAlpha),
                               colors.primary.withValues(alpha: 0.0),
                             ],
-                            stops: const <double>[0.0, 0.48, 1.0],
+                            stops: const <double>[0.0, 1.0],
                           ),
                         ),
                       ),
@@ -282,11 +278,11 @@ class _ShioriExhibitionCardState extends State<ShioriExhibitionCard>
                                         bottomRadius: 16.0,
                                         side: BorderSide(
                                           color: archStrokeColor,
-                                          width: 1.0,
+                                          width: 0.85,
                                         ),
-                                        ruleInset: 4.5,
-                                        showSpandrels: true,
-                                        showCornerBuds: true,
+                                        doubleRule: false,
+                                        showSpandrels: false,
+                                        showCornerBuds: false,
                                       ),
                                     ),
                                   ),
@@ -299,16 +295,16 @@ class _ShioriExhibitionCardState extends State<ShioriExhibitionCard>
                               bottom: -13.0,
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
-                                  color: badgeBg,
+                                  color: badgeBg.withValues(alpha: 0.92),
                                   borderRadius: ShioriRadius.pillBorder,
                                   border: Border.all(
-                                    color: borderColor,
-                                    width: 1.0,
+                                    color: colors.borderGold,
+                                    width: 0.85,
                                   ),
                                   boxShadow: <BoxShadow>[
                                     BoxShadow(
                                       color: colors.auraForest.withValues(
-                                        alpha: colors.auraForest.a * 0.65,
+                                        alpha: colors.auraForest.a * 0.5,
                                       ),
                                       blurRadius: 10.0,
                                       offset: const Offset(0.0, 2.0),
@@ -320,22 +316,13 @@ class _ShioriExhibitionCardState extends State<ShioriExhibitionCard>
                                     horizontal: ShioriSpacing.md,
                                     vertical: 5.0,
                                   ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      _RibbonDiamond(color: colors.gold),
-                                      const SizedBox(width: ShioriSpacing.sm),
-                                      Text(
-                                        widget.badgeText!,
-                                        style: text.rubric.copyWith(
-                                          color: badgeInk,
-                                          fontSize: 11.0,
-                                          height: 1.2,
-                                        ),
-                                      ),
-                                      const SizedBox(width: ShioriSpacing.sm),
-                                      _RibbonDiamond(color: colors.gold),
-                                    ],
+                                  child: Text(
+                                    widget.badgeText!,
+                                    style: text.rubric.copyWith(
+                                      color: badgeInk,
+                                      fontSize: 11.0,
+                                      height: 1.2,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -375,10 +362,9 @@ class _ShioriExhibitionCardState extends State<ShioriExhibitionCard>
                 ),
               ],
               const SizedBox(height: ShioriSpacing.md),
-              _ExhibitionWaveDivider(
-                lineColor: colors.primary.withValues(alpha: 0.34),
-                petalColor: colors.wisteria,
-                stamenColor: colors.gold,
+              ColoredBox(
+                color: colors.borderGold,
+                child: const SizedBox(height: 0.85, width: double.infinity),
               ),
               if (widget.body != null) ...<Widget>[
                 const SizedBox(height: ShioriSpacing.md),
@@ -446,138 +432,6 @@ class _ShioriExhibitionCardState extends State<ShioriExhibitionCard>
   }
 }
 
-class _RibbonDiamond extends StatelessWidget {
-  const _RibbonDiamond({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Transform.rotate(
-      angle: math.pi / 4.0,
-      child: SizedBox.square(
-        dimension: 4.0,
-        child: DecoratedBox(decoration: BoxDecoration(color: color)),
-      ),
-    );
-  }
-}
-
-class _ExhibitionWaveDivider extends StatelessWidget {
-  const _ExhibitionWaveDivider({
-    required this.lineColor,
-    required this.petalColor,
-    required this.stamenColor,
-  });
-
-  final Color lineColor;
-  final Color petalColor;
-  final Color stamenColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 16.0,
-      width: double.infinity,
-      child: CustomPaint(
-        painter: _WaveDividerPainter(
-          lineColor: lineColor,
-          petalColor: petalColor,
-          stamenColor: stamenColor,
-        ),
-      ),
-    );
-  }
-}
-
-class _WaveDividerPainter extends CustomPainter {
-  const _WaveDividerPainter({
-    required this.lineColor,
-    required this.petalColor,
-    required this.stamenColor,
-  });
-
-  final Color lineColor;
-  final Color petalColor;
-  final Color stamenColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double midX = size.width * 0.5;
-    final double midY = size.height * 0.5;
-    final double gap = math.min(14.0, size.width * 0.14);
-    final double wingWidth = math.max(0.0, midX - gap);
-
-    final Paint strokePaint = Paint()
-      ..shader = LinearGradient(
-        colors: <Color>[
-          lineColor.withValues(alpha: 0.0),
-          lineColor,
-          lineColor.withValues(alpha: 0.0),
-        ],
-        stops: const <double>[0.0, 0.5, 1.0],
-      ).createShader(Offset.zero & size)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.95
-      ..strokeCap = StrokeCap.round;
-
-    if (wingWidth > 6.0) {
-      final Path leftWave = buildSinusoidalVinePath(
-        width: wingWidth,
-        centerY: midY,
-        amplitude: 3.0,
-        wavelength: 60.0,
-      );
-      final Path rightWave = buildSinusoidalVinePath(
-        width: wingWidth,
-        centerY: midY,
-        amplitude: 3.0,
-        wavelength: 60.0,
-        startX: midX + gap,
-        phase: math.pi,
-      );
-      canvas
-        ..drawPath(leftWave, strokePaint)
-        ..drawPath(rightWave, strokePaint);
-    }
-
-    final Path blossom = buildBlossomPath(
-      center: Offset(midX, midY),
-      outerRadius: 4.8,
-      petals: 5,
-      innerRadiusRatio: 0.34,
-    );
-    canvas
-      ..drawPath(
-        blossom,
-        Paint()
-          ..color = petalColor.withValues(alpha: 0.38)
-          ..style = PaintingStyle.fill,
-      )
-      ..drawPath(
-        blossom,
-        Paint()
-          ..color = lineColor.withValues(alpha: (lineColor.a * 1.4).clamp(0.0, 0.8))
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.8,
-      )
-      ..drawCircle(
-        Offset(midX, midY),
-        1.4,
-        Paint()
-          ..color = stamenColor
-          ..style = PaintingStyle.fill,
-      );
-  }
-
-  @override
-  bool shouldRepaint(covariant _WaveDividerPainter oldDelegate) {
-    return oldDelegate.lineColor != lineColor ||
-        oldDelegate.petalColor != petalColor ||
-        oldDelegate.stamenColor != stamenColor;
-  }
-}
-
 class _DefaultMuchaArtwork extends StatelessWidget {
   const _DefaultMuchaArtwork({
     required this.colors,
@@ -610,8 +464,9 @@ class _DefaultMuchaArtworkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final Rect bounds = Offset.zero & size;
-    final Offset haloCenter = Offset(size.width * 0.5, size.height * 0.44);
+    final Offset center = Offset(size.width * 0.5, size.height * 0.48);
 
+    // Calm tonal vertical architectural arch gradient.
     canvas.drawRect(
       bounds,
       Paint()
@@ -619,102 +474,78 @@ class _DefaultMuchaArtworkPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: <Color>[
-            colors.wisteriaContainer,
-            colors.primaryContainer.withValues(alpha: 0.85),
+            Color.lerp(
+              colors.surfaceAlcove,
+              colors.primaryContainer,
+              colors.isDark ? 0.28 : 0.34,
+            )!,
             colors.surfaceAlcove,
+            colors.surface,
           ],
-          stops: const <double>[0.0, 0.56, 1.0],
+          stops: const <double>[0.0, 0.62, 1.0],
         ).createShader(bounds),
     );
 
-    // Subtle concentric luminous rays behind the halo.
-    final double haloR = math.min(size.width, size.height) * 0.34;
-    final Paint rayPaint = Paint()
-      ..color = colors.primary.withValues(alpha: 0.14 + hoverProgress * 0.12)
+    final double ringR = math.min(size.width, size.height) * 0.34;
+
+    // Quiet central ambient spotlight.
+    canvas.drawCircle(
+      center,
+      ringR * 1.15,
+      Paint()
+        ..shader = RadialGradient(
+          colors: <Color>[
+            colors.primary.withValues(
+              alpha: (colors.isDark ? 0.11 : 0.06) + hoverProgress * 0.03,
+            ),
+            colors.primary.withValues(alpha: 0.0),
+          ],
+          stops: const <double>[0.0, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: ringR * 1.15)),
+    );
+
+    // Minimal celestial hairline rings (zero sunburst/flower clutter).
+    final Paint outerArcPaint = Paint()
+      ..color = Color.lerp(
+        colors.borderGold,
+        colors.borderGoldHover,
+        0.25 + hoverProgress * 0.45,
+      )!
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85;
-    const int rayCount = 16;
-    for (int i = 0; i < rayCount; i++) {
-      final double angle = (2.0 * math.pi * i) / rayCount;
-      final Offset p1 =
-          haloCenter + Offset(math.cos(angle), math.sin(angle)) * (haloR * 0.65);
-      final Offset p2 =
-          haloCenter + Offset(math.cos(angle), math.sin(angle)) * (haloR * 1.48);
-      canvas.drawLine(p1, p2, rayPaint);
-    }
+      ..strokeWidth = 0.8
+      ..strokeCap = StrokeCap.round;
+
+    final Paint innerArcPaint = Paint()
+      ..color = colors.borderGold
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.75
+      ..strokeCap = StrokeCap.round;
+
+    final Rect outerRect = Rect.fromCircle(center: center, radius: ringR);
+    final Rect innerRect = Rect.fromCircle(center: center, radius: ringR * 0.72);
 
     canvas
-      ..drawCircle(
-        haloCenter,
-        haloR,
-        Paint()
-          ..shader = RadialGradient(
-            colors: <Color>[
-              colors.primary.withValues(alpha: 0.20 + hoverProgress * 0.10),
-              colors.wisteria.withValues(alpha: 0.08),
-              colors.primary.withValues(alpha: 0.0),
-            ],
-            stops: const <double>[0.0, 0.55, 1.0],
-          ).createShader(Rect.fromCircle(center: haloCenter, radius: haloR)),
-      )
-      ..drawCircle(
-        haloCenter,
-        haloR * 0.78,
-        Paint()
-          ..color = colors.primary.withValues(alpha: 0.36)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.9,
-      );
+      ..drawArc(outerRect, -math.pi * 0.82, math.pi * 0.64, false, outerArcPaint)
+      ..drawArc(outerRect, math.pi * 0.18, math.pi * 0.64, false, outerArcPaint)
+      ..drawArc(innerRect, -math.pi * 0.28, math.pi * 0.56, false, innerArcPaint)
+      ..drawArc(innerRect, math.pi * 0.72, math.pi * 0.56, false, innerArcPaint);
 
-    // Twin arching botanical leaves framing the central rosette.
-    final Path leftLeaf = buildNouveauLeafPath(
-      base: Offset(haloCenter.dx - 8.0, size.height * 0.90),
-      tip: Offset(haloCenter.dx - haloR * 1.15, haloCenter.dy + 4.0),
-      widthFactor: 0.32,
-      curveOffset: 0.18,
-    );
-    final Path rightLeaf = buildNouveauLeafPath(
-      base: Offset(haloCenter.dx + 8.0, size.height * 0.90),
-      tip: Offset(haloCenter.dx + haloR * 1.15, haloCenter.dy + 4.0),
-      widthFactor: 0.32,
-      curveOffset: -0.18,
-    );
-    final Paint leafPaint = Paint()
-      ..color = colors.leaf.withValues(alpha: 0.30)
+    // Single whisper-thin horizontal horizon rule & 2 tiny cardinal points.
+    final Paint pointPaint = Paint()
+      ..color = colors.borderGoldHover.withValues(alpha: 0.72)
       ..style = PaintingStyle.fill;
-    canvas
-      ..drawPath(leftLeaf, leafPaint)
-      ..drawPath(rightLeaf, leafPaint);
-
-    // Focal 6-petal rosette blossom.
-    final Path rosette = buildBlossomPath(
-      center: haloCenter,
-      outerRadius: haloR * 0.48,
-      petals: 6,
-      innerRadiusRatio: 0.28,
-      rotation: -math.pi / 2.0,
-    );
-    canvas
-      ..drawPath(
-        rosette,
-        Paint()
-          ..color = colors.wisteria.withValues(alpha: 0.44)
-          ..style = PaintingStyle.fill,
-      )
-      ..drawPath(
-        rosette,
-        Paint()
-          ..color = colors.primary.withValues(alpha: 0.48)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.95,
-      )
-      ..drawCircle(
-        haloCenter,
-        haloR * 0.10,
-        Paint()
-          ..color = colors.gold
-          ..style = PaintingStyle.fill,
-      );
+    for (final Offset offset in <Offset>[
+      Offset(center.dx, center.dy - ringR),
+      Offset(center.dx, center.dy + ringR),
+    ]) {
+      final Path d = Path()
+        ..moveTo(offset.dx, offset.dy - 2.0)
+        ..lineTo(offset.dx + 2.0, offset.dy)
+        ..lineTo(offset.dx, offset.dy + 2.0)
+        ..lineTo(offset.dx - 2.0, offset.dy)
+        ..close();
+      canvas.drawPath(d, pointPaint);
+    }
   }
 
   @override

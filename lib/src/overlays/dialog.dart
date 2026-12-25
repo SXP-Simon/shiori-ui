@@ -1,10 +1,8 @@
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
 import '../glyphs/glyphs_barrel.dart';
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
 /// Opens a botanical vellum modal dialog backed by a custom [PopupRoute] with
@@ -197,11 +195,11 @@ class _ShioriDialogRoute<T> extends PopupRoute<T> {
   }
 }
 
-/// An Art Nouveau vellum modal card crowned by an arched 5-petal botanical
-/// crest, flanking gilded vines, four-corner scrollwork, and a sinusoidal
-/// wave divider.
+/// A sculpted minimalist modal panel with a `24px` radius, a clean top-lit
+/// `1px` rim hairline, an optional circular glyph emblem, and a crisp `1px`
+/// straight header divider.
 class ShioriDialog extends StatelessWidget {
-  /// Creates a decorative Art Nouveau dialog surface.
+  /// Creates a minimalist Shiori dialog surface.
   const ShioriDialog({
     super.key,
     this.title,
@@ -212,20 +210,20 @@ class ShioriDialog extends StatelessWidget {
     this.showCloseButton = true,
     this.onClose,
     this.maxWidth = 520.0,
-    this.padding = const EdgeInsets.fromLTRB(32.0, 32.0, 32.0, 28.0),
+    this.padding = const EdgeInsets.fromLTRB(32.0, 28.0, 32.0, 24.0),
     this.showCrest = true,
     this.showWaveDivider = true,
     this.showCornerScrollwork = true,
     this.semanticLabel,
   });
 
-  /// Primary dialog heading rendered in dual-layered display serif.
+  /// Primary dialog heading rendered in serif typography.
   final String? title;
 
   /// Optional supporting subtitle rendered in editorial serif/Fangsong.
   final String? subtitle;
 
-  /// Optional botanical emblem displayed in a gilded cameo medallion.
+  /// Optional botanical emblem displayed in a subtle circular cameo.
   final ShioriGlyph? glyph;
 
   /// Main body widget displayed beneath the header divider.
@@ -234,7 +232,7 @@ class ShioriDialog extends StatelessWidget {
   /// Footer action widgets laid out right-aligned with generous wrapping.
   final List<Widget> actions;
 
-  /// Whether to show the top-right botanical close button.
+  /// Whether to show the top-right close button.
   final bool showCloseButton;
 
   /// Callback invoked when the close button is activated.
@@ -248,17 +246,22 @@ class ShioriDialog extends StatelessWidget {
   /// Internal padding around the dialog header, body, and actions.
   final EdgeInsetsGeometry padding;
 
-  /// Whether to render the arched 5-petal blossom crest crowning the top edge.
+  /// Retained for API compatibility; restrained chrome omits protruding crests.
   final bool showCrest;
 
-  /// Whether to draw the sinusoidal wave divider between header and body.
+  /// Whether to draw the `1px` straight divider between header and body.
   final bool showWaveDivider;
 
-  /// Whether to ornament all four corners with delicate whiplash scrollwork.
+  /// Retained for API compatibility; restrained chrome omits corner curls.
   final bool showCornerScrollwork;
 
   /// Accessibility label announced for the dialog route.
   final String? semanticLabel;
+
+  static const double _panelRadius = 24.0;
+  static const BorderRadius _panelBorderRadius = BorderRadius.all(
+    Radius.circular(_panelRadius),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -266,26 +269,9 @@ class ShioriDialog extends StatelessWidget {
     final ShioriColorScheme colors = theme.colorScheme;
     final ShioriTypography typography = theme.typography;
     final ShioriLocalizations l10n = ShioriLocalizations.of(context);
-    final ShioriOrnamentDensity density = theme.ornamentDensity;
 
     final bool hasHeader =
         title != null || subtitle != null || glyph != null || showCloseButton;
-    final double ornamentAlpha = switch (density) {
-      ShioriOrnamentDensity.subtle => 0.45,
-      ShioriOrnamentDensity.balanced => 0.78,
-      ShioriOrnamentDensity.opulent => 1.0,
-    };
-
-    final Color borderOuter = colors.borderGold;
-    final Color borderInner = colors.primary.withValues(alpha: 0.14);
-
-    final List<BoxShadow> shadows = <BoxShadow>[
-      ...ShioriShadows.floatingConservatory(colors),
-      ...ShioriShadows.goldBloom(
-        colors,
-        intensity: colors.isDark ? 0.22 : 0.14,
-      ),
-    ];
 
     final Widget headerWidget = hasHeader
         ? Row(
@@ -343,11 +329,7 @@ class ShioriDialog extends StatelessWidget {
           if (hasHeader) headerWidget,
           if (hasHeader && showWaveDivider && content != null) ...<Widget>[
             const SizedBox(height: ShioriSpacing.md),
-            _DialogWaveDivider(
-              color: colors.primary.withValues(alpha: 0.28 * ornamentAlpha),
-              petalColor: colors.primary.withValues(alpha: 0.55),
-              pearlColor: colors.gold,
-            ),
+            SizedBox(height: 1.0, child: ColoredBox(color: colors.borderGold)),
             const SizedBox(height: ShioriSpacing.md),
           ] else if (hasHeader && content != null)
             const SizedBox(height: ShioriSpacing.md),
@@ -374,71 +356,32 @@ class ShioriDialog extends StatelessWidget {
       ),
     );
 
-    final Widget surface = Container(
-      decoration: ShapeDecoration(
+    final Color topRimColor = Color.lerp(
+      colors.borderGold,
+      colors.isDark ? const Color(0xFFFFFFFF) : colors.primary,
+      colors.isDark ? 0.14 : 0.10,
+    )!;
+
+    final Widget surface = DecoratedBox(
+      decoration: BoxDecoration(
         color: colors.surfaceElevated,
-        shape: ShioriWhiplashBorder(
-          borderRadius: ShioriRadius.cardBorder,
-          side: BorderSide(color: borderOuter, width: 1.0),
-          doubleRule: true,
-          ruleInset: 4.5,
-          innerSide: BorderSide(color: borderInner, width: 0.65),
-        ),
-        shadows: shadows,
+        borderRadius: _panelBorderRadius,
+        boxShadow: ShioriShadows.floatingConservatory(colors),
       ),
       child: ClipRRect(
-        borderRadius: ShioriRadius.cardBorder,
+        borderRadius: _panelBorderRadius,
         child: CustomPaint(
-          painter: showCornerScrollwork
-              ? _CornerScrollworkPainter(
-                  goldColor: colors.primary.withValues(
-                    alpha: 0.28 * ornamentAlpha,
-                  ),
-                  vineColor: colors.wisteria.withValues(
-                    alpha: (colors.isDark ? 0.26 : 0.22) * ornamentAlpha,
-                  ),
-                  pearlColor: colors.gold,
-                  opulent: density == ShioriOrnamentDensity.opulent,
-                )
-              : null,
+          foregroundPainter: _DialogTopLitRimPainter(
+            radius: _panelRadius,
+            topColor: topRimColor,
+            bottomColor: colors.borderGold,
+          ),
           child: ShioriSurfaceScope(
             level: ShioriSurfaceLevel.pavilion,
             child: cardBody,
           ),
         ),
       ),
-    );
-
-    final Widget framed = Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.topCenter,
-      children: <Widget>[
-        Padding(
-          padding: EdgeInsets.only(top: showCrest ? 18.0 : 0.0),
-          child: surface,
-        ),
-        if (showCrest)
-          Positioned(
-            top: 0.0,
-            child: IgnorePointer(
-              child: CustomPaint(
-                size: const Size(164.0, 32.0),
-                painter: _BotanicalCrestPainter(
-                  goldColor: colors.primary.withValues(
-                    alpha: math.min(1.0, 0.34 * ornamentAlpha + 0.12),
-                  ),
-                  petalFill: colors.primaryContainer,
-                  leafColor: colors.leaf.withValues(
-                    alpha: (colors.isDark ? 0.42 : 0.34) * ornamentAlpha,
-                  ),
-                  stamenColor: colors.gold,
-                  backdropColor: colors.surfaceElevated,
-                  opulent: density == ShioriOrnamentDensity.opulent,
-                ),
-              ),
-            ),
-          ),
-      ],
     );
 
     return Semantics(
@@ -448,9 +391,49 @@ class ShioriDialog extends StatelessWidget {
       label: semanticLabel ?? title ?? l10n.dialogTitle,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
-        child: framed,
+        child: surface,
       ),
     );
+  }
+}
+
+class _DialogTopLitRimPainter extends CustomPainter {
+  const _DialogTopLitRimPainter({
+    required this.radius,
+    required this.topColor,
+    required this.bottomColor,
+  });
+
+  final double radius;
+  final Color topColor;
+  final Color bottomColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final Rect bounds = Offset.zero & size;
+    final RRect rim = RRect.fromRectAndRadius(
+      bounds,
+      Radius.circular(radius),
+    ).deflate(0.5);
+    canvas.drawRRect(
+      rim,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[topColor, bottomColor],
+        ).createShader(bounds),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _DialogTopLitRimPainter oldDelegate) {
+    return oldDelegate.radius != radius ||
+        oldDelegate.topColor != topColor ||
+        oldDelegate.bottomColor != bottomColor;
   }
 }
 
@@ -463,24 +446,22 @@ class _DialogEmblem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 44.0,
-      height: 44.0,
+      width: 40.0,
+      height: 40.0,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: colors.primaryContainer,
-        border: Border.all(
-          color: colors.primary.withValues(alpha: 0.28),
-          width: 1.0,
+        color: colors.primaryContainer.withValues(
+          alpha: colors.isDark ? 0.42 : 0.70,
         ),
-        boxShadow: ShioriShadows.goldBloom(colors, intensity: 0.16),
+        border: Border.all(color: colors.borderGold, width: 1.0),
       ),
       child: Center(
         child: ShioriAnimatedGlyph(
           glyph,
-          size: 22.0,
+          size: 20.0,
           color: colors.primary,
-          accentColor: colors.wisteria.withValues(alpha: 0.72),
-          stamenColor: colors.gold,
+          accentColor: colors.primary.withValues(alpha: 0.72),
+          stamenColor: colors.primary,
           duration: ShioriMotion.bloomDuration,
         ),
       ),
@@ -515,8 +496,8 @@ class _DialogCloseButtonState extends State<_DialogCloseButton> {
     final Color bg = _pressed
         ? colors.primaryContainer
         : active
-        ? colors.primaryContainer.withValues(alpha: colors.isDark ? 0.72 : 0.85)
-        : colors.surfaceAlcove.withValues(alpha: 0.55);
+        ? colors.primaryContainer.withValues(alpha: colors.isDark ? 0.55 : 0.75)
+        : colors.surfaceAlcove.withValues(alpha: 0.45);
 
     return Semantics(
       button: true,
@@ -544,8 +525,8 @@ class _DialogCloseButtonState extends State<_DialogCloseButton> {
               context,
               const Duration(milliseconds: 180),
             ),
-            width: 36.0,
-            height: 36.0,
+            width: 34.0,
+            height: 34.0,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: bg,
@@ -555,383 +536,18 @@ class _DialogCloseButtonState extends State<_DialogCloseButton> {
                     : colors.borderGold,
                 width: _focused ? 1.4 : 1.0,
               ),
-              boxShadow: active
-                  ? ShioriShadows.goldBloom(colors, intensity: 0.16)
-                  : const <BoxShadow>[],
             ),
             child: Center(
               child: ShioriGlyphIcon(
                 ShioriGlyphs.crossedStemsClose,
-                size: 16.0,
+                size: 15.0,
                 color: active ? colors.primary : colors.inkMuted,
-                stamenColor: colors.gold,
+                stamenColor: active ? colors.primary : colors.inkMuted,
               ),
             ),
           ),
         ),
       ),
     );
-  }
-}
-
-class _DialogWaveDivider extends StatelessWidget {
-  const _DialogWaveDivider({
-    required this.color,
-    required this.petalColor,
-    required this.pearlColor,
-  });
-
-  final Color color;
-  final Color petalColor;
-  final Color pearlColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 14.0,
-      width: double.infinity,
-      child: CustomPaint(
-        painter: _WaveDividerPainter(
-          color: color,
-          petalColor: petalColor,
-          pearlColor: pearlColor,
-        ),
-      ),
-    );
-  }
-}
-
-class _WaveDividerPainter extends CustomPainter {
-  const _WaveDividerPainter({
-    required this.color,
-    required this.petalColor,
-    required this.pearlColor,
-  });
-
-  final Color color;
-  final Color petalColor;
-  final Color pearlColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double midY = size.height * 0.5;
-    final double midX = size.width * 0.5;
-    final double halfGap = math.min(14.0, size.width * 0.08);
-    final double wingWidth = math.max(0.0, midX - halfGap);
-
-    final Paint stemPaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..strokeCap = StrokeCap.round;
-
-    if (wingWidth > 4.0) {
-      final Path leftWave = buildSinusoidalVinePath(
-        width: wingWidth,
-        centerY: midY,
-        amplitude: 2.8,
-        wavelength: 64.0,
-        phase: math.pi,
-      );
-      final Path rightWave = buildSinusoidalVinePath(
-        width: wingWidth,
-        centerY: midY,
-        amplitude: 2.8,
-        wavelength: 64.0,
-        startX: midX + halfGap,
-      );
-      canvas
-        ..drawPath(leftWave, stemPaint)
-        ..drawPath(rightWave, stemPaint);
-    }
-
-    final Path centerBlossom = buildBlossomPath(
-      center: Offset(midX, midY),
-      outerRadius: 4.5,
-      petals: 5,
-      innerRadiusRatio: 0.34,
-      petalWidthRatio: 0.56,
-      rotation: -math.pi * 0.5,
-    );
-    canvas
-      ..drawPath(
-        centerBlossom,
-        Paint()
-          ..color = petalColor.withValues(alpha: 0.22)
-          ..style = PaintingStyle.fill,
-      )
-      ..drawPath(
-        centerBlossom,
-        Paint()
-          ..color = petalColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.85,
-      )
-      ..drawCircle(Offset(midX, midY), 1.4, Paint()..color = pearlColor);
-  }
-
-  @override
-  bool shouldRepaint(covariant _WaveDividerPainter oldDelegate) {
-    return oldDelegate.color != color ||
-        oldDelegate.petalColor != petalColor ||
-        oldDelegate.pearlColor != pearlColor;
-  }
-}
-
-class _BotanicalCrestPainter extends CustomPainter {
-  const _BotanicalCrestPainter({
-    required this.goldColor,
-    required this.petalFill,
-    required this.leafColor,
-    required this.stamenColor,
-    required this.backdropColor,
-    required this.opulent,
-  });
-
-  final Color goldColor;
-  final Color petalFill;
-  final Color leafColor;
-  final Color stamenColor;
-  final Color backdropColor;
-  final bool opulent;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double midX = size.width * 0.5;
-    final double baseY = size.height * 0.60;
-
-    // Gentle arched canopy backing so the crest sits cleanly over the top rule.
-    final Path archHalo = Path()
-      ..moveTo(midX - 58.0, baseY + 1.0)
-      ..cubicTo(midX - 38.0, baseY + 1.0, midX - 24.0, 2.0, midX, 2.0)
-      ..cubicTo(
-        midX + 24.0,
-        2.0,
-        midX + 38.0,
-        baseY + 1.0,
-        midX + 58.0,
-        baseY + 1.0,
-      )
-      ..close();
-    canvas.drawPath(archHalo, Paint()..color = backdropColor);
-
-    final Paint goldStroke = Paint()
-      ..color = goldColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.15
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    // Outer flanking arched primary vines.
-    final Path leftVine = Path()
-      ..moveTo(midX - 13.0, baseY - 2.0)
-      ..cubicTo(
-        midX - 30.0,
-        baseY - 12.0,
-        midX - 50.0,
-        baseY - 3.0,
-        midX - 72.0,
-        baseY + 1.0,
-      );
-    final Path rightVine = Path()
-      ..moveTo(midX + 13.0, baseY - 2.0)
-      ..cubicTo(
-        midX + 30.0,
-        baseY - 12.0,
-        midX + 50.0,
-        baseY - 3.0,
-        midX + 72.0,
-        baseY + 1.0,
-      );
-    canvas
-      ..drawPath(leftVine, goldStroke)
-      ..drawPath(rightVine, goldStroke);
-
-    // Subtle curled leaf tips flanking the blossom.
-    final Paint leafFill = Paint()
-      ..color = leafColor.withValues(alpha: leafColor.a * 0.65)
-      ..style = PaintingStyle.fill;
-    final Paint leafOutline = Paint()
-      ..color = goldColor.withValues(alpha: goldColor.a * 0.72)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85;
-
-    final List<Path> leaves = <Path>[
-      buildNouveauLeafPath(
-        base: Offset(midX - 16.0, baseY - 3.0),
-        tip: Offset(midX - 35.0, baseY - 10.5),
-        widthFactor: 0.44,
-        curveOffset: -0.14,
-      ),
-      buildNouveauLeafPath(
-        base: Offset(midX + 16.0, baseY - 3.0),
-        tip: Offset(midX + 35.0, baseY - 10.5),
-        widthFactor: 0.44,
-        curveOffset: 0.14,
-      ),
-      buildNouveauLeafPath(
-        base: Offset(midX - 36.0, baseY - 2.0),
-        tip: Offset(midX - 53.0, baseY + 5.0),
-        widthFactor: 0.36,
-        curveOffset: 0.12,
-      ),
-      buildNouveauLeafPath(
-        base: Offset(midX + 36.0, baseY - 2.0),
-        tip: Offset(midX + 53.0, baseY + 5.0),
-        widthFactor: 0.36,
-        curveOffset: -0.12,
-      ),
-    ];
-    for (final Path leaf in leaves) {
-      canvas
-        ..drawPath(leaf, leafFill)
-        ..drawPath(leaf, leafOutline);
-    }
-
-    // Center arched crest halo stroke.
-    final Path haloRim = Path()
-      ..moveTo(midX - 24.0, baseY - 1.0)
-      ..cubicTo(midX - 18.0, 4.0, midX - 8.0, 2.0, midX, 2.0)
-      ..cubicTo(midX + 8.0, 2.0, midX + 18.0, 4.0, midX + 24.0, baseY - 1.0);
-    canvas.drawPath(
-      haloRim,
-      Paint()
-        ..color = goldColor.withValues(alpha: goldColor.a * 0.65)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.9
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // Central 5-petal blossom with tiny sunlit gold stamen.
-    final Offset blossomCenter = Offset(midX, baseY - 4.0);
-    final Path blossom = buildBlossomPath(
-      center: blossomCenter,
-      outerRadius: 10.5,
-      petals: 5,
-      innerRadiusRatio: 0.28,
-      petalWidthRatio: 0.62,
-      rotation: -math.pi * 0.5,
-    );
-    canvas
-      ..drawPath(blossom, Paint()..color = petalFill)
-      ..drawPath(
-        blossom,
-        Paint()
-          ..color = goldColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.05
-          ..strokeJoin = StrokeJoin.round,
-      )
-      ..drawCircle(blossomCenter, 2.4, Paint()..color = stamenColor)
-      ..drawCircle(
-        blossomCenter,
-        4.2,
-        Paint()
-          ..color = goldColor.withValues(alpha: 0.55)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.75,
-      );
-
-    // Delicate flanking dew pearls.
-    final Paint pearlPaint = Paint()
-      ..color = stamenColor.withValues(alpha: 0.80);
-    canvas
-      ..drawCircle(Offset(midX - 58.0, baseY - 1.5), 1.45, pearlPaint)
-      ..drawCircle(Offset(midX + 58.0, baseY - 1.5), 1.45, pearlPaint);
-
-    if (opulent) {
-      canvas
-        ..drawCircle(Offset(midX - 72.0, baseY + 1.0), 1.7, pearlPaint)
-        ..drawCircle(Offset(midX + 72.0, baseY + 1.0), 1.7, pearlPaint)
-        ..drawCircle(Offset(midX, 2.0), 1.45, pearlPaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _BotanicalCrestPainter oldDelegate) {
-    return oldDelegate.goldColor != goldColor ||
-        oldDelegate.petalFill != petalFill ||
-        oldDelegate.leafColor != leafColor ||
-        oldDelegate.stamenColor != stamenColor ||
-        oldDelegate.backdropColor != backdropColor ||
-        oldDelegate.opulent != opulent;
-  }
-}
-
-class _CornerScrollworkPainter extends CustomPainter {
-  const _CornerScrollworkPainter({
-    required this.goldColor,
-    required this.vineColor,
-    required this.pearlColor,
-    required this.opulent,
-  });
-
-  final Color goldColor;
-  final Color vineColor;
-  final Color pearlColor;
-  final bool opulent;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width < 120.0 || size.height < 120.0) {
-      return;
-    }
-
-    final double cornerSize = (math.min(size.width, size.height) * 0.22).clamp(
-      28.0,
-      48.0,
-    );
-    final Path primary = buildCornerVinePath(size: cornerSize, margin: 10.0);
-    final Path secondary = buildSecondaryCornerStemPath(
-      size: cornerSize,
-      margin: 10.0,
-    );
-
-    final Paint goldPaint = Paint()
-      ..color = goldColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.95
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final Paint vinePaint = Paint()
-      ..color = vineColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.78
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final Paint dotPaint = Paint()..color = pearlColor.withValues(alpha: 0.85);
-
-    final List<(Offset, double, double)> corners = <(Offset, double, double)>[
-      (Offset.zero, 1.0, 1.0),
-      (Offset(size.width, 0.0), -1.0, 1.0),
-      (Offset(0.0, size.height), 1.0, -1.0),
-      (Offset(size.width, size.height), -1.0, -1.0),
-    ];
-
-    for (final (Offset anchor, double sx, double sy) in corners) {
-      canvas
-        ..save()
-        ..translate(anchor.dx, anchor.dy)
-        ..scale(sx, sy)
-        ..drawPath(secondary, vinePaint)
-        ..drawPath(primary, goldPaint);
-      if (opulent) {
-        final double span = cornerSize - 20.0;
-        canvas.drawCircle(
-          Offset(10.0 + span * 0.16, 10.0 + span * 0.34),
-          1.35,
-          dotPaint,
-        );
-      }
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _CornerScrollworkPainter oldDelegate) {
-    return oldDelegate.goldColor != goldColor ||
-        oldDelegate.vineColor != vineColor ||
-        oldDelegate.pearlColor != pearlColor ||
-        oldDelegate.opulent != opulent;
   }
 }

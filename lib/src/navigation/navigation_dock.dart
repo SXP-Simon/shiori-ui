@@ -37,8 +37,8 @@ class ShioriNavItem {
   final String? semanticLabel;
 }
 
-/// Floating frosted-vellum capsule dock with a double gilded rim and a gliding
-/// radial golden aura behind the active blooming botanical glyph.
+/// Floating frosted capsule dock with a single `1px` hairline rim and a clean
+/// gliding tinted capsule behind the active glyph.
 class ShioriNavigationDock extends StatelessWidget {
   /// Creates a floating capsule navigation dock.
   const ShioriNavigationDock({
@@ -78,7 +78,7 @@ class ShioriNavigationDock extends StatelessWidget {
     const double horizontalInset = 6.0;
     final Duration slideDuration = ShioriMotion.resolveDuration(
       context,
-      const Duration(milliseconds: 600),
+      const Duration(milliseconds: 520),
     );
 
     return ConstrainedBox(
@@ -93,11 +93,8 @@ class ShioriNavigationDock extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 20.0, sigmaY: 20.0),
             child: CustomPaint(
-              foregroundPainter: _ShioriDoubleCapsuleRimPainter(
-                outerColor: colors.borderGold,
-                innerColor: colors.borderGold.withValues(
-                  alpha: colors.borderGold.a * 0.45,
-                ),
+              foregroundPainter: _ShioriCapsuleRimPainter(
+                rimColor: colors.borderGold,
               ),
               child: Container(
                 height: dockHeight,
@@ -120,7 +117,7 @@ class ShioriNavigationDock extends StatelessWidget {
                           top: 0.0,
                           bottom: 0.0,
                           width: slotWidth,
-                          child: _ShioriGoldenAuraPill(colors: colors),
+                          child: _ShioriActiveCapsule(colors: colors),
                         ),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -149,8 +146,8 @@ class ShioriNavigationDock extends StatelessWidget {
   }
 }
 
-class _ShioriGoldenAuraPill extends StatelessWidget {
-  const _ShioriGoldenAuraPill({required this.colors});
+class _ShioriActiveCapsule extends StatelessWidget {
+  const _ShioriActiveCapsule({required this.colors});
 
   final ShioriColorScheme colors;
 
@@ -159,20 +156,7 @@ class _ShioriGoldenAuraPill extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: ShioriRadius.pillBorder,
-        color: colors.primaryContainer,
-        border: Border.all(
-          color: colors.primary.withValues(alpha: 0.30),
-          width: 1.0,
-        ),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: colors.primary.withValues(
-              alpha: colors.isDark ? 0.22 : 0.14,
-            ),
-            blurRadius: 16.0,
-            spreadRadius: -2.0,
-          ),
-        ],
+        color: colors.primary.withValues(alpha: colors.isDark ? 0.16 : 0.12),
       ),
       child: const SizedBox.expand(),
     );
@@ -234,10 +218,10 @@ class _ShioriDockTileState extends State<_ShioriDockTile> {
       alignment: Alignment.center,
       children: <Widget>[
         AnimatedScale(
-          scale: selected ? 1.08 : (_hovered ? 1.04 : 1.0),
+          scale: selected ? 1.06 : (_hovered ? 1.03 : 1.0),
           duration: ShioriMotion.resolveDuration(
             context,
-            const Duration(milliseconds: 280),
+            const Duration(milliseconds: 260),
           ),
           curve: ShioriMotion.bloomCurve,
           child: selected
@@ -246,10 +230,10 @@ class _ShioriDockTileState extends State<_ShioriDockTile> {
                   size: widget.compact ? 22.0 : 20.0,
                   color: glyphColor,
                   accentColor: colors.primary.withValues(alpha: 0.72),
-                  stamenColor: colors.gold,
+                  stamenColor: colors.primary,
                   duration: ShioriMotion.resolveDuration(
                     context,
-                    const Duration(milliseconds: 600),
+                    const Duration(milliseconds: 520),
                   ),
                   curve: ShioriMotion.unfurlCurve,
                   triggerKey: true,
@@ -259,7 +243,7 @@ class _ShioriDockTileState extends State<_ShioriDockTile> {
                   size: widget.compact ? 22.0 : 20.0,
                   color: glyphColor,
                   accentColor: glyphColor.withValues(alpha: 0.65),
-                  stamenColor: colors.gold.withValues(alpha: 0.72),
+                  stamenColor: glyphColor.withValues(alpha: 0.72),
                 ),
         ),
         if (badge != null)
@@ -284,9 +268,9 @@ class _ShioriDockTileState extends State<_ShioriDockTile> {
               fontSize: 11.0,
               height: 1.15,
               letterSpacing: 0.6,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               color: selected
-                  ? colors.onPrimaryContainer
+                  ? colors.primary
                   : (_hovered ? colors.ink : colors.inkMuted),
             ),
             child: Text(
@@ -329,7 +313,7 @@ class _ShioriDockTileState extends State<_ShioriDockTile> {
             decoration: BoxDecoration(
               borderRadius: ShioriRadius.pillBorder,
               color: !selected && _hovered
-                  ? colors.primary.withValues(alpha: 0.06)
+                  ? colors.primary.withValues(alpha: 0.05)
                   : const Color(0x00000000),
               border: _focused
                   ? Border.all(
@@ -380,14 +364,10 @@ class _ShioriNavBadge extends StatelessWidget {
   }
 }
 
-class _ShioriDoubleCapsuleRimPainter extends CustomPainter {
-  const _ShioriDoubleCapsuleRimPainter({
-    required this.outerColor,
-    required this.innerColor,
-  });
+class _ShioriCapsuleRimPainter extends CustomPainter {
+  const _ShioriCapsuleRimPainter({required this.rimColor});
 
-  final Color outerColor;
-  final Color innerColor;
+  final Color rimColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -396,27 +376,18 @@ class _ShioriDoubleCapsuleRimPainter extends CustomPainter {
       Offset.zero & size,
       Radius.circular(size.height * 0.5),
     ).deflate(0.5);
-    final RRect inner = outer.deflate(3.0);
 
     canvas.drawRRect(
       outer,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0
-        ..color = outerColor,
-    );
-    canvas.drawRRect(
-      inner,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.55
-        ..color = innerColor,
+        ..color = rimColor,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _ShioriDoubleCapsuleRimPainter oldDelegate) {
-    return oldDelegate.outerColor != outerColor ||
-        oldDelegate.innerColor != innerColor;
+  bool shouldRepaint(covariant _ShioriCapsuleRimPainter oldDelegate) {
+    return oldDelegate.rimColor != rimColor;
   }
 }

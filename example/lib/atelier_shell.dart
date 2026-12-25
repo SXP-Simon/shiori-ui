@@ -24,7 +24,7 @@ class _ShioriAtelierAppState extends State<ShioriAtelierApp> {
   bool _isZh = true;
   bool _isDark = false;
   AtelierPalettePreset _palette = AtelierPalettePreset.verdantSpring;
-  ShioriOrnamentDensity _density = ShioriOrnamentDensity.balanced;
+  ShioriOrnamentDensity _density = ShioriOrnamentDensity.subtle;
   bool _enableShaders = true;
 
   ShioriThemeData _buildTheme(Brightness brightness) {
@@ -220,14 +220,21 @@ class _AtelierShellHome extends StatelessWidget {
     return ShioriScaffold(
       appBar: ShioriAppBar(
         centerTitle: isWide,
-        ornateCartouche: isWide,
+        ornateCartouche: false,
+        showWaveBorder: false,
         titleText: isWide ? strings.appTitle : strings.appTitleCompact,
         subtitle: isWide ? strings.appSubtitle : null,
         leading: isWide
             ? null
-            : const Padding(
-                padding: EdgeInsets.only(right: 4.0),
-                child: ShioriBlossomMark(size: 28.0, bloomOnHover: false),
+            : Padding(
+                padding: const EdgeInsets.only(right: 4.0),
+                child: ShioriGlyphIcon(
+                  ShioriGlyphs.shioriBookmark,
+                  size: 20.0,
+                  color: colors.ink,
+                  accentColor: colors.ink,
+                  stamenColor: colors.ink,
+                ),
               ),
         actions: <Widget>[
           AtelierPillToggle(
@@ -250,19 +257,29 @@ class _AtelierShellHome extends StatelessWidget {
         items: sidebarItems,
         header: Column(
           children: <Widget>[
-            const ShioriBlossomMark(size: 40.0, petals: 5),
-            const SizedBox(height: ShioriSpacing.sm),
+            ShioriGlyphIcon(
+              ShioriGlyphs.shioriBookmark,
+              size: 26.0,
+              color: colors.ink,
+              accentColor: colors.inkMuted,
+              stamenColor: colors.ink,
+            ),
+            const SizedBox(height: ShioriSpacing.sm + 4.0),
             Text(
               strings.sidebarBrandTitle,
-              style: text.title.copyWith(color: colors.ink, fontSize: 19.0),
+              style: text.title.copyWith(
+                color: colors.ink,
+                fontSize: 20.0,
+                letterSpacing: 1.2,
+              ),
             ),
-            const SizedBox(height: 2.0),
+            const SizedBox(height: 4.0),
             Text(
               strings.sidebarBrandSub,
               textAlign: TextAlign.center,
               style: text.captionItalic.copyWith(
                 fontSize: 11.5,
-                color: colors.inkMuted,
+                color: colors.inkSubtle,
               ),
             ),
           ],
@@ -331,7 +348,7 @@ class _SidebarPaletteFooter extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: text.rubric.copyWith(
-                  fontSize: 10.5,
+                  fontSize: 10.0,
                   color: colors.inkMuted,
                 ),
               ),
@@ -347,15 +364,14 @@ class _SidebarPaletteFooter extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: ShioriSpacing.sm),
+        const SizedBox(height: ShioriSpacing.sm + 2.0),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: AtelierPalettePreset.values.map((AtelierPalettePreset p) {
             final bool selected = p == palette;
             final Brightness brightness =
                 isDark ? Brightness.dark : Brightness.light;
-            final Color swatchStart = p.swatchPrimary(brightness);
-            final Color swatchEnd = p.swatchAccent(brightness);
+            final Color pigment = p.swatchPrimary(brightness);
             return ShioriTooltip(
               message: '${p.label(strings.isZh)} · ${p.description(strings.isZh)}',
               child: ShioriPressable(
@@ -364,31 +380,32 @@ class _SidebarPaletteFooter extends StatelessWidget {
                 semanticLabel: p.label(strings.isZh),
                 focusRingBorderRadius: ShioriRadius.pillBorder,
                 builder: (BuildContext context, ShioriPressableState state) {
+                  final double hover = state.hoverProgress;
+                  final Color ringColor = selected
+                      ? pigment
+                      : Color.lerp(
+                          colors.borderGold,
+                          colors.inkMuted.withValues(alpha: 0.45),
+                          hover,
+                        )!;
                   return DecoratedBox(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: selected
-                            ? colors.primary
-                            : colors.borderGold.withValues(alpha: 0.72),
-                        width: selected ? 2.0 : 1.0,
+                        color: ringColor,
+                        width: selected ? 1.5 : 1.0,
                       ),
-                      boxShadow: selected
-                          ? ShioriShadows.goldBloom(colors, intensity: 0.45)
-                          : const <BoxShadow>[],
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(3.0),
+                      padding: const EdgeInsets.all(3.5),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: <Color>[swatchStart, swatchEnd],
+                          color: pigment.withValues(
+                            alpha: selected ? 1.0 : 0.86 + hover * 0.14,
                           ),
                         ),
-                        child: const SizedBox.square(dimension: 28.0),
+                        child: const SizedBox.square(dimension: 20.0),
                       ),
                     ),
                   );

@@ -2,12 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
-/// StyleKit *Vine Card* — an organic `32px`-rounded vellum container adorned
-/// with a climbing cubic-Bézier botanical vine that gently rotates clockwise
-/// and radiates a gilded halo on hover.
+/// Sculpted modern architectural card featuring a calm `28px`-rounded surface,
+/// a crisp `1px` hairline border lifting gently on hover, and optional
+/// whisper-thin monochrome corner arcs.
 class ShioriCard extends StatefulWidget {
   const ShioriCard({
     super.key,
@@ -15,10 +14,10 @@ class ShioriCard extends StatefulWidget {
     this.header,
     this.footer,
     this.padding,
-    this.borderRadius = ShioriRadius.card,
+    this.borderRadius = 28.0,
     this.backgroundColor,
     this.borderColor,
-    this.showVine = true,
+    this.showVine = false,
     this.cornerOrnaments = false,
     this.hoverable = false,
     this.onTap,
@@ -39,7 +38,7 @@ class ShioriCard extends StatefulWidget {
   /// Defaults to `EdgeInsets.all(ShioriSpacing.cardPadding)` (`36.0`).
   final EdgeInsetsGeometry? padding;
 
-  /// Corner rounding radius in logical pixels (defaults to `32.0`).
+  /// Corner rounding radius in logical pixels (defaults to `28.0`).
   final double borderRadius;
 
   /// Explicit background fill overriding the ambient [ShioriSurfaceScope].
@@ -48,10 +47,10 @@ class ShioriCard extends StatefulWidget {
   /// Explicit idle border color overriding `colors.borderGold`.
   final Color? borderColor;
 
-  /// Whether to paint the signature climbing leaf vine at the top-left corner.
+  /// Whether to paint a whisper-thin monochrome curved arc at the top-left corner.
   final bool showVine;
 
-  /// Whether to render delicate gilded vine curls at all four corners.
+  /// Whether to render whisper-thin monochrome curved arcs at all four corners.
   final bool cornerOrnaments;
 
   /// Enables hover bloom and vine rotation even when [onTap] is `null`.
@@ -193,8 +192,8 @@ class _ShioriCardState extends State<ShioriCard>
           ShioriShadows.goldBloom(colors),
           t,
         );
-        final double bloomAlpha = (colors.isDark ? 0.11 : 0.08) * t;
-        final double wisteriaAlpha = (colors.isDark ? 0.08 : 0.06) * t;
+        final double bloomAlpha = (colors.isDark ? 0.06 : 0.03) * t;
+        final Color arcColor = colors.ink.withValues(alpha: 0.14 + t * 0.08);
 
         return DecoratedBox(
           decoration: BoxDecoration(
@@ -218,10 +217,9 @@ class _ShioriCardState extends State<ShioriCard>
                             radius: 1.65,
                             colors: <Color>[
                               colors.primary.withValues(alpha: bloomAlpha),
-                              colors.wisteria.withValues(alpha: wisteriaAlpha),
                               colors.primary.withValues(alpha: 0.0),
                             ],
-                            stops: const <double>[0.0, 0.45, 1.0],
+                            stops: const <double>[0.0, 1.0],
                           ),
                         ),
                       ),
@@ -232,19 +230,8 @@ class _ShioriCardState extends State<ShioriCard>
                     child: IgnorePointer(
                       child: CustomPaint(
                         painter: _CardCornerOrnamentsPainter(
-                          color: Color.lerp(
-                                colors.borderGold,
-                                colors.primary.withValues(alpha: 0.46),
-                                0.35 + t * 0.65,
-                              ) ??
-                              colors.borderGoldHover,
-                          secondaryColor: colors.primary.withValues(
-                            alpha: 0.18 + t * 0.16,
-                          ),
+                          color: arcColor,
                           borderRadius: widget.borderRadius,
-                          opulent:
-                              theme.ornamentDensity ==
-                              ShioriOrnamentDensity.opulent,
                         ),
                       ),
                     ),
@@ -254,16 +241,10 @@ class _ShioriCardState extends State<ShioriCard>
                     top: 0.0,
                     left: 0.0,
                     child: IgnorePointer(
-                      child: Transform.rotate(
-                        alignment: const Alignment(-0.62, -0.62),
-                        angle: ShioriMotion.vineHoverAngle * t,
-                        child: CustomPaint(
-                          size: const Size(84.0, 96.0),
-                          painter: _ClimbingVinePainter(
-                            primaryColor: colors.primary,
-                            goldColor: colors.gold,
-                            hoverProgress: t,
-                          ),
+                      child: CustomPaint(
+                        size: const Size(64.0, 64.0),
+                        painter: _ClimbingVinePainter(
+                          color: arcColor,
                         ),
                       ),
                     ),
@@ -336,173 +317,70 @@ class _ShioriCardState extends State<ShioriCard>
 }
 
 class _ClimbingVinePainter extends CustomPainter {
-  const _ClimbingVinePainter({
-    required this.primaryColor,
-    required this.goldColor,
-    required this.hoverProgress,
-  });
+  const _ClimbingVinePainter({required this.color});
 
-  final Color primaryColor;
-  final Color goldColor;
-  final double hoverProgress;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double vineAlpha = 0.26 + hoverProgress * 0.36;
-    final Paint stemPaint = Paint()
-      ..color = primaryColor.withValues(alpha: vineAlpha)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.05
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+    final double span = math.min(size.width, size.height);
+    if (span < 12.0) return;
 
-    final Paint delicatePaint = Paint()
-      ..color = primaryColor.withValues(alpha: vineAlpha * 0.72)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
-      ..strokeCap = StrokeCap.round;
-
-    final Paint leafFill = Paint()
-      ..color = primaryColor.withValues(alpha: vineAlpha * 0.45)
-      ..style = PaintingStyle.fill;
-
-    final Paint leafEdge = Paint()
-      ..color = primaryColor.withValues(alpha: vineAlpha * 0.85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.75
-      ..strokeJoin = StrokeJoin.round;
-
-    final Paint dewFill = Paint()
-      ..color = goldColor.withValues(alpha: 0.56 + hoverProgress * 0.34)
-      ..style = PaintingStyle.fill;
-
-    // Graceful cubic-Bézier vine sweeping from upper edge down the left margin.
-    final Path mainStem = Path()
-      ..moveTo(58.0, 6.0)
-      ..cubicTo(32.0, 4.0, 12.0, 18.0, 14.0, 42.0)
-      ..cubicTo(16.0, 64.0, 8.0, 74.0, 18.0, 88.0);
-
-    // Secondary curling tendril tucked near the top shoulder.
-    final Path tendril = Path()
-      ..moveTo(26.0, 12.0)
-      ..cubicTo(34.0, 20.0, 28.0, 31.0, 36.0, 32.0)
-      ..cubicTo(42.0, 33.0, 44.0, 26.0, 39.0, 24.0);
-
-    canvas
-      ..drawPath(mainStem, stemPaint)
-      ..drawPath(tendril, delicatePaint);
-
-    // Three tapering asymmetric Art Nouveau leaves along the vine.
-    final List<({Offset base, Offset tip, double width, double bend})> leaves =
-        <({Offset base, Offset tip, double width, double bend})>[
-          (
-            base: const Offset(39.0, 7.0),
-            tip: const Offset(62.0, 18.0),
-            width: 0.44,
-            bend: -0.14,
-          ),
-          (
-            base: const Offset(15.0, 29.0),
-            tip: const Offset(34.0, 45.0),
-            width: 0.46,
-            bend: 0.16,
-          ),
-          (
-            base: const Offset(13.0, 58.0),
-            tip: const Offset(27.0, 76.0),
-            width: 0.42,
-            bend: -0.12,
-          ),
-        ];
-
-    for (final leaf in leaves) {
-      final Path blade = buildNouveauLeafPath(
-        base: leaf.base,
-        tip: leaf.tip,
-        widthFactor: leaf.width,
-        curveOffset: leaf.bend,
+    const double inset = 10.0;
+    final double arcEnd = (span - inset).clamp(16.0, 52.0);
+    final Path arc = Path()
+      ..moveTo(arcEnd, inset)
+      ..cubicTo(
+        inset + (arcEnd - inset) * 0.42,
+        inset,
+        inset,
+        inset + (arcEnd - inset) * 0.42,
+        inset,
+        arcEnd,
       );
-      canvas
-        ..drawPath(blade, leafFill)
-        ..drawPath(blade, leafEdge);
 
-      // Subtle central midrib vein running most of the leaf length.
-      final Offset midEnd =
-          Offset.lerp(leaf.base, leaf.tip, 0.78) ?? leaf.tip;
-      final Offset perp = Offset(
-        -(leaf.tip.dy - leaf.base.dy),
-        leaf.tip.dx - leaf.base.dx,
-      );
-      final double len = perp.distance;
-      final Offset ctrl =
-          (Offset.lerp(leaf.base, leaf.tip, 0.42) ?? leaf.base) +
-          (len > 1e-4 ? (perp / len) * (len * leaf.bend * 0.45) : Offset.zero);
-      final Path midrib = Path()
-        ..moveTo(leaf.base.dx, leaf.base.dy)
-        ..quadraticBezierTo(ctrl.dx, ctrl.dy, midEnd.dx, midEnd.dy);
-      canvas.drawPath(
-        midrib,
-        Paint()
-          ..color = primaryColor.withValues(alpha: vineAlpha * 0.50)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.6
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-
-    // Tiny sunlit dewdrop pinpoint buds tipping the vine and tendril.
-    canvas
-      ..drawCircle(const Offset(18.0, 88.0), 1.7, dewFill)
-      ..drawCircle(const Offset(39.0, 24.0), 1.25, dewFill)
-      ..drawCircle(const Offset(58.0, 6.0), 1.15, dewFill);
+    canvas.drawPath(
+      arc,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.75
+        ..strokeCap = StrokeCap.round,
+    );
   }
 
   @override
   bool shouldRepaint(covariant _ClimbingVinePainter oldDelegate) {
-    return oldDelegate.primaryColor != primaryColor ||
-        oldDelegate.goldColor != goldColor ||
-        oldDelegate.hoverProgress != hoverProgress;
+    return oldDelegate.color != color;
   }
 }
 
 class _CardCornerOrnamentsPainter extends CustomPainter {
   const _CardCornerOrnamentsPainter({
     required this.color,
-    required this.secondaryColor,
     required this.borderRadius,
-    required this.opulent,
   });
 
   final Color color;
-  final Color secondaryColor;
   final double borderRadius;
-  final bool opulent;
 
   @override
   void paint(Canvas canvas, Size size) {
     final double minDim = math.min(size.width, size.height);
     if (minDim < 56.0) return;
 
-    final double curlSize = (minDim * 0.24).clamp(24.0, 44.0);
-    final Path curl = buildCornerVinePath(size: curlSize, margin: 6.0);
-    final Path secondary = opulent
-        ? buildSecondaryCornerStemPath(size: curlSize, margin: 6.0)
-        : Path();
+    final double arcSize = (minDim * 0.20).clamp(20.0, 38.0);
+    final Path arc = Path()
+      ..moveTo(arcSize, 0.0)
+      ..cubicTo(arcSize * 0.42, 0.0, 0.0, arcSize * 0.42, 0.0, arcSize);
 
-    final Paint primaryPaint = Paint()
+    final Paint paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final Paint secondaryPaint = Paint()
-      ..color = secondaryColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8
+      ..strokeWidth = 0.75
       ..strokeCap = StrokeCap.round;
 
-    final double inset = (borderRadius * 0.22).clamp(2.0, 8.0);
+    final double inset = (borderRadius * 0.24).clamp(6.0, 12.0);
     final List<({Offset origin, double sx, double sy})> corners =
         <({Offset origin, double sx, double sy})>[
           (origin: Offset(inset, inset), sx: 1.0, sy: 1.0),
@@ -520,19 +398,14 @@ class _CardCornerOrnamentsPainter extends CustomPainter {
         ..save()
         ..translate(corner.origin.dx, corner.origin.dy)
         ..scale(corner.sx, corner.sy)
-        ..drawPath(curl, primaryPaint);
-      if (opulent) {
-        canvas.drawPath(secondary, secondaryPaint);
-      }
-      canvas.restore();
+        ..drawPath(arc, paint)
+        ..restore();
     }
   }
 
   @override
   bool shouldRepaint(covariant _CardCornerOrnamentsPainter oldDelegate) {
     return oldDelegate.color != color ||
-        oldDelegate.secondaryColor != secondaryColor ||
-        oldDelegate.borderRadius != borderRadius ||
-        oldDelegate.opulent != opulent;
+        oldDelegate.borderRadius != borderRadius;
   }
 }

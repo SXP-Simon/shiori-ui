@@ -1,19 +1,19 @@
 # Shiori UI（栞）
 
-> *夹在 Flutter 书页间的一枚压花书签 —— 融合阿尔丰斯·慕夏（Alphonse Mucha）优雅曲线、虹彩晶玻棱镜与清朗中西文衬线排印的现代新艺术（Neo-Nouveau）组件库。*
+> *夹在 Flutter 书页间的一枚压花书签 —— 融合阿尔丰斯·慕夏（Alphonse Mucha）比例美学、轻柔蚀刻二向色晶玻与克制中西文衬线排印的静谧新艺术（Quiet Neo-Nouveau）组件库。*
 
 [English](README.md) · **简体中文** · [设计哲学与工程手册](doc/DESIGN_PHILOSOPHY.md) · [更新日志](CHANGELOG.md) · [MIT 许可证](LICENSE)
 
 ---
 
-**Shiori（栞，日文意为“书签”）** 以蜿蜒的正弦藤蔓、去黄铜化的纤细单／双线发丝边框（随 `ShioriOrnamentDensity` 自适应密度）、双层中西文衬线排印、虹彩晶玻着色器、通透极光丝绸画布以及克制优雅的植物动态，柔化冷峻僵硬的扁平矩形。所有组件均基于纯 `package:flutter/widgets.dart` 构建，**零 Material / Cupertino 依赖**。
+**Shiori（栞，日文意为“书签”）** 以低饱和 **85 / 12 / 3** 色彩秩序（`85%` 宁静中性画布、`12%` 层级纸面与发丝线、`3%` 单一焦点主色）与默认 `ShioriOrnamentDensity.subtle` 为准则，借助极细正弦发丝分隔线、画廊留白双线相框、瓷感雕塑控件、双层中西文衬线排印与蚀刻建筑晶玻着色器，为现代界面注入温润呼吸感。所有组件均基于纯 `package:flutter/widgets.dart` 构建，**零 Material / Cupertino 依赖**。
 
 ### 美学融合与致敬
 
-Shiori UI 融合了三脉美学与工程灵感，凝练成一套现代自洽的 Flutter 设计系统：
+Shiori UI 融合了三脉美学与工程灵感，凝练成一套克制自洽的 Flutter 设计系统：
 
-- **Modern Neo-Nouveau（现代新艺术 × 2026 清朗感）** — 慕夏海报式拱形构图与 `120px / 8px` 正弦藤蔓分隔线，融合霜白雪釉浅色画布、深海夜蓝暗色模式、明快通透的植物与晶体强调色、`32px` 柔和圆角卡片与 `48px` 克制发丝画框。
-- **[`SXP-Simon/Panache`](https://github.com/SXP-Simon/Panache)** — 双叶椭圆徽章（`ShioriIconSeal`）、温润克制的纸墨质感与舒朗的书卷排版节奏。
+- **Quiet Neo-Nouveau（新艺术 × 2026 极简留白）** — 慕夏拱门比例与极轻 `120px / 2.2px` 正弦发丝分隔线，融合素白瓷面浅色画布、深曜石板暗色模式、**85 / 12 / 3** 焦点纪律、`28px` 圆角卡片与 `32px` 画廊衬纸（passe-partout）边框。
+- **[`SXP-Simon/Panache`](https://github.com/SXP-Simon/Panache)** — 双线椭圆浮雕徽章（`ShioriIconSeal`）、温润克制的纸墨质感与舒朗的书卷排版节奏。
 - **架构灵感自 [`chen08209/prism_ui`](https://github.com/chen08209/prism_ui)** — 分层设计系统规范：自动递进的语义纸面层级（`ShioriSurfaceScope`）、通过对比度校验的种子配色生成、模块化纯 `widgets.dart` 导出桶以及着色器与降级绘制双轨管线。
 
 > **净室声明（Clean-Room）：** `shiori_ui` 为 100% 原创的净室 **MIT 许可**实现，从零构建于 `package:flutter/widgets.dart`，未从 `prism_ui` 或其他外部组件库复制任何源码或专有资产。
@@ -22,11 +22,12 @@ Shiori UI 融合了三脉美学与工程灵感，凝练成一套现代自洽的 
 
 ## 核心亮点
 
+- **85 / 12 / 3 色彩纪律与默认 `ShioriOrnamentDensity.subtle`** — 宁静中性底布占 `85%`，层级表面与 `1px` 低透明度发丝线占 `12%`，单一焦点主色与拉丝香槟金点缀仅占 `3%`。繁复角饰与双线框架仅在显式切换至 `ShioriOrnamentDensity.balanced` 或 `opulent` 时显现。
 - **双层中西文开源衬线排印** — 内置拉丁衬线与中文古典字体的跨语种双层配对：
-  - `Playfair Display` × **霞鹜新致宋（`LXGW Neo ZhiSong`）** — 负责大标题、章节题头、追踪标签与朱砂栏题（Rubric）。
+  - `Playfair Display` × **霞鹜新致宋（`LXGW Neo ZhiSong`）** — 负责大标题、章节题头、追踪标签与栏题（Rubric）。
   - `Cormorant Garamond` × **朱雀仿宋（`Zhuque Fangsong`）** — 负责抒情副标题、长篇正文（`bodyLg`）与斜体图注。
-- **5 套配色方案与双昼夜氛围** — 内置 4 套策展级预设及其现代表达别名 — `muchaGarden` / `verdantSpring`（清露新芽）、`twilightWisteria` / `irisSakura`（星夜鸢尾）、`tiffanyPeacock` / `lagoonCrystal`（琉璃晴海）、`autumnSarah` / `camelliaRose`（朝露山茶） — 以及 `ShioriColorScheme.fromSeed` 程序化配色引擎，均完整支持 **Snow Alabaster（霜白浅色）** 与 **Midnight Slate（深海夜蓝）** 双模式，并内置 **WCAG 2.1 `≥ 4.5:1`** HSL 明度二分对比度求解器（`shioriEnsureContrast`）。
-- **2 支自定义 GLSL 片段着色器与程序化降级** — [`shaders/tiffany_glass.frag`](shaders/tiffany_glass.frag)（**虹彩晶玻棱镜着色器**：流体扭曲 Voronoi 晶面、珍珠／天蓝／玫瑰／薄荷薄膜虹彩、微光晶粒、悬停焦散与超细香槟珍珠接缝）与 [`shaders/gilded_parchment.frag`](shaders/gilded_parchment.frag)（**通透极光丝绸画布与夜光着色器**：对角双极光光球、丝绸微光颗粒与轻柔边缘景深）；着色器禁用或不可用时自动无缝切换为纯 `CustomPainter` 程序化绘制。
+- **5 套配色方案与双昼夜氛围** — 内置 4 套策展级预设及其别名 — `muchaGarden` / `verdantSpring`（**青瓷 · Celadon**）、`twilightWisteria` / `irisSakura`（**月鸢 · Moonlit Iris**）、`tiffanyPeacock` / `lagoonCrystal`（**晴海 · Fjord Glass**）、`autumnSarah` / `camelliaRose`（**山茶 · Cashmere Rose**） — 以及 `ShioriColorScheme.fromSeed` 程序化配色引擎，完整支持 **瓷白浅色（Porcelain Daylight）** 与 **曜石暗色（Obsidian Slate）** 双模式，并内置 **WCAG 2.1 `≥ 4.5:1`** HSL 明度二分对比度求解器（`shioriEnsureContrast`）。
+- **2 支自定义 GLSL 片段着色器与程序化降级** — [`shaders/tiffany_glass.frag`](shaders/tiffany_glass.frag)（**轻柔蚀刻二向色建筑晶玻着色器**：大尺度宁静 Voronoi 玻璃切面、严控于 `12%` 内的色调漂移、低饱和薄膜二向色光泽、柔和悬停焦散与 `~0.6px` 半透明镜面发丝接缝）与 [`shaders/gilded_parchment.frag`](shaders/gilded_parchment.frag)（**静谧建筑舞台顶光画布着色器**：居中顶部椭圆柔光、极微谐波雾晕、几乎不可见的丝绸微粒与防色带抖动）；着色器禁用或不可用时自动切换为纯 `CustomPainter` 程序化绘制。
 - **44 枚手绘双色植物与工坊矢量图标** — [`ShioriGlyphs`](lib/src/glyphs/glyphs.dart) 在 `24×24` 网格上雕琢了 44 枚编译期常量矢量图标，划分 `stem`（藤茎）、`petal`（花瓣）、`stamen`（金蕊）三重语义图层，支持 RTL 水平镜像及路径度量生长动画（`ShioriAnimatedGlyph`）。
 - **10 大模块、35+ 核心纯 `widgets.dart` 组件** — 共导出 50 余项组件、边框、图元与命令式弹层接口，内置中英双语本地化文案（`ShioriLocalizations`）与减弱动态效果（Reduced Motion）无障碍适配。
 
@@ -75,7 +76,7 @@ class ShioriAtelierApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ShioriApp(
-      title: '栞 · 新艺术工坊',
+      title: '栞 · 静谧新艺术工坊',
       theme: ShioriThemeData.muchaLight(),
       darkTheme: ShioriThemeData.muchaDark(),
       themeMode: ShioriThemeMode.system,
@@ -93,8 +94,7 @@ class ConservatoryHomePage extends StatelessWidget {
     return ShioriScaffold(
       appBar: const ShioriAppBar(
         titleText: '栞 · Shiori UI',
-        subtitle: '新艺术植物温室组件库',
-        ornateCartouche: true,
+        subtitle: '静谧新艺术组件库',
       ),
       body: Center(
         child: ConstrainedBox(
@@ -110,9 +110,9 @@ class ConservatoryHomePage extends StatelessWidget {
                 children: <Widget>[
                   const ShioriDropCap(
                     initial: '新',
-                    text: '艺术的蜿蜒藤蔓、蒂芙尼花窗的流光虹彩，以及霞鹜新致宋与'
+                    text: '艺术的克制曲线、轻柔蚀刻的二向色晶玻，以及霞鹜新致宋与'
                         '朱雀仿宋的双层衬线墨韵，在此凝结为一套纯粹、宁静且富有'
-                        '书卷气的 Flutter 组件体系。',
+                        '留白秩序的 Flutter 组件体系。',
                   ),
                   const SizedBox(height: ShioriSpacing.lg),
                   const ShioriWaveDivider(blossom: true),
@@ -120,9 +120,8 @@ class ConservatoryHomePage extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: ShioriButton(
-                      label: '步入植物温室',
+                      label: '步入画廊',
                       leadingGlyph: ShioriGlyphs.shioriBookmark,
-                      showTrailingTendril: true,
                       onPressed: () {},
                     ),
                   ),
@@ -137,7 +136,7 @@ class ConservatoryHomePage extends StatelessWidget {
 }
 ```
 
-> **小贴士：** 在 `ShioriApp` 子树内可随时通过 `ShioriBuildContext` 扩展读取令牌：`context.shioriColors`、`context.shioriText`、`context.shioriTheme`、`context.shioriL10n` 以及 `context.shioriSurfaceLevel`。
+> **小贴士：** 在 `ShioriApp` 子树内可随时通过 `ShioriBuildContext` 扩展读取令牌：`context.shioriColors`、`context.shioriText`、`context.shioriTheme`、`context.shioriL10n` 以及 `context.shioriSurfaceLevel`。`ShioriThemeData.muchaLight()` 与 `muchaDark()` 均默认启用 `ShioriOrnamentDensity.subtle`。
 
 ---
 
@@ -145,24 +144,24 @@ class ConservatoryHomePage extends StatelessWidget {
 
 ### 策展配色预设与种子生成器
 
-所有工厂均接受 `brightness: Brightness.light`（**霜白浅色 · Snow Alabaster**）或 `brightness: Brightness.dark`（**深海夜蓝 · Midnight Slate**）。现代表达别名（`verdantSpring`、`irisSakura`、`lagoonCrystal`、`camelliaRose`）直接委托至四套预设工厂。
+所有工厂均接受 `brightness: Brightness.light`（**瓷白浅色 · Porcelain Daylight**）或 `brightness: Brightness.dark`（**曜石暗色 · Obsidian Slate**）。别名（`verdantSpring`、`irisSakura`、`lagoonCrystal`、`camelliaRose`）直接委托至四套预设工厂。
 
-| 工厂方法 · 现代别名 | 灵感意境 | 浅色（`Snow Alabaster`）主色票 | 深色（`Midnight Slate`）主色票 | `ink / bg` 对比度（浅 · 深） |
+| 工厂方法 · 别名 | 画廊名称与意境 | 浅色（`Porcelain`）主色票 | 深色（`Obsidian Slate`）主色票 | `ink / bg` 对比度（浅 · 深） |
 | :--- | :--- | :--- | :--- | :---: |
-| `muchaGarden` · **`verdantSpring`** | 清露新芽：霜白画布、翡翠绿、蜂蜜金、鸢尾紫 | `#F6FAF8` 底 · `#10855D` 主 · `#E09119` 金 · `#7C5CFA` 鸢尾 | `#0A0E13` 底 · `#34D399` 主 · `#FBBF24` 金 · `#A78BFA` 月鸢 | `16.62:1` · `17.88:1` |
-| `twilightWisteria` · **`irisSakura`** | 星夜鸢尾：明快鸢尾紫、樱花粉与星夜石板 | `#F7F7FC` 底 · `#6344F5` 主 · `#E5921A` 金 · `#D9388A` 樱粉 | `#0B0C14` 底 · `#9E86FF` 主 · `#FCD34D` 金 · `#F472B6` 樱粉 | `17.35:1` · `17.69:1` |
-| `tiffanyPeacock` · **`lagoonCrystal`** | 琉璃晴海：晴海青、冰雾晴空与长春花紫 | `#F4F9FC` 底 · `#037B96` 主 · `#E09119` 金 · `#5B5BD6` 紫蓝 | `#090F16` 底 · `#38BDF8` 主 · `#FBBF24` 金 · `#818CF8` 紫蓝 | `16.20:1` · `17.76:1` |
-| `autumnSarah` · **`camelliaRose`** | 朝露山茶：山茶玫红、兰紫与花瓣雪白 | `#FCF7F9` 底 · `#D92B5A` 主 · `#E58E1A` 金 · `#8B5CF6` 兰紫 | `#0E0B12` 底 · `#FB7185` 主 · `#FBBF6B` 金 · `#C084FC` 兰紫 | `17.21:1` · `17.96:1` |
-| `ShioriColorScheme.fromSeed` | 由任意 `seedColor` 与可选 `floralAccent` 派生合规色板 | 支持 4 种 `ShioriPaletteStyle`：`botanical`、`illuminated`、`tintedVellum`、`monochromeInk` | 同上 4 种风格，自动提亮强调色与压深夜蓝底色 | 正文 / 辅墨 / 主色 / `on*` 强制 `≥ 4.5:1` |
+| `muchaGarden` · **`verdantSpring`** | **青瓷 · Celadon** — 素白画廊底、青瓷焦点、拉丝香槟与雾石蓝 | `#F7F8F7` 底 · `#166E52` 主 · `#B59263` 金 · `#52728C` 雾蓝 | `#0E1110` 底 · `#4AE3B5` 主 · `#D8C3A5` 金 · `#88B3C8` 雾蓝 | `16.73:1` · `17.30:1` |
+| `twilightWisteria` · **`irisSakura`** | **月鸢 · Moonlit Iris** — 深曜夜幕、焦点鸢尾紫聚光与香槟沙 | `#F7F7FA` 底 · `#584CE6` 主 · `#B89872` 金 · `#6C62C9` 鸢尾 | `#0E0F15` 底 · `#9B8CFF` 主 · `#DAC5A6` 金 · `#C2BAFF` 月鸢 | `17.08:1` · `17.40:1` |
+| `tiffanyPeacock` · **`lagoonCrystal`** | **晴海 · Fjord Glass** — 港湾薄雾、峡湾青与柔和钢蓝 | `#F6F8FA` 底 · `#0D728C` 主 · `#B89A72` 金 · `#4E6E9E` 钢蓝 | `#0D1116` 底 · `#52C7F2` 主 · `#D8C4A4` 金 · `#8DB2E8` 晴蓝 | `16.78:1` · `17.29:1` |
+| `autumnSarah` · **`camelliaRose`** | **山茶 · Cashmere Rose** — 暖矿石白、山茶玫红与香槟砂 | `#F9F7F8` 底 · `#B83B59` 主 · `#BC9670` 金 · `#8F5B72` 灰紫 | `#110F12` 底 · `#F0829B` 主 · `#E0C7A8` 金 · `#CCA3B5` 藕粉 | `16.88:1` · `17.19:1` |
+| `ShioriColorScheme.fromSeed` | 由任意 `seedColor` 与可选 `floralAccent` 派生 85/12/3 合规色板 | 支持 4 种 `ShioriPaletteStyle`：`botanical`、`illuminated`、`tintedVellum`、`monochromeInk` | 同上 4 种风格，自动提亮焦点强调色与压深曜石底色 | 正文 / 辅墨 / 主色 / `on*` 强制 `≥ 4.5:1` |
 
-> **已验证对比度摘要（WCAG 2.1）：** 四套预设的 `ink / surface` 均为 `17.18:1`–`18.53:1`（浅色）与 `16.34:1`–`16.82:1`（深色）；`inkMuted / bg` 为 `6.27:1`–`7.68:1`（浅色）与 `7.19:1`–`8.09:1`（深色）；`primary / surface` 均达 AA（浅色 `4.63:1`–`5.71:1`，深色 `6.31:1`–`9.28:1`）；`onPrimary`、`onGold`、`onWisteria` 全部高于 `4.63:1`。
+> **已验证对比度摘要（WCAG 2.1）：** 以下数值直接由 [`lib/src/theme/color_scheme.dart`](lib/src/theme/color_scheme.dart) 计算得出：四套预设的 `ink / surface` 为 `17.81:1`–`18.27:1`（浅色）与 `15.97:1`–`16.15:1`（深色）；`inkMuted / bg` 为 `5.89:1`–`6.72:1`（浅色）与 `7.07:1`–`7.43:1`（深色）；`primary / surface` 全部优于 AA（浅色 `5.51:1`–`6.20:1`，深色 `6.39:1`–`10.85:1`）；`onPrimary`、`onGold`、`onWisteria` 全部高于 `4.97:1`（浅色）与 `6.98:1`（深色）；`onLeaf / leaf` 高于 `4.56:1`（浅色）与 `7.34:1`（深色）。
 
 ```dart
 final scheme = ShioriColorScheme.fromSeed(
-  seedColor: const Color(0xFF10855D),
-  floralAccent: const Color(0xFF7C5CFA),
+  seedColor: const Color(0xFF166E52),
+  floralAccent: const Color(0xFF52728C),
   brightness: Brightness.light,
-  style: ShioriPaletteStyle.illuminated,
+  style: ShioriPaletteStyle.botanical,
 );
 ```
 
@@ -170,13 +169,13 @@ final scheme = ShioriColorScheme.fromSeed(
 
 `ShioriSurface` 会自动读取父级 `ShioriSurfaceScope` 并逐层递进，以清朗色阶与柔雾微光取代沉重阴影：
 
-| 层级 | 语义令牌 | 浅色（`verdantSpring`） | 深色（`verdantSpring`） | 典型用途 |
+| 层级 | 语义令牌 | 浅色（`verdantSpring`） | 深色（`irisSakura` · 月鸢） | 典型用途 |
 | :--- | :--- | :---: | :---: | :--- |
-| `ground` | `colors.background` | `#F6FAF8` | `#0A0E13` | 全屏极光丝绸或深海夜蓝底布（`ShioriScaffold`） |
-| `vellum` | `colors.surface` | `#FFFFFF` | `#121820` | 主体卡片、分组列表、对话框表面 |
-| `pavilion` | `colors.surfaceElevated` | `#FFFFFF` | `#19222D` | 抬升展陈面板、气泡菜单、分段控件选中滑块 |
-| `alcove` | `colors.surfaceAlcove` | `#ECF3EF` | `#070A0E` | 内凹输入框井槽、分段控件底轨、嵌入边框 |
-| `stained` | `colors.surfaceTranslucent` | `#FFFFFF` @ `80%` | `#121820` @ `78%` | 磨砂顶栏、悬浮胶囊底栏与透光晶玻浮层 |
+| `ground` | `colors.background` | `#F7F8F7` | `#0E0F15` | 全屏顶光画布或曜石底布（`ShioriScaffold`） |
+| `vellum` | `colors.surface` | `#FFFFFF` | `#161821` | 主体卡片、分组列表、对话框表面 |
+| `pavilion` | `colors.surfaceElevated` | `#FFFFFF` | `#1E212E` | 抬升展陈面板、气泡菜单、分段控件选中滑块 |
+| `alcove` | `colors.surfaceAlcove` | `#EFF2F0` | `#0A0B10` | 内凹输入框井槽、分段控件底轨、嵌入边框 |
+| `stained` | `colors.surfaceTranslucent` | `#FFFFFF` @ `84%` | `#161821` @ `82%` | 磨砂顶栏、悬浮胶囊底栏与透光晶玻浮层 |
 
 ---
 
@@ -207,16 +206,16 @@ final scheme = ShioriColorScheme.fromSeed(
 
 | 模块 | 导出文件 | 导出组件、原语与辅助接口 | 说明 |
 | :--- | :--- | :--- | :--- |
-| **主题与令牌** | [`theme_barrel.dart`](lib/src/theme/theme_barrel.dart) | `ShioriTheme`, `ShioriAnimatedTheme`, `ShioriThemeData`, `ShioriThemeDataTween`, `ShioriColorScheme`, `ShioriPaletteStyle`, `ShioriGardenTokens`, `ShioriTypography`, `ShioriSpacing`, `ShioriRadius`, `ShioriShadows`, `ShioriMotion`, `BotanicalSpringCurve`, `ShioriSurface`, `ShioriSurfaceLevel`, `ShioriSurfaceScope`, `ShioriOrnamentDensity`, `ShioriLocalizations`, `ShioriLocalizationsScope`, `ShioriBuildContext`, `shioriContrastRatio`, `shioriEnsureContrast`, `shioriOnSolidColor` | 设计令牌、4 套策展预设 + 现代别名 + 种子配色、WCAG 对比度求解器、双层衬线排印、植物弹簧曲线、自动递进纸面层级与中英文案。 |
+| **主题与令牌** | [`theme_barrel.dart`](lib/src/theme/theme_barrel.dart) | `ShioriTheme`, `ShioriAnimatedTheme`, `ShioriThemeData`, `ShioriThemeDataTween`, `ShioriColorScheme`, `ShioriPaletteStyle`, `ShioriGardenTokens`, `ShioriTypography`, `ShioriSpacing`, `ShioriRadius`, `ShioriShadows`, `ShioriMotion`, `BotanicalSpringCurve`, `ShioriSurface`, `ShioriSurfaceLevel`, `ShioriSurfaceScope`, `ShioriOrnamentDensity`, `ShioriLocalizations`, `ShioriLocalizationsScope`, `ShioriBuildContext`, `shioriContrastRatio`, `shioriEnsureContrast`, `shioriOnSolidColor` | 设计令牌、4 套 85/12/3 预设 + 种子配色、WCAG 对比度求解器、双层衬线排印、植物弹簧曲线、默认 `subtle` 密度、自动递进纸面层级与中英文案。 |
 | **矢量图标** | [`glyphs_barrel.dart`](lib/src/glyphs/glyphs_barrel.dart) | `ShioriGlyphs`（44 枚）, `ShioriGlyph`, `ShioriGlyphIcon`, `ShioriAnimatedGlyph`, `ShioriGlyphPainter`, `ShioriGlyphLayerRole`, `ShioriGlyphSegment`, `ShioriGlyphCmd` | `24×24` 双色植物与工坊图标体系，含 `stem`/`petal`/`stamen` 三层语义与错落生长动画。 |
 | **形状与着色器** | [`shapes_barrel.dart`](lib/src/shapes/shapes_barrel.dart) | `ShioriArchBorder`, `ShioriArchClipper`, `ShioriMuchaPosterBorder`, `ShioriWhiplashBorder`, `ShioriShaders`, `buildSinusoidalVinePath`, `buildNouveauLeafPath`, `buildBlossomPath`, `buildCornerVinePath`, `buildSecondaryCornerStemPath`, `buildArchClipPath`, `buildCatmullRomPath` | 慕夏拱门与海报边框、双线鞭线边框、解析型 Hermite-to-Bezier 正弦藤蔓及 Catmull-Rom 曲线工具、GLSL 缓存加载器。 |
-| **装饰与排版** | [`ornaments_barrel.dart`](lib/src/ornaments/ornaments_barrel.dart) | `ShioriWaveDivider`, `ShioriCornerVine`, `ShioriCornerVineFrame`, `ShioriCornerPosition`, `ShioriMuchaFrame`, `ShioriArchFrame`, `ShioriMuchaHalo`, `ShioriTiffanyGlass`, `ShioriParchmentBackdrop`, `ShioriBlossomMark`, `ShioriIconSeal`, `ShioriText`, `ShioriTextRole`, `ShioriRubricLabel`, `ShioriDropCap` | 正弦花饰分隔线、四角藤蔓画框、慕夏海报与拱门相框、星象光环、虹彩晶玻棱镜面板、通透极光丝绸画布、潘纳什式双叶徽章、朱砂栏题与泥金下沉首字。 |
-| **按钮与交互** | [`buttons_barrel.dart`](lib/src/buttons/buttons_barrel.dart) | `ShioriButton`, `ShioriButtonVariant`（6 种变体）, `ShioriButtonSize`（`sm`/`md`/`lg`）, `ShioriIconButton`, `ShioriFloatingSealButton`, `ShioriPressable`, `ShioriPressableState`, `ShioriSegmentedControl<T>`, `ShioriSegment<T>`, `ShioriConnectedButtonGroup`, `ShioriGroupAction` | 胶囊按钮（`primary`、`gilded`、`wisteria`、`sage`、`outline`、`ghost`）、火漆印浮标按钮、凹槽滑动分段选择器与纯交互封装。 |
-| **表单输入** | [`inputs_barrel.dart`](lib/src/inputs/inputs_barrel.dart) | `ShioriTextField`, `ShioriSearchField`, `ShioriSwitch`, `ShioriCheckbox`, `ShioriRadio<T>`, `ShioriSlider` | 聚焦金光绽放输入框与搜索栏、72° 旋绽花朵开关、路径生长嫩叶复选框、同心花蕊单选与玫瑰结滑块。 |
-| **卡片与折叠** | [`cards_barrel.dart`](lib/src/cards/cards_barrel.dart) | `ShioriCard`, `ShioriExhibitionCard`, `ShioriCollapsibleSection`, `ShioriAccordion`, `ShioriAccordionItem` | `32px` 攀藤圆角卡片、拱顶图幅展陈卡片（含飘带徽章）及柔和舒展的折叠面板与手风琴。 |
-| **数据与编排** | [`data_barrel.dart`](lib/src/data/data_barrel.dart) | `ShioriListTile`, `ShioriGroupedList`, `ShioriChip`, `ShioriBadge`, `ShioriBadgeVariant`, `ShioriAvatar`, `ShioriTimeline`, `ShioriTimelineEntry`, `ShioriTimelineStatus`, `ShioriEmptyState`, `ShioriBotanicalChart`, `ShioriChartPoint`, `ShioriProportionBar`, `ShioriProportionSegment` | 徽章列表项、波浪分隔分组卡片、可筛选花瓣标签、嫩芽新项徽标、桂冠头像、连续藤茎时间轴、植物曲线面积图与比例条。 |
-| **导航与框架** | [`navigation_barrel.dart`](lib/src/navigation/navigation_barrel.dart) | `ShioriApp`, `ShioriThemeMode`, `ShioriScaffold`, `ShioriAppBar`, `ShioriNavigationDock`, `ShioriNavItem`, `ShioriSidebar`, `ShioriSidebarItem`, `ShioriTabs`, `ShioriTabItem`, `ShioriTabView`, `ShioriBreadcrumb`, `ShioriBreadcrumbItem`, `ShioriScrollBehavior`, `ShioriVineScrollbar` | 纯 `WidgetsApp` 根容器、`840px` 响应式侧栏脚手架、波浪底边磨砂顶栏、悬浮胶囊底栏、鞭线曲线选项卡、面包屑与藤蔓滚动条。 |
-| **浮层与反馈** | [`overlays_barrel.dart`](lib/src/overlays/overlays_barrel.dart) | `ShioriDialog`, `showShioriDialog`, `ShioriSheet`, `showShioriSheet`, `showShioriSideSheet`, `ShioriSideSheetSide`, `ShioriPopover<T>`, `showShioriPopover`, `ShioriContextMenu<T>`, `ShioriMenuItem<T>`, `ShioriToast`, `ShioriToastScope`, `ShioriBanner`, `ShioriFeedbackVariant`, `ShioriTooltip`, `ShioriVineProgress`, `ShioriRosetteSpinner`, `ShioriSkeleton` | 花冠模态框、可下滑关闭底部／侧边抽屉、`OverlayPortal` 菜单与气泡提示、轻提示与横幅、正弦藤蔓进度条、玫瑰旋转指示器与羊皮纸骨架屏。 |
+| **装饰与排版** | [`ornaments_barrel.dart`](lib/src/ornaments/ornaments_barrel.dart) | `ShioriWaveDivider`, `ShioriCornerVine`, `ShioriCornerVineFrame`, `ShioriCornerPosition`, `ShioriMuchaFrame`, `ShioriArchFrame`, `ShioriMuchaHalo`, `ShioriTiffanyGlass`, `ShioriParchmentBackdrop`, `ShioriBlossomMark`, `ShioriIconSeal`, `ShioriText`, `ShioriTextRole`, `ShioriRubricLabel`, `ShioriDropCap` | `2.2px` 轻柔菱星发丝分隔线、`32px` 画廊衬纸相框、断弧星象光环、轻柔蚀刻二向色晶玻面板、居中顶光画布、双椭圆浮雕徽章、直线栏题与泥金下沉首字。 |
+| **按钮与交互** | [`buttons_barrel.dart`](lib/src/buttons/buttons_barrel.dart) | `ShioriButton`, `ShioriButtonVariant`（6 种变体）, `ShioriButtonSize`（`sm`/`md`/`lg`）, `ShioriIconButton`, `ShioriFloatingSealButton`, `ShioriPressable`, `ShioriPressableState`, `ShioriSegmentedControl<T>`, `ShioriSegment<T>`, `ShioriConnectedButtonGroup`, `ShioriGroupAction` | 顶部高光渐变胶囊按钮（`primary`、`gilded`、`wisteria`、`sage`、`outline`、`ghost`）、浮雕印章按钮、凹槽滑动分段选择器与纯交互封装。 |
+| **表单输入** | [`inputs_barrel.dart`](lib/src/inputs/inputs_barrel.dart) | `ShioriTextField`, `ShioriSearchField`, `ShioriSwitch`, `ShioriCheckbox`, `ShioriRadio<T>`, `ShioriSlider` | 聚焦高亮发丝框输入与搜索栏、`48×28` 瓷白滑块开关、`20×20` `6.5px` 超椭圆手写对勾复选框、同心圆点单选与 `5px` 胶囊轨 `20px` 瓷白滑块。 |
+| **卡片与折叠** | [`cards_barrel.dart`](lib/src/cards/cards_barrel.dart) | `ShioriCard`, `ShioriExhibitionCard`, `ShioriCollapsibleSection`, `ShioriAccordion`, `ShioriAccordionItem` | 克制 `28px` 圆角发丝卡片（`showVine` 与 `cornerOrnaments` 默认 `false`）、拱顶图幅展陈卡片及柔和舒展的折叠面板与手风琴。 |
+| **数据与编排** | [`data_barrel.dart`](lib/src/data/data_barrel.dart) | `ShioriListTile`, `ShioriGroupedList`, `ShioriChip`, `ShioriBadge`, `ShioriBadgeVariant`, `ShioriAvatar`, `ShioriTimeline`, `ShioriTimelineEntry`, `ShioriTimelineStatus`, `ShioriEmptyState`, `ShioriBotanicalChart`, `ShioriChartPoint`, `ShioriProportionBar`, `ShioriProportionSegment` | 徽章列表项、简洁分组卡片、克制标签与徽标、发丝描边头像、简洁时间轴、Catmull-Rom 植物曲线图、比例条与极简空状态。 |
+| **导航与框架** | [`navigation_barrel.dart`](lib/src/navigation/navigation_barrel.dart) | `ShioriApp`, `ShioriThemeMode`, `ShioriScaffold`, `ShioriAppBar`, `ShioriNavigationDock`, `ShioriNavItem`, `ShioriSidebar`, `ShioriSidebarItem`, `ShioriTabs`, `ShioriTabItem`, `ShioriTabView`, `ShioriBreadcrumb`, `ShioriBreadcrumbItem`, `ShioriScrollBehavior`, `ShioriVineScrollbar` | 纯 `WidgetsApp` 根容器、`840px` 响应式侧栏脚手架、`1px` 直线底边磨砂顶栏（`ornateCartouche` 与 `showWaveBorder` 默认 `false`）、悬浮胶囊底栏、发光竖条侧栏、直线基线选项卡与藤蔓滚动条。 |
+| **浮层与反馈** | [`overlays_barrel.dart`](lib/src/overlays/overlays_barrel.dart) | `ShioriDialog`, `showShioriDialog`, `ShioriSheet`, `showShioriSheet`, `showShioriSideSheet`, `ShioriSideSheetSide`, `ShioriPopover<T>`, `showShioriPopover`, `ShioriContextMenu<T>`, `ShioriMenuItem<T>`, `ShioriToast`, `ShioriToastScope`, `ShioriBanner`, `ShioriFeedbackVariant`, `ShioriTooltip`, `ShioriVineProgress`, `ShioriRosetteSpinner`, `ShioriSkeleton` | 静谧模态框、可下滑关闭底部／侧边抽屉、`OverlayPortal` 菜单与气泡提示、轻提示与 `18px` 单线横幅、`6px` 胶囊进度条（含 `8px` 领航光珠）、双弧旋转指示器与骨架屏。 |
 
 ### 44 枚 `ShioriGlyphs` 分类一览
 

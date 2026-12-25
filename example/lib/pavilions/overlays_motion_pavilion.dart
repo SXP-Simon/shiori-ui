@@ -85,9 +85,8 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                     tabletBreakpoint: 900.0,
                     children: <Widget>[
                       ShioriCard(
-                        cornerOrnaments: true,
                         padding: EdgeInsets.all(
-                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                         ),
                         header: AtelierSubHeading(
                           title: s.t('模态卷册与温室抽屉', 'Dialogs & Conservatory Sheets'),
@@ -102,19 +101,17 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                           children: <Widget>[
                             ShioriButton(
                               label: s.t('打开对话框', 'Open Dialog'),
-                              leadingGlyph: ShioriGlyphs.manuscriptScroll,
+                              variant: ShioriButtonVariant.primary,
                               onPressed: () => _openDemoDialog(s),
                             ),
                             ShioriButton(
                               label: s.t('底部卷帘抽屉', 'Bottom Sheet'),
                               variant: ShioriButtonVariant.outline,
-                              leadingGlyph: ShioriGlyphs.chevronUp,
                               onPressed: () => _openDemoSheet(s),
                             ),
                             ShioriButton(
                               label: s.t('右侧侧栏抽屉', 'Side Sheet'),
-                              variant: ShioriButtonVariant.sage,
-                              leadingGlyph: ShioriGlyphs.tendrilArrowLeft,
+                              variant: ShioriButtonVariant.outline,
                               onPressed: () => _openDemoSideSheet(s),
                             ),
                           ],
@@ -122,7 +119,7 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                       ),
                       ShioriCard(
                         padding: EdgeInsets.all(
-                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                         ),
                         header: AtelierSubHeading(
                           title: s.t('浮出菜单、右键菜单与提示囊', 'Popover, Context Menu & Tooltip'),
@@ -155,7 +152,7 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                                     child: IgnorePointer(
                                       child: ShioriButton(
                                         label: s.t('唤出浮出菜单', 'Open Popover'),
-                                        variant: ShioriButtonVariant.wisteria,
+                                        variant: ShioriButtonVariant.outline,
                                         trailingGlyph: ShioriGlyphs.chevronDown,
                                         onPressed: () {},
                                       ),
@@ -164,12 +161,12 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                                 ),
                                 ShioriTooltip(
                                   message: s.t(
-                                    '这是一枚悬停显现的鎏金胶囊提示。',
-                                    'A gilded capsule tooltip hovering softly overhead.',
+                                    '这是一枚悬停显现的极简胶囊提示。',
+                                    'A restrained capsule tooltip hovering softly overhead.',
                                   ),
                                   child: ShioriBadge(
                                     label: s.t('悬停观提示', 'HOVER TOOLTIP'),
-                                    variant: ShioriBadgeVariant.gilded,
+                                    variant: ShioriBadgeVariant.neutral,
                                     leadingGlyph: ShioriGlyphs.infoMedallion,
                                   ),
                                 ),
@@ -190,7 +187,7 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                                   color: colors.surfaceAlcove,
                                   borderRadius: ShioriRadius.petalBorder,
                                   border: Border.all(
-                                    color: colors.borderGoldHover,
+                                    color: colors.borderGold,
                                     width: 1.0,
                                   ),
                                 ),
@@ -200,9 +197,10 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                                     children: <Widget>[
                                       ShioriGlyphIcon(
                                         ShioriGlyphs.compassRose,
-                                        size: 20.0,
-                                        color: colors.gold,
-                                        stamenColor: colors.primary,
+                                        size: 18.0,
+                                        color: colors.inkMuted,
+                                        accentColor: colors.inkSubtle,
+                                        stamenColor: colors.gold,
                                       ),
                                       const SizedBox(width: ShioriSpacing.sm + 2.0),
                                       Expanded(
@@ -227,17 +225,17 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                     ],
                   ),
 
-                  const SizedBox(height: ShioriSpacing.xl),
+                  const SizedBox(height: ShioriSpacing.xl + 4.0),
 
                   // 5 Feedback Variant Toasts + Live Banners
                   ShioriCard(
                     padding: EdgeInsets.all(
-                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                     ),
                     header: AtelierSubHeading(
                       title: s.t('五种丝带提示与横幅', 'Ribbon Toasts & Banners'),
                       caption: s.t(
-                        '点击任一语义按钮，底部将升起带收缩金丝进度条的丝带提示',
+                        '点击任一触发器，底部将升起带细腻进度线的语义提示',
                         'Trigger any of the 5 semantic ShioriFeedbackVariant toast ribbons',
                       ),
                     ),
@@ -250,18 +248,18 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                           children: <Widget>[
                             ShioriButton(
                               label: s.t('知会 Info', 'Info'),
-                              variant: ShioriButtonVariant.wisteria,
+                              variant: ShioriButtonVariant.outline,
                               size: ShioriButtonSize.sm,
                               onPressed: () => _showToast(
                                 s,
                                 ShioriFeedbackVariant.info,
                                 s.t('温室知会', 'Conservatory Note'),
-                                s.t('紫藤花廊已完成晨间采光校正。', 'Wisteria pergola lighting calibrated.'),
+                                s.t('采光与对比度已完成校正。', 'Gallery lighting and contrast calibrated.'),
                               ),
                             ),
                             ShioriButton(
                               label: s.t('喜报 Success', 'Success'),
-                              variant: ShioriButtonVariant.sage,
+                              variant: ShioriButtonVariant.outline,
                               size: ShioriButtonSize.sm,
                               onPressed: () => _showToast(
                                 s,
@@ -283,7 +281,7 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                             ),
                             ShioriButton(
                               label: s.t('荆棘 Error', 'Error'),
-                              variant: ShioriButtonVariant.primary,
+                              variant: ShioriButtonVariant.outline,
                               size: ShioriButtonSize.sm,
                               onPressed: () => _showToast(
                                 s,
@@ -294,13 +292,13 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                             ),
                             ShioriButton(
                               label: s.t('鎏金 Gilded', 'Gilded'),
-                              variant: ShioriButtonVariant.gilded,
+                              variant: ShioriButtonVariant.primary,
                               size: ShioriButtonSize.sm,
                               onPressed: () => _showToast(
                                 s,
                                 ShioriFeedbackVariant.gilded,
                                 s.t('鎏金嘉奖', 'Gilded Edition'),
-                                s.t('手稿已达成全卷泥金润饰标准。', 'Folio meets gilded archive standard.'),
+                                s.t('手稿已达成全卷淡金润饰标准。', 'Folio meets gilded archive standard.'),
                               ),
                             ),
                           ],
@@ -413,8 +411,8 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                                 const SizedBox(width: ShioriSpacing.md),
                                 ShioriRosetteSpinner(
                                   size: 32.0,
-                                  color: colors.gold,
-                                  accentColor: colors.leaf,
+                                  color: colors.inkMuted,
+                                  accentColor: colors.gold,
                                   animating: _animateSpinner,
                                 ),
                                 const SizedBox(width: ShioriSpacing.lg),
@@ -452,10 +450,11 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                           action: ShioriButton(
                             label: s.t('栽种首份手稿', 'Seed First Folio'),
                             size: ShioriButtonSize.sm,
+                            variant: ShioriButtonVariant.outline,
                             leadingGlyph: ShioriGlyphs.plusBud,
                             onPressed: () => _showToast(
                               s,
-                              ShioriFeedbackVariant.gilded,
+                              ShioriFeedbackVariant.info,
                               s.t('新芽已落土', 'Seed Planted'),
                               s.t('已在空状态中播下一卷新稿。', 'A fresh folio has been seeded.'),
                             ),
@@ -493,12 +492,12 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
       builder: (BuildContext dialogContext) {
         return ShioriDialog(
           title: s.t('晨雾典藏谕令', 'Illuminated Folio Notice'),
-          subtitle: s.t('ShioriDialog · 五瓣花冠与四角卷须', 'Crest blossom & four-corner scrollwork'),
+          subtitle: s.t('ShioriDialog · 克制双层细边浮层', 'Minimalist hairline dialog sheet'),
           glyph: ShioriGlyphs.waxSeal,
           content: Text(
             s.t(
-              '每一枚弹窗皆由清透的晨雾画布、纤细微光边框与柔和模糊幕布承托，支持点击外部或按下 Escape 温柔收起。',
-              'Every dialog rests upon crisp frosted canvas framed by slender luminous hairlines and a softly blurred scrim. Press Escape or tap outside to close.',
+              '每一枚弹窗皆由清透的瓷白/炭灰雕塑层、纤细微光边框与柔和模糊幕布承托，支持点击外部或按下 Escape 温柔收起。',
+              'Every dialog rests upon calm sculpted surfaces framed by slender hairlines and a softly blurred scrim. Press Escape or tap outside to close.',
             ),
           ),
           actions: <Widget>[
@@ -549,8 +548,8 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
             children: <Widget>[
               ShioriListTile(
                 leadingGlyph: ShioriGlyphs.palette,
-                title: Text(s.t('采选琉璃色板', 'Select Neo-Nouveau Palette')),
-                subtitle: Text(s.t('清露新芽 · 星夜鸢尾 · 琉璃晴海', 'Verdant · Iris · Lagoon')),
+                title: Text(s.t('采选单一焦点色', 'Select Focal Pigment')),
+                subtitle: Text(s.t('青瓷 · 月鸢 · 晴海 · 山茶', 'Celadon · Iris · Fjord · Rose')),
                 dense: true,
               ),
               ShioriListTile(

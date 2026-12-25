@@ -87,30 +87,32 @@ class _CardsGlyphsPavilionState extends State<CardsGlyphsPavilion> {
                     tabletBreakpoint: 860.0,
                     children: <Widget>[
                       ShioriCard(
-                        cornerOrnaments: true,
                         hoverable: true,
                         onTap: () {
                           ShioriToast.show(
                             context,
                             title: s.t('藤蔓卡 · ShioriCard', 'Vine Card · ShioriCard'),
                             message: s.t(
-                              '左上攀缘叶片随悬停轻旋 3°，四角卷须随繁饰密度绽放。',
-                              'Climbing leaves tilt 3° on hover with four-corner filigree curls.',
+                              '平静雕塑表面与微光细边在悬停时柔和浮起，可在密度设定中开启角饰。',
+                              'Calm sculpted surfaces lift gently on hover; enable filigree anytime via ornament density.',
                             ),
-                            variant: ShioriFeedbackVariant.gilded,
+                            variant: ShioriFeedbackVariant.info,
                           );
                         },
                         header: Row(
                           children: <Widget>[
-                            const ShioriIconSeal(
-                              glyph: ShioriGlyphs.ivyLeaf,
-                              size: 40.0,
+                            ShioriGlyphIcon(
+                              ShioriGlyphs.ivyLeaf,
+                              size: 24.0,
+                              color: colors.inkMuted,
+                              accentColor: colors.inkSubtle,
+                              stamenColor: colors.gold,
                             ),
                             const SizedBox(width: ShioriSpacing.sm + 4.0),
                             Expanded(
                               child: AtelierSubHeading(
-                                title: s.t('藤蔓卡片 · Vine Card', 'ShioriCard · Vine Card'),
-                                caption: s.t('32px 有机圆角与攀缘金箔叶', '32px organic radius & climbing vine'),
+                                title: s.t('雕塑感画廊卡片 · ShioriCard', 'ShioriCard · Gallery Surface'),
+                                caption: s.t('28px 有机圆角与 1px 细边浮光', '28px organic radius & 1px hairline border'),
                               ),
                             ),
                           ],
@@ -120,8 +122,8 @@ class _CardsGlyphsPavilionState extends State<CardsGlyphsPavilion> {
                           runSpacing: ShioriSpacing.sm,
                           children: <Widget>[
                             ShioriBadge(
-                              label: s.t('四角卷须', 'FILIGREE'),
-                              variant: ShioriBadgeVariant.gilded,
+                              label: s.t('克制细边', 'HAIRLINE'),
+                              variant: ShioriBadgeVariant.neutral,
                               compact: true,
                             ),
                             ShioriBadge(
@@ -133,41 +135,41 @@ class _CardsGlyphsPavilionState extends State<CardsGlyphsPavilion> {
                         ),
                         child: Text(
                           s.t(
-                            'ShioriCard 摒弃冷硬直角与死板阴影，采用清透微光环境阴影与随悬停绽放的翡翠/鸢尾辉光。试着将指针停留在卡片上或轻触它。',
-                            'ShioriCard replaces harsh right angles and heavy shadows with airy ambient elevation, luminous hover borders, and animated corner foliage.',
+                            'ShioriCard 摒弃冷硬直角与冗余修饰，采用 1px 静谧细边与克制环境微光。试着将指针停留在卡片上或轻触它。',
+                            'ShioriCard replaces harsh angles and visual noise with calm elevation, crisp 1px hairlines, and a subtle focal hover rim.',
                           ),
                           style: text.body.copyWith(color: colors.ink),
                         ),
                       ),
                       ShioriArchFrame(
                         caption: s.t(
-                          'ShioriArchFrame · 教堂拱门剪影与百合角饰',
-                          'ShioriArchFrame · Cathedral arch silhouette & spandrel lilies',
+                          'ShioriArchFrame · 教堂拱门剪影与细线留白',
+                          'ShioriArchFrame · Cathedral arch silhouette & hairline poise',
                         ),
                         padding: EdgeInsets.all(
-                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                         ),
                         child: Column(
                           children: <Widget>[
                             const SizedBox(height: ShioriSpacing.sm),
                             ShioriMuchaHalo(
-                              size: isCompact ? 116.0 : 132.0,
+                              size: isCompact ? 108.0 : 120.0,
                               petals: 10,
                               child: ShioriGlyphIcon(
                                 ShioriGlyphs.lotus,
-                                size: isCompact ? 42.0 : 48.0,
-                                color: colors.isDark ? colors.gold : colors.primary,
-                                accentColor: colors.wisteria,
+                                size: isCompact ? 34.0 : 38.0,
+                                color: colors.ink,
+                                accentColor: colors.inkMuted,
                                 stamenColor: colors.gold,
                               ),
                             ),
-                            const SizedBox(height: ShioriSpacing.md),
+                            const SizedBox(height: ShioriSpacing.md + 4.0),
                             Text(
                               s.t('拱廊花窗', 'Cathedral Arch Alcove'),
                               textAlign: TextAlign.center,
                               style: text.title.copyWith(color: colors.ink),
                             ),
-                            const SizedBox(height: ShioriSpacing.xs + 2.0),
+                            const SizedBox(height: ShioriSpacing.xs + 4.0),
                             Text(
                               s.t(
                                 '连续三次贝塞尔拱顶平滑过渡至圆润底角，无任何生硬 90° 折角。',
@@ -182,12 +184,12 @@ class _CardsGlyphsPavilionState extends State<CardsGlyphsPavilion> {
                     ],
                   ),
 
-                  const SizedBox(height: ShioriSpacing.xl + 8.0),
+                  const SizedBox(height: ShioriSpacing.xl + 12.0),
                   AtelierSubHeading(
-                    title: s.t('典藏展览三联画 · Exhibition Triptych', 'Exhibition Poster Triptych'),
+                    title: s.t('典藏展览三联版画 · Exhibition Triptych', 'Exhibition Engraving Triptych'),
                     caption: s.t(
-                      '三幅纯代码绘制的 CustomPainter 新艺术海报插画',
-                      'Three bespoke procedural CustomPainter Art Nouveau poster paintings',
+                      '三幅博物馆级单色细线 + 单一焦点晕染 CustomPainter 版画',
+                      'Three bespoke monochrome hairline + single-accent botanical engravings',
                     ),
                   ),
                   const SizedBox(height: ShioriSpacing.lg),
@@ -204,7 +206,7 @@ class _CardsGlyphsPavilionState extends State<CardsGlyphsPavilion> {
                         title: s.artMoonTitle,
                         subtitle: s.artMoonSub,
                         badgeText: s.artMoonBadge,
-                        artworkHeight: 200.0,
+                        artworkHeight: 210.0,
                         hoverable: true,
                         artwork: const MuchaMoonIrisArtwork(),
                         body: Text(s.artMoonBody),
@@ -214,7 +216,7 @@ class _CardsGlyphsPavilionState extends State<CardsGlyphsPavilion> {
                         title: s.artDragonflyTitle,
                         subtitle: s.artDragonflySub,
                         badgeText: s.artDragonflyBadge,
-                        artworkHeight: 200.0,
+                        artworkHeight: 210.0,
                         hoverable: true,
                         artwork: const TiffanyDragonflyArtwork(),
                         body: Text(s.artDragonflyBody),
@@ -228,7 +230,7 @@ class _CardsGlyphsPavilionState extends State<CardsGlyphsPavilion> {
                         title: s.artPanacheTitle,
                         subtitle: s.artPanacheSub,
                         badgeText: s.artPanacheBadge,
-                        artworkHeight: 200.0,
+                        artworkHeight: 210.0,
                         hoverable: true,
                         artwork: const PanacheScriptoriumArtwork(),
                         body: Text(s.artPanacheBody),
@@ -241,55 +243,60 @@ class _CardsGlyphsPavilionState extends State<CardsGlyphsPavilion> {
                     ],
                   ),
 
-                  const SizedBox(height: ShioriSpacing.xl + 8.0),
+                  const SizedBox(height: ShioriSpacing.xl + 12.0),
 
                   // Dividers, Blossom Marks & Icon Seals showcase
                   ShioriCard(
                     padding: EdgeInsets.all(
-                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                     ),
                     header: AtelierSubHeading(
                       title: s.t('波浪分隔线与花徽印章', 'Wave Dividers, Blossoms & Seals'),
                       caption: s.t(
                         'ShioriWaveDivider · ShioriBlossomMark · ShioriIconSeal',
-                        'Organic horizontal rules and gilded botanical medallions',
+                        'Subtle horizontal rules and restrained botanical marks',
                       ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        const ShioriWaveDivider(height: 22.0),
+                        const ShioriWaveDivider(height: 18.0),
                         const SizedBox(height: ShioriSpacing.md),
-                        const ShioriWaveDivider(blossom: true, height: 28.0),
+                        const ShioriWaveDivider(blossom: true, height: 22.0),
                         const SizedBox(height: ShioriSpacing.md),
                         ShioriWaveDivider(
                           label: s.t('铭牌波纹线 · CARTOUCHE', 'LABELED CARTOUCHE'),
                         ),
                         const SizedBox(height: ShioriSpacing.lg),
                         Wrap(
-                          spacing: ShioriSpacing.lg,
+                          spacing: ShioriSpacing.xl,
                           runSpacing: ShioriSpacing.md,
                           alignment: WrapAlignment.spaceEvenly,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: <Widget>[
-                            const ShioriBlossomMark(size: 40.0, petals: 5),
                             ShioriBlossomMark(
-                              size: 46.0,
+                              size: 36.0,
+                              petals: 5,
+                              color: colors.inkMuted,
+                              centerColor: colors.gold,
+                            ),
+                            ShioriBlossomMark(
+                              size: 40.0,
                               petals: 6,
                               color: colors.primary,
+                              centerColor: colors.gold,
                             ),
                             const ShioriIconSeal(
                               glyph: ShioriGlyphs.quill,
-                              size: 46.0,
+                              size: 42.0,
                             ),
                             const ShioriIconSeal(
                               glyph: ShioriGlyphs.waxSeal,
-                              size: 48.0,
-                              gilded: true,
+                              size: 42.0,
                             ),
                             const ShioriIconSeal(
                               glyph: ShioriGlyphs.peacockFeather,
-                              size: 48.0,
+                              size: 42.0,
                               gilded: true,
                             ),
                           ],
@@ -298,13 +305,12 @@ class _CardsGlyphsPavilionState extends State<CardsGlyphsPavilion> {
                     ),
                   ),
 
-                  const SizedBox(height: ShioriSpacing.xl + 8.0),
+                  const SizedBox(height: ShioriSpacing.xl + 12.0),
 
                   // Interactive 44-Glyph Botanical Icon Specimen Matrix
                   ShioriCard(
-                    cornerOrnaments: true,
                     padding: EdgeInsets.all(
-                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                     ),
                     header: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -323,12 +329,12 @@ class _CardsGlyphsPavilionState extends State<CardsGlyphsPavilion> {
                             const SizedBox(width: ShioriSpacing.sm),
                             ShioriBadge(
                               label: '${filtered.length} ${s.glyphCountPrefix}',
-                              variant: ShioriBadgeVariant.springBud,
+                              variant: ShioriBadgeVariant.neutral,
                               compact: true,
                             ),
                           ],
                         ),
-                        const SizedBox(height: ShioriSpacing.md),
+                        const SizedBox(height: ShioriSpacing.md + 4.0),
                         ShioriSearchField(
                           placeholder: s.t(
                             '检索纹章名或分类（如 iris, quill, status）…',
@@ -345,7 +351,7 @@ class _CardsGlyphsPavilionState extends State<CardsGlyphsPavilion> {
                             return ShioriChip(
                               label: s.categoryLabel(cat),
                               selected: _selectedCategory == cat,
-                              variant: ShioriBadgeVariant.gilded,
+                              variant: ShioriBadgeVariant.neutral,
                               onSelected: (_) {
                                 setState(() => _selectedCategory = cat);
                               },
@@ -449,10 +455,10 @@ class _GlyphSpecimenTile extends StatelessWidget {
       builder: (BuildContext context, ShioriPressableState state) {
         final double t = state.hoverProgress;
         final Color bg = selected
-            ? colors.primaryContainer.withValues(alpha: colors.isDark ? 0.72 : 0.90)
-            : Color.lerp(colors.surfaceElevated, colors.primaryContainer, t * 0.45)!;
+            ? colors.primaryContainer.withValues(alpha: colors.isDark ? 0.64 : 0.85)
+            : Color.lerp(colors.surfaceElevated, colors.surfaceAlcove, t * 0.65)!;
         final Color border = selected
-            ? colors.primary
+            ? colors.primary.withValues(alpha: 0.72)
             : Color.lerp(colors.borderGold, colors.borderGoldHover, t)!;
         final Color iconColor = selected ? colors.primary : colors.ink;
 
@@ -462,35 +468,32 @@ class _GlyphSpecimenTile extends StatelessWidget {
             borderRadius: ShioriRadius.petalBorder,
             border: Border.all(
               color: border,
-              width: selected ? 1.4 : 0.9,
+              width: selected ? 1.2 : 0.85,
             ),
-            boxShadow: selected
-                ? ShioriShadows.goldBloom(colors, intensity: 0.45)
-                : const <BoxShadow>[],
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 14.0),
+            padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 16.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 selected
                     ? ShioriAnimatedGlyph(
                         glyph,
-                        size: 32.0,
+                        size: 30.0,
                         color: iconColor,
-                        accentColor: colors.wisteria,
+                        accentColor: colors.inkMuted,
                         stamenColor: colors.gold,
                         triggerKey: replayKey,
                         duration: const Duration(milliseconds: 780),
                       )
                     : ShioriGlyphIcon(
                         glyph,
-                        size: 30.0,
+                        size: 28.0,
                         color: iconColor,
-                        accentColor: iconColor.withValues(alpha: 0.68),
+                        accentColor: colors.inkMuted,
                         stamenColor: colors.gold,
                       ),
-                const SizedBox(height: 8.0),
+                const SizedBox(height: 10.0),
                 Text(
                   glyph.name,
                   maxLines: 1,

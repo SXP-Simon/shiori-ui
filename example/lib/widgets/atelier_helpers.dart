@@ -7,15 +7,15 @@ EdgeInsets atelierPagePadding(BuildContext context, double maxWidth) {
   final bool isCompact = maxWidth < 600.0;
   final bool usesDock = MediaQuery.sizeOf(context).width < 840.0;
   return EdgeInsets.fromLTRB(
-    isCompact ? ShioriSpacing.md : ShioriSpacing.xl,
-    isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
-    isCompact ? ShioriSpacing.md : ShioriSpacing.xl,
-    usesDock ? 116.0 : ShioriSpacing.xxl,
+    isCompact ? ShioriSpacing.md : ShioriSpacing.xl + 8.0,
+    isCompact ? ShioriSpacing.lg + 4.0 : ShioriSpacing.xl + 12.0,
+    isCompact ? ShioriSpacing.md : ShioriSpacing.xl + 8.0,
+    usesDock ? 120.0 : ShioriSpacing.xxl + 8.0,
   );
 }
 
-/// Editorial pavilion header pairing a gilded rubric flourish, display serif
-/// title, optional Fangsong/Cormorant subtitle, and sinusoidal wave divider.
+/// Editorial pavilion header pairing a restrained rubric label, display serif
+/// title, optional Fangsong/Cormorant subtitle, and quiet hairline rule.
 class AtelierPavilionHeader extends StatelessWidget {
   const AtelierPavilionHeader({
     super.key,
@@ -42,7 +42,7 @@ class AtelierPavilionHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             ShioriRubricLabel(label: rubric),
-            const SizedBox(height: ShioriSpacing.sm + 2.0),
+            const SizedBox(height: ShioriSpacing.sm + 4.0),
             if (compact || trailing == null) ...<Widget>[
               Text(
                 title,
@@ -50,11 +50,11 @@ class AtelierPavilionHeader extends StatelessWidget {
                     ? text.headingSm.copyWith(color: colors.ink)
                     : text.heading.copyWith(color: colors.ink),
               ),
-              const SizedBox(height: ShioriSpacing.xs + 2.0),
+              const SizedBox(height: ShioriSpacing.xs + 4.0),
               Text(
                 subtitle,
                 style: text.subheading.copyWith(
-                  fontSize: compact ? 16.5 : 20.0,
+                  fontSize: compact ? 16.0 : 19.0,
                   color: colors.inkMuted,
                 ),
               ),
@@ -74,11 +74,11 @@ class AtelierPavilionHeader extends StatelessWidget {
                           title,
                           style: text.heading.copyWith(color: colors.ink),
                         ),
-                        const SizedBox(height: ShioriSpacing.xs + 2.0),
+                        const SizedBox(height: ShioriSpacing.xs + 4.0),
                         Text(
                           subtitle,
                           style: text.subheading.copyWith(
-                            fontSize: 20.0,
+                            fontSize: 19.0,
                             color: colors.inkMuted,
                           ),
                         ),
@@ -89,8 +89,11 @@ class AtelierPavilionHeader extends StatelessWidget {
                   trailing!,
                 ],
               ),
-            const SizedBox(height: ShioriSpacing.md + 4.0),
-            const ShioriWaveDivider(blossom: true, height: 26.0),
+            const SizedBox(height: ShioriSpacing.lg),
+            DecoratedBox(
+              decoration: BoxDecoration(color: colors.borderGold),
+              child: const SizedBox(height: 1.0, width: double.infinity),
+            ),
           ],
         );
       },
@@ -118,13 +121,16 @@ class AtelierSubHeading extends StatelessWidget {
       children: <Widget>[
         Text(
           title,
-          style: text.title.copyWith(color: colors.ink, fontSize: 19.0),
+          style: text.title.copyWith(color: colors.ink, fontSize: 18.5),
         ),
         if (caption != null) ...<Widget>[
-          const SizedBox(height: 3.0),
+          const SizedBox(height: 4.0),
           Text(
             caption!,
-            style: text.captionItalic.copyWith(color: colors.inkMuted),
+            style: text.captionItalic.copyWith(
+              color: colors.inkMuted,
+              fontSize: 13.0,
+            ),
           ),
         ],
       ],
@@ -234,23 +240,20 @@ class AtelierPillToggle extends StatelessWidget {
       builder: (BuildContext context, ShioriPressableState state) {
         final double t = state.hoverProgress;
         final Color bg = Color.lerp(
-          colors.surfaceElevated.withValues(alpha: 0.78),
-          colors.primaryContainer,
+          colors.surface.withValues(alpha: 0.72),
+          colors.surfaceAlcove,
           t,
         )!;
         final Color border = Color.lerp(
+          colors.borderGold,
           colors.borderGoldHover,
-          colors.primary,
           t,
         )!;
         return DecoratedBox(
           decoration: BoxDecoration(
             color: bg,
             borderRadius: ShioriRadius.pillBorder,
-            border: Border.all(color: border, width: 1.1),
-            boxShadow: t > 0.05
-                ? ShioriShadows.goldBloom(colors, intensity: t * 0.35)
-                : const <BoxShadow>[],
+            border: Border.all(color: border, width: 1.0),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 7.0),

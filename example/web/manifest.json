@@ -3,8 +3,8 @@
   "short_name": "Shiori 栞",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#F6FAF8",
-  "theme_color": "#10855D",
-  "description": "Interactive modern Neo-Nouveau botanical UI conservatory built purely with shiori_ui.",
+  "background_color": "#F7F8F7",
+  "theme_color": "#166E52",
+  "description": "Minimalist Neo-Nouveau editorial UI showcase built purely with shiori_ui.",
   "orientation": "any"
 }

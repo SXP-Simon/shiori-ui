@@ -39,17 +39,17 @@ abstract final class ShioriRadius {
 
 /// Luminous shadows and soft botanical blooms calibrated for light and dark themes.
 abstract final class ShioriShadows {
-  /// Soft diffused ambient float with a subtle crisp contact shadow.
+  /// Soft diffused ambient float with a crisp subtle contact shadow.
   static List<BoxShadow> softForest(ShioriColorScheme colors) {
     return <BoxShadow>[
       BoxShadow(
         color: colors.auraForest,
-        blurRadius: 22.0,
-        offset: const Offset(0.0, 6.0),
+        blurRadius: 28.0,
+        offset: const Offset(0.0, 8.0),
       ),
       BoxShadow(
         color: colors.auraForest.withValues(
-          alpha: (colors.auraForest.a * 0.5).clamp(0.0, 1.0),
+          alpha: (colors.auraForest.a * 0.45).clamp(0.0, 1.0),
         ),
         blurRadius: 4.0,
         offset: const Offset(0.0, 1.0),
@@ -57,7 +57,7 @@ abstract final class ShioriShadows {
     ];
   }
 
-  /// Clean luminous radial aura for focused and highlighted elements.
+  /// Serene focused ambient halo for primary CTAs and highlighted elements.
   static List<BoxShadow> goldBloom(
     ShioriColorScheme colors, {
     double intensity = 1.0,
@@ -66,20 +66,15 @@ abstract final class ShioriShadows {
     return <BoxShadow>[
       BoxShadow(
         color: colors.auraGold.withValues(
-          alpha: (colors.auraGold.a * factor).clamp(0.0, 1.0),
+          alpha: (colors.auraGold.a * 0.85 * factor).clamp(0.0, 1.0),
         ),
-        blurRadius: 24.0,
-      ),
-      BoxShadow(
-        color: colors.auraGold.withValues(
-          alpha: (colors.auraGold.a * 0.45 * factor).clamp(0.0, 1.0),
-        ),
-        blurRadius: 8.0,
+        blurRadius: 20.0,
+        offset: const Offset(0.0, 4.0),
       ),
     ];
   }
 
-  /// Crisp radial floral bloom for secondary highlights and selections.
+  /// Quiet radial floral halo for secondary highlights and selections.
   static List<BoxShadow> wisteriaBloom(
     ShioriColorScheme colors, {
     double intensity = 1.0,
@@ -88,15 +83,10 @@ abstract final class ShioriShadows {
     return <BoxShadow>[
       BoxShadow(
         color: colors.auraWisteria.withValues(
-          alpha: (colors.auraWisteria.a * factor).clamp(0.0, 1.0),
+          alpha: (colors.auraWisteria.a * 0.80 * factor).clamp(0.0, 1.0),
         ),
-        blurRadius: 24.0,
-      ),
-      BoxShadow(
-        color: colors.auraWisteria.withValues(
-          alpha: (colors.auraWisteria.a * 0.45 * factor).clamp(0.0, 1.0),
-        ),
-        blurRadius: 8.0,
+        blurRadius: 18.0,
+        offset: const Offset(0.0, 4.0),
       ),
     ];
   }
@@ -106,12 +96,12 @@ abstract final class ShioriShadows {
     return <BoxShadow>[
       BoxShadow(
         color: colors.auraForest,
-        blurRadius: 36.0,
-        offset: const Offset(0.0, 14.0),
+        blurRadius: 40.0,
+        offset: const Offset(0.0, 16.0),
       ),
       BoxShadow(
         color: colors.auraForest.withValues(
-          alpha: (colors.auraForest.a * 0.55).clamp(0.0, 1.0),
+          alpha: (colors.auraForest.a * 0.45).clamp(0.0, 1.0),
         ),
         blurRadius: 10.0,
         offset: const Offset(0.0, 3.0),

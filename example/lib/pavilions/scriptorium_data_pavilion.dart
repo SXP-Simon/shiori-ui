@@ -98,13 +98,13 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                   // Badges, Chips & Wreath Avatars Strip
                   ShioriCard(
                     padding: EdgeInsets.all(
-                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                     ),
                     header: AtelierSubHeading(
                       title: s.t('徽章、可筛选叶签与月桂肖像', 'Badges, Chips & Wreath Portraits'),
                       caption: s.t(
-                        '鲜活新芽绿（springBud）仅点缀于紧凑新芽徽记之上',
-                        'Fresh shoot green (springBud) is reserved strictly for compact tags',
+                        '以中性素签为主体，仅以单一焦点色与淡香槟金作克制点缀',
+                        'Quiet neutral tags anchor the layout, accented sparingly with the focal pigment and pale champagne',
                       ),
                     ),
                     child: Column(
@@ -115,31 +115,24 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                           runSpacing: ShioriSpacing.sm,
                           children: <Widget>[
                             ShioriBadge(
-                              label: s.t('新增 · 新芽', 'NEW'),
-                              variant: ShioriBadgeVariant.springBud,
-                              leadingGlyph: ShioriGlyphs.sprout,
-                              showDot: true,
-                            ),
-                            ShioriBadge(
-                              label: s.t('蜜金典藏', 'GILDED'),
-                              variant: ShioriBadgeVariant.gilded,
-                              leadingGlyph: ShioriGlyphs.starlight,
-                            ),
-                            ShioriBadge(
-                              label: s.t('鸢尾手注', 'IRIS'),
-                              variant: ShioriBadgeVariant.wisteria,
-                            ),
-                            ShioriBadge(
-                              label: s.t('翡翠校注', 'EMERALD'),
+                              label: s.t('焦点 · 精选', 'FEATURED'),
                               variant: ShioriBadgeVariant.forest,
-                            ),
-                            ShioriBadge(
-                              label: s.t('绯莓勘误', 'ERRATA'),
-                              variant: ShioriBadgeVariant.berry,
                               showDot: true,
                             ),
                             ShioriBadge(
-                              label: s.t('晨雾素签', 'MIST'),
+                              label: s.t('淡金典藏', 'CHAMPAGNE'),
+                              variant: ShioriBadgeVariant.gilded,
+                            ),
+                            ShioriBadge(
+                              label: s.t('瓷白素签', 'EDITION'),
+                              variant: ShioriBadgeVariant.neutral,
+                            ),
+                            ShioriBadge(
+                              label: s.t('馆藏编号', 'ARCHIVE'),
+                              variant: ShioriBadgeVariant.neutral,
+                            ),
+                            ShioriBadge(
+                              label: s.t('修订校注', 'PROOF'),
                               variant: ShioriBadgeVariant.neutral,
                             ),
                           ],
@@ -154,9 +147,7 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                               label: tag.label,
                               leadingGlyph: tag.glyph,
                               selected: selected,
-                              variant: tag.id == 'gilding'
-                                  ? ShioriBadgeVariant.gilded
-                                  : ShioriBadgeVariant.forest,
+                              variant: ShioriBadgeVariant.neutral,
                               onSelected: (bool next) {
                                 setState(() {
                                   if (next) {
@@ -170,8 +161,11 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                           }).toList(),
                         ),
                         const SizedBox(height: ShioriSpacing.lg),
-                        const ShioriWaveDivider(height: 18.0),
-                        const SizedBox(height: ShioriSpacing.md),
+                        DecoratedBox(
+                          decoration: BoxDecoration(color: colors.borderGold),
+                          child: const SizedBox(height: 1.0, width: double.infinity),
+                        ),
+                        const SizedBox(height: ShioriSpacing.lg),
                         Wrap(
                           spacing: ShioriSpacing.lg,
                           runSpacing: ShioriSpacing.md,
@@ -179,26 +173,26 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                           children: <Widget>[
                             ShioriAvatar(
                               initials: s.t('穆', 'AM'),
-                              size: 56.0,
-                              statusColor: colors.springBud,
+                              size: 52.0,
+                              statusColor: colors.primary,
                               semanticLabel: 'Alphonse Mucha',
                             ),
                             ShioriAvatar(
                               initials: s.t('栞', 'SH'),
-                              size: 52.0,
-                              backgroundColor: colors.wisteriaContainer,
-                              statusColor: colors.wisteria,
+                              size: 50.0,
+                              backgroundColor: colors.surfaceAlcove,
+                              statusColor: colors.gold,
                               semanticLabel: 'Shiori Atelier',
                             ),
                             ShioriAvatar(
                               glyph: ShioriGlyphs.peacockFeather,
-                              size: 52.0,
-                              backgroundColor: colors.leafContainer,
+                              size: 50.0,
+                              backgroundColor: colors.surfaceAlcove,
                               semanticLabel: 'Tiffany Glass Studio',
                             ),
                             ShioriAvatar(
                               initials: s.t('羽', 'PN'),
-                              size: 48.0,
+                              size: 46.0,
                               showWreath: false,
                               backgroundColor: colors.primaryContainer,
                               semanticLabel: 'Panache Scriptorium',
@@ -209,7 +203,7 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                     ),
                   ),
 
-                  const SizedBox(height: ShioriSpacing.xl),
+                  const SizedBox(height: ShioriSpacing.xl + 4.0),
 
                   // Botanical Chart + Proportion Bar
                   AtelierResponsiveGrid(
@@ -217,9 +211,8 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                     tabletBreakpoint: 900.0,
                     children: <Widget>[
                       ShioriCard(
-                        cornerOrnaments: true,
                         padding: EdgeInsets.all(
-                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                         ),
                         header: AtelierSubHeading(
                           title: s.t('墨迹韵律与成稿曲线', 'Ink Cadence & Folio Output'),
@@ -242,37 +235,32 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                         children: <Widget>[
                           ShioriCard(
                             padding: EdgeInsets.all(
-                              isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                              isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                             ),
                             header: AtelierSubHeading(
-                              title: s.t('手稿材质构成', 'Folio Material Composition'),
+                              title: s.t('色彩占比纪律 · 85 / 12 / 3', 'Folio Pigment Discipline'),
                               caption: s.t(
-                                '花窗琉璃胶囊比例条',
-                                'Stained-glass capsule proportion bar',
+                                '雕塑中性基底与克制焦点比例条',
+                                'Tonal capsule proportion bar honoring 85 / 12 / 3',
                               ),
                             ),
                             child: ShioriProportionBar(
-                              height: 20.0,
+                              height: 18.0,
                               segments: <ShioriProportionSegment>[
                                 ShioriProportionSegment(
-                                  label: s.t('雪白画纸', 'Snow Canvas'),
-                                  value: 44,
-                                  color: colors.leaf,
+                                  label: s.t('雕塑留白 Neutrals', 'Neutrals'),
+                                  value: 85,
+                                  color: colors.ink.withValues(alpha: 0.72),
                                 ),
                                 ShioriProportionSegment(
-                                  label: s.t('鸢尾彩墨', 'Botanical Ink'),
-                                  value: 28,
-                                  color: colors.wisteria,
+                                  label: s.t('单一焦点 Primary', 'Primary'),
+                                  value: 12,
+                                  color: colors.primary,
                                 ),
                                 ShioriProportionSegment(
-                                  label: s.t('蜜金贴饰', 'Gold Leaf'),
-                                  value: 18,
+                                  label: s.t('淡香槟金 Champagne', 'Champagne'),
+                                  value: 3,
                                   color: colors.gold,
-                                ),
-                                ShioriProportionSegment(
-                                  label: s.t('绯莓丝带', 'Wax & Ribbon'),
-                                  value: 10,
-                                  color: colors.error,
                                 ),
                               ],
                             ),
@@ -283,12 +271,11 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                             footer: Text(
                               s.t('点击条目切换选中状态', 'Tap an entry to mark it active'),
                             ),
-                            cornerOrnaments: true,
                             children: <Widget>[
                               ShioriListTile(
                                 leadingGlyph: ShioriGlyphs.manuscriptScroll,
                                 title: Text(s.t('《鸢尾花序谱》', 'Iris Herbarium Vol. I')),
-                                subtitle: Text(s.t('49 页 · 已敷蜜金', '49 folios · Gilded')),
+                                subtitle: Text(s.t('49 页 · 已敷淡金', '49 folios · Gilded')),
                                 trailing: ShioriBadge(
                                   label: s.t('定稿', 'DONE'),
                                   variant: ShioriBadgeVariant.forest,
@@ -299,11 +286,11 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                               ),
                               ShioriListTile(
                                 leadingGlyph: ShioriGlyphs.inkwell,
-                                title: Text(s.t('《星夜鸢尾吟》', 'Iris & Sakura Notes')),
+                                title: Text(s.t('《月鸢吟》', 'Moonlit Iris Notes')),
                                 subtitle: Text(s.t('32 页 · 校样中', '32 folios · Proofing')),
                                 trailing: ShioriBadge(
                                   label: s.t('新稿', 'NEW'),
-                                  variant: ShioriBadgeVariant.springBud,
+                                  variant: ShioriBadgeVariant.neutral,
                                   compact: true,
                                 ),
                                 selected: _selectedManuscript == 1,
@@ -315,7 +302,7 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                                 subtitle: Text(s.t('18 页 · 勾勒线稿', '18 folios · Linework')),
                                 trailing: ShioriBadge(
                                   label: s.t('草绘', 'DRAFT'),
-                                  variant: ShioriBadgeVariant.wisteria,
+                                  variant: ShioriBadgeVariant.neutral,
                                   compact: true,
                                 ),
                                 selected: _selectedManuscript == 2,
@@ -328,7 +315,7 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                     ],
                   ),
 
-                  const SizedBox(height: ShioriSpacing.xl),
+                  const SizedBox(height: ShioriSpacing.xl + 4.0),
 
                   // Timeline + Accordion
                   AtelierResponsiveGrid(
@@ -361,11 +348,11 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                             entries: <ShioriTimelineEntry>[
                               ShioriTimelineEntry(
                                 timestamp: s.t('三月 · 立春', 'MARCH · SPROUT'),
-                                title: s.t('雪白画布与色板奠基', 'Pigments & Snow-Canvas Ground'),
-                                subtitle: s.t('四套昼夜新艺术色系确立', 'Four daylight & moonlight schemes'),
+                                title: s.t('85 / 12 / 3 色板奠基', 'Pigments & Gallery Grounds'),
+                                subtitle: s.t('四套昼夜单一焦点色系确立', 'Four daylight & moonlight schemes'),
                                 description: s.t(
-                                  '完成清露新芽、星夜鸢尾、琉璃晴海与朝露山茶全套对比度校验。',
-                                  'Verified WCAG contrast across Verdant Spring, Iris & Sakura, Lagoon Crystal, and Camellia Rosé.',
+                                  '完成青瓷（Celadon）、月鸢（Moonlit Iris）、晴海（Fjord Glass）与山茶（Cashmere Rose）对比度校验。',
+                                  'Verified WCAG contrast across Celadon, Moonlit Iris, Fjord Glass, and Cashmere Rose.',
                                 ),
                                 glyph: ShioriGlyphs.sprout,
                                 status: ShioriTimelineStatus.completed,
@@ -381,15 +368,15 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                                 glyph: ShioriGlyphs.blossomRosette,
                                 status: ShioriTimelineStatus.active,
                                 trailing: ShioriBadge(
-                                  label: s.t('盛放中', 'BLOOMING'),
-                                  variant: ShioriBadgeVariant.springBud,
+                                  label: s.t('盛放中', 'ACTIVE'),
+                                  variant: ShioriBadgeVariant.forest,
                                   compact: true,
                                 ),
                               ),
                               ShioriTimelineEntry(
                                 timestamp: s.t('七月 · 待启', 'JULY · UPCOMING'),
                                 title: s.t('典藏装订与数字展刊', 'Archival Folio Publication'),
-                                subtitle: s.t('v1.0 温室全集发布', 'Conservatory v1.0 edition'),
+                                subtitle: s.t('v1.0 画廊全集发布', 'Gallery v1.0 edition'),
                                 description: s.t(
                                   '增补更多交互图表与可打印标本排版模板。',
                                   'Additional botanical chart variants and archival layout specimens.',
@@ -413,7 +400,6 @@ class _ScriptoriumDataPavilionState extends State<ScriptoriumDataPavilion> {
                           ),
                           const SizedBox(height: ShioriSpacing.lg),
                           ShioriAccordion(
-                            cornerOrnaments: true,
                             items: <ShioriAccordionItem>[
                               ShioriAccordionItem(
                                 id: 'pure',

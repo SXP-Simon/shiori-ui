@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../glyphs/glyphs_barrel.dart';
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
 /// Botanical hover-bloom list row with optional custom [leading] widget or
@@ -318,24 +317,25 @@ class _TwinLeafMedallion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color ringColor = highlighted
-        ? colors.primary.withValues(alpha: 0.55)
+        ? colors.borderGoldHover
         : colors.borderGold;
+    final Color fillColor = highlighted
+        ? colors.primaryContainer
+        : colors.primaryContainer.withValues(alpha: 0.45);
     return SizedBox.square(
       dimension: size,
-      child: CustomPaint(
-        painter: _TwinLeafMedallionPainter(
-          ringColor: ringColor,
-          leafColor: colors.primary,
-          fillColor: highlighted
-              ? colors.primaryContainer
-              : colors.primaryContainer.withValues(alpha: 0.58),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: fillColor,
+          border: Border.all(color: ringColor, width: 0.85),
         ),
         child: Center(
           child: ShioriGlyphIcon(
             glyph,
             size: size * 0.46,
-            color: colors.primary,
-            stamenColor: colors.gold,
+            color: highlighted ? colors.primary : colors.ink,
+            stamenColor: highlighted ? colors.primary : colors.inkMuted,
           ),
         ),
       ),
@@ -343,84 +343,8 @@ class _TwinLeafMedallion extends StatelessWidget {
   }
 }
 
-class _TwinLeafMedallionPainter extends CustomPainter {
-  const _TwinLeafMedallionPainter({
-    required this.ringColor,
-    required this.leafColor,
-    required this.fillColor,
-  });
-
-  final Color ringColor;
-  final Color leafColor;
-  final Color fillColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Offset center = Offset(size.width * 0.5, size.height * 0.5);
-    final double r = math.min(size.width, size.height) * 0.40;
-
-    // Subtle twin flanking Nouveau leaves cradling the bottom of the medallion.
-    final Path leftLeaf = buildNouveauLeafPath(
-      base: Offset(center.dx - r * 0.16, center.dy + r * 0.96),
-      tip: Offset(center.dx - r * 1.18, center.dy + r * 0.34),
-      widthFactor: 0.44,
-      curveOffset: 0.16,
-    );
-    final Path rightLeaf = buildNouveauLeafPath(
-      base: Offset(center.dx + r * 0.16, center.dy + r * 0.96),
-      tip: Offset(center.dx + r * 1.18, center.dy + r * 0.34),
-      widthFactor: 0.44,
-      curveOffset: -0.16,
-    );
-
-    final Paint leafPaint = Paint()
-      ..color = leafColor.withValues(alpha: 0.24)
-      ..style = PaintingStyle.fill;
-    final Paint leafStroke = Paint()
-      ..color = leafColor.withValues(alpha: 0.44)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.65;
-
-    canvas
-      ..drawPath(leftLeaf, leafPaint)
-      ..drawPath(rightLeaf, leafPaint)
-      ..drawPath(leftLeaf, leafStroke)
-      ..drawPath(rightLeaf, leafStroke)
-      ..drawCircle(
-        center,
-        r,
-        Paint()
-          ..color = fillColor
-          ..style = PaintingStyle.fill,
-      )
-      ..drawCircle(
-        center,
-        r,
-        Paint()
-          ..color = ringColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.95,
-      )
-      ..drawCircle(
-        center,
-        r * 0.84,
-        Paint()
-          ..color = ringColor.withValues(alpha: 0.30)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.6,
-      );
-  }
-
-  @override
-  bool shouldRepaint(covariant _TwinLeafMedallionPainter oldDelegate) {
-    return oldDelegate.ringColor != ringColor ||
-        oldDelegate.leafColor != leafColor ||
-        oldDelegate.fillColor != fillColor;
-  }
-}
-
-/// A `32px`-rounded vellum card grouping rows with optional rubric [header],
-/// editorial [footer], and sinusoidal hairline separators.
+/// A `32px`-rounded card grouping rows with optional rubric [header],
+/// editorial [footer], and clean straight `1px` inset hairline separators.
 class ShioriGroupedList extends StatelessWidget {
   const ShioriGroupedList({
     super.key,
@@ -441,7 +365,7 @@ class ShioriGroupedList extends StatelessWidget {
   /// Optional editorial caption placed below the list.
   final Widget? footer;
 
-  /// Ordered row widgets rendered inside the vellum container.
+  /// Ordered row widgets rendered inside the container.
   final List<Widget> children;
 
   /// Outer corner rounding radius in logical pixels (defaults to `32.0`).
@@ -450,7 +374,7 @@ class ShioriGroupedList extends StatelessWidget {
   /// Inner padding around the grouped rows.
   final EdgeInsetsGeometry? padding;
 
-  /// Whether to paint delicate sinusoidal hairlines between rows.
+  /// Whether to render clean straight `1px` inset hairlines between rows.
   final bool showDividers;
 
   /// Explicit container fill overriding the ambient [ShioriSurfaceScope].
@@ -459,7 +383,7 @@ class ShioriGroupedList extends StatelessWidget {
   /// Explicit border color overriding `colors.borderGold`.
   final Color? borderColor;
 
-  /// Whether to paint subtle four-corner vine curls.
+  /// Whether to paint whisper-thin monochrome corner arcs.
   final bool cornerOrnaments;
 
   @override
@@ -490,13 +414,10 @@ class ShioriGroupedList extends StatelessWidget {
       if (showDividers && i < children.length - 1) {
         rows.add(
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ShioriSpacing.sm),
-            child: SizedBox(
-              height: 8.0,
-              width: double.infinity,
-              child: CustomPaint(
-                painter: _SinusoidalHairlinePainter(color: colors.borderGold),
-              ),
+            padding: const EdgeInsets.symmetric(horizontal: ShioriSpacing.md),
+            child: ColoredBox(
+              color: colors.borderGold,
+              child: const SizedBox(height: 1.0, width: double.infinity),
             ),
           ),
         );
@@ -537,7 +458,7 @@ class ShioriGroupedList extends StatelessWidget {
                     child: IgnorePointer(
                       child: CustomPaint(
                         painter: _ListCornerPainter(
-                          color: colors.borderGold,
+                          color: colors.ink,
                           borderRadius: borderRadius,
                         ),
                       ),
@@ -576,41 +497,6 @@ class ShioriGroupedList extends StatelessWidget {
   }
 }
 
-class _SinusoidalHairlinePainter extends CustomPainter {
-  const _SinusoidalHairlinePainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width <= 4.0) return;
-    final Path wave = buildSinusoidalVinePath(
-      width: size.width,
-      centerY: size.height * 0.5,
-      amplitude: 1.3,
-      wavelength: 78.0,
-    );
-    final Paint paint = Paint()
-      ..shader = LinearGradient(
-        colors: <Color>[
-          color.withValues(alpha: color.a * 0.15),
-          color,
-          color.withValues(alpha: color.a * 0.15),
-        ],
-        stops: const <double>[0.0, 0.5, 1.0],
-      ).createShader(Offset.zero & size)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
-      ..strokeCap = StrokeCap.round;
-    canvas.drawPath(wave, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _SinusoidalHairlinePainter oldDelegate) {
-    return oldDelegate.color != color;
-  }
-}
-
 class _ListCornerPainter extends CustomPainter {
   const _ListCornerPainter({
     required this.color,
@@ -624,14 +510,16 @@ class _ListCornerPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final double minDim = math.min(size.width, size.height);
     if (minDim < 56.0) return;
-    final double curlSize = (minDim * 0.22).clamp(20.0, 36.0);
-    final Path curl = buildCornerVinePath(size: curlSize, margin: 6.0);
+    final double arcSize = (minDim * 0.20).clamp(20.0, 36.0);
+    final Path arc = Path()
+      ..moveTo(arcSize, 0.0)
+      ..cubicTo(arcSize * 0.42, 0.0, 0.0, arcSize * 0.42, 0.0, arcSize);
     final Paint paint = Paint()
-      ..color = color
+      ..color = color.withValues(alpha: 0.14)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
+      ..strokeWidth = 0.75
       ..strokeCap = StrokeCap.round;
-    final double inset = (borderRadius * 0.2).clamp(2.0, 8.0);
+    final double inset = (borderRadius * 0.24).clamp(6.0, 12.0);
 
     for (final corner in <({Offset o, double sx, double sy})>[
       (o: Offset(inset, inset), sx: 1.0, sy: 1.0),
@@ -643,7 +531,7 @@ class _ListCornerPainter extends CustomPainter {
         ..save()
         ..translate(corner.o.dx, corner.o.dy)
         ..scale(corner.sx, corner.sy)
-        ..drawPath(curl, paint)
+        ..drawPath(arc, paint)
         ..restore();
     }
   }

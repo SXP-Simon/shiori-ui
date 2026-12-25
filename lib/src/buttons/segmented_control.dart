@@ -43,8 +43,8 @@ class ShioriSegment<T> {
   int get hashCode => Object.hash(value, label, glyph, semanticLabel);
 }
 
-/// An Art Nouveau recessed-alcove segmented control with a smooth `600ms`
-/// sliding gilded/vellum capsule thumb and delicate vertical vine notches.
+/// A clean recessed-alcove segmented control with a smooth sliding floating
+/// thumb and whisper-subtle `1px` straight divider hairlines.
 class ShioriSegmentedControl<T> extends StatelessWidget {
   const ShioriSegmentedControl({
     super.key,
@@ -137,43 +137,46 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
         ? colors.inkSubtle.withValues(alpha: 0.24)
         : colors.borderGold;
 
-    // Crisp iOS/Linear-inspired sliding thumb for light and dark surfaces.
+    // Clean floating thumb: crisp #FFFFFF in light, top-lit elevated surface in dark.
     final Color thumbColor = isDisabled
         ? Color.lerp(colors.surfaceAlcove, colors.inkMuted, 0.10)!
-        : (isDark
-              ? Color.alphaBlend(
-                  colors.primary.withValues(alpha: 0.16),
-                  colors.surfaceElevated,
-                )
-              : colors.surfaceElevated);
+        : (isDark ? colors.surfaceElevated : const Color(0xFFFFFFFF));
+    final Gradient? thumbGradient = isDisabled || !isDark
+        ? null
+        : LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[
+              Color.lerp(
+                colors.surfaceElevated,
+                const Color(0xFFFFFFFF),
+                0.06,
+              )!,
+              colors.surfaceElevated,
+            ],
+          );
     final Color thumbBorder = isDisabled
         ? colors.inkSubtle.withValues(alpha: 0.24)
-        : (isDark
-              ? colors.primary.withValues(alpha: 0.40)
-              : colors.borderGold);
+        : colors.borderGold;
     final List<BoxShadow> thumbShadows = isDisabled
         ? const <BoxShadow>[]
         : (isDark
               ? <BoxShadow>[
                   BoxShadow(
                     color: colors.auraForest,
-                    blurRadius: 12.0,
-                    offset: const Offset(0.0, 3.0),
-                  ),
-                  BoxShadow(
-                    color: colors.primary.withValues(alpha: 0.12),
                     blurRadius: 10.0,
+                    offset: const Offset(0.0, 2.0),
                   ),
                 ]
               : <BoxShadow>[
                   BoxShadow(
-                    color: colors.auraForest,
-                    blurRadius: 12.0,
-                    offset: const Offset(0.0, 3.0),
+                    color: const Color(0xFF000000).withValues(alpha: 0.06),
+                    blurRadius: 8.0,
+                    offset: const Offset(0.0, 2.0),
                   ),
                   BoxShadow(
-                    color: colors.auraForest.withValues(alpha: 0.5),
-                    blurRadius: 3.0,
+                    color: const Color(0xFF000000).withValues(alpha: 0.04),
+                    blurRadius: 2.0,
                     offset: const Offset(0.0, 1.0),
                   ),
                 ]);
@@ -201,7 +204,8 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: ShioriRadius.pillBorder,
-                    color: thumbColor,
+                    color: thumbGradient == null ? thumbColor : null,
+                    gradient: thumbGradient,
                     border: Border.all(
                       color: thumbBorder,
                       width: 1.0,
@@ -214,18 +218,15 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
           ),
         ),
 
-        // Whisper-subtle hairline divider notches separating segment alcoves.
+        // Subtle 1px x 14px straight divider hairlines fading adjacent to active thumb.
         Positioned.fill(
           child: IgnorePointer(
             child: CustomPaint(
-              painter: _VineNotchesPainter(
+              painter: _DividerHairlinesPainter(
                 count: count,
                 activeIndex: activeIndex,
                 color: isDisabled
                     ? colors.inkSubtle.withValues(alpha: 0.20)
-                    : colors.borderGold,
-                budColor: isDisabled
-                    ? colors.inkSubtle.withValues(alpha: 0.18)
                     : colors.borderGold,
                 textDirection:
                     Directionality.maybeOf(context) ?? TextDirection.ltr,
@@ -302,7 +303,7 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
                               size: glyphSize,
                               color: targetGlyph,
                               accentColor: targetGlyph.withValues(alpha: 0.80),
-                              stamenColor: isSelected ? colors.gold : targetGlyph,
+                              stamenColor: targetGlyph,
                             ),
                             const SizedBox(width: 6.5),
                           ],
@@ -369,19 +370,17 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
   }
 }
 
-class _VineNotchesPainter extends CustomPainter {
-  const _VineNotchesPainter({
+class _DividerHairlinesPainter extends CustomPainter {
+  const _DividerHairlinesPainter({
     required this.count,
     required this.activeIndex,
     required this.color,
-    required this.budColor,
     required this.textDirection,
   });
 
   final int count;
   final int activeIndex;
   final Color color;
-  final Color budColor;
   final TextDirection textDirection;
 
   @override
@@ -390,7 +389,13 @@ class _VineNotchesPainter extends CustomPainter {
 
     final double slotWidth = size.width / count;
     final double centerY = size.height * 0.5;
-    final double stemHalfHeight = math.min(9.0, size.height * 0.24);
+    final double halfHeight = math.min(7.0, size.height * 0.30);
+
+    final Paint linePaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..strokeCap = StrokeCap.round;
 
     for (int i = 1; i < count; i++) {
       final int logicalLeft =
@@ -400,51 +405,22 @@ class _VineNotchesPainter extends CustomPainter {
       final bool touchesActive =
           activeIndex >= 0 &&
           (logicalLeft == activeIndex || logicalRight == activeIndex);
-      final double alphaScale = touchesActive ? 0.0 : 1.0;
-      if (alphaScale <= 0.0) continue;
+      if (touchesActive) continue;
       final double x = slotWidth * i;
 
-      final Paint stemPaint = Paint()
-        ..color = color.withValues(alpha: (color.a * alphaScale).clamp(0.0, 1.0))
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0
-        ..strokeCap = StrokeCap.round;
-
-      // Upper and lower whisper-subtle divider tick lines.
-      canvas
-        ..drawLine(
-          Offset(x, centerY - stemHalfHeight),
-          Offset(x, centerY - 2.6),
-          stemPaint,
-        )
-        ..drawLine(
-          Offset(x, centerY + 2.6),
-          Offset(x, centerY + stemHalfHeight),
-          stemPaint,
-        );
-
-      // Tiny central hairline diamond notch.
-      final Path diamond = Path()
-        ..moveTo(x, centerY - 1.7)
-        ..lineTo(x + 1.3, centerY)
-        ..lineTo(x, centerY + 1.7)
-        ..lineTo(x - 1.3, centerY)
-        ..close();
-      final Paint budPaint = Paint()
-        ..color = budColor.withValues(
-          alpha: (budColor.a * alphaScale).clamp(0.0, 1.0),
-        )
-        ..style = PaintingStyle.fill;
-      canvas.drawPath(diamond, budPaint);
+      canvas.drawLine(
+        Offset(x, centerY - halfHeight),
+        Offset(x, centerY + halfHeight),
+        linePaint,
+      );
     }
   }
 
   @override
-  bool shouldRepaint(covariant _VineNotchesPainter oldDelegate) {
+  bool shouldRepaint(covariant _DividerHairlinesPainter oldDelegate) {
     return oldDelegate.count != count ||
         oldDelegate.activeIndex != activeIndex ||
         oldDelegate.color != color ||
-        oldDelegate.budColor != budColor ||
         oldDelegate.textDirection != textDirection;
   }
 }
@@ -469,7 +445,7 @@ class ShioriGroupAction {
   /// Optional botanical glyph icon.
   final ShioriGlyph? glyph;
 
-  /// Activation callback. When `null`, this single item renders withered.
+  /// Activation callback. When `null`, this single item renders disabled.
   final VoidCallback? onPressed;
 
   /// Highlights this action as toggled/active within the joined frame.
@@ -479,8 +455,8 @@ class ShioriGroupAction {
   final String? semanticLabel;
 }
 
-/// A joined row of pill-ended botanical action buttons sharing a gilded outer
-/// frame, ornate curved interior dividers, and individual hover blooms.
+/// A joined row of pill-ended action buttons sharing a clean hairline outer
+/// frame and subtle straight interior dividers.
 class ShioriConnectedButtonGroup extends StatelessWidget {
   const ShioriConnectedButtonGroup({
     super.key,
@@ -500,7 +476,7 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
   /// Padding and typography scale.
   final ShioriButtonSize size;
 
-  /// Shared palette styling for the frame and hover blooms.
+  /// Shared palette styling for the frame and hover washes.
   final ShioriButtonVariant variant;
 
   /// Whether segments expand equally to fill available width.
@@ -564,17 +540,17 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
             ShioriButtonVariant.primary => Color.lerp(
               colors.primary,
               const Color(0xFFFFFFFF),
-              0.16,
+              0.12,
             )!,
             ShioriButtonVariant.gilded => Color.lerp(
               colors.gold,
-              const Color(0xFFFFF8E5),
-              0.32,
+              colors.surfaceElevated,
+              isDark ? 0.20 : 0.36,
             )!,
             ShioriButtonVariant.wisteria => Color.lerp(
               colors.wisteria,
               const Color(0xFFFFFFFF),
-              0.20,
+              0.16,
             )!,
             ShioriButtonVariant.sage => colors.borderVine,
             ShioriButtonVariant.outline ||
@@ -589,21 +565,8 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
             ShioriButtonVariant.wisteria => colors.onWisteria.withValues(
               alpha: 0.24,
             ),
-            ShioriButtonVariant.gilded => colors.onGold.withValues(alpha: 0.24),
+            ShioriButtonVariant.gilded => colors.onGold.withValues(alpha: 0.20),
             ShioriButtonVariant.sage => colors.borderVine,
-            _ => colors.borderGold,
-          };
-    final Color dividerPearl = allDisabled
-        ? colors.inkSubtle.withValues(alpha: 0.24)
-        : switch (variant) {
-            ShioriButtonVariant.primary => colors.onPrimary.withValues(
-              alpha: 0.40,
-            ),
-            ShioriButtonVariant.wisteria => colors.onWisteria.withValues(
-              alpha: 0.40,
-            ),
-            ShioriButtonVariant.gilded => colors.onGold.withValues(alpha: 0.36),
-            ShioriButtonVariant.sage => colors.leaf.withValues(alpha: 0.45),
             _ => colors.borderGold,
           };
 
@@ -637,7 +600,7 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
               ? math.max(0.78, t)
               : t;
 
-          final (Color bloomColor, Color fg, Color stamen) = _resolveCellColors(
+          final (Color bloomColor, Color fg) = _resolveCellColors(
             colors: colors,
             variant: variant,
             frameColor: frameColor,
@@ -645,27 +608,11 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
             disabled: disabled,
             isDark: isDark,
           );
-          final Color shadowBase = switch (variant) {
-            ShioriButtonVariant.wisteria => colors.wisteria,
-            ShioriButtonVariant.gilded => colors.gold,
-            ShioriButtonVariant.sage => colors.leaf,
-            _ => colors.primary,
-          };
 
           return DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: segmentRadius,
               color: bloomColor,
-              boxShadow: activeT > 0.02 && !disabled
-                  ? <BoxShadow>[
-                      BoxShadow(
-                        color: shadowBase.withValues(
-                          alpha: (0.16 * activeT).clamp(0.0, 1.0),
-                        ),
-                        blurRadius: 12.0 * activeT,
-                      ),
-                    ]
-                  : const <BoxShadow>[],
             ),
             child: Padding(
               padding: itemPadding,
@@ -680,7 +627,7 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
                       size: glyphSize,
                       color: fg,
                       accentColor: fg.withValues(alpha: 0.80),
-                      stamenColor: stamen,
+                      stamenColor: fg,
                     ),
                     if (action.label != null) const SizedBox(width: 7.0),
                   ],
@@ -712,12 +659,9 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
         rowChildren.add(
           IgnorePointer(
             child: SizedBox(
-              width: 10.0,
+              width: 1.0,
               child: CustomPaint(
-                painter: _CurvedGroupDividerPainter(
-                  color: dividerColor,
-                  pearlColor: dividerPearl,
-                ),
+                painter: _StraightGroupDividerPainter(color: dividerColor),
               ),
             ),
           ),
@@ -766,7 +710,7 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
     return frame;
   }
 
-  (Color, Color, Color) _resolveCellColors({
+  (Color, Color) _resolveCellColors({
     required ShioriColorScheme colors,
     required ShioriButtonVariant variant,
     required Color frameColor,
@@ -776,16 +720,15 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
   }) {
     if (disabled) {
       final Color mutedInk = colors.inkSubtle.withValues(alpha: 0.60);
-      return (const Color(0x00000000), mutedInk, mutedInk);
+      return (const Color(0x00000000), mutedInk);
     }
 
     switch (variant) {
       case ShioriButtonVariant.primary:
-        final Color hoverBlend = Color.lerp(colors.primary, colors.leaf, 0.25)!;
         final Color hoverBg = Color.lerp(
-          hoverBlend,
+          colors.primary,
           const Color(0xFFFFFFFF),
-          isDark ? 0.14 : 0.08,
+          isDark ? 0.14 : 0.10,
         )!;
         final Color bg = Color.lerp(frameColor, hoverBg, activeT)!;
         final Color fg = shioriEnsureContrast(
@@ -793,16 +736,12 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
           frameColor,
           minContrast: 4.5,
         );
-        return (
-          bg,
-          fg,
-          Color.lerp(fg, colors.gold, 0.35 * activeT)!,
-        );
+        return (bg, fg);
 
       case ShioriButtonVariant.gilded:
         final Color bg = Color.lerp(
           const Color(0x00000000),
-          const Color(0xFFFFF8E5).withValues(alpha: 0.38),
+          colors.surfaceElevated.withValues(alpha: isDark ? 0.18 : 0.34),
           activeT,
         )!;
         final Color fg = shioriEnsureContrast(
@@ -810,12 +749,12 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
           colors.gold,
           minContrast: 4.5,
         );
-        return (bg, fg, fg);
+        return (bg, fg);
 
       case ShioriButtonVariant.wisteria:
         final Color bg = Color.lerp(
           const Color(0x00000000),
-          const Color(0xFFFFFFFF).withValues(alpha: isDark ? 0.22 : 0.18),
+          const Color(0xFFFFFFFF).withValues(alpha: isDark ? 0.18 : 0.16),
           activeT,
         )!;
         final Color fg = shioriEnsureContrast(
@@ -823,12 +762,12 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
           colors.wisteria,
           minContrast: 4.5,
         );
-        return (bg, fg, colors.gold);
+        return (bg, fg);
 
       case ShioriButtonVariant.sage:
         final Color bg = Color.lerp(
           const Color(0x00000000),
-          colors.leaf.withValues(alpha: isDark ? 0.24 : 0.15),
+          colors.leaf.withValues(alpha: isDark ? 0.22 : 0.14),
           activeT,
         )!;
         final Color fg = shioriEnsureContrast(
@@ -836,13 +775,13 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
           Color.alphaBlend(bg, frameColor),
           minContrast: 4.5,
         );
-        return (bg, fg, colors.gold);
+        return (bg, fg);
 
       case ShioriButtonVariant.outline:
       case ShioriButtonVariant.ghost:
         final Color bg = Color.lerp(
           const Color(0x00000000),
-          colors.primary.withValues(alpha: isDark ? 0.14 : 0.08),
+          colors.primary.withValues(alpha: isDark ? 0.14 : 0.06),
           activeT,
         )!;
         final Color effectiveSurface = Color.alphaBlend(
@@ -860,72 +799,36 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
           minContrast: 4.5,
         );
         final Color fg = Color.lerp(idleFg, activeFg, activeT)!;
-        return (bg, fg, colors.gold);
+        return (bg, fg);
     }
   }
 }
 
-/// Paints an ornate curved Art Nouveau interior divider between joined buttons.
-class _CurvedGroupDividerPainter extends CustomPainter {
-  const _CurvedGroupDividerPainter({
-    required this.color,
-    required this.pearlColor,
-  });
+/// Paints a subtle straight `1px` vertical hairline divider between joined buttons.
+class _StraightGroupDividerPainter extends CustomPainter {
+  const _StraightGroupDividerPainter({required this.color});
 
   final Color color;
-  final Color pearlColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final double cx = size.width * 0.5;
-    final double h = size.height;
-    final double cy = h * 0.5;
-    final double sway = math.min(2.8, size.width * 0.30);
+    final double inset = math.min(7.0, size.height * 0.22);
 
-    final Path curve = Path()
-      ..moveTo(cx, 3.0)
-      ..cubicTo(
-        cx - sway,
-        h * 0.24,
-        cx + sway,
-        h * 0.38,
-        cx,
-        cy,
-      )
-      ..cubicTo(
-        cx - sway,
-        h * 0.62,
-        cx + sway,
-        h * 0.76,
-        cx,
-        h - 3.0,
-      );
-
-    final Paint strokePaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..strokeCap = StrokeCap.round;
-    canvas.drawPath(curve, strokePaint);
-
-    // Delicate central diamond bud framing the inflection point.
-    final Path bud = Path()
-      ..moveTo(cx, cy - 2.6)
-      ..lineTo(cx + 2.0, cy)
-      ..lineTo(cx, cy + 2.6)
-      ..lineTo(cx - 2.0, cy)
-      ..close();
-    canvas.drawPath(
-      bud,
+    canvas.drawLine(
+      Offset(cx, inset),
+      Offset(cx, size.height - inset),
       Paint()
-        ..color = pearlColor
-        ..style = PaintingStyle.fill,
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..strokeCap = StrokeCap.round,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _CurvedGroupDividerPainter oldDelegate) {
-    return oldDelegate.color != color || oldDelegate.pearlColor != pearlColor;
+  bool shouldRepaint(covariant _StraightGroupDividerPainter oldDelegate) {
+    return oldDelegate.color != color;
   }
 }

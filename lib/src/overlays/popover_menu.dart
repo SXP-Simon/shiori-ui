@@ -1,9 +1,9 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/widgets.dart';
 
 import '../glyphs/glyphs_barrel.dart';
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
 /// Descriptor for an entry or ornate divider inside a Shiori popover or
@@ -590,36 +590,33 @@ class _ShioriMenuPanel<T> extends StatelessWidget {
       ),
     );
 
+    const BorderRadius menuRadius = BorderRadius.all(Radius.circular(18.0));
+
     final Widget decorated = Semantics(
       container: true,
       explicitChildNodes: true,
       child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: colors.surfaceElevated,
-          shape: ShioriWhiplashBorder(
-            borderRadius: ShioriRadius.alcoveBorder,
-            side: BorderSide(color: colors.borderGold, width: 1.0),
-            doubleRule: true,
-            ruleInset: 3.5,
-            innerSide: BorderSide(
-              color: colors.primary.withValues(alpha: 0.12),
-              width: 0.65,
-            ),
-            cornerCurls: true,
-          ),
-          shadows: <BoxShadow>[
-            ...ShioriShadows.floatingConservatory(colors),
-            ...ShioriShadows.goldBloom(
-              colors,
-              intensity: colors.isDark ? 0.22 : 0.14,
-            ),
-          ],
+        decoration: BoxDecoration(
+          borderRadius: menuRadius,
+          boxShadow: ShioriShadows.floatingConservatory(colors),
         ),
         child: ClipRRect(
-          borderRadius: ShioriRadius.alcoveBorder,
-          child: ShioriSurfaceScope(
-            level: ShioriSurfaceLevel.pavilion,
-            child: list,
+          borderRadius: menuRadius,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surfaceElevated.withValues(
+                  alpha: colors.isDark ? 0.90 : 0.94,
+                ),
+                borderRadius: menuRadius,
+                border: Border.all(color: colors.borderGold, width: 1.0),
+              ),
+              child: ShioriSurfaceScope(
+                level: ShioriSurfaceLevel.pavilion,
+                child: list,
+              ),
+            ),
           ),
         ),
       ),
@@ -662,10 +659,7 @@ class _ShioriMenuPanel<T> extends StatelessWidget {
     required bool reduceMotion,
   }) {
     final Widget entry = item.isDivider
-        ? _MenuDivider(
-            lineColor: colors.borderGold,
-            gemColor: colors.primary.withValues(alpha: 0.48),
-          )
+        ? _MenuDivider(lineColor: colors.borderGold)
         : _MenuItemTile<T>(
             item: item,
             colors: colors,
@@ -703,35 +697,15 @@ class _ShioriMenuPanel<T> extends StatelessWidget {
 }
 
 class _MenuDivider extends StatelessWidget {
-  const _MenuDivider({required this.lineColor, required this.gemColor});
+  const _MenuDivider({required this.lineColor});
 
   final Color lineColor;
-  final Color gemColor;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: SizedBox(height: 0.85, child: ColoredBox(color: lineColor)),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6.0),
-            child: Transform.rotate(
-              angle: math.pi * 0.25,
-              child: SizedBox.square(
-                dimension: 4.0,
-                child: ColoredBox(color: gemColor),
-              ),
-            ),
-          ),
-          Expanded(
-            child: SizedBox(height: 0.85, child: ColoredBox(color: lineColor)),
-          ),
-        ],
-      ),
+      child: SizedBox(height: 1.0, child: ColoredBox(color: lineColor)),
     );
   }
 }
@@ -773,10 +747,8 @@ class _MenuItemTileState<T> extends State<_MenuItemTile<T>> {
     final Color wash = !active
         ? const Color(0x00000000)
         : item.destructive
-        ? colors.errorContainer.withValues(alpha: colors.isDark ? 0.78 : 0.82)
-        : colors.primaryContainer.withValues(
-            alpha: colors.isDark ? 0.72 : 0.78,
-          );
+        ? colors.errorContainer.withValues(alpha: colors.isDark ? 0.65 : 0.72)
+        : colors.primary.withValues(alpha: colors.isDark ? 0.12 : 0.08);
 
     return Semantics(
       button: true,
@@ -815,15 +787,15 @@ class _MenuItemTileState<T> extends State<_MenuItemTile<T>> {
             ),
             decoration: BoxDecoration(
               color: wash,
-              borderRadius: const BorderRadius.all(Radius.circular(18.0)),
-              border: Border.all(
-                color: _focused
-                    ? (item.destructive
+              borderRadius: const BorderRadius.all(Radius.circular(12.0)),
+              border: _focused
+                  ? Border.all(
+                      color: item.destructive
                           ? colors.error
-                          : colors.primary.withValues(alpha: 0.45))
-                    : const Color(0x00000000),
-                width: 1.0,
-              ),
+                          : colors.primary.withValues(alpha: 0.45),
+                      width: 1.0,
+                    )
+                  : null,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -835,7 +807,9 @@ class _MenuItemTileState<T> extends State<_MenuItemTile<T>> {
                     color: item.destructive
                         ? fg
                         : (enabled ? colors.primary : fg),
-                    stamenColor: colors.gold,
+                    stamenColor: item.destructive
+                        ? fg
+                        : (enabled ? colors.primary : fg),
                   ),
                   const SizedBox(width: 12.0),
                 ],

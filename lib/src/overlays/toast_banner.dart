@@ -1,10 +1,8 @@
-import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/widgets.dart';
 
 import '../glyphs/glyphs_barrel.dart';
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
 /// Semantic botanical tone for [ShioriToast] and [ShioriBanner].
@@ -446,8 +444,32 @@ class _ShioriToastCardState extends State<_ShioriToastCard>
     final ShioriTypography typography = theme.typography;
     final ShioriLocalizations l10n = ShioriLocalizations.of(context);
     final _FeedbackStyle style = _FeedbackStyle.resolve(colors, widget.variant);
-    final ShioriGlyph emblem = widget.glyph ?? style.glyph;
-    const BorderRadius radius = BorderRadius.all(Radius.circular(24.0));
+    const BorderRadius radius = BorderRadius.all(Radius.circular(16.0));
+
+    final Widget leadingIndicator = widget.glyph != null
+        ? ShioriGlyphIcon(
+            widget.glyph!,
+            size: 18.0,
+            color: style.accent,
+            accentColor: style.accent.withValues(alpha: 0.72),
+            stamenColor: style.accent,
+          )
+        : Container(
+            width: 8.0,
+            height: 8.0,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: style.accent,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: style.accent.withValues(
+                    alpha: colors.isDark ? 0.42 : 0.28,
+                  ),
+                  blurRadius: 6.0,
+                ),
+              ],
+            ),
+          );
 
     final Widget card = Semantics(
       liveRegion: true,
@@ -468,15 +490,7 @@ class _ShioriToastCardState extends State<_ShioriToastCard>
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: radius,
-                boxShadow: <BoxShadow>[
-                  ...ShioriShadows.floatingConservatory(colors),
-                  BoxShadow(
-                    color: style.accent.withValues(
-                      alpha: colors.isDark ? 0.16 : 0.10,
-                    ),
-                    blurRadius: 18.0,
-                  ),
-                ],
+                boxShadow: ShioriShadows.floatingConservatory(colors),
               ),
               child: ClipRRect(
                 borderRadius: radius,
@@ -484,13 +498,11 @@ class _ShioriToastCardState extends State<_ShioriToastCard>
                   filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Color.lerp(
-                        colors.surfaceElevated,
-                        style.wash,
-                        colors.isDark ? 0.22 : 0.26,
-                      )!.withValues(alpha: colors.isDark ? 0.86 : 0.90),
+                      color: colors.surfaceElevated.withValues(
+                        alpha: colors.isDark ? 0.88 : 0.92,
+                      ),
                       borderRadius: radius,
-                      border: Border.all(color: style.border, width: 1.0),
+                      border: Border.all(color: colors.borderGold, width: 1.0),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -498,21 +510,15 @@ class _ShioriToastCardState extends State<_ShioriToastCard>
                       children: <Widget>[
                         Padding(
                           padding: const EdgeInsets.fromLTRB(
-                            14.0,
+                            16.0,
+                            13.0,
                             12.0,
-                            12.0,
-                            10.0,
+                            13.0,
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: <Widget>[
-                              // Left blossom seal medallion.
-                              _ToastBlossomSeal(
-                                glyph: emblem,
-                                accent: style.accent,
-                                wash: style.wash,
-                                gold: colors.gold,
-                              ),
+                              leadingIndicator,
                               const SizedBox(width: 12.0),
                               Expanded(
                                 child: Column(
@@ -522,7 +528,7 @@ class _ShioriToastCardState extends State<_ShioriToastCard>
                                     Text(
                                       widget.title,
                                       style: typography.title.copyWith(
-                                        fontSize: 15.5,
+                                        fontSize: 15.0,
                                         height: 1.28,
                                         color: colors.ink,
                                       ),
@@ -554,27 +560,31 @@ class _ShioriToastCardState extends State<_ShioriToastCard>
                             ],
                           ),
                         ),
-                        // Shrinking vine countdown filament along the bottom.
+                        // Razor-thin 2px straight countdown bar along the bottom.
                         SizedBox(
-                          height: 6.0,
-                          child: AnimatedBuilder(
-                            animation: _progressController,
-                            builder: (BuildContext context, _) {
-                              final double remaining =
-                                  widget.duration > Duration.zero
-                                  ? (1.0 - _progressController.value).clamp(
-                                      0.0,
-                                      1.0,
-                                    )
-                                  : 1.0;
-                              return CustomPaint(
-                                painter: _VineFilamentPainter(
-                                  remaining: remaining,
-                                  goldColor: colors.gold,
-                                  accentColor: style.accent,
-                                ),
-                              );
-                            },
+                          height: 2.0,
+                          child: ColoredBox(
+                            color: style.accent.withValues(alpha: 0.12),
+                            child: AnimatedBuilder(
+                              animation: _progressController,
+                              builder: (BuildContext context, _) {
+                                final double remaining =
+                                    widget.duration > Duration.zero
+                                    ? (1.0 - _progressController.value).clamp(
+                                        0.0,
+                                        1.0,
+                                      )
+                                    : 1.0;
+                                return Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: FractionallySizedBox(
+                                    widthFactor: remaining,
+                                    heightFactor: 1.0,
+                                    child: ColoredBox(color: style.accent),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                         ),
                       ],
@@ -607,111 +617,10 @@ class _ShioriToastCardState extends State<_ShioriToastCard>
   }
 }
 
-class _ToastBlossomSeal extends StatelessWidget {
-  const _ToastBlossomSeal({
-    required this.glyph,
-    required this.accent,
-    required this.wash,
-    required this.gold,
-  });
-
-  final ShioriGlyph glyph;
-  final Color accent;
-  final Color wash;
-  final Color gold;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 34.0,
-      height: 34.0,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: wash,
-        border: Border.all(color: accent.withValues(alpha: 0.45), width: 1.0),
-      ),
-      child: Center(
-        child: ShioriGlyphIcon(
-          glyph,
-          size: 18.0,
-          color: accent,
-          accentColor: accent.withValues(alpha: 0.72),
-          stamenColor: gold,
-        ),
-      ),
-    );
-  }
-}
-
-class _VineFilamentPainter extends CustomPainter {
-  const _VineFilamentPainter({
-    required this.remaining,
-    required this.goldColor,
-    required this.accentColor,
-  });
-
-  final double remaining;
-  final Color goldColor;
-  final Color accentColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (remaining <= 0.005 || size.width <= 12.0) {
-      return;
-    }
-    const double padX = 16.0;
-    final double fullW = math.max(0.0, size.width - padX * 2.0);
-    final double activeW = fullW * remaining;
-    final double midY = size.height * 0.48;
-
-    // Quiet dormant hairline beneath.
-    canvas.drawLine(
-      Offset(padX, midY),
-      Offset(padX + fullW, midY),
-      Paint()
-        ..color = accentColor.withValues(alpha: 0.14)
-        ..strokeWidth = 0.85
-        ..strokeCap = StrokeCap.round,
-    );
-
-    if (activeW <= 2.0) {
-      return;
-    }
-
-    final Path wave = buildSinusoidalVinePath(
-      width: activeW,
-      centerY: midY,
-      amplitude: 1.35,
-      wavelength: 44.0,
-      startX: padX,
-    );
-    final Paint filamentPaint = Paint()
-      ..shader = LinearGradient(
-        colors: <Color>[accentColor, accentColor.withValues(alpha: 0.72)],
-      ).createShader(Rect.fromLTWH(padX, 0.0, fullW, size.height))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round;
-    canvas.drawPath(wave, filamentPaint);
-
-    final double tipX = padX + activeW;
-    final double tipY =
-        midY + 1.35 * math.sin(activeW * (2.0 * math.pi) / 44.0);
-    canvas.drawCircle(Offset(tipX, tipY), 1.9, Paint()..color = goldColor);
-  }
-
-  @override
-  bool shouldRepaint(covariant _VineFilamentPainter oldDelegate) {
-    return oldDelegate.remaining != remaining ||
-        oldDelegate.goldColor != goldColor ||
-        oldDelegate.accentColor != accentColor;
-  }
-}
-
-/// Inline Art Nouveau callout banner with soft tinted botanical wash, double
-/// hairline border, twin-leaf icon medallion, and optional delicate corner vines.
+/// Calm inline tonal callout banner with an `18px` radius, single `1px` subtle
+/// accent border, and a clean leading [ShioriGlyphIcon].
 class ShioriBanner extends StatelessWidget {
-  /// Creates an inline conservatory callout banner.
+  /// Creates an inline callout banner.
   const ShioriBanner({
     super.key,
     required this.title,
@@ -720,29 +629,29 @@ class ShioriBanner extends StatelessWidget {
     this.glyph,
     this.action,
     this.onDismiss,
-    this.showCornerVines = true,
-    this.padding = const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+    this.showCornerVines = false,
+    this.padding = const EdgeInsets.symmetric(horizontal: 18.0, vertical: 15.0),
   });
 
-  /// Primary heading displayed in display serif.
+  /// Primary heading displayed in serif typography.
   final String title;
 
   /// Optional supporting body line in Fangsong/editorial serif.
   final String? message;
 
-  /// Semantic botanical palette variant.
+  /// Semantic palette variant.
   final ShioriFeedbackVariant variant;
 
-  /// Optional icon override inside the twin-leaf medallion.
+  /// Optional icon override rendered at the leading edge.
   final ShioriGlyph? glyph;
 
   /// Optional trailing inline action widget.
   final Widget? action;
 
-  /// Optional dismiss callback revealing a subtle close medallion.
+  /// Optional dismiss callback revealing a subtle close button.
   final VoidCallback? onDismiss;
 
-  /// Whether to draw delicate whiplash vine curls at the banner corners.
+  /// Retained for API compatibility; restrained banners omit corner vines.
   final bool showCornerVines;
 
   /// Internal banner padding.
@@ -756,12 +665,12 @@ class ShioriBanner extends StatelessWidget {
     final ShioriLocalizations l10n = ShioriLocalizations.of(context);
     final _FeedbackStyle style = _FeedbackStyle.resolve(colors, variant);
     final ShioriGlyph emblem = glyph ?? style.glyph;
-    const BorderRadius radius = BorderRadius.all(Radius.circular(20.0));
+    const BorderRadius radius = BorderRadius.all(Radius.circular(18.0));
 
     final Color bgTint = Color.lerp(
       colors.surface,
       style.wash,
-      colors.isDark ? 0.42 : 0.56,
+      colors.isDark ? 0.36 : 0.48,
     )!.withValues(alpha: colors.isDark ? 0.88 : 0.92);
     final Color titleColor = shioriEnsureContrast(
       colors.ink,
@@ -784,236 +693,74 @@ class ShioriBanner extends StatelessWidget {
       container: true,
       liveRegion: urgent,
       child: DecoratedBox(
-        decoration: ShapeDecoration(
+        decoration: BoxDecoration(
           color: bgTint,
-          shape: ShioriWhiplashBorder(
-            borderRadius: radius,
-            side: BorderSide(color: style.border, width: 1.0),
-            doubleRule: true,
-            ruleInset: 3.5,
-            innerSide: BorderSide(
-              color: style.accent.withValues(alpha: 0.14),
-              width: 0.6,
-            ),
-          ),
-          shadows: ShioriShadows.softForest(colors),
-        ),
-        child: ClipRRect(
           borderRadius: radius,
-          child: CustomPaint(
-            painter: showCornerVines
-                ? _BannerCornerVinesPainter(
-                    color: style.accent.withValues(alpha: 0.30),
-                    goldColor: colors.gold.withValues(alpha: 0.55),
-                  )
-                : null,
-            child: Padding(
-              padding: padding,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  _TwinLeafMedallion(
-                    glyph: emblem,
-                    accent: style.accent,
-                    gold: colors.gold,
-                    fill: colors.surfaceElevated,
-                  ),
-                  const SizedBox(width: 14.0),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          title,
-                          style: typography.title.copyWith(
-                            fontSize: 16.5,
-                            height: 1.3,
-                            color: titleColor,
-                          ),
-                        ),
-                        if (message != null) ...<Widget>[
-                          const SizedBox(height: 3.0),
-                          Text(
-                            message!,
-                            style: typography.bodySm.copyWith(
-                              fontFamily: shioriEditorialFontFamily,
-                              fontFamilyFallback: shioriEditorialFallback,
-                              fontSize: 14.0,
-                              height: 1.5,
-                              color: bodyColor,
-                            ),
-                          ),
-                        ],
-                        if (action != null) ...<Widget>[
-                          const SizedBox(height: 10.0),
-                          action!,
-                        ],
-                      ],
-                    ),
-                  ),
-                  if (onDismiss != null) ...<Widget>[
-                    const SizedBox(width: 10.0),
-                    _OverlayDismissButton(
-                      label: l10n.close,
-                      colors: colors,
-                      size: 30.0,
-                      onPressed: onDismiss!,
-                    ),
-                  ],
-                ],
+          border: Border.all(color: style.border, width: 1.0),
+        ),
+        child: Padding(
+          padding: padding,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(top: 1.5),
+                child: ShioriGlyphIcon(
+                  emblem,
+                  size: 19.0,
+                  color: style.accent,
+                  accentColor: style.accent.withValues(alpha: 0.72),
+                  stamenColor: style.accent,
+                ),
               ),
-            ),
+              const SizedBox(width: 12.0),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: typography.title.copyWith(
+                        fontSize: 16.0,
+                        height: 1.3,
+                        color: titleColor,
+                      ),
+                    ),
+                    if (message != null) ...<Widget>[
+                      const SizedBox(height: 3.0),
+                      Text(
+                        message!,
+                        style: typography.bodySm.copyWith(
+                          fontFamily: shioriEditorialFontFamily,
+                          fontFamilyFallback: shioriEditorialFallback,
+                          fontSize: 14.0,
+                          height: 1.5,
+                          color: bodyColor,
+                        ),
+                      ),
+                    ],
+                    if (action != null) ...<Widget>[
+                      const SizedBox(height: 10.0),
+                      action!,
+                    ],
+                  ],
+                ),
+              ),
+              if (onDismiss != null) ...<Widget>[
+                const SizedBox(width: 10.0),
+                _OverlayDismissButton(
+                  label: l10n.close,
+                  colors: colors,
+                  size: 30.0,
+                  onPressed: onDismiss!,
+                ),
+              ],
+            ],
           ),
         ),
       ),
     );
-  }
-}
-
-class _TwinLeafMedallion extends StatelessWidget {
-  const _TwinLeafMedallion({
-    required this.glyph,
-    required this.accent,
-    required this.gold,
-    required this.fill,
-  });
-
-  final ShioriGlyph glyph;
-  final Color accent;
-  final Color gold;
-  final Color fill;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 48.0,
-      height: 38.0,
-      child: Stack(
-        alignment: Alignment.center,
-        children: <Widget>[
-          CustomPaint(
-            size: const Size(48.0, 38.0),
-            painter: _TwinLeafFlankPainter(accent: accent, gold: gold),
-          ),
-          Container(
-            width: 32.0,
-            height: 32.0,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: fill,
-              border: Border.all(
-                color: accent.withValues(alpha: 0.45),
-                width: 1.0,
-              ),
-            ),
-            child: Center(
-              child: ShioriGlyphIcon(
-                glyph,
-                size: 16.5,
-                color: accent,
-                accentColor: accent.withValues(alpha: 0.70),
-                stamenColor: gold,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TwinLeafFlankPainter extends CustomPainter {
-  const _TwinLeafFlankPainter({required this.accent, required this.gold});
-
-  final Color accent;
-  final Color gold;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double midY = size.height * 0.56;
-    final Paint fill = Paint()
-      ..color = accent.withValues(alpha: 0.20)
-      ..style = PaintingStyle.fill;
-    final Paint stroke = Paint()
-      ..color = accent.withValues(alpha: 0.38)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8;
-
-    final Path leftLeaf = buildNouveauLeafPath(
-      base: Offset(10.0, midY + 4.0),
-      tip: Offset(1.0, midY - 10.0),
-      widthFactor: 0.56,
-      curveOffset: -0.18,
-    );
-    final Path rightLeaf = buildNouveauLeafPath(
-      base: Offset(size.width - 10.0, midY + 4.0),
-      tip: Offset(size.width - 1.0, midY - 10.0),
-      widthFactor: 0.56,
-      curveOffset: 0.18,
-    );
-    canvas
-      ..drawPath(leftLeaf, fill)
-      ..drawPath(leftLeaf, stroke)
-      ..drawPath(rightLeaf, fill)
-      ..drawPath(rightLeaf, stroke);
-  }
-
-  @override
-  bool shouldRepaint(covariant _TwinLeafFlankPainter oldDelegate) {
-    return oldDelegate.accent != accent || oldDelegate.gold != gold;
-  }
-}
-
-class _BannerCornerVinesPainter extends CustomPainter {
-  const _BannerCornerVinesPainter({
-    required this.color,
-    required this.goldColor,
-  });
-
-  final Color color;
-  final Color goldColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width < 120.0 || size.height < 48.0) {
-      return;
-    }
-    const double corner = 26.0;
-    final Path vine = buildCornerVinePath(size: corner, margin: 7.0);
-    final Paint stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
-      ..strokeCap = StrokeCap.round;
-    final Paint pearl = Paint()..color = goldColor;
-
-    canvas
-      ..save()
-      ..drawPath(vine, stroke)
-      ..restore()
-      ..save()
-      ..translate(size.width, 0.0)
-      ..scale(-1.0, 1.0)
-      ..drawPath(vine, stroke)
-      ..restore()
-      ..save()
-      ..translate(0.0, size.height)
-      ..scale(1.0, -1.0)
-      ..drawPath(vine, stroke)
-      ..restore()
-      ..save()
-      ..translate(size.width, size.height)
-      ..scale(-1.0, -1.0)
-      ..drawPath(vine, stroke)
-      ..restore()
-      ..drawCircle(const Offset(11.0, 11.0), 1.2, pearl)
-      ..drawCircle(Offset(size.width - 11.0, size.height - 11.0), 1.2, pearl);
-  }
-
-  @override
-  bool shouldRepaint(covariant _BannerCornerVinesPainter oldDelegate) {
-    return oldDelegate.color != color || oldDelegate.goldColor != goldColor;
   }
 }
 
@@ -1066,13 +813,15 @@ class _OverlayDismissButtonState extends State<_OverlayDismissButton> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: active
-                  ? colors.primaryContainer.withValues(alpha: 0.75)
+                  ? colors.primaryContainer.withValues(
+                      alpha: colors.isDark ? 0.55 : 0.75,
+                    )
                   : const Color(0x00000000),
               border: Border.all(
                 color: active
                     ? colors.primary.withValues(alpha: 0.40)
                     : colors.borderGold,
-                width: _focused ? 1.3 : 0.85,
+                width: _focused ? 1.3 : 1.0,
               ),
             ),
             child: Center(
@@ -1080,7 +829,7 @@ class _OverlayDismissButtonState extends State<_OverlayDismissButton> {
                 ShioriGlyphs.crossedStemsClose,
                 size: widget.size * 0.48,
                 color: active ? colors.primary : colors.inkMuted,
-                stamenColor: colors.gold,
+                stamenColor: active ? colors.primary : colors.inkMuted,
               ),
             ),
           ),

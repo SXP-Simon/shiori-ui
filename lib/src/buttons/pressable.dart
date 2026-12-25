@@ -65,9 +65,9 @@ class ShioriPressableState {
 typedef ShioriPressableBuilder =
     Widget Function(BuildContext context, ShioriPressableState state);
 
-/// Shared Art Nouveau interaction primitive handling pointer hover, press
-/// scaling, focus traversal, keyboard activation, semantics, and an optional
-/// gilded double-vine focus ring.
+/// Shared interaction primitive handling pointer hover, press scaling, focus
+/// traversal, keyboard activation, semantics, and an optional crisp primary
+/// focus ring.
 class ShioriPressable extends StatefulWidget {
   const ShioriPressable({
     super.key,
@@ -117,10 +117,10 @@ class ShioriPressable extends StatefulWidget {
   /// Whether to request focus automatically on mount.
   final bool autofocus;
 
-  /// Whether to draw the gilded double-vine focus ring when focused.
+  /// Whether to draw the crisp primary focus ring when focused.
   final bool showFocusRing;
 
-  /// Corner radius of the gilded double-vine focus ring.
+  /// Corner radius of the crisp primary focus ring.
   final BorderRadiusGeometry focusRingBorderRadius;
 
   /// Distance between the widget bounds and the outer gilded focus hairline.
@@ -463,9 +463,8 @@ class _ShioriPressableState extends State<ShioriPressable>
                         bottom: -pad,
                         child: IgnorePointer(
                           child: CustomPaint(
-                            painter: _GildedFocusRingPainter(
+                            painter: _FocusRingPainter(
                               color: colors.primary,
-                              glowColor: colors.primary.withValues(alpha: 0.28),
                               borderRadius: widget.focusRingBorderRadius,
                               progress: focusProgress,
                               textDirection: textDirection,
@@ -488,10 +487,9 @@ class _ShioriPressableState extends State<ShioriPressable>
   }
 }
 
-class _GildedFocusRingPainter extends CustomPainter {
-  const _GildedFocusRingPainter({
+class _FocusRingPainter extends CustomPainter {
+  const _FocusRingPainter({
     required this.color,
-    required this.glowColor,
     required this.borderRadius,
     required this.progress,
     required this.textDirection,
@@ -499,7 +497,6 @@ class _GildedFocusRingPainter extends CustomPainter {
   });
 
   final Color color;
-  final Color glowColor;
   final BorderRadiusGeometry borderRadius;
   final double progress;
   final TextDirection textDirection;
@@ -511,7 +508,6 @@ class _GildedFocusRingPainter extends CustomPainter {
     final Rect rect = Offset.zero & size;
     final BorderRadius resolved = borderRadius.resolve(textDirection);
 
-    // Adjust outer radius slightly so concentric gilded vines stay parallel.
     final BorderRadius adjustedRadius = isInset
         ? resolved
         : BorderRadius.only(
@@ -521,50 +517,18 @@ class _GildedFocusRingPainter extends CustomPainter {
             bottomRight: _growRadius(resolved.bottomRight, 3.0),
           );
 
-    final RRect outerRRect = adjustedRadius.toRRect(rect).deflate(0.75);
-    final RRect innerRRect = outerRRect.deflate(2.5);
+    const double strokeWidth = 1.5;
+    final RRect ringRRect = adjustedRadius
+        .toRRect(rect)
+        .deflate(strokeWidth * 0.5);
 
-    // Soft gilded halo behind the double hairline vine.
-    final Paint haloPaint = Paint()
-      ..color = glowColor.withValues(alpha: (glowColor.a * 0.72 * progress).clamp(0.0, 1.0))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
-    canvas.drawRRect(outerRRect, haloPaint);
-
-    // Primary outer gilded hairline.
-    final Paint outerPaint = Paint()
-      ..color = color.withValues(alpha: (0.92 * progress).clamp(0.0, 1.0))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.25;
-    canvas.drawRRect(outerRRect, outerPaint);
-
-    // Delicate inner concentric vine hairline.
-    if (innerRRect.width > 4.0 && innerRRect.height > 4.0) {
-      final Paint innerPaint = Paint()
-        ..color = color.withValues(alpha: (0.48 * progress).clamp(0.0, 1.0))
+    canvas.drawRRect(
+      ringRRect,
+      Paint()
+        ..color = color.withValues(alpha: (0.55 * progress).clamp(0.0, 1.0))
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.75;
-      canvas.drawRRect(innerRRect, innerPaint);
-    }
-
-    // Subtle botanical pearl buds marking the left and right axes on wider pills.
-    if (outerRRect.width >= 36.0 && outerRRect.height >= 20.0 && !isInset) {
-      final double dotRadius = math.min(1.6, outerRRect.height * 0.055);
-      final Paint dotPaint = Paint()
-        ..color = color.withValues(alpha: (0.85 * progress).clamp(0.0, 1.0))
-        ..style = PaintingStyle.fill;
-      canvas.drawCircle(
-        Offset(outerRRect.left, outerRRect.center.dy),
-        dotRadius,
-        dotPaint,
-      );
-      canvas.drawCircle(
-        Offset(outerRRect.right, outerRRect.center.dy),
-        dotRadius,
-        dotPaint,
-      );
-    }
+        ..strokeWidth = strokeWidth,
+    );
   }
 
   static Radius _growRadius(Radius base, double delta) {
@@ -576,9 +540,8 @@ class _GildedFocusRingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _GildedFocusRingPainter oldDelegate) {
+  bool shouldRepaint(covariant _FocusRingPainter oldDelegate) {
     return oldDelegate.color != color ||
-        oldDelegate.glowColor != glowColor ||
         oldDelegate.borderRadius != borderRadius ||
         oldDelegate.progress != progress ||
         oldDelegate.textDirection != textDirection ||

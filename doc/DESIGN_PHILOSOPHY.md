@@ -2,25 +2,26 @@
 
 [English README](../README.md) · [简体中文 README](../README.zh-CN.md) · [License (MIT)](../LICENSE)
 
-> **Shiori UI (栞)** treats software surfaces not as sterile machined metal, but as *airy snow alabaster silk*, *iridescent crystal prism glass*, and *living botanical curves*. This bilingual handbook documents the modern Neo-Nouveau aesthetic laws, mathematical curves, typographic pairings, motion physics, contrast solver, and pure `widgets.dart` shader architecture behind the library.
+> **Shiori UI (栞)** treats software surfaces not as sterile machined metal or noisy antique theater, but as *quiet porcelain daylight*, *serene architectural stage spotlighting*, *subtle etched dichroic glass*, and *whisper-thin organic curves*. This bilingual handbook documents the 85 / 12 / 3 tonal discipline, mathematical curves, typographic pairings, motion physics, contrast solver, and pure `widgets.dart` shader architecture behind the library.
 >
-> **Shiori UI（栞）** 不将屏幕视作冰冷冲压的金属板，而视作**霜白极光丝绸**、**虹彩晶玻棱镜**与**缓步攀援的有机藤蔓**。本手册完整记录本库背后的现代新艺术（Neo-Nouveau）美学法则、曲线数学、双层排印、动态物理、对比度算法以及纯 `widgets.dart` 着色器架构。
+> **Shiori UI（栞）** 不将屏幕视作冰冷冲压的金属板，也不堆砌喧嚣的复古雕花，而视作**素白瓷面光影**、**静谧建筑舞台顶光**、**轻柔蚀刻二向色晶玻**与**极细克制的有机曲线**。本手册完整记录本库背后的 **85 / 12 / 3** 色彩纪律、曲线数学、双层排印、动态物理、对比度算法以及纯 `widgets.dart` 着色器架构。
 
 ---
 
-## 1. The Laws of the Garden · 花园法则
+## 1. The Laws of the Gallery · 画廊法则
 
 *What blooms in Shiori UI vs. what withers away.*  
-*何者繁盛于花园，何者枯萎于门外。*
+*何者繁盛于静谧画廊，何者退隐于克制之外。*
 
 | Principle · 准则 | What Blooms · 繁盛（鼓励） | What Withers · 枯萎（忌讳） |
 | :--- | :--- | :--- |
-| **Silhouette · 轮廓** | `999px` capsules, `32px` cards, `48px` Mucha frames, gothic arches, and `120px / 8px` sinusoidal vine dividers. | Harsh `0px` box edges, unstyled `1px` gray horizontal dividers, or cramped uniform `4px` rectangles. |
-| **Elevation · 层次** | Diffused ambient floats (`auraForest`, `auraGold`, `auraWisteria`) and nested tonal steps (`ground → vellum → pavilion → alcove → stained`) pairing `#FFFFFF` cards over tinted `#F6FAF8` alabaster grounds. | Heavy pure-black (`#000000`) drop shadows, muddy brown antique washes, or harsh unbuffered `#FFFFFF` slabs on pure `#000000`. |
-| **Typography · 排印** | High-contrast East–West serif pairs (`Playfair Display × 霞鹜新致宋`, `Cormorant Garamond × 朱雀仿宋`), generous `1.75–1.80` prose leading, tracked uppercase rubrics (`+1.6` to `+2.2`), and illuminated drop caps. | Dense sans-serif telemetry walls, tight `1.1` body line height, or mixed CJK/Latin baselines broken by `package:` fallback hijacking. |
-| **Ornament · 装饰** | **De-brassed modern restraint**: crisp low-alpha hairline borders (`#0F2E22` @ `10%` light / `#E6F4EE` @ `9%` dark), density-aware double rules (`opulent` only for inner double rules & corner curls on glass panels), and `ShioriOrnamentDensity` (`subtle` / `balanced` / `opulent`, defaulting to `balanced`). | Heavy opaque brass borders on every pixel, decorative clutter obscuring tappable targets, or vivid `#16C172` (`springShoot`) used as large background fills instead of small sprout/`New` badges with high-contrast ink. |
-| **Motion · 动态** | Slow organic unfurling (`550ms`), calm blooming (`700ms`), subtle `0.98` petal press, `3°` vine hover sway, and immediate `Duration.zero` under reduced motion. | Jittery bouncy overshoots, snappy `80ms` mechanical flips, or unguarded infinite tickers that break `pumpAndSettle()` and cause vestibular fatigue. |
-| **Color & Ink · 色彩** | Crisp modern pigment harmony enforcing WCAG 2.1 `≥ 4.5:1` contrast via HSL lightness solving while keeping hue and saturation alive. | Unchecked pastel-on-snow text, white text blindly stamped onto honey gold (`#E09119`), or hardcoded light-only colors that collapse in Midnight Slate dark mode. |
+| **Color Discipline · 色彩纪律** | **85 / 12 / 3** tonal restraint: `85%` calm neutral canvas (**青瓷 Celadon**, **月鸢 Moonlit Iris**, **晴海 Fjord Glass**, **山茶 Cashmere Rose**), `12%` stepped surfaces & `1px` hairlines, `3%` single focal primary accent + brushed champagne trim. | Rainbow badge rows, competing secondary neon fills, saturated gradients on every card, or ungrounded pastels without focal hierarchy. |
+| **Silhouette · 轮廓** | `999px` capsules, `28px` cards (`ShioriCard`), `32px` passe-partout frames (`ShioriMuchaFrame`), gothic arches, and `120px / 2.2px` whisper-thin sinusoidal hairline dividers with a single `5px` hollow 4-point diamond starlet. | Harsh `0px` box edges, thick wavy banners obstructing reading flow, or cramped uniform `4px` rectangles. |
+| **Elevation · 层次** | Diffused ambient floats (`auraForest`, `auraGold`, `auraWisteria`) and nested tonal steps (`ground → vellum → pavilion → alcove → stained`) pairing `#FFFFFF` cards over `#F7F8F7` porcelain or `#161821` stepped obsidian cards over `#0E0F15` canvas. | Heavy pure-black (`#000000`) drop shadows, muddy antique washes, or harsh unbuffered `#FFFFFF` slabs on pure `#000000`. |
+| **Typography · 排印** | High-contrast East–West serif pairs (`Playfair Display × 霞鹜新致宋`, `Cormorant Garamond × 朱雀仿宋`), generous `1.75–1.80` prose leading, tracked uppercase rubrics (`+1.6` to `+2.2`) flanked by `14px` straight hairlines, and uncluttered drop caps. | Dense sans-serif telemetry walls, tight `1.1` body line height, or mixed CJK/Latin baselines broken by `package:` fallback hijacking. |
+| **Ornament · 装饰** | **Quiet architectural restraint**: `ShioriOrnamentDensity.subtle` is the default everywhere. Cards default to `showVine: false, cornerOrnaments: false`, app bars default to `ornateCartouche: false, showWaveBorder: false`, borders use `#10241D` @ `8%` (light) / `#FFFFFF` @ `7.5%` (dark), and halos render broken `0.8px` astrolabe arcs with `2px` cardinal diamonds. | Heavy opaque brass borders on every pixel, decorative curls obscuring tappable controls, or cartoon-heavy overlays that compete with content. |
+| **Motion · 动态** | Slow organic unfurling (`550ms`), calm blooming (`700ms`), subtle `0.98` press scale, and immediate `Duration.zero` under reduced motion. | Jittery bouncy overshoots, snappy `80ms` mechanical flips, or unguarded infinite tickers that break `pumpAndSettle()` and cause vestibular fatigue. |
+| **Color & Ink · 色彩与对比** | Crisp pigment harmony enforcing WCAG 2.1 `≥ 4.5:1` contrast via HSL lightness solving while keeping hue and saturation alive. | Unchecked pastel-on-porcelain text, low-contrast captions on tinted glass, or hardcoded light-only colors that collapse in Obsidian Slate dark mode. |
 
 ---
 
@@ -30,38 +31,38 @@ All spacing and radii are centralized in [`lib/src/theme/tokens.dart`](../lib/sr
 
 ### Radii & Spacing Rhythm · 圆角与留白节奏
 
-- **`ShioriRadius`**
+- **`ShioriRadius` (Token Scale)**
   - `pill = 999.0` — Buttons (`ShioriButton`), search fields, floating capsule docks, switches, badges, and single-line text fields.
-  - `frame = 48.0` — Poster-scale Mucha frames (`ShioriMuchaPosterBorder`, `ShioriMuchaFrame`).
-  - `card = 32.0` — Standard cards (`ShioriCard`), sheets (`ShioriSheet`), grouped lists, and Tiffany glass panels.
+  - `frame = 48.0` — Poster-scale `ShioriMuchaPosterBorder` token *(note: `ShioriMuchaFrame` defaults to a calmer `32.0` passe-partout outer radius with a `6px`-inset `0.7px` inner hairline)*.
+  - `card = 32.0` — Token baseline for sheets (`ShioriSheet`), exhibition frames, and `ShioriTiffanyGlass` *(note: `ShioriCard` defaults to a crisper `28.0` radius)*.
   - `alcove = 28.0` — Recessed multiline input wells and nested alcoves.
-  - `petal = 20.0` — Smaller floating pills, tooltips, and soft inner badges.
-  - `seed = 10.0` — Superellipse checkbox squircles and compact seed nodes.
+  - `petal = 20.0` — Smaller floating pills, tooltips, and soft inner badges *(banners use `18.0`)*.
+  - `seed = 10.0` — Superellipse token *(compact checkboxes use `6.5px` radius on `20×20`)*.
 - **`ShioriSpacing`** — An airy editorial progression from `xs = 4.0`, `sm = 8.0`, `md = 16.0`, `lg = 24.0`, `xl = 32.0`, **`cardPadding = 36.0`**, `xxl = 48.0`, `xxxl = 64.0`, `sectionGap = 96.0`, to `grandGap = 128.0`, framed within `pageMaxWidth = 1080.0`.
 
-### Analytic Sinusoidal Vine Waves · 解析正弦藤蔓波
+### Analytic Sinusoidal Hairline Waves · 解析正弦发丝波
 
 Rather than approximating a sine wave with jagged line segments, `buildSinusoidalVinePath` divides the span into **quarter-wave Hermite-to-Bezier spans** (`step = min(wavelength / 4, width)`) with exact analytic derivatives:
 
 $$y(x) = y_0 + A \sin\!\big((x - x_0)\,\omega + \phi\big), \qquad y'(x) = A\,\omega \cos\!\big((x - x_0)\,\omega + \phi\big), \qquad \omega = \frac{2\pi}{\lambda}$$
 
-Each segment places cubic control handles at $\Delta x / 3$ along the exact tangent slope, defaulting to **wavelength $\lambda = 120\text{px}$** and **amplitude $A = 8\text{px}$** — producing silk-smooth curves at any DPR, arbitrary phase offset, or trailing width.
+Each segment places cubic control handles at $\Delta x / 3$ along the exact tangent slope. `ShioriWaveDivider` defaults to **wavelength $\lambda = 120\text{px}$**, **amplitude $A = 2.2\text{px}$**, and **`height = 16\text{px}`**, centering a tiny `5px` hollow 4-point diamond starlet flanked by `10px` negative-space gaps when `blossom: true`.
 
-*中文说明：* 正弦藤蔓波不使用折线逼近，而按四分之一波长切分并用精确一阶导数构造 Hermite 三次贝塞尔曲线段（默认波长 `120px`、振幅 `8px`），在任意缩放倍率、相位与截断宽度下均保持顺滑连续。
+*中文说明：* 正弦发丝波不使用折线逼近，而按四分之一波长切分并用精确一阶导数构造 Hermite 三次贝塞尔曲线段。`ShioriWaveDivider` 默认波长 `120px`、振幅 `2.2px`、高度 `16px`，在 `blossom: true` 时仅于留白中央点缀一枚 `5px` 镂空四芒菱星。
 
 ### Cathedral Arches & Custom `OutlinedBorder`s · 哥特植物拱门与异形边框
 
-- **`buildArchClipPath`** crafts Alphonse Mucha rounded arches using the classic circular-dome Bezier tension constant $k = 0.5522847498$, optional inward `shoulderInset`, and softly rounded `bottomRadius = 16.0` base corners — eliminating sharp 90° angles anywhere on the silhouette.
+- **`buildArchClipPath`** crafts Alphonse Mucha rounded arches using the classic circular-dome Bezier tension constant $k = 0.5522847498$, optional inward `shoulderInset`, and softly rounded `bottomRadius = 16.0` base corners.
 - **`buildNouveauLeafPath`** draws asymmetric S-curved leaf blades from opposing cubic edges (`widthFactor = 0.42`, `curveOffset = 0.12`).
 - **`buildBlossomPath`** generates 5- or 6-petal rosette contours radiating smoothly from `innerRadiusRatio = 0.28`.
-- **`buildCornerVinePath` / `buildSecondaryCornerStemPath`** construct paired primary gold whiplash curves and inner sage tendrils anchored inside a square corner box.
-- **`buildCatmullRomPath`** threads uniform Catmull-Rom botanical splines (`tension = 0.5`) through chart points and timelines.
+- **`buildCornerVinePath` / `buildSecondaryCornerStemPath`** construct paired whiplash curves and inner tendrils anchored inside a square corner box (suppressed when `ShioriOrnamentDensity.subtle`).
+- **`buildCatmullRomPath`** threads uniform Catmull-Rom splines (`tension = 0.5`) through chart points and timelines.
 
 The three reusable `OutlinedBorder` shapes in `lib/src/shapes/`:
 
-1. [`ShioriWhiplashBorder`](../lib/src/shapes/whiplash_border.dart) — Double-ruled capsule/rounded border (`borderRadius = 32.0`, `ruleInset = 4.0`, optional `cornerCurls`).
-2. [`ShioriArchBorder`](../lib/src/shapes/arch_border.dart) — Arched frame (`archHeightRatio = 0.38`, `bottomRadius = 16.0`, `doubleRule = true`, `ruleInset = 5.0`, optional `showSpandrels` & `showCornerBuds`), paired with `ShioriArchClipper`.
-3. [`ShioriMuchaPosterBorder`](../lib/src/shapes/mucha_border.dart) — Poster-grade double frame (`borderRadius = 48.0`, `ruleInset = 10.0`, `archHeightRatio = 0.26`, `crestDepth = 6.0`, `medallionRadius = 10.0`) with top/bottom scalloped crest indentations and four concentric corner pearl medallions.
+1. [`ShioriWhiplashBorder`](../lib/src/shapes/whiplash_border.dart) — Capsule/rounded hairline border (`borderRadius = 32.0`, `doubleRule` & `cornerCurls` toggled off on restrained surfaces like `ShioriTiffanyGlass`).
+2. [`ShioriArchBorder`](../lib/src/shapes/arch_border.dart) — Arched frame (`archHeightRatio = 0.38`, `bottomRadius = 16.0`, single-rule hairline on `ShioriArchFrame`).
+3. [`ShioriMuchaPosterBorder`](../lib/src/shapes/mucha_border.dart) — Poster-grade double frame (`borderRadius = 48.0`, `ruleInset = 10.0`, `archHeightRatio = 0.26`, `crestDepth = 6.0`, `medallionRadius = 10.0`) available for opulent compositions.
 
 ---
 
@@ -90,61 +91,58 @@ Shiori UI avoids this trap by:
    - `shioriCjkEditorialFontFamily = 'packages/shiori_ui/Zhuque Fangsong'`
 3. Keeping OS fallbacks bare inside `shioriDisplayFallback` and `shioriEditorialFallback`.
 
-*中文说明：* 若在 `TextStyle` 上直接填写 `package: 'shiori_ui'`，Flutter 会把包名前缀强行拼接到 `fontFamilyFallback` 数组中的每一个回退字体名上，导致系统字体（如 `Noto Serif CJK SC`、`Songti SC`、`Georgia`、`serif`）彻底失效。因此本库仅在内置字体常量上显式携带 `packages/shiori_ui/` 前缀，并在 `TextStyle` 上省略 `package:`，从而完好保留跨平台回退链。
-
 ---
 
-## 4. Botanical Motion Choreography · 植物动态编舞
+## 4. Botanical Motion Choreography & Restrained Controls · 动态编舞与克制控件
 
-Motion in [`lib/src/theme/motion.dart`](../lib/src/theme/motion.dart) mirrors how petals unfold in morning sunlight and vines settle after a breeze — unhurried, damped, never frantic.
+Motion in [`lib/src/theme/motion.dart`](../lib/src/theme/motion.dart) mirrors how petals unfold in quiet daylight and settle smoothly without jitter:
 
 | Token (`ShioriMotion`) | Value | Curve / Physics | Primary Usage · 典型场景 |
 | :--- | :---: | :--- | :--- |
 | `unfurlDuration` | `550ms` | `Cubic(0.32, 0.08, 0.16, 1.0)` | Button hover unfurl, tab pane rise (`8px`), focus bloom on text fields, glyph strokes. |
-| `bloomDuration` | `700ms` | `Cubic(0.42, 0.0, 0.20, 1.0)` | Card hover halo & vine rotation, ambient state blossoming. |
+| `bloomDuration` | `700ms` | `Cubic(0.42, 0.0, 0.20, 1.0)` | Card hover halo lift, ambient state blossoming. |
 | `gentleDuration` | `480ms` | `Curves.easeInOutCubic` | Quiet disclosures, subtle opacity shifts, secondary state changes. |
 | `themeTransitionDuration` | `650ms` | `ShioriMotion.bloomCurve` | Cross-fading palettes & typography inside `ShioriAnimatedTheme`. |
-| `petalSpringCurve` | Normalized | `BotanicalSpringCurve(mass: 1.0, stiffness: 140.0, dampingRatio: 0.78)` | Tactile spring settling cleanly to `1.0` (`_simulation.x(t) / _endValue`). |
-| `pressScale` | `0.98` | — | Subtle tactile petal depression inside `ShioriPressable`. |
-| `vineHoverAngle` | `3°` (`3π / 180`) | — | Clockwise gentle sway of climbing corner vines on `ShioriCard` hover. |
+| `petalSpringCurve` | Normalized | `BotanicalSpringCurve(mass: 1.0, stiffness: 140.0, dampingRatio: 0.78)` | Tactile spring settling cleanly to `1.0`. |
+| `pressScale` | `0.98` | — | Subtle tactile press depression inside `ShioriPressable`. |
 
-### Reduced-Motion Accessibility · 减弱动态效果无障碍适配
+### Restrained Sculpted Controls · 雕塑感克制控件原则
 
-Every animated component consults `MediaQuery.maybeDisableAnimationsOf(context)` through two helpers:
-
-- `ShioriMotion.resolveDuration(context, base)` → returns `Duration.zero` when animations are disabled.
-- `ShioriMotion.shouldAnimate(context, animate)` → disables ambient loops and continuous tickers.
-
-`ShioriRosetteSpinner` renders a serene static frame (`0.35` turn) and `ShioriSkeleton` rests at its warm vellum midpoint with **zero active tickers** whenever reduced motion is requested or `animating == false`.
+- **Buttons (`ShioriButton`)** — Top-lit focal gradient with subtle inner sheen strictly on `primary`; quiet brushed champagne (`gilded`), crisp `1px` hairline (`outline`), and clean straight-underline (`ghost`) for supporting actions.
+- **Form Controls** — Clean `48×28` porcelain-thumb `ShioriSwitch`, `20×20` `6.5px`-radius squircle `ShioriCheckbox` with path-metric calligraphic checkmark, `20×20` concentric `ShioriRadio`, and `5px` pill-track `ShioriSlider` with sculpted `20px` circular porcelain thumb.
+- **Navigation & Progress** — `ShioriAppBar` defaults to a crisp straight `1px` bottom hairline (`ornateCartouche: false, showWaveBorder: false`); `ShioriSidebar` uses straight `1px` hairlines and a sleek leading indicator bar; `ShioriTabs` glides a `2px` primary bar along a straight `1px` baseline; `ShioriVineProgress` paints a `6px` rounded capsule trough with an `8px` glowing leading light-pearl.
+- **Reduced Motion** — `ShioriMotion.resolveDuration` returns `Duration.zero` and `ShioriMotion.shouldAnimate` stops ambient loops whenever reduced motion is enabled, leaving `ShioriRosetteSpinner` and `ShioriSkeleton` at calm static frames with zero active tickers.
 
 ---
 
-## 5. Snow Alabaster & Midnight Slate Color Architecture · 霜白浅色与深海夜蓝色彩架构
+## 5. 85 / 12 / 3 Porcelain & Obsidian Color Architecture · 85 / 12 / 3 色彩架构
 
-### Dual Atmospheric Modes & De-Brassed Modern Neo-Nouveau · 双昼夜氛围与去黄铜化克制美学
+### Dual Atmospheric Modes & Quiet Focal Contrast · 双昼夜氛围与焦点对比
 
-Shiori UI pairs crisp **Snow Alabaster** light surfaces (`#F6FAF8` canvas, `#FFFFFF` cards, `#ECF3EF` alcoves) with vibrant emerald (`#10855D`), honey gold (`#E09119`), and iris violet (`#7C5CFA`) accents in **Verdant Spring** (`verdantSpring` / `muchaGarden`). In dark mode, it shifts to sleek **Midnight Slate** (`#0A0E13` canvas, `#121820` surface, `#19222D` elevated) illuminated by bioluminescent emerald glow (`#34D399`), champagne gold (`#FBBF24`), and moon iris (`#A78BFA`).
+In **Porcelain Daylight**, `85%` serene off-white canvases (`#F7F8F7` **青瓷 Celadon**, `#F7F7FA` **月鸢 Moonlit Iris**, `#F6F8FA` **晴海 Fjord Glass**, `#F9F7F8` **山茶 Cashmere Rose**) frame pure `#FFFFFF` stepped cards and soft alcove wells, letting a **single focal pigment** (`#166E52`, `#584CE6`, `#0D728C`, `#B83B59`) command attention alongside quiet brushed champagne trims (`#B59263`–`#BC9670`).
 
-Rather than wrapping every card in thick antique brass, borders default to low-alpha neutral hairlines (`#0F2E22` @ `10%` light, `#E6F4EE` @ `9%` dark) that bloom into accent tones on hover/focus (`borderGoldHover`), while `ShioriOrnamentDensity.balanced` (the default) keeps corners airy and reserves double-ruled inner frames and corner curls on panels like `ShioriTiffanyGlass` for `ShioriOrnamentDensity.opulent`.
+In **Obsidian Slate Dark Mode**, calm stepped slate grounds (`#0E1110`, `#0E0F15`, `#0D1116`, `#110F12`) elevate subtly (`+6%` lightness per tier) under `7.5%`-alpha white hairlines. In **月鸢 · Moonlit Iris Dark**, the `#0E0F15` canvas and `#161821` cards allow luminous `#9B8CFF` iris focal accents and hushed `#DAC5A6` champagne sand to glow with architectural clarity.
 
-### Curated Presets, Modern Aliases & Verified WCAG Ratios · 预设、现代别名与对比度验证
+### Curated Presets & Verified WCAG 2.1 Ratios · 预设与精确对比度验证
 
-| Preset Factory · Modern Alias | Light `ink / bg` | Light `ink / surface` | Light `primary / surface` | Dark `ink / bg` | Dark `ink / surface` | Dark `primary / surface` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `muchaGarden` · **`verdantSpring`** (清露新芽) | `16.62:1` | `17.49:1` | `4.63:1` | `17.88:1` | `16.48:1` | `9.28:1` |
-| `twilightWisteria` · **`irisSakura`** (星夜鸢尾) | `17.35:1` | `18.53:1` | `5.71:1` | `17.69:1` | `16.45:1` | `6.31:1` |
-| `tiffanyPeacock` · **`lagoonCrystal`** (琉璃晴海) | `16.20:1` | `17.18:1` | `4.91:1` | `17.76:1` | `16.34:1` | `8.26:1` |
-| `autumnSarah` · **`camelliaRose`** (朝露山茶) | `17.21:1` | `18.24:1` | `4.73:1` | `17.96:1` | `16.82:1` | `6.79:1` |
+All ratios below are computed directly from [`lib/src/theme/color_scheme.dart`](../lib/src/theme/color_scheme.dart):
+
+| Preset Factory · Alias | Light `ink / bg` | Light `ink / surf` | Light `inkMuted / bg` | Light `primary / surf` | Light `onPrimary` | Dark `ink / bg` | Dark `ink / surf` | Dark `inkMuted / bg` | Dark `primary / surf` | Dark `onPrimary` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `muchaGarden` · **`verdantSpring`** (**青瓷 · Celadon**) | `16.73:1` | `17.81:1` | `5.93:1` | `6.20:1` | `6.20:1` | `17.30:1` | `16.05:1` | `7.26:1` | `10.85:1` | `10.48:1` |
+| `twilightWisteria` · **`irisSakura`** (**月鸢 · Moonlit Iris**) | `17.08:1` | `18.27:1` | `6.47:1` | `5.85:1` | `5.85:1` | `17.40:1` | `16.10:1` | `7.07:1` | `6.39:1` | `6.98:1` |
+| `tiffanyPeacock` · **`lagoonCrystal`** (**晴海 · Fjord Glass**) | `16.78:1` | `17.87:1` | `5.89:1` | `5.52:1` | `5.52:1` | `17.29:1` | `15.97:1` | `7.43:1` | `9.00:1` | `8.91:1` |
+| `autumnSarah` · **`camelliaRose`** (**山茶 · Cashmere Rose**) | `16.88:1` | `18.01:1` | `6.72:1` | `5.51:1` | `5.51:1` | `17.19:1` | `16.15:1` | `7.21:1` | `7.14:1` | `7.47:1` |
+
+*Secondary solid checks:* `onGold / gold` spans `6.52:1`–`7.06:1` (Light) and `10.49:1`–`10.98:1` (Dark); `onWisteria / wisteria` spans `4.97:1`–`5.37:1` (Light) and `7.81:1`–`10.29:1` (Dark); `onLeaf / leaf` spans `4.56:1`–`4.73:1` (Light, with Celadon tuned to `#2D8467` specifically for AA) and `7.34:1`–`8.46:1` (Dark).
 
 ### WCAG 2.1 Binary-Search Contrast Solver · WCAG 二分对比度求解器
 
 [`lib/src/theme/colors.dart`](../lib/src/theme/colors.dart) implements three pure functions used by `ShioriColorScheme.fromSeed`:
 
 1. **`shioriContrastRatio(Color a, Color b)`** — Computes symmetric WCAG 2.1 relative luminance contrast: `(L_lighter + 0.05) / (L_darker + 0.05)` in `[1.0, 21.0]`.
-2. **`shioriEnsureContrast(candidate, background, {minContrast = 4.5, preferLighter = false})`** — Preserves the candidate's **HSL hue and saturation** while running a **20-iteration binary search** on lightness along the preferred direction (automatically flipping if the preferred extreme cannot satisfy `minContrast`). Because 8-bit sRGB channel quantization can nudge a borderline color just beneath the threshold, a final `±0.005` lightness step guard guarantees the returned pigment strictly passes `minContrast`.
-3. **`shioriOnSolidColor(Color background)`** — Picks either `ShioriGardenTokens.obsidianInk` (`#0B0E14`) or `ShioriGardenTokens.pureWhite` (`#FFFFFF`), whichever yields the higher contrast ratio against solid buttons, badges, or gold/spring-bud fills.
-
-*中文说明：* `shioriEnsureContrast` 在保持原始色相与饱和度的前提下，对 HSL 明度执行 20 次二分搜索以达成目标 WCAG 对比度（默认 `4.5:1`）；若 8 位 sRGB 量化导致边界误差，则追加 `±0.005` 步长微调兜底。`ShioriColorScheme.fromSeed` 会据此依次校验 `primary`、`onPrimary`、`onPrimaryContainer`、`ink`、`inkMuted`（均 `≥ 4.5:1`）及 `inkSubtle`（`≥ 3.5:1`），同时支持 `botanical`、`illuminated`、`tintedVellum`、`monochromeInk` 四种色调策略。
+2. **`shioriEnsureContrast(candidate, background, {minContrast = 4.5, preferLighter = false})`** — Preserves the candidate's **HSL hue and saturation** while running a **20-iteration binary search** on lightness along the preferred direction (plus a `±0.005` quantization guard).
+3. **`shioriOnSolidColor(Color background)`** — Picks either `ShioriGardenTokens.obsidianInk` (`#0B0E14`) or `ShioriGardenTokens.pureWhite` (`#FFFFFF`), whichever yields the higher contrast ratio against solid fills.
 
 ### Nested Surface Hierarchy · 嵌套纸面层级流转
 
@@ -157,7 +155,7 @@ flowchart LR
     S -. "clamps" .-> S
 ```
 
-`ShioriSurface` reads its enclosing tier from `ShioriSurfaceScope.of(context)` and automatically advances one step via `ShioriSurfaceLevel.next`, establishing a new `ShioriSurfaceScope` for its subtree. That means nesting a `ShioriCard` inside a `ShioriScaffold`, a recessed `ShioriSegmentedControl` inside a card, or a frosted dock above the canvas automatically maintains harmonious depth without manual color overrides.
+`ShioriSurface` reads its enclosing tier from `ShioriSurfaceScope.of(context)` and automatically advances one step via `ShioriSurfaceLevel.next`, establishing a new `ShioriSurfaceScope` for its subtree.
 
 ---
 
@@ -167,51 +165,47 @@ flowchart LR
 
 - **Zero Material / Cupertino imports** across the entire `lib/` tree — only `package:flutter/widgets.dart`, `dart:math`, `dart:ui`, `collection`, and `vector_math` are imported.
 - **Root App Replacement:** [`ShioriApp`](../lib/src/navigation/app.dart) wraps `WidgetsApp` directly with `ShioriAnimatedTheme`, `ShioriLocalizationsScope`, `ShioriScrollBehavior`, and a serene fade-plus-rise page transition.
-- **Modular 10-Barrel Export:** `lib/shiori_ui.dart` exposes 10 focused subsystem barrels (`theme`, `glyphs`, `shapes`, `ornaments`, `buttons`, `inputs`, `cards`, `data`, `navigation`, `overlays`) so dependencies flow cleanly downward: `theme → glyphs/shapes → ornaments → controls/cards/data → navigation/overlays`.
-- **Two-Tone Layered Vector Glyphs:** Every `ShioriGlyph` combines compile-time constant `ShioriGlyphSegment` primitives tagged with `ShioriGlyphLayerRole.stem` (ink linework), `petal` (translucent botanical wash), or `stamen` (amber/honey focal bead), allowing `ShioriGlyphPainter` to tint and animate each layer independently.
+- **Modular 10-Barrel Export:** `lib/shiori_ui.dart` exposes 10 focused subsystem barrels (`theme`, `glyphs`, `shapes`, `ornaments`, `buttons`, `inputs`, `cards`, `data`, `navigation`, `overlays`).
+- **Two-Tone Layered Vector Glyphs:** Every `ShioriGlyph` combines compile-time constant `ShioriGlyphSegment` primitives tagged with `ShioriGlyphLayerRole.stem`, `petal`, or `stamen`. In minimalist galleries, glyphs pair calmly in monochrome (`colors.ink`) with a single accent (`colors.primary`).
 
 ### Shader Loading & Procedural Fallback Strategy · 着色器加载与降级策略
 
-[`ShioriShaders`](../lib/src/shapes/shader_loader.dart) caches both compiled `FragmentProgram`s asynchronously:
-
-1. Attempts package asset key first: `packages/shiori_ui/shaders/<name>.frag`.
-2. Falls back to source-relative key: `shaders/<name>.frag`.
-3. Returns `null` cleanly if shaders are unsupported or disabled (`ShioriThemeData.enableShaders == false`), allowing `ShioriTiffanyGlass` and `ShioriParchmentBackdrop` to paint faithful procedural `CustomPainter` equivalents with zero errors or flicker.
+[`ShioriShaders`](../lib/src/shapes/shader_loader.dart) caches both compiled `FragmentProgram`s asynchronously (`packages/shiori_ui/shaders/<name>.frag` → `shaders/<name>.frag` → `null`), enabling seamless `CustomPainter` fallbacks when shaders are unsupported or disabled (`enableShaders: false`).
 
 ### Uniform Float Slot Maps · 着色器 Uniform 槽位表
 
-#### [`shaders/tiffany_glass.frag`](../shaders/tiffany_glass.frag) — *Iridescent Crystal & Prism Glass*
+#### [`shaders/tiffany_glass.frag`](../shaders/tiffany_glass.frag) — *Subtle Etched Architectural Dichroic Glass*
 
-Renders aspect-correct fluid-warped Voronoi crystal facets with `F2 - F1` perpendicular seam distance, silky 4-octave FBM internal sheen and directional ripples, clarified prism tinting (blending `primary`, `accent`, and champagne pearl), pearl/sky/rose/mint thin-film iridescence (`opalescentSpectrum`), delicate crystal seed sparkles & micro-pearl glints, smooth optical beveled rims, diagonal prism light sweep, pointer-reactive caustic glow, and ultra-fine translucent champagne-pearl hairline seams (`~0.8–1.2px`, replacing dark solder patina).
+Renders calm frosted architectural glass (`lightSurface` tinted `0.10` / `darkSurface` tinted `0.18` with `uPrimaryColor`), larger serene Voronoi planes with true perpendicular `F2 - F1` edge distance, gentle plane warp, 3-octave `softFbm` internal sheen, whisper-soft dichroic thin-film nuance (`dichroicSpectrum`), strict `≤ 12%` tonal drift (`maxDelta` `0.075` light / `0.055` dark) so foreground text reads directly with crisp contrast and zero heavy overlays, one understated pointer-reactive caustic sheen, and razor-fine `~0.6px` translucent specular hairline seams (`~16%` opacity).
 
 | Float Slots | Uniform Name | GLSL Type | Description · 用途 |
 | :---: | :--- | :---: | :--- |
 | `0..1` | `uSize` | `vec2` | Logical widget dimensions `(width, height)` in pixels. |
-| `2` | `uTime` | `float` | Slow iridescent phase shimmer clock in seconds. |
-| `3..4` | `uPointer` | `vec2` | Normalized `0..1` hover position driving caustic glow. |
+| `2` | `uTime` | `float` | Slow dichroic phase shimmer clock in seconds. |
+| `3..4` | `uPointer` | `vec2` | Normalized `0..1` hover position driving caustic sheen. |
 | `5` | `uHover` | `float` | Normalized `0..1` hover intensity. |
-| `6..9` | `uPrimaryColor` | `vec4` | Primary crystal prism tint (e.g. `#10855D` / `#34D399`). |
-| `10..13` | `uAccentColor` | `vec4` | Secondary opalescent tint (e.g. `#7C5CFA` / `#A78BFA`). |
-| `14..17` | `uGoldColor` | `vec4` | Champagne-pearl hairline seam accent (e.g. `#E09119` / `#FBBF24`). |
+| `6..9` | `uPrimaryColor` | `vec4` | Primary architectural glass tint (e.g. `#166E52` / `#9B8CFF`). |
+| `10..13` | `uAccentColor` | `vec4` | Secondary harmonic dichroic tint. |
+| `14..17` | `uGoldColor` | `vec4` | Subtle hairline specular warmth (e.g. `#B59263` / `#DAC5A6`). |
 | `18` | `uAlpha` | `float` | Overall glass opacity (`0..1`). |
 
-*Procedural Fallback:* `_TiffanyGlassPainter` caches procedural Voronoi facet polygons keyed by rounded widget size, rendering airy pastel pearl prism facets in light mode and deep jewel facets in dark mode (or when explicit low-luminance tint overrides are supplied).
+*Procedural Fallback:* `_TiffanyGlassPainter` caches convex Voronoi facet polygons keyed by quantized size, blending `surfaceColor` with `14%` `primaryColor`, keeping facet variance within `10%–12%`, and stroking razor-fine `0.6px` hairlines at `16%` alpha.
 
-#### [`shaders/gilded_parchment.frag`](../shaders/gilded_parchment.frag) — *Airy Aurora Silk Canvas & Midnight Bioluminescent Shader*
+#### [`shaders/gilded_parchment.frag`](../shaders/gilded_parchment.frag) — *Serene Architectural Stage Spotlight Canvas*
 
-Synthesizes an ultra-clean modern silk canvas with dual diagonal aurora light orbs (`orbPrimary` bottom-left, `orbGold` top-right), an opalescent mist bridge and sweeping aurora ribbon (`auroraRibbon`), pastel lifting + sunlit upper-left center highlight in light mode, soft screen-blended bioluminescent washes in dark mode (preventing muddy banding), delicate silk shimmer micro-grain (replacing heavy laid-paper wire & chain lines), ultra-gentle edge depth, and subtle anti-banding dither.
+Synthesizes a whisper-quiet gallery backdrop anchored by a **unified top-center elliptical stage spotlight** centered at `(0.50, -0.06)`, plus an ultra-faint concentric harmonic mist with zero chromatic conflict. Dark mode blends cleanly via soft screen emission capped at `0.14` primary / `0.03` secondary; light mode caps at `0.05` primary / `0.02` secondary. Adds near-invisible silk micro-grain (`uGrainIntensity * 0.18`), crisp corners in light mode / gentle depth in dark mode (`uVignetteIntensity` scaled `0.04x` light / `0.22x` dark), and triangular-PDF anti-banding dither.
 
 | Float Slots | Uniform Name | GLSL Type | Description · 用途 |
 | :---: | :--- | :---: | :--- |
 | `0..1` | `uSize` | `vec2` | Logical surface size `(width, height)` in pixels. |
-| `2..5` | `uBaseColor` | `vec4` | Snow alabaster (`#F6FAF8`) or midnight slate (`#0A0E13`) base ground. |
-| `6..9` | `uBloomPrimary` | `vec4` | Bottom-left primary aurora light orb (`colors.primary` @ `0.08` light / `0.11` dark). |
-| `10..13` | `uBloomGold` | `vec4` | Top-right secondary aurora light orb (`colors.wisteria` @ `0.07` light / `0.10` dark). |
-| `14` | `uGrainIntensity` | `float` | Silk shimmer micro-grain strength (default `0.010`, clamped `0..0.25`, scaled `0.35x` in shader). |
-| `15` | `uVignetteIntensity` | `float` | Edge depth strength (default `0.03`, clamped `0..0.65`, scaled `0.13x` light / `0.42x` dark). |
+| `2..5` | `uBaseColor` | `vec4` | Porcelain (`#F7F8F7`) or obsidian slate (`#0E0F15`) base ground. |
+| `6..9` | `uBloomPrimary` | `vec4` | Unified top-center stage spotlight tint (`colors.primary` @ `0.04` light / `0.09` dark). |
+| `10..13` | `uBloomGold` | `vec4` | Ultra-faint secondary harmonic mist (`0.0` alpha in default quiet mode). |
+| `14` | `uGrainIntensity` | `float` | Silk micro-grain strength (default `0.008`, clamped `0..0.25`, scaled `0.18x` in shader). |
+| `15` | `uVignetteIntensity` | `float` | Edge depth strength (default `0.025`, clamped `0..0.65`, scaled `0.04x` light / `0.22x` dark). |
 
-*Procedural Fallback:* `ShioriParchmentBackdrop` paints radial pastel/aurora gradient washes, ultra-subtle radial edge depth, and optional low-opacity etched corner botanical vine arcs (suppressed when `ornamentDensity == ShioriOrnamentDensity.subtle`) whenever `enableShaders` is `false` or the compiled shader is unavailable.
+*Procedural Fallback:* `ShioriParchmentBackdrop` paints the flat ground, a radial top-center spotlight (`primary` @ `0.04` light / `0.09` dark), and subtle radial edge depth (`showSubtleVines` defaults to `false` to preserve calm corners).
 
 ---
 
-*Clean-room MIT-licensed design system crafted by SXP-Simon · 以纯 `widgets.dart` 与开源字体书写的现代新艺术设计系统。*
+*Clean-room MIT-licensed design system crafted by SXP-Simon · 以纯 `widgets.dart` 与开源字体书写的静谧新艺术设计系统。*

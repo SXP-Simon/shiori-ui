@@ -24,12 +24,12 @@ Widget _galleryApp({
     themeMode: scheme.isDark ? ShioriThemeMode.dark : ShioriThemeMode.light,
     theme: ShioriThemeData(
       colorScheme: scheme,
-      ornamentDensity: ShioriOrnamentDensity.balanced,
+      ornamentDensity: ShioriOrnamentDensity.subtle,
       enableShaders: false,
     ),
     darkTheme: ShioriThemeData(
       colorScheme: scheme,
-      ornamentDensity: ShioriOrnamentDensity.balanced,
+      ornamentDensity: ShioriOrnamentDensity.subtle,
       enableShaders: false,
     ),
     home: MediaQuery(
@@ -40,6 +40,58 @@ Widget _galleryApp({
       child: child,
     ),
   );
+}
+
+class _PaletteSwatchRow extends StatelessWidget {
+  const _PaletteSwatchRow({
+    required this.color,
+    required this.role,
+    required this.ratio,
+    required this.borderColor,
+    required this.titleStyle,
+    required this.metaStyle,
+  });
+
+  final Color color;
+  final String role;
+  final String ratio;
+  final Color borderColor;
+  final TextStyle titleStyle;
+  final TextStyle metaStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Container(
+          width: 24,
+          height: 24,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: borderColor, width: 0.9),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(role, style: titleStyle),
+        ),
+        Text(
+          _hex(color),
+          style: metaStyle,
+        ),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 34,
+          child: Text(
+            ratio,
+            textAlign: TextAlign.right,
+            style: metaStyle,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 void main() {
@@ -56,24 +108,24 @@ void main() {
         scheme: scheme,
         child: ShioriParchmentBackdrop(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 38, vertical: 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 ShioriMuchaFrame(
-                  cartoucheTitle: 'Edition I · Modern Neo-Nouveau',
-                  padding: const EdgeInsets.fromLTRB(32, 24, 32, 24),
+                  cartoucheTitle: 'Edition I · Celadon Gallery',
+                  padding: const EdgeInsets.fromLTRB(36, 26, 36, 28),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
                       ShioriMuchaHalo(
-                        size: 118,
+                        size: 108,
                         animate: false,
                         child: ShioriGlyphIcon(
                           ShioriGlyphs.lily,
-                          size: 46,
+                          size: 40,
                           color: scheme.primary,
-                          accentColor: scheme.wisteria,
+                          accentColor: scheme.primary.withValues(alpha: 0.24),
                           stamenColor: scheme.gold,
                         ),
                       ),
@@ -83,44 +135,50 @@ void main() {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            const Row(
-                              children: <Widget>[
-                                ShioriRubricLabel(
-                                  label: 'Modern Neo-Nouveau Design System',
-                                ),
-                                SizedBox(width: 14),
-                                ShioriBadge(
-                                  label: '清露新芽',
-                                  variant: ShioriBadgeVariant.springBud,
-                                  leadingGlyph: ShioriGlyphs.sprout,
-                                ),
-                              ],
+                            const ShioriRubricLabel(
+                              label: 'Quiet Neo-Nouveau Design System',
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              '栞 · 现代新艺术 UI 组件库',
+                              '栞 · 青瓷现代新艺术组件库',
                               style: text.heading.copyWith(fontSize: 38),
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Shiori UI — Verdant Spring · Snow Alabaster × Emerald × Botanical Curves',
-                              style: text.subheading.copyWith(fontSize: 19),
+                              'Celadon Daylight · Porcelain Canvas (${_hex(scheme.background)}) × Single Focal Accent (${_hex(scheme.primary)})',
+                              style: text.subheading.copyWith(
+                                fontSize: 17.5,
+                                color: scheme.inkMuted,
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 16),
-                      ShioriFloatingSealButton(
-                        glyph: ShioriGlyphs.waxSeal,
-                        label: 'Enter Salon',
-                        onPressed: () {},
+                      const SizedBox(width: 20),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: <Widget>[
+                          ShioriButton(
+                            label: 'Enter Gallery',
+                            variant: ShioriButtonVariant.primary,
+                            onPressed: () {},
+                          ),
+                          const SizedBox(height: 10),
+                          ShioriButton(
+                            label: 'Documentation',
+                            size: ShioriButtonSize.sm,
+                            variant: ShioriButtonVariant.outline,
+                            onPressed: () {},
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 22),
-                const ShioriWaveDivider(blossom: true, height: 28),
-                const SizedBox(height: 20),
+                const ShioriWaveDivider(blossom: true, height: 18),
+                const SizedBox(height: 18),
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -131,24 +189,21 @@ void main() {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             ShioriCard(
-                              cornerOrnaments: true,
-                              padding: const EdgeInsets.all(24),
-                              header: Padding(
-                                padding: const EdgeInsets.only(left: 34),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: <Widget>[
-                                    Text(
-                                      'Vine & Seal Controls · 交互按钮',
-                                      style: text.title,
-                                    ),
-                                    const ShioriBadge(
-                                      label: '6 Variants',
-                                      variant: ShioriBadgeVariant.gilded,
-                                    ),
-                                  ],
-                                ),
+                              padding: const EdgeInsets.all(26),
+                              header: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Text(
+                                    'Actions & Segmentation · 交互按钮',
+                                    style: text.title,
+                                  ),
+                                  const ShioriBadge(
+                                    label: '85 / 12 / 3',
+                                    variant: ShioriBadgeVariant.neutral,
+                                    compact: true,
+                                  ),
+                                ],
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,29 +211,12 @@ void main() {
                                   Wrap(
                                     spacing: 12,
                                     runSpacing: 12,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
                                     children: <Widget>[
                                       ShioriButton(
-                                        label: 'Primary Vine',
+                                        label: 'Primary Action',
                                         variant: ShioriButtonVariant.primary,
-                                        showTrailingTendril: true,
-                                        onPressed: () {},
-                                      ),
-                                      ShioriButton(
-                                        label: 'Gilded Leaf',
-                                        variant: ShioriButtonVariant.gilded,
-                                        leadingGlyph: ShioriGlyphs.sparkleDew,
-                                        onPressed: () {},
-                                      ),
-                                      ShioriButton(
-                                        label: 'Wisteria',
-                                        variant: ShioriButtonVariant.wisteria,
-                                        leadingGlyph: ShioriGlyphs.wisteria,
-                                        onPressed: () {},
-                                      ),
-                                      ShioriButton(
-                                        label: 'Sage Wash',
-                                        variant: ShioriButtonVariant.sage,
-                                        leadingGlyph: ShioriGlyphs.ivyLeaf,
                                         onPressed: () {},
                                       ),
                                       ShioriButton(
@@ -187,7 +225,7 @@ void main() {
                                         onPressed: () {},
                                       ),
                                       ShioriButton(
-                                        label: 'Ghost Serif',
+                                        label: 'Read Essay',
                                         variant: ShioriButtonVariant.ghost,
                                         onPressed: () {},
                                       ),
@@ -205,16 +243,16 @@ void main() {
                                       const SizedBox(width: 10),
                                       ShioriIconButton(
                                         glyph: ShioriGlyphs.quill,
-                                        variant: ShioriButtonVariant.gilded,
+                                        variant: ShioriButtonVariant.outline,
                                         onPressed: () {},
                                       ),
                                       const SizedBox(width: 10),
                                       ShioriIconButton(
                                         glyph: ShioriGlyphs.bellflower,
-                                        variant: ShioriButtonVariant.outline,
+                                        variant: ShioriButtonVariant.ghost,
                                         onPressed: () {},
                                       ),
-                                      const SizedBox(width: 16),
+                                      const SizedBox(width: 18),
                                       Expanded(
                                         child: ShioriSegmentedControl<String>(
                                           isExpanded: true,
@@ -245,80 +283,77 @@ void main() {
                             const SizedBox(height: 20),
                             Expanded(
                               child: ShioriCard(
-                                showVine: false,
-                                cornerOrnaments: true,
-                                padding: const EdgeInsets.all(24),
+                                padding: const EdgeInsets.all(26),
                                 header: Text(
-                                  'Tactile Botanical Inputs · 表单与调控',
+                                  'Sculpted Porcelain Controls · 表单与调控',
                                   style: text.title,
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: <Widget>[
-                                    Row(
-                                      children: <Widget>[
-                                        Expanded(
-                                          child: ShioriSwitch(
+                                child: SizedBox(
+                                  height: 288,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      Row(
+                                        children: <Widget>[
+                                          Expanded(
+                                            child: ShioriSwitch(
+                                              value: true,
+                                              label: 'Ambient Halo · 微光氛围',
+                                              onChanged: (_) {},
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          ShioriCheckbox(
                                             value: true,
-                                            label: 'Luminous Aura · 清露微光',
+                                            label: 'Pressed',
                                             onChanged: (_) {},
                                           ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        ShioriCheckbox(
-                                          value: true,
-                                          label: 'Pressed',
-                                          onChanged: (_) {},
-                                        ),
-                                        const SizedBox(width: 12),
-                                        ShioriCheckbox(
-                                          value: null,
-                                          tristate: true,
-                                          label: 'Partial',
-                                          onChanged: (_) {},
-                                        ),
-                                      ],
-                                    ),
-                                    ShioriSlider(
-                                      value: 0.68,
-                                      divisions: 4,
-                                      label: 'Sunlight Exposure · 光照强度',
-                                      valueFormatter: (double v) =>
-                                          '${(v * 100).round()}%',
-                                      onChanged: (_) {},
-                                    ),
-                                    Row(
-                                      children: <Widget>[
-                                        ShioriRadio<String>(
-                                          value: 'iris',
-                                          groupValue: 'iris',
-                                          label: 'Iris Wisteria',
-                                          onChanged: (_) {},
-                                        ),
-                                        const SizedBox(width: 24),
-                                        ShioriRadio<String>(
-                                          value: 'lily',
-                                          groupValue: 'iris',
-                                          label: 'Conservatory Lily',
-                                          onChanged: (_) {},
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 18),
-                                    const ShioriWaveDivider(
-                                      height: 18,
-                                      amplitude: 4,
-                                    ),
-                                    const SizedBox(height: 14),
-                                    const ShioriVineProgress(
-                                      value: 0.68,
-                                      showPercent: true,
-                                      label: 'Botanical Hydration · 温室湿度',
-                                      animating: false,
-                                    ),
-                                  ],
+                                          const SizedBox(width: 14),
+                                          ShioriCheckbox(
+                                            value: null,
+                                            tristate: true,
+                                            label: 'Partial',
+                                            onChanged: (_) {},
+                                          ),
+                                        ],
+                                      ),
+                                      ShioriSlider(
+                                        value: 0.68,
+                                        divisions: 4,
+                                        label: 'Light Exposure · 光照比例',
+                                        valueFormatter: (double v) =>
+                                            '${(v * 100).round()}%',
+                                        onChanged: (_) {},
+                                      ),
+                                      Row(
+                                        children: <Widget>[
+                                          ShioriRadio<String>(
+                                            value: 'celadon',
+                                            groupValue: 'celadon',
+                                            label: 'Celadon Stone',
+                                            onChanged: (_) {},
+                                          ),
+                                          const SizedBox(width: 28),
+                                          ShioriRadio<String>(
+                                            value: 'porcelain',
+                                            groupValue: 'celadon',
+                                            label: 'Porcelain Mist',
+                                            onChanged: (_) {},
+                                          ),
+                                        ],
+                                      ),
+                                      const ShioriWaveDivider(height: 14),
+                                      const ShioriVineProgress(
+                                        value: 0.68,
+                                        showPercent: true,
+                                        label: 'Conservatory Humidity · 温室湿度',
+                                        animating: false,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -327,16 +362,14 @@ void main() {
                       ),
                       const SizedBox(width: 24),
                       Expanded(
-                        flex: 4,
+                        flex: 5,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             ShioriCard(
-                              showVine: false,
-                              cornerOrnaments: true,
-                              padding: const EdgeInsets.all(24),
+                              padding: const EdgeInsets.all(26),
                               header: Text(
-                                'Illuminated Fields · 输入栏',
+                                'Crisp Input Wells · 输入栏',
                                 style: text.title,
                               ),
                               child: Column(
@@ -346,7 +379,8 @@ void main() {
                                     label: 'Botanical Title',
                                     placeholder: 'Iris Germanica · 德国鸢尾',
                                     prefixGlyph: ShioriGlyphs.quill,
-                                    helperText: 'Paired with Playfair × 霞鹜新致宋',
+                                    helperText:
+                                        'Paired with Playfair Display × 霞鹜新致宋',
                                   ),
                                   const SizedBox(height: 16),
                                   ShioriSearchField(
@@ -359,120 +393,109 @@ void main() {
                             const SizedBox(height: 20),
                             Expanded(
                               child: ShioriCard(
-                                showVine: false,
-                                cornerOrnaments: true,
-                                padding: const EdgeInsets.all(24),
+                                padding: const EdgeInsets.all(26),
                                 header: Text(
-                                  'Pigment Tokens · 色谱徽记',
+                                  'Pigment Discipline · 色彩秩序',
                                   style: text.title,
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: <Widget>[
-                                    const Wrap(
-                                      spacing: 10,
-                                      runSpacing: 10,
-                                      children: <Widget>[
-                                        ShioriBadge(
-                                          label: 'Emerald',
-                                          variant: ShioriBadgeVariant.forest,
-                                          showDot: true,
+                                child: SizedBox(
+                                  height: 248,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      _PaletteSwatchRow(
+                                        color: scheme.background,
+                                        role: 'Porcelain Ground',
+                                        ratio: '85%',
+                                        borderColor: scheme.borderGoldHover,
+                                        titleStyle: text.bodySm.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: scheme.ink,
                                         ),
-                                        ShioriBadge(
-                                          label: 'Amber',
-                                          variant: ShioriBadgeVariant.gilded,
-                                          showDot: true,
+                                        metaStyle: text.captionItalic.copyWith(
+                                          fontSize: 12,
+                                          color: scheme.inkMuted,
                                         ),
-                                        ShioriBadge(
-                                          label: 'Iris',
-                                          variant: ShioriBadgeVariant.wisteria,
-                                          showDot: true,
-                                        ),
-                                        ShioriBadge(
-                                          label: '清露新芽',
-                                          variant: ShioriBadgeVariant.springBud,
-                                          leadingGlyph: ShioriGlyphs.sprout,
-                                        ),
-                                        ShioriBadge(
-                                          label: 'Rose',
-                                          variant: ShioriBadgeVariant.berry,
-                                          showDot: true,
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 16),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
-                                      children: <Widget>[
-                                        const ShioriBlossomMark(size: 50),
-                                        const ShioriIconSeal(
-                                          size: 50,
-                                          glyph: ShioriGlyphs.lily,
-                                        ),
-                                        const ShioriIconSeal(
-                                          size: 50,
-                                          gilded: true,
-                                          glyph: ShioriGlyphs.peacockFeather,
-                                        ),
-                                        ShioriAvatar(
-                                          initials: '栞',
-                                          size: 52,
-                                          statusColor: scheme.springBud,
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 14),
-                                    const ShioriWaveDivider(
-                                      height: 16,
-                                      amplitude: 3.5,
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: <Widget>[
-                                        for (final Color swatch in <Color>[
-                                          scheme.background,
-                                          scheme.primary,
-                                          scheme.gold,
-                                          scheme.wisteria,
-                                        ])
-                                          Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: <Widget>[
-                                              Container(
-                                                width: 14,
-                                                height: 14,
-                                                decoration: BoxDecoration(
-                                                  color: swatch,
-                                                  shape: BoxShape.circle,
-                                                  border: Border.all(
-                                                    color: scheme.borderGoldHover,
-                                                    width: 0.9,
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 5),
-                                              Text(
-                                                _hex(swatch),
-                                                style: text.captionItalic
-                                                    .copyWith(fontSize: 11.0),
-                                              ),
-                                            ],
-                                          ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Text(
-                                      '霜白画布与翠韵新芽织就通透清朗的现代新艺术肌理。',
-                                      style: text.captionItalic.copyWith(
-                                        fontSize: 13.0,
                                       ),
-                                    ),
-                                  ],
+                                      _PaletteSwatchRow(
+                                        color: scheme.surfaceAlcove,
+                                        role: 'Recessed Alcove',
+                                        ratio: '12%',
+                                        borderColor: scheme.borderGold,
+                                        titleStyle: text.bodySm.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: scheme.ink,
+                                        ),
+                                        metaStyle: text.captionItalic.copyWith(
+                                          fontSize: 12,
+                                          color: scheme.inkMuted,
+                                        ),
+                                      ),
+                                      _PaletteSwatchRow(
+                                        color: scheme.primary,
+                                        role: 'Celadon Focal',
+                                        ratio: '3%',
+                                        borderColor: scheme.borderGold,
+                                        titleStyle: text.bodySm.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: scheme.ink,
+                                        ),
+                                        metaStyle: text.captionItalic.copyWith(
+                                          fontSize: 12,
+                                          color: scheme.inkMuted,
+                                        ),
+                                      ),
+                                      _PaletteSwatchRow(
+                                        color: scheme.gold,
+                                        role: 'Brushed Champagne',
+                                        ratio: 'Trim',
+                                        borderColor: scheme.borderGold,
+                                        titleStyle: text.bodySm.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: scheme.ink,
+                                        ),
+                                        metaStyle: text.captionItalic.copyWith(
+                                          fontSize: 12,
+                                          color: scheme.inkMuted,
+                                        ),
+                                      ),
+                                      const ShioriWaveDivider(height: 12),
+                                      Row(
+                                        children: <Widget>[
+                                          const ShioriIconSeal(
+                                            size: 46,
+                                            glyph: ShioriGlyphs.lily,
+                                          ),
+                                          const SizedBox(width: 12),
+                                          const ShioriIconSeal(
+                                            size: 46,
+                                            gilded: true,
+                                            glyph: ShioriGlyphs.shioriBookmark,
+                                          ),
+                                          const SizedBox(width: 12),
+                                          ShioriAvatar(
+                                            initials: '栞',
+                                            size: 46,
+                                            statusColor: scheme.primary,
+                                          ),
+                                          const SizedBox(width: 16),
+                                          Expanded(
+                                            child: Text(
+                                              '青瓷留白，于静止处见光影。',
+                                              style: text.captionItalic
+                                                  .copyWith(
+                                                    fontSize: 13.0,
+                                                    color: scheme.inkMuted,
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -498,7 +521,7 @@ void main() {
 
   testWidgets('Golden: Mucha Garden Moonlight', (WidgetTester tester) async {
     _configureGallerySurface(tester);
-    final ShioriColorScheme scheme = ShioriColorScheme.verdantSpring(
+    final ShioriColorScheme scheme = ShioriColorScheme.irisSakura(
       brightness: Brightness.dark,
     );
     final ShioriTypography text = ShioriTypography.standard(
@@ -514,34 +537,36 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               ShioriAppBar(
-                titleText: '星露夜庭 · Verdant Spring Dark',
-                subtitle: 'Midnight Slate & Iridescent Crystal Glass',
-                ornateCartouche: true,
+                titleText: '月鸢 · Moonlit Iris Dark',
+                subtitle:
+                    'Obsidian Canvas (${_hex(scheme.background)}) × Iris Focal (${_hex(scheme.primary)}) × Champagne (${_hex(scheme.gold)})',
+                ornateCartouche: false,
+                showWaveBorder: false,
                 frosted: false,
                 actions: <Widget>[
                   ShioriIconButton(
                     glyph: ShioriGlyphs.crescentMoon,
                     selected: true,
-                    variant: ShioriButtonVariant.gilded,
+                    variant: ShioriButtonVariant.outline,
                     onPressed: () {},
                   ),
                 ],
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(28, 18, 28, 24),
+                  padding: const EdgeInsets.fromLTRB(34, 20, 34, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       ShioriBanner(
-                        title: '月夜晶幕已点亮 · Nocturnal Aurora Ready',
+                        title: '月鸢暗色舞台已就绪 · Moonlit Iris Focal Contrast',
                         message:
-                            '深海夜蓝 (${_hex(scheme.background)}) 与翡翠微光 (${_hex(scheme.primary)})、香槟金 (${_hex(scheme.gold)}) 交织柔和极光。',
+                            '深曜画布 (${_hex(scheme.background)}) 承托层级卡片 (${_hex(scheme.surface)})，单一焦点鸢尾紫 (${_hex(scheme.primary)}) 与香槟沙 (${_hex(scheme.gold)}) 营造静谧景深。',
                         variant: ShioriFeedbackVariant.gilded,
                         action: ShioriButton(
                           label: 'Inspect',
                           size: ShioriButtonSize.sm,
-                          variant: ShioriButtonVariant.gilded,
+                          variant: ShioriButtonVariant.primary,
                           onPressed: () {},
                         ),
                       ),
@@ -556,17 +581,20 @@ void main() {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: <Widget>[
                                   ShioriTiffanyGlass(
-                                    height: 158,
-                                    padding: const EdgeInsets.all(26),
+                                    height: 152,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 28,
+                                      vertical: 22,
+                                    ),
                                     alpha: 0.96,
                                     child: Row(
                                       children: <Widget>[
                                         const ShioriIconSeal(
-                                          size: 64,
+                                          size: 58,
                                           gilded: true,
                                           glyph: ShioriGlyphs.lotus,
                                         ),
-                                        const SizedBox(width: 22),
+                                        const SizedBox(width: 24),
                                         Expanded(
                                           child: Column(
                                             crossAxisAlignment:
@@ -574,49 +602,29 @@ void main() {
                                             mainAxisAlignment:
                                                 MainAxisAlignment.center,
                                             children: <Widget>[
-                                              const ShioriBadge(
-                                                label: 'Crystal Prism',
-                                                variant:
-                                                    ShioriBadgeVariant.gilded,
-                                                compact: true,
-                                              ),
-                                              const SizedBox(height: 8),
                                               Text(
-                                                '虹彩晶玻 · Iridescent Prism Glass',
+                                                'ARCHITECTURAL DICHROIC GLASS',
+                                                style: text.rubric.copyWith(
+                                                  fontSize: 10.5,
+                                                  color: scheme.gold,
+                                                  letterSpacing: 2.0,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Text(
+                                                '蚀刻二向色晶玻 · Etched Dichroic Glass',
                                                 style: text.title.copyWith(
                                                   fontSize: 22,
                                                   color: scheme.ink,
-                                                  shadows: <Shadow>[
-                                                    Shadow(
-                                                      color: scheme.background
-                                                          .withValues(
-                                                            alpha: 0.55,
-                                                          ),
-                                                      blurRadius: 10,
-                                                    ),
-                                                  ],
                                                 ),
                                               ),
-                                              const SizedBox(height: 4),
+                                              const SizedBox(height: 5),
                                               Text(
-                                                'Procedural Voronoi crystal facets with champagne-pearl hairline seams.',
+                                                'Serene Voronoi glass planes anchored within 12% tonal drift and 0.6px translucent specular hairlines.',
                                                 style: text.captionItalic
                                                     .copyWith(
                                                       fontSize: 13.5,
-                                                      color: scheme.ink
-                                                          .withValues(
-                                                            alpha: 0.94,
-                                                          ),
-                                                      shadows: <Shadow>[
-                                                        Shadow(
-                                                          color: scheme
-                                                              .background
-                                                              .withValues(
-                                                                alpha: 0.55,
-                                                              ),
-                                                          blurRadius: 8,
-                                                        ),
-                                                      ],
+                                                      color: scheme.inkMuted,
                                                     ),
                                               ),
                                             ],
@@ -628,29 +636,33 @@ void main() {
                                   const SizedBox(height: 18),
                                   Expanded(
                                     child: ShioriCard(
-                                      showVine: false,
-                                      cornerOrnaments: true,
-                                      padding: const EdgeInsets.all(22),
+                                      padding: const EdgeInsets.all(24),
                                       header: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: <Widget>[
                                           Text(
-                                            'Botanical Bloom Curve · 花期曲线',
+                                            'Luminosity Curve · 光韵曲线',
                                             style: text.title,
                                           ),
                                           const ShioriBadge(
-                                            label: 'Spring–Autumn',
-                                            variant:
-                                                ShioriBadgeVariant.wisteria,
+                                            label: 'Mar–Aug',
+                                            variant: ShioriBadgeVariant.neutral,
+                                            compact: true,
                                           ),
                                         ],
                                       ),
-                                      child: const ShioriBotanicalChart(
-                                        height: 215,
-                                        primaryLabel: 'Luminosity',
-                                        secondaryLabel: 'Humidity',
-                                        data: <ShioriChartPoint>[
+                                      child: ShioriBotanicalChart(
+                                        height: 225,
+                                        lineColor: scheme.primary,
+                                        fillColor: scheme.primary,
+                                        secondaryLineColor: scheme.inkMuted
+                                            .withValues(alpha: 0.65),
+                                        secondaryFillColor: scheme.inkMuted
+                                            .withValues(alpha: 0.25),
+                                        primaryLabel: 'Iris Spotlight',
+                                        secondaryLabel: 'Ambient Slate',
+                                        data: const <ShioriChartPoint>[
                                           ShioriChartPoint(
                                             label: 'Mar',
                                             value: 28,
@@ -676,7 +688,7 @@ void main() {
                                             value: 81,
                                           ),
                                         ],
-                                        secondaryData: <ShioriChartPoint>[
+                                        secondaryData: const <ShioriChartPoint>[
                                           ShioriChartPoint(
                                             label: 'Mar',
                                             value: 44,
@@ -707,7 +719,6 @@ void main() {
                                   ),
                                   const SizedBox(height: 18),
                                   ShioriCard(
-                                    showVine: false,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 24,
                                       vertical: 18,
@@ -717,30 +728,30 @@ void main() {
                                           CrossAxisAlignment.stretch,
                                       children: <Widget>[
                                         Text(
-                                          'Crystal Pigment Balance · 晶韵比例',
+                                          '85 / 12 / 3 Tonal Discipline · 静谧配比',
                                           style: text.label.copyWith(
-                                            fontSize: 13,
+                                            fontSize: 12.5,
                                             color: scheme.gold,
                                           ),
                                         ),
                                         const SizedBox(height: 12),
                                         ShioriProportionBar(
-                                          height: 18,
+                                          height: 14,
                                           segments: <ShioriProportionSegment>[
                                             ShioriProportionSegment(
-                                              label: 'Mint Teal',
-                                              value: 42,
-                                              color: scheme.leaf,
+                                              label: 'Obsidian Neutral',
+                                              value: 85,
+                                              color: scheme.inkSubtle,
                                             ),
                                             ShioriProportionSegment(
-                                              label: 'Moon Iris',
-                                              value: 33,
-                                              color: scheme.wisteria,
-                                            ),
-                                            ShioriProportionSegment(
-                                              label: 'Champagne',
-                                              value: 25,
+                                              label: 'Champagne Trim',
+                                              value: 12,
                                               color: scheme.gold,
+                                            ),
+                                            ShioriProportionSegment(
+                                              label: 'Iris Focal',
+                                              value: 3,
+                                              color: scheme.primary,
                                             ),
                                           ],
                                         ),
@@ -757,15 +768,16 @@ void main() {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: <Widget>[
                                   ShioriExhibitionCard(
-                                    artworkHeight: 118,
+                                    artworkHeight: 112,
                                     title: 'Lune d’Iris',
-                                    subtitle: '月下鸢尾 · 1900',
+                                    subtitle: '月下鸢尾 · Nocturne Plate',
                                     badgeText: 'NOCTURNE',
-                                    padding: const EdgeInsets.all(14),
+                                    padding: const EdgeInsets.all(16),
                                     body: Text(
-                                      'Arched cathedral vignette with luminous prism framing.',
+                                      'Quiet arched vignette paired with stepped obsidian elevation.',
                                       style: text.captionItalic.copyWith(
                                         fontSize: 13.5,
+                                        color: scheme.inkMuted,
                                       ),
                                     ),
                                     footer: Row(
@@ -775,20 +787,19 @@ void main() {
                                         ShioriButton(
                                           label: 'Open Folio',
                                           size: ShioriButtonSize.sm,
-                                          variant: ShioriButtonVariant.gilded,
+                                          variant: ShioriButtonVariant.outline,
                                           onPressed: () {},
                                         ),
                                       ],
                                     ),
                                   ),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: 18),
                                   const Expanded(
                                     child: ShioriCard(
-                                      showVine: false,
-                                      padding: EdgeInsets.all(16),
+                                      padding: EdgeInsets.all(20),
                                       child: ShioriTimeline(
-                                        itemSpacing: 8,
-                                        stemWidth: 34,
+                                        itemSpacing: 32,
+                                        stemWidth: 32,
                                         showCards: false,
                                         entries: <ShioriTimelineEntry>[
                                           ShioriTimelineEntry(
@@ -801,7 +812,7 @@ void main() {
                                           ShioriTimelineEntry(
                                             timestamp: '1900',
                                             title: 'Pavilion of Glass',
-                                            subtitle: 'Favrile & Mucha halo',
+                                            subtitle: 'Dichroic study',
                                             status: ShioriTimelineStatus.active,
                                           ),
                                           ShioriTimelineEntry(
@@ -852,10 +863,11 @@ void main() {
         child: ShioriScaffold(
           useParchmentBackdrop: true,
           appBar: ShioriAppBar(
-            titleText: '琉璃晴海 · Lagoon Crystal',
+            titleText: '晴海 · Fjord Glass',
             subtitle:
-                'Ice-Mist Canvas (${_hex(scheme.background)}) × Lagoon Cyan (${_hex(scheme.primary)})',
-            ornateCartouche: true,
+                'Harbor Mist (${_hex(scheme.background)}) × Fjord Teal (${_hex(scheme.primary)})',
+            ornateCartouche: false,
+            showWaveBorder: false,
             frosted: false,
             actions: <Widget>[
               ShioriIconButton(
@@ -865,7 +877,7 @@ void main() {
               ),
               ShioriIconButton(
                 glyph: ShioriGlyphs.rosetteSettings,
-                variant: ShioriButtonVariant.gilded,
+                variant: ShioriButtonVariant.ghost,
                 onPressed: () {},
               ),
             ],
@@ -877,15 +889,17 @@ void main() {
             header: Column(
               children: <Widget>[
                 const ShioriIconSeal(
-                  size: 48,
-                  gilded: true,
+                  size: 46,
                   glyph: ShioriGlyphs.peacockFeather,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text('Shiori Atelier', style: text.title.copyWith(fontSize: 18)),
                 Text(
-                  '琉璃晴海 · 晶透典藏',
-                  style: text.captionItalic.copyWith(fontSize: 12.5),
+                  '晴海琉璃 · 静谧馆藏',
+                  style: text.captionItalic.copyWith(
+                    fontSize: 12.5,
+                    color: scheme.inkMuted,
+                  ),
                 ),
               ],
             ),
@@ -896,7 +910,7 @@ void main() {
                 section: 'Galleries',
               ),
               ShioriSidebarItem(
-                label: 'Favrile Archive',
+                label: 'Fjord Archive',
                 glyph: ShioriGlyphs.peacockFeather,
                 badgeText: '12',
               ),
@@ -918,8 +932,8 @@ void main() {
               children: <Widget>[
                 ShioriAvatar(
                   initials: 'LT',
-                  size: 40,
-                  statusColor: scheme.springBud,
+                  size: 38,
+                  statusColor: scheme.primary,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -936,7 +950,10 @@ void main() {
                       ),
                       Text(
                         'Master Artisan',
-                        style: text.captionItalic.copyWith(fontSize: 11.5),
+                        style: text.captionItalic.copyWith(
+                          fontSize: 11.5,
+                          color: scheme.inkMuted,
+                        ),
                       ),
                     ],
                   ),
@@ -945,7 +962,7 @@ void main() {
             ),
           ),
           body: Padding(
-            padding: const EdgeInsets.fromLTRB(26, 18, 26, 22),
+            padding: const EdgeInsets.fromLTRB(32, 20, 32, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
@@ -957,16 +974,16 @@ void main() {
                       onTap: () {},
                     ),
                     ShioriBreadcrumbItem(
-                      label: 'Favrile Glass',
+                      label: 'Architectural Glass',
                       onTap: () {},
                     ),
                     const ShioriBreadcrumbItem(
-                      label: 'Lagoon Studies',
+                      label: 'Fjord Studies',
                       glyph: ShioriGlyphs.peacockFeather,
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 ShioriTabs(
                   selectedIndex: 0,
                   onChanged: (_) {},
@@ -976,7 +993,7 @@ void main() {
                       glyph: ShioriGlyphs.shioriBookmark,
                     ),
                     ShioriTabItem(
-                      label: 'Crystal Glass',
+                      label: 'Dichroic Glass',
                       glyph: ShioriGlyphs.palette,
                       badgeText: 'New',
                     ),
@@ -986,7 +1003,7 @@ void main() {
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 20),
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -998,17 +1015,17 @@ void main() {
                           children: <Widget>[
                             ShioriGroupedList(
                               header: const Text('CURATED FOLIOS · 馆藏卷目'),
-                              cornerOrnaments: true,
                               children: <Widget>[
                                 ShioriListTile(
                                   dense: true,
                                   leading: ShioriAvatar(
-                                    initials: 'L1',
-                                    size: 40,
-                                    statusColor: scheme.springBud,
+                                    initials: 'F1',
+                                    size: 38,
+                                    statusColor: scheme.primary,
                                   ),
-                                  title: const Text('Lagoon Prism · 晴海琉璃'),
-                                  subtitle: const Text('Ice mist & lagoon cyan'),
+                                  title: const Text('Fjord Prism · 晴海晶玻'),
+                                  subtitle:
+                                      const Text('Harbor mist & fjord teal'),
                                   trailing: const ShioriBadge(
                                     label: '新增',
                                     variant: ShioriBadgeVariant.springBud,
@@ -1018,22 +1035,22 @@ void main() {
                                 const ShioriListTile(
                                   dense: true,
                                   leadingGlyph: ShioriGlyphs.wisteria,
-                                  title: Text('Iris Pendant · 鸢尾晶灯'),
-                                  subtitle: Text('Opalescent periwinkle glow'),
+                                  title: Text('Slate Study · 雾蓝素稿'),
+                                  subtitle: Text('Restrained mineral undertone'),
                                   trailing: ShioriBadge(
-                                    label: 'Amber',
-                                    variant: ShioriBadgeVariant.gilded,
+                                    label: 'Draft',
+                                    variant: ShioriBadgeVariant.neutral,
                                     compact: true,
                                   ),
                                 ),
                                 const ShioriListTile(
                                   dense: true,
                                   leadingGlyph: ShioriGlyphs.compassRose,
-                                  title: Text('Sky Compass · 晴空星盘'),
-                                  subtitle: Text('Crystal violet refraction'),
+                                  title: Text('North Compass · 晴空星盘'),
+                                  subtitle: Text('Etched hairline geometry'),
                                   trailing: ShioriBadge(
                                     label: 'Archive',
-                                    variant: ShioriBadgeVariant.wisteria,
+                                    variant: ShioriBadgeVariant.neutral,
                                     compact: true,
                                   ),
                                 ),
@@ -1045,26 +1062,24 @@ void main() {
                               runSpacing: 10,
                               children: <Widget>[
                                 ShioriChip(
-                                  label: 'Lagoon Cyan',
+                                  label: 'Fjord Teal',
                                   selected: true,
                                   variant: ShioriBadgeVariant.forest,
                                   onSelected: (_) {},
                                 ),
                                 ShioriChip(
-                                  label: 'Honey Amber',
-                                  leadingGlyph: ShioriGlyphs.sparkleDew,
+                                  label: 'Porcelain',
+                                  variant: ShioriBadgeVariant.neutral,
+                                  onSelected: (_) {},
+                                ),
+                                ShioriChip(
+                                  label: 'Archival',
+                                  variant: ShioriBadgeVariant.neutral,
+                                  onSelected: (_) {},
+                                ),
+                                ShioriChip(
+                                  label: 'Champagne',
                                   variant: ShioriBadgeVariant.gilded,
-                                  onSelected: (_) {},
-                                ),
-                                ShioriChip(
-                                  label: 'Periwinkle',
-                                  leadingGlyph: ShioriGlyphs.lily,
-                                  variant: ShioriBadgeVariant.wisteria,
-                                  onSelected: (_) {},
-                                ),
-                                ShioriChip(
-                                  label: 'Spring Bud',
-                                  variant: ShioriBadgeVariant.springBud,
                                   onSelected: (_) {},
                                   onDeleted: () {},
                                 ),
@@ -1073,72 +1088,85 @@ void main() {
                             const SizedBox(height: 18),
                             Expanded(
                               child: ShioriCard(
-                                showVine: false,
-                                padding: const EdgeInsets.all(22),
+                                padding: const EdgeInsets.all(24),
                                 header: Text(
                                   'Progress & Loading · 进度与加载',
                                   style: text.title,
                                 ),
-                                child: const Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
-                                  children: <Widget>[
-                                    ShioriVineProgress(
-                                      value: 0.72,
-                                      showPercent: true,
-                                      label: 'Kiln Annealing · 窑炉退火',
-                                      animating: false,
-                                    ),
-                                    ShioriVineProgress(
-                                      label: 'Indeterminate Vine · 生长中',
-                                      animating: false,
-                                    ),
-                                    Row(
-                                      children: <Widget>[
-                                        ShioriRosetteSpinner(
-                                          size: 42,
-                                          animating: false,
-                                        ),
-                                        SizedBox(width: 18),
-                                        Expanded(
-                                          child: ShioriSkeleton(
-                                            height: 22,
+                                child: const SizedBox(
+                                  height: 236,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      ShioriVineProgress(
+                                        value: 0.72,
+                                        showPercent: true,
+                                        label: 'Glass Annealing · 退火进度',
+                                        animating: false,
+                                      ),
+                                      ShioriVineProgress(
+                                        label: 'Calibrating Plane · 校准中',
+                                        animating: false,
+                                      ),
+                                      Row(
+                                        children: <Widget>[
+                                          ShioriRosetteSpinner(
+                                            size: 38,
                                             animating: false,
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                                          SizedBox(width: 18),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.stretch,
+                                              children: <Widget>[
+                                                ShioriSkeleton(
+                                                  height: 12,
+                                                  animating: false,
+                                                ),
+                                                SizedBox(height: 10),
+                                                ShioriSkeleton(
+                                                  width: 180,
+                                                  height: 10,
+                                                  animating: false,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 22),
+                      const SizedBox(width: 24),
                       const Expanded(
                         flex: 5,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             ShioriAccordion(
-                              cornerOrnaments: true,
                               items: <ShioriAccordionItem>[
                                 ShioriAccordionItem(
-                                  title: 'Prism Facet Technique · 晶面工艺',
+                                  title: 'Dichroic Etching · 蚀刻工艺',
                                   glyph: ShioriGlyphs.palette,
                                   initiallyExpanded: true,
                                   child: Text(
-                                    'Iridescent crystal facets blend airy cyan washes with ultra-fine champagne-pearl seams.',
+                                    'Calm frosted planes with subtle 0.6px translucent specular seams and disciplined 12% tonal drift.',
                                   ),
                                 ),
                                 ShioriAccordionItem(
-                                  title: 'Zodiac Halo Motif · 星环纹饰',
+                                  title: 'Astrolabe Halo · 星环纹饰',
                                   glyph: ShioriGlyphs.sunburst,
                                   child: Text(
-                                    'Concentric beaded rims and radiating lilies establish focal poise.',
+                                    'Whisper-thin broken concentric arcs anchor focal emblems without crowding prose.',
                                   ),
                                 ),
                                 ShioriAccordionItem(
@@ -1153,15 +1181,17 @@ void main() {
                             SizedBox(height: 18),
                             Expanded(
                               child: ShioriCard(
-                                showVine: false,
-                                padding: EdgeInsets.all(14),
-                                child: Center(
-                                  child: ShioriEmptyState(
-                                    illustrationSize: 108,
-                                    padding: EdgeInsets.all(12),
-                                    title: '尚无待校样稿 · Quiet Conservatory',
-                                    message:
-                                        'All crystal plates have been cataloged and archived.',
+                                padding: EdgeInsets.all(16),
+                                child: SizedBox(
+                                  height: 312,
+                                  child: Center(
+                                    child: ShioriEmptyState(
+                                      illustrationSize: 112,
+                                      padding: EdgeInsets.all(12),
+                                      title: '尚无待校样稿 · Quiet Archive',
+                                      message:
+                                          'All fjord glass plates have been cataloged and archived.',
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1201,7 +1231,7 @@ void main() {
         scheme: scheme,
         child: ShioriParchmentBackdrop(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 22),
+            padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
@@ -1225,27 +1255,25 @@ void main() {
                     ),
                     const ShioriBadge(
                       label: '44 Handcrafted Glyphs',
-                      variant: ShioriBadgeVariant.gilded,
+                      variant: ShioriBadgeVariant.neutral,
                       leadingGlyph: ShioriGlyphs.blossomRosette,
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                const ShioriWaveDivider(label: 'Typographia & Flora', height: 26),
-                const SizedBox(height: 14),
+                const ShioriWaveDivider(label: 'Typographia & Flora', height: 24),
+                const SizedBox(height: 16),
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       SizedBox(
-                        width: 500,
+                        width: 492,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             ShioriCard(
-                              showVine: true,
-                              cornerOrnaments: true,
-                              padding: const EdgeInsets.fromLTRB(48, 22, 24, 20),
+                              padding: const EdgeInsets.all(24),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
@@ -1253,7 +1281,7 @@ void main() {
                                     'DISPLAY · PLAYFAIR DISPLAY × 霞鹜新致宋',
                                     style: text.rubric.copyWith(
                                       fontSize: 10.5,
-                                      color: scheme.gold,
+                                      color: scheme.inkMuted,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
@@ -1261,24 +1289,28 @@ void main() {
                                     'Flora Botanica · 栞画集',
                                     style: text.heading.copyWith(fontSize: 32),
                                   ),
-                                  const SizedBox(height: 14),
+                                  const SizedBox(height: 16),
                                   Text(
                                     'EDITORIAL · CORMORANT GARAMOND × 朱雀仿宋',
                                     style: text.rubric.copyWith(
                                       fontSize: 10.5,
-                                      color: scheme.gold,
+                                      color: scheme.inkMuted,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    'Poised whiplash curves & literary Songti harmony · 仿宋修长骨相配古雅衬线',
-                                    style: text.subheading.copyWith(fontSize: 19),
+                                    'Poised hairline rhythm & literary Songti harmony · 仿宋修长骨相配古雅衬线',
+                                    style: text.subheading.copyWith(
+                                      fontSize: 18.5,
+                                      color: scheme.ink,
+                                    ),
                                   ),
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 10),
                                   Text(
-                                    '“Graceful botanical rhythm across every letterform, balanced on airy snow alabaster.”',
+                                    '“Graceful botanical rhythm across every letterform, balanced on quiet porcelain.”',
                                     style: text.captionItalic.copyWith(
-                                      fontSize: 14.5,
+                                      fontSize: 14,
+                                      color: scheme.inkMuted,
                                     ),
                                   ),
                                 ],
@@ -1286,14 +1318,13 @@ void main() {
                             ),
                             const SizedBox(height: 16),
                             ShioriCard(
-                              showVine: false,
-                              padding: const EdgeInsets.all(20),
+                              padding: const EdgeInsets.all(22),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: <Widget>[
                                   ShioriDropCap(
                                     initial: '新',
-                                    dropCapSize: 56,
+                                    dropCapSize: 54,
                                     style: text.bodySm.copyWith(
                                       fontFamily: shioriEditorialFontFamily,
                                       fontFamilyFallback:
@@ -1307,7 +1338,7 @@ void main() {
                                   const SizedBox(height: 14),
                                   ShioriDropCap(
                                     initial: 'A',
-                                    dropCapSize: 56,
+                                    dropCapSize: 54,
                                     style: text.bodySm.copyWith(
                                       fontFamily: shioriEditorialFontFamily,
                                       fontFamilyFallback:
@@ -1316,79 +1347,115 @@ void main() {
                                       height: 1.55,
                                     ),
                                     text:
-                                        'lphonse Mucha curves meet airy snow-alabaster surfaces, luminous botanical halos, and delicate hairline framing for modern interfaces.',
+                                        'lphonse Mucha curves meet quiet porcelain surfaces, broken-arc astrolabe halos, and whisper-thin hairline framing for modern interfaces.',
                                   ),
                                 ],
                               ),
                             ),
                             const SizedBox(height: 16),
                             Expanded(
-                              child: ShioriCornerVineFrame(
-                                size: 44,
-                                inset: 6,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: scheme.surface,
-                                    borderRadius: ShioriRadius.cardBorder,
-                                    border: Border.all(color: scheme.borderGold),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 24,
-                                      vertical: 16,
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
-                                      children: <Widget>[
-                                        const Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: <Widget>[
-                                            ShioriBlossomMark(
-                                              size: 56,
-                                              petals: 5,
-                                            ),
-                                            SizedBox(height: 6),
-                                            Text('5-Petal'),
-                                          ],
+                              child: ShioriCard(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  16,
+                                  20,
+                                  14,
+                                ),
+                                child: SizedBox(
+                                  height: 196,
+                                  child: Column(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceEvenly,
+                                    children: <Widget>[
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceAround,
+                                        children: <Widget>[
+                                          Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              ShioriMuchaHalo(
+                                                size: 68,
+                                                animate: false,
+                                                child: ShioriGlyphIcon(
+                                                  ShioriGlyphs.lily,
+                                                  size: 26,
+                                                  color: scheme.primary,
+                                                  accentColor: scheme.primary
+                                                      .withValues(alpha: 0.25),
+                                                  stamenColor: scheme.gold,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                'Halo',
+                                                style: text.captionItalic
+                                                    .copyWith(fontSize: 12),
+                                              ),
+                                            ],
+                                          ),
+                                          Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              const ShioriIconSeal(
+                                                size: 54,
+                                                glyph: ShioriGlyphs.ivyLeaf,
+                                              ),
+                                              const SizedBox(height: 10),
+                                              Text(
+                                                'Cameo Seal',
+                                                style: text.captionItalic
+                                                    .copyWith(fontSize: 12),
+                                              ),
+                                            ],
+                                          ),
+                                          Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              const ShioriIconSeal(
+                                                size: 54,
+                                                gilded: true,
+                                                glyph: ShioriGlyphs.waxSeal,
+                                              ),
+                                              const SizedBox(height: 10),
+                                              Text(
+                                                'Accent Seal',
+                                                style: text.captionItalic
+                                                    .copyWith(fontSize: 12),
+                                              ),
+                                            ],
+                                          ),
+                                          Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              ShioriBlossomMark(
+                                                size: 54,
+                                                petals: 5,
+                                                color: scheme.inkMuted,
+                                              ),
+                                              const SizedBox(height: 10),
+                                              Text(
+                                                'Blossom',
+                                                style: text.captionItalic
+                                                    .copyWith(fontSize: 12),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                      const ShioriWaveDivider(
+                                        blossom: true,
+                                        height: 16,
+                                      ),
+                                      Text(
+                                        'Broken-arc astrolabe · Double-oval cameo · 5px diamond wave',
+                                        textAlign: TextAlign.center,
+                                        style: text.captionItalic.copyWith(
+                                          fontSize: 11.5,
+                                          color: scheme.inkMuted,
                                         ),
-                                        Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: <Widget>[
-                                            ShioriBlossomMark(
-                                              size: 56,
-                                              petals: 6,
-                                              color: scheme.primary,
-                                            ),
-                                            const SizedBox(height: 6),
-                                            const Text('6-Petal'),
-                                          ],
-                                        ),
-                                        const Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: <Widget>[
-                                            ShioriIconSeal(
-                                              size: 56,
-                                              glyph: ShioriGlyphs.ivyLeaf,
-                                            ),
-                                            SizedBox(height: 6),
-                                            Text('Sage Seal'),
-                                          ],
-                                        ),
-                                        const Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: <Widget>[
-                                            ShioriIconSeal(
-                                              size: 56,
-                                              gilded: true,
-                                              glyph: ShioriGlyphs.waxSeal,
-                                            ),
-                                            SizedBox(height: 6),
-                                            Text('Gilded Seal'),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -1396,12 +1463,10 @@ void main() {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 22),
+                      const SizedBox(width: 24),
                       Expanded(
                         child: ShioriCard(
-                          showVine: false,
-                          cornerOrnaments: true,
-                          padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
                           header: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: <Widget>[
@@ -1411,7 +1476,10 @@ void main() {
                               ),
                               Text(
                                 '24×24 viewBox',
-                                style: text.captionItalic.copyWith(fontSize: 12),
+                                style: text.captionItalic.copyWith(
+                                  fontSize: 12,
+                                  color: scheme.inkMuted,
+                                ),
                               ),
                             ],
                           ),
@@ -1422,20 +1490,18 @@ void main() {
                             gridDelegate:
                                 const SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 6,
-                                  mainAxisSpacing: 6,
-                                  crossAxisSpacing: 6,
-                                  childAspectRatio: 1.42,
+                                  mainAxisSpacing: 8,
+                                  crossAxisSpacing: 8,
+                                  childAspectRatio: 1.38,
                                 ),
                             itemBuilder: (BuildContext context, int index) {
                               final ShioriGlyph glyph = ShioriGlyphs.all[index];
                               return DecoratedBox(
                                 decoration: BoxDecoration(
-                                  color: scheme.surfaceElevated,
+                                  color: scheme.background,
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
-                                    color: scheme.borderGold.withValues(
-                                      alpha: 0.55,
-                                    ),
+                                    color: scheme.borderGold,
                                     width: 0.85,
                                   ),
                                 ),
@@ -1449,10 +1515,12 @@ void main() {
                                     children: <Widget>[
                                       ShioriGlyphIcon(
                                         glyph,
-                                        size: 26,
-                                        color: scheme.primary,
-                                        accentColor: scheme.wisteria,
-                                        stamenColor: scheme.gold,
+                                        size: 25,
+                                        color: scheme.ink,
+                                        accentColor: scheme.primary.withValues(
+                                          alpha: 0.42,
+                                        ),
+                                        stamenColor: scheme.primary,
                                       ),
                                       const SizedBox(height: 5),
                                       Text(
@@ -1461,7 +1529,7 @@ void main() {
                                         overflow: TextOverflow.ellipsis,
                                         textAlign: TextAlign.center,
                                         style: text.bodySm.copyWith(
-                                          fontSize: 8.8,
+                                          fontSize: 8.6,
                                           height: 1.1,
                                           color: scheme.inkMuted,
                                         ),

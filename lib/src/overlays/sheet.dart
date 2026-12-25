@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import '../glyphs/glyphs_barrel.dart';
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
 /// Physical side edge from which a conservatory side sheet emerges,
@@ -572,13 +571,7 @@ class _SideSheetPanel extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.surfaceElevated,
             borderRadius: radius,
-            boxShadow: <BoxShadow>[
-              ...ShioriShadows.floatingConservatory(colors),
-              ...ShioriShadows.goldBloom(
-                colors,
-                intensity: colors.isDark ? 0.20 : 0.12,
-              ),
-            ],
+            boxShadow: ShioriShadows.floatingConservatory(colors),
           ),
           child: ClipRRect(
             borderRadius: radius,
@@ -587,13 +580,6 @@ class _SideSheetPanel extends StatelessWidget {
                 isLeftEdge: isLeftEdge,
                 borderRadius: ShioriRadius.alcove,
                 rimColor: colors.borderGold,
-                goldColor: colors.primary.withValues(
-                  alpha: colors.isDark ? 0.30 : 0.26,
-                ),
-                leafColor: colors.wisteria.withValues(
-                  alpha: colors.isDark ? 0.28 : 0.22,
-                ),
-                beadColor: colors.gold,
               ),
               child: ShioriSurfaceScope(
                 level: ShioriSurfaceLevel.pavilion,
@@ -614,11 +600,11 @@ class _SideSheetPanel extends StatelessWidget {
   }
 }
 
-/// Rounded `32px` top-corner conservatory bottom sheet featuring a gilded
-/// filigree drag handle, optional header, sinusoidal wave divider, scrollable
-/// content area, and pinned footer.
+/// Rounded `32px` top-corner bottom sheet featuring a clean `36×4px` pill drag
+/// handle, optional header, straight `1px` divider hairline, scrollable content
+/// area, and pinned footer.
 class ShioriSheet extends StatelessWidget {
-  /// Creates an Art Nouveau bottom sheet container.
+  /// Creates a minimalist Shiori bottom sheet container.
   const ShioriSheet({
     super.key,
     this.title,
@@ -646,10 +632,10 @@ class ShioriSheet extends StatelessWidget {
   /// Scrollable body widget inside the sheet.
   final Widget child;
 
-  /// Optional pinned footer anchored beneath a delicate divider rule.
+  /// Optional pinned footer anchored beneath a straight `1px` hairline rule.
   final Widget? footer;
 
-  /// Whether to render the gilded filigree drag handle at the crown.
+  /// Whether to render the rounded `36×4px` pill drag handle at the crown.
   final bool showDragHandle;
 
   /// Whether to render a close button aligned to the header's trailing edge.
@@ -658,7 +644,7 @@ class ShioriSheet extends StatelessWidget {
   /// Callback invoked by the close button (defaults to `Navigator.maybePop`).
   final VoidCallback? onClose;
 
-  /// Whether to render the sinusoidal wave divider beneath the header.
+  /// Whether to render the straight `1px` divider beneath the header.
   final bool showWaveDivider;
 
   /// Internal content padding.
@@ -689,27 +675,14 @@ class ShioriSheet extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.surfaceElevated,
           borderRadius: topRadius,
-          boxShadow: <BoxShadow>[
-            ...ShioriShadows.floatingConservatory(colors),
-            ...ShioriShadows.goldBloom(
-              colors,
-              intensity: colors.isDark ? 0.22 : 0.12,
-            ),
-          ],
+          boxShadow: ShioriShadows.floatingConservatory(colors),
         ),
         child: ClipRRect(
           borderRadius: topRadius,
           child: CustomPaint(
-            painter: _SheetCornerScrollPainter(
-              goldColor: colors.primary.withValues(alpha: 0.26),
-              vineColor: colors.wisteria.withValues(alpha: 0.20),
-            ),
             foregroundPainter: _SheetRimPainter(
               radius: ShioriRadius.card,
-              topColor: colors.primary.withValues(
-                alpha: colors.isDark ? 0.34 : 0.28,
-              ),
-              sideColor: colors.borderGold,
+              rimColor: colors.borderGold,
             ),
             child: ShioriSurfaceScope(
               level: ShioriSurfaceLevel.pavilion,
@@ -721,14 +694,16 @@ class ShioriSheet extends StatelessWidget {
                   children: <Widget>[
                     if (showDragHandle)
                       Padding(
-                        padding: const EdgeInsets.only(top: 12.0, bottom: 4.0),
+                        padding: const EdgeInsets.only(top: 12.0, bottom: 6.0),
                         child: Center(
-                          child: CustomPaint(
-                            size: const Size(124.0, 14.0),
-                            painter: _FiligreeDragHandlePainter(
-                              goldColor: colors.primary.withValues(alpha: 0.42),
-                              fillColor: colors.primaryContainer,
-                              stamenColor: colors.gold,
+                          child: SizedBox(
+                            width: 36.0,
+                            height: 4.0,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: colors.inkSubtle.withValues(alpha: 0.35),
+                                borderRadius: ShioriRadius.pillBorder,
+                              ),
                             ),
                           ),
                         ),
@@ -739,7 +714,7 @@ class ShioriSheet extends StatelessWidget {
                           24.0,
                           10.0,
                           24.0,
-                          8.0,
+                          12.0,
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -747,9 +722,9 @@ class ShioriSheet extends StatelessWidget {
                             if (glyph != null) ...<Widget>[
                               ShioriGlyphIcon(
                                 glyph!,
-                                size: 22.0,
+                                size: 20.0,
                                 color: colors.primary,
-                                stamenColor: colors.gold,
+                                stamenColor: colors.primary,
                               ),
                               const SizedBox(width: ShioriSpacing.sm + 2.0),
                             ],
@@ -763,7 +738,7 @@ class ShioriSheet extends StatelessWidget {
                                       title!,
                                       style: typography.title.copyWith(
                                         color: colors.ink,
-                                        fontSize: 22.0,
+                                        fontSize: 21.0,
                                       ),
                                     ),
                                   if (subtitle != null) ...<Widget>[
@@ -793,13 +768,8 @@ class ShioriSheet extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24.0),
                         child: SizedBox(
-                          height: 12.0,
-                          child: CustomPaint(
-                            painter: _SheetWaveDividerPainter(
-                              color: colors.borderGold,
-                              pearlColor: colors.gold,
-                            ),
-                          ),
+                          height: 1.0,
+                          child: ColoredBox(color: colors.borderGold),
                         ),
                       ),
                     Flexible(
@@ -817,11 +787,11 @@ class ShioriSheet extends StatelessWidget {
                           border: Border(
                             top: BorderSide(
                               color: colors.borderGold,
-                              width: 0.9,
+                              width: 1.0,
                             ),
                           ),
                           color: colors.surfaceAlcove.withValues(
-                            alpha: colors.isDark ? 0.36 : 0.40,
+                            alpha: colors.isDark ? 0.30 : 0.35,
                           ),
                         ),
                         child: Padding(
@@ -893,13 +863,15 @@ class _SheetCloseButtonState extends State<_SheetCloseButton> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: active
-                  ? colors.primaryContainer.withValues(alpha: 0.82)
-                  : colors.surfaceAlcove.withValues(alpha: 0.50),
+                  ? colors.primaryContainer.withValues(
+                      alpha: colors.isDark ? 0.55 : 0.75,
+                    )
+                  : colors.surfaceAlcove.withValues(alpha: 0.45),
               border: Border.all(
                 color: active
                     ? colors.primary.withValues(alpha: 0.40)
                     : colors.borderGold,
-                width: _focused ? 1.4 : 0.9,
+                width: _focused ? 1.4 : 1.0,
               ),
             ),
             child: Center(
@@ -907,7 +879,7 @@ class _SheetCloseButtonState extends State<_SheetCloseButton> {
                 ShioriGlyphs.crossedStemsClose,
                 size: 15.0,
                 color: active ? colors.primary : colors.inkMuted,
-                stamenColor: colors.gold,
+                stamenColor: active ? colors.primary : colors.inkMuted,
               ),
             ),
           ),
@@ -917,248 +889,35 @@ class _SheetCloseButtonState extends State<_SheetCloseButton> {
   }
 }
 
-class _FiligreeDragHandlePainter extends CustomPainter {
-  const _FiligreeDragHandlePainter({
-    required this.goldColor,
-    required this.fillColor,
-    required this.stamenColor,
-  });
-
-  final Color goldColor;
-  final Color fillColor;
-  final Color stamenColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double midX = size.width * 0.5;
-    final double midY = size.height * 0.5;
-
-    final Paint leftWing = Paint()
-      ..shader = ui.Gradient.linear(
-        Offset(0.0, midY),
-        Offset(midX - 9.0, midY),
-        <Color>[goldColor.withValues(alpha: 0.0), goldColor],
-      )
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round;
-
-    final Paint rightWing = Paint()
-      ..shader = ui.Gradient.linear(
-        Offset(midX + 9.0, midY),
-        Offset(size.width, midY),
-        <Color>[goldColor, goldColor.withValues(alpha: 0.0)],
-      )
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round;
-
-    final Path leftCurve = Path()
-      ..moveTo(4.0, midY + 0.5)
-      ..cubicTo(
-        midX * 0.38,
-        midY - 2.6,
-        midX * 0.66,
-        midY + 2.2,
-        midX - 9.0,
-        midY,
-      );
-    final Path rightCurve = Path()
-      ..moveTo(midX + 9.0, midY)
-      ..cubicTo(
-        midX + midX * 0.34,
-        midY + 2.2,
-        midX + midX * 0.62,
-        midY - 2.6,
-        size.width - 4.0,
-        midY + 0.5,
-      );
-
-    canvas
-      ..drawPath(leftCurve, leftWing)
-      ..drawPath(rightCurve, rightWing);
-
-    // Central 5-petal blossom bead with tiny gold stamen pinpoint.
-    final Offset center = Offset(midX, midY);
-    final Path blossom = buildBlossomPath(
-      center: center,
-      outerRadius: 5.5,
-      petals: 5,
-      innerRadiusRatio: 0.30,
-      petalWidthRatio: 0.60,
-      rotation: -math.pi * 0.5,
-    );
-    canvas
-      ..drawPath(blossom, Paint()..color = fillColor)
-      ..drawPath(
-        blossom,
-        Paint()
-          ..color = goldColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.95,
-      )
-      ..drawCircle(center, 1.65, Paint()..color = stamenColor)
-      ..drawCircle(
-        Offset(midX - 18.0, midY),
-        1.15,
-        Paint()..color = goldColor.withValues(alpha: 0.65),
-      )
-      ..drawCircle(
-        Offset(midX + 18.0, midY),
-        1.15,
-        Paint()..color = goldColor.withValues(alpha: 0.65),
-      );
-  }
-
-  @override
-  bool shouldRepaint(covariant _FiligreeDragHandlePainter oldDelegate) {
-    return oldDelegate.goldColor != goldColor ||
-        oldDelegate.fillColor != fillColor ||
-        oldDelegate.stamenColor != stamenColor;
-  }
-}
-
-class _SheetWaveDividerPainter extends CustomPainter {
-  const _SheetWaveDividerPainter({
-    required this.color,
-    required this.pearlColor,
-  });
-
-  final Color color;
-  final Color pearlColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double midY = size.height * 0.5;
-    final Path wave = buildSinusoidalVinePath(
-      width: size.width,
-      centerY: midY,
-      amplitude: 2.2,
-      wavelength: 72.0,
-    );
-    canvas
-      ..drawPath(
-        wave,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.9
-          ..strokeCap = StrokeCap.round,
-      )
-      ..drawCircle(
-        Offset(size.width * 0.5, midY),
-        1.9,
-        Paint()..color = pearlColor.withValues(alpha: 0.85),
-      );
-  }
-
-  @override
-  bool shouldRepaint(covariant _SheetWaveDividerPainter oldDelegate) {
-    return oldDelegate.color != color || oldDelegate.pearlColor != pearlColor;
-  }
-}
-
-class _SheetCornerScrollPainter extends CustomPainter {
-  const _SheetCornerScrollPainter({
-    required this.goldColor,
-    required this.vineColor,
-  });
-
-  final Color goldColor;
-  final Color vineColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width < 120.0 || size.height < 64.0) {
-      return;
-    }
-    const double cornerSize = 36.0;
-    final Path curl = buildCornerVinePath(size: cornerSize, margin: 8.0);
-    final Path inner = buildSecondaryCornerStemPath(
-      size: cornerSize,
-      margin: 8.0,
-    );
-
-    final Paint goldPaint = Paint()
-      ..color = goldColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
-      ..strokeCap = StrokeCap.round;
-    final Paint vinePaint = Paint()
-      ..color = vineColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.7
-      ..strokeCap = StrokeCap.round;
-
-    canvas
-      ..save()
-      ..drawPath(inner, vinePaint)
-      ..drawPath(curl, goldPaint)
-      ..restore()
-      ..save()
-      ..translate(size.width, 0.0)
-      ..scale(-1.0, 1.0)
-      ..drawPath(inner, vinePaint)
-      ..drawPath(curl, goldPaint)
-      ..restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _SheetCornerScrollPainter oldDelegate) {
-    return oldDelegate.goldColor != goldColor ||
-        oldDelegate.vineColor != vineColor;
-  }
-}
-
 class _SheetRimPainter extends CustomPainter {
-  const _SheetRimPainter({
-    required this.radius,
-    required this.topColor,
-    required this.sideColor,
-  });
+  const _SheetRimPainter({required this.radius, required this.rimColor});
 
   final double radius;
-  final Color topColor;
-  final Color sideColor;
+  final Color rimColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final double r = math.min(radius, math.min(size.width * 0.5, size.height));
     final Path topArc = Path()
-      ..moveTo(0.7, size.height)
-      ..lineTo(0.7, r)
-      ..arcToPoint(Offset(r, 0.7), radius: Radius.circular(r))
-      ..lineTo(size.width - r, 0.7)
-      ..arcToPoint(Offset(size.width - 0.7, r), radius: Radius.circular(r))
-      ..lineTo(size.width - 0.7, size.height);
+      ..moveTo(0.5, size.height)
+      ..lineTo(0.5, r)
+      ..arcToPoint(Offset(r, 0.5), radius: Radius.circular(r))
+      ..lineTo(size.width - r, 0.5)
+      ..arcToPoint(Offset(size.width - 0.5, r), radius: Radius.circular(r))
+      ..lineTo(size.width - 0.5, size.height);
 
-    // Side hairline rim first, then slightly brighter crown stroke along top.
     canvas.drawPath(
       topArc,
       Paint()
-        ..color = sideColor
+        ..color = rimColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0,
-    );
-    final Path crown = Path()
-      ..moveTo(0.7, r)
-      ..arcToPoint(Offset(r, 0.7), radius: Radius.circular(r))
-      ..lineTo(size.width - r, 0.7)
-      ..arcToPoint(Offset(size.width - 0.7, r), radius: Radius.circular(r));
-    canvas.drawPath(
-      crown,
-      Paint()
-        ..color = topColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.15,
     );
   }
 
   @override
   bool shouldRepaint(covariant _SheetRimPainter oldDelegate) {
-    return oldDelegate.radius != radius ||
-        oldDelegate.topColor != topColor ||
-        oldDelegate.sideColor != sideColor;
+    return oldDelegate.radius != radius || oldDelegate.rimColor != rimColor;
   }
 }
 
@@ -1167,17 +926,11 @@ class _VerticalVineBorderPainter extends CustomPainter {
     required this.isLeftEdge,
     required this.borderRadius,
     required this.rimColor,
-    required this.goldColor,
-    required this.leafColor,
-    required this.beadColor,
   });
 
   final bool isLeftEdge;
   final double borderRadius;
   final Color rimColor;
-  final Color goldColor;
-  final Color leafColor;
-  final Color beadColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1187,33 +940,33 @@ class _VerticalVineBorderPainter extends CustomPainter {
     );
     final Path rim = isLeftEdge
         ? (Path()
-            ..moveTo(0.0, 0.7)
-            ..lineTo(size.width - r, 0.7)
+            ..moveTo(0.0, 0.5)
+            ..lineTo(size.width - r, 0.5)
             ..arcToPoint(
-              Offset(size.width - 0.7, r),
+              Offset(size.width - 0.5, r),
               radius: Radius.circular(r),
             )
-            ..lineTo(size.width - 0.7, size.height - r)
+            ..lineTo(size.width - 0.5, size.height - r)
             ..arcToPoint(
-              Offset(size.width - r, size.height - 0.7),
+              Offset(size.width - r, size.height - 0.5),
               radius: Radius.circular(r),
             )
-            ..lineTo(0.0, size.height - 0.7))
+            ..lineTo(0.0, size.height - 0.5))
         : (Path()
-            ..moveTo(size.width, 0.7)
-            ..lineTo(r, 0.7)
+            ..moveTo(size.width, 0.5)
+            ..lineTo(r, 0.5)
             ..arcToPoint(
-              Offset(0.7, r),
+              Offset(0.5, r),
               radius: Radius.circular(r),
               clockwise: false,
             )
-            ..lineTo(0.7, size.height - r)
+            ..lineTo(0.5, size.height - r)
             ..arcToPoint(
-              Offset(r, size.height - 0.7),
+              Offset(r, size.height - 0.5),
               radius: Radius.circular(r),
               clockwise: false,
             )
-            ..lineTo(size.width, size.height - 0.7));
+            ..lineTo(size.width, size.height - 0.5));
     canvas.drawPath(
       rim,
       Paint()
@@ -1221,105 +974,12 @@ class _VerticalVineBorderPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0,
     );
-
-    if (size.height < 80.0) {
-      return;
-    }
-
-    final double edgeX = isLeftEdge ? size.width - 7.5 : 7.5;
-    final double inward = isLeftEdge ? -1.0 : 1.0;
-
-    final Paint railPaint = Paint()
-      ..color = goldColor.withValues(alpha: goldColor.a * 0.72)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
-      ..strokeCap = StrokeCap.round;
-
-    // Continuous subtle vertical vine stem running down the inner seam.
-    final Path verticalStem = Path();
-    const double startY = 36.0;
-    final double endY = size.height - 36.0;
-    if (endY > startY) {
-      final double span = endY - startY;
-      const double wavelength = 88.0;
-      final int steps = math.max(12, (span / 12.0).ceil());
-      for (int i = 0; i <= steps; i++) {
-        final double t = i / steps;
-        final double py = startY + span * t;
-        final double px =
-            edgeX +
-            inward * 1.9 * math.sin(t * span * 2.0 * math.pi / wavelength);
-        if (i == 0) {
-          verticalStem.moveTo(px, py);
-        } else {
-          verticalStem.lineTo(px, py);
-        }
-      }
-      canvas.drawPath(verticalStem, railPaint);
-
-      // Tiny alternating leaves anchored along the vertical vine seam.
-      final Paint leafFill = Paint()
-        ..color = leafColor.withValues(alpha: leafColor.a * 0.65)
-        ..style = PaintingStyle.fill;
-      final Paint leafStroke = Paint()
-        ..color = goldColor.withValues(alpha: goldColor.a * 0.55)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.65;
-
-      int leafIndex = 0;
-      for (double y = startY + 28.0; y < endY - 24.0; y += 64.0) {
-        final double sideDir = leafIndex.isEven ? inward : -inward * 0.45;
-        final Offset base = Offset(edgeX, y);
-        final Offset tip = Offset(edgeX + sideDir * 7.0, y - 9.0);
-        final Path leaf = buildNouveauLeafPath(
-          base: base,
-          tip: tip,
-          widthFactor: 0.46,
-          curveOffset: 0.14 * sideDir,
-        );
-        canvas
-          ..drawPath(leaf, leafFill)
-          ..drawPath(leaf, leafStroke);
-        leafIndex++;
-      }
-
-      // Small sunlit gold pinpoint bead centered along the edge.
-      final Offset midBead = Offset(edgeX, size.height * 0.5);
-      canvas.drawCircle(midBead, 2.0, Paint()..color = beadColor);
-    }
-
-    // Top and bottom corner curls tucked inside the exposed inner edge.
-    const double curlSize = 36.0;
-    final Path curl = buildCornerVinePath(size: curlSize, margin: 7.0);
-    final Paint curlPaint = Paint()
-      ..color = goldColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
-      ..strokeCap = StrokeCap.round;
-
-    final double anchorX = isLeftEdge ? size.width : 0.0;
-    final double sx = isLeftEdge ? -1.0 : 1.0;
-
-    canvas
-      ..save()
-      ..translate(anchorX, 0.0)
-      ..scale(sx, 1.0)
-      ..drawPath(curl, curlPaint)
-      ..restore()
-      ..save()
-      ..translate(anchorX, size.height)
-      ..scale(sx, -1.0)
-      ..drawPath(curl, curlPaint)
-      ..restore();
   }
 
   @override
   bool shouldRepaint(covariant _VerticalVineBorderPainter oldDelegate) {
     return oldDelegate.isLeftEdge != isLeftEdge ||
         oldDelegate.borderRadius != borderRadius ||
-        oldDelegate.rimColor != rimColor ||
-        oldDelegate.goldColor != goldColor ||
-        oldDelegate.leafColor != leafColor ||
-        oldDelegate.beadColor != beadColor;
+        oldDelegate.rimColor != rimColor;
   }
 }

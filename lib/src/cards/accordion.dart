@@ -3,11 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../glyphs/glyphs_barrel.dart';
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
-/// Smoothly unfurling botanical collapsible panel with a rotating tendril
-/// chevron and delicate golden sinusoidal wave bottom divider.
+/// Smoothly unfurling collapsible panel with a rotating chevron and clean
+/// straight `1px` inset hairline divider.
 class ShioriCollapsibleSection extends StatefulWidget {
   const ShioriCollapsibleSection({
     super.key,
@@ -295,7 +294,9 @@ class _ShioriCollapsibleSectionState extends State<ShioriCollapsibleSection>
                           color: _isExpanded || highlight
                               ? colors.primary
                               : colors.inkMuted,
-                          stamenColor: colors.gold,
+                          stamenColor: _isExpanded || highlight
+                              ? colors.primary
+                              : colors.inkMuted,
                         ),
                       ),
                     ],
@@ -333,11 +334,11 @@ class _ShioriCollapsibleSectionState extends State<ShioriCollapsibleSection>
           ),
         ),
         if (widget.showBottomDivider)
-          SizedBox(
-            height: 10.0,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: _AccordionWaveDividerPainter(color: colors.borderGold),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ShioriSpacing.sm),
+            child: ColoredBox(
+              color: colors.borderGold,
+              child: const SizedBox(height: 1.0, width: double.infinity),
             ),
           ),
       ],
@@ -508,7 +509,7 @@ class _ShioriAccordionState extends State<ShioriAccordion> {
                 child: IgnorePointer(
                   child: CustomPaint(
                     painter: _AccordionCornerPainter(
-                      color: colors.borderGold,
+                      color: colors.ink,
                       borderRadius: widget.borderRadius,
                     ),
                   ),
@@ -550,42 +551,6 @@ class _ShioriAccordionState extends State<ShioriAccordion> {
   }
 }
 
-class _AccordionWaveDividerPainter extends CustomPainter {
-  const _AccordionWaveDividerPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width <= 4.0) return;
-    final Path wave = buildSinusoidalVinePath(
-      width: size.width,
-      centerY: size.height * 0.5,
-      amplitude: 2.0,
-      wavelength: 88.0,
-    );
-    final Paint paint = Paint()
-      ..shader = LinearGradient(
-        colors: <Color>[
-          color.withValues(alpha: color.a * 0.15),
-          color,
-          color.withValues(alpha: color.a * 0.15),
-        ],
-        stops: const <double>[0.0, 0.5, 1.0],
-      ).createShader(Offset.zero & size)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawPath(wave, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _AccordionWaveDividerPainter oldDelegate) {
-    return oldDelegate.color != color;
-  }
-}
-
 class _AccordionCornerPainter extends CustomPainter {
   const _AccordionCornerPainter({
     required this.color,
@@ -599,14 +564,16 @@ class _AccordionCornerPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final double minDim = math.min(size.width, size.height);
     if (minDim < 56.0) return;
-    final double curlSize = (minDim * 0.22).clamp(20.0, 38.0);
-    final Path curl = buildCornerVinePath(size: curlSize, margin: 6.0);
+    final double arcSize = (minDim * 0.20).clamp(20.0, 36.0);
+    final Path arc = Path()
+      ..moveTo(arcSize, 0.0)
+      ..cubicTo(arcSize * 0.42, 0.0, 0.0, arcSize * 0.42, 0.0, arcSize);
     final Paint paint = Paint()
-      ..color = color
+      ..color = color.withValues(alpha: 0.14)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
+      ..strokeWidth = 0.75
       ..strokeCap = StrokeCap.round;
-    final double inset = (borderRadius * 0.2).clamp(2.0, 8.0);
+    final double inset = (borderRadius * 0.24).clamp(6.0, 12.0);
 
     for (final corner in <({Offset o, double sx, double sy})>[
       (o: Offset(inset, inset), sx: 1.0, sy: 1.0),
@@ -618,7 +585,7 @@ class _AccordionCornerPainter extends CustomPainter {
         ..save()
         ..translate(corner.o.dx, corner.o.dy)
         ..scale(corner.sx, corner.sy)
-        ..drawPath(curl, paint)
+        ..drawPath(arc, paint)
         ..restore();
     }
   }

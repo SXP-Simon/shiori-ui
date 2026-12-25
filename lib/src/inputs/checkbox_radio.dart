@@ -4,16 +4,14 @@ import 'dart:ui' show PathMetric, lerpDouble;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
-/// Builds a continuous-curvature superellipse seed box inside [rect].
-Path _buildSeedSuperellipsePath(Rect rect, {double cornerRadius = 10.0}) {
+/// Builds a continuous-curvature superellipse squircle inside [rect].
+Path _buildSquirclePath(Rect rect, {double cornerRadius = 6.5}) {
   final double w = rect.width;
   final double h = rect.height;
   final double r = math.min(cornerRadius, math.min(w, h) * 0.5);
-  // Higher handle factor softens the shoulder into an organic pressed-seed curve.
-  final double k = r * 0.74;
+  final double k = r * 0.72;
 
   final double l = rect.left;
   final double t = rect.top;
@@ -33,12 +31,11 @@ Path _buildSeedSuperellipsePath(Rect rect, {double cornerRadius = 10.0}) {
     ..close();
 }
 
-/// An Art Nouveau botanical checkbox shaped as a `24x24` organic `10px`-radius
-/// superellipse seed box.
+/// A clean `20x20` `6.5px`-radius squircle checkbox with a single calligraphic
+/// checkmark stroke drawn smoothly via [PathMetrics.extractPath].
 ///
-/// When checked, a `500ms` sprouting leaf-checkmark stroke unfolds along its
-/// path using [PathMetrics.extractPath] and unfurls a delicate leaf tip.
-/// Supports tristate indeterminate display when [value] is `null`.
+/// Supports tristate indeterminate display with a crisp horizontal bar when
+/// [value] is `null`.
 class ShioriCheckbox extends StatefulWidget {
   const ShioriCheckbox({
     super.key,
@@ -84,8 +81,8 @@ class ShioriCheckbox extends StatefulWidget {
 
 class _ShioriCheckboxState extends State<ShioriCheckbox>
     with TickerProviderStateMixin {
-  static const Duration _bloomDuration = Duration(milliseconds: 500);
-  static const double _boxSize = 24.0;
+  static const Duration _bloomDuration = Duration(milliseconds: 360);
+  static const double _boxSize = 20.0;
 
   late final AnimationController _checkController;
   late final AnimationController _hoverController;
@@ -112,7 +109,8 @@ class _ShioriCheckboxState extends State<ShioriCheckbox>
     );
     _checkAnimation = CurvedAnimation(
       parent: _checkController,
-      curve: ShioriMotion.unfurlCurve,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeOutCubic,
     );
 
     _hoverController = AnimationController(
@@ -121,7 +119,7 @@ class _ShioriCheckboxState extends State<ShioriCheckbox>
     );
     _hoverAnimation = CurvedAnimation(
       parent: _hoverController,
-      curve: ShioriMotion.gentleCurve,
+      curve: Curves.easeOutCubic,
     );
   }
 
@@ -369,48 +367,51 @@ class _ShioriCheckboxPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final Rect rect = Offset.zero & size;
-    final Path seedPath = _buildSeedSuperellipsePath(rect, cornerRadius: 10.0);
+    const double cornerRadius = 6.5;
+    final Path squirclePath = _buildSquirclePath(
+      rect,
+      cornerRadius: cornerRadius,
+    );
 
-    // Ambient primary aura on hover or active bloom.
-    final double auraAlpha =
-        math.max(hoverProgress * 0.65, progress * 0.55).clamp(0.0, 1.0);
-    if (auraAlpha > 0.01) {
+    // Subtle soft hover halo.
+    if (hoverProgress > 0.01) {
       canvas.drawPath(
-        seedPath,
+        squirclePath,
         Paint()
-          ..color = activeColor.withValues(
-            alpha: (0.24 * auraAlpha).clamp(0.0, 1.0),
-          )
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7.0),
+          ..color = activeColor.withValues(alpha: 0.14 * hoverProgress)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0),
       );
     }
 
-    // Seed box fill.
+    // Squircle fill crossfading from clean recessed surface to primary.
     final Color fillColor = Color.lerp(
       colors.surfaceAlcove,
       activeColor,
       progress,
     )!;
-    canvas.drawPath(seedPath, Paint()..color = fillColor);
+    canvas.drawPath(squirclePath, Paint()..color = fillColor);
 
-    // Outer border rim.
+    // Crisp rim derived from borderGold, reinforced subtly for non-text visibility.
+    final Color idleRim = colors.borderGold.withValues(
+      alpha: math.max(colors.borderGold.a, colors.isDark ? 0.24 : 0.22),
+    );
     final Color rimColor = Color.lerp(
       Color.lerp(
-        colors.inkSubtle.withValues(alpha: 0.35),
+        idleRim,
         activeColor.withValues(alpha: 0.55),
         hoverProgress,
       )!,
-      Color.lerp(activeColor, const Color(0xFFFFFFFF), 0.16)!,
+      activeColor,
       progress,
     )!;
     final double rimWidth = lerpDouble(
-      lerpDouble(1.15, 1.35, hoverProgress)!,
-      1.4,
+      lerpDouble(1.2, 1.35, hoverProgress)!,
+      1.2,
       progress,
     )!;
-    final Path rimPath = _buildSeedSuperellipsePath(
+    final Path rimPath = _buildSquirclePath(
       rect.deflate(rimWidth * 0.5),
-      cornerRadius: 10.0 - rimWidth * 0.5,
+      cornerRadius: cornerRadius - rimWidth * 0.5,
     );
     canvas.drawPath(
       rimPath,
@@ -420,18 +421,18 @@ class _ShioriCheckboxPainter extends CustomPainter {
         ..color = rimColor,
     );
 
-    // Keyboard focus halo.
+    // Single crisp keyboard focus ring.
     if (isFocused) {
-      final Path focusPath = _buildSeedSuperellipsePath(
+      final Path focusPath = _buildSquirclePath(
         rect.inflate(2.5),
-        cornerRadius: 12.5,
+        cornerRadius: cornerRadius + 2.5,
       );
       canvas.drawPath(
         focusPath,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = activeColor.withValues(alpha: 0.85),
+          ..strokeWidth = 1.5
+          ..color = activeColor.withValues(alpha: 0.55),
       );
     }
 
@@ -440,65 +441,40 @@ class _ShioriCheckboxPainter extends CustomPainter {
     }
 
     if (indeterminate) {
-      _paintIndeterminateDash(canvas, size, progress);
+      _paintIndeterminateBar(canvas, size, progress);
     } else {
-      _paintLeafCheckmark(canvas, size, progress);
+      _paintCheckmark(canvas, size, progress);
     }
   }
 
-  void _paintIndeterminateDash(Canvas canvas, Size size, double t) {
+  void _paintIndeterminateBar(Canvas canvas, Size size, double t) {
     final double cy = size.height * 0.5;
-    final double halfSpan = 5.4 * t;
     final double cx = size.width * 0.5;
-
-    final Path tendril = Path()
-      ..moveTo(cx - halfSpan, cy)
-      ..cubicTo(
-        cx - halfSpan * 0.35,
-        cy - 1.2 * t,
-        cx + halfSpan * 0.35,
-        cy + 1.2 * t,
-        cx + halfSpan,
-        cy,
-      );
-    canvas.drawPath(
-      tendril,
+    final double halfSpan = 4.6 * t;
+    canvas.drawLine(
+      Offset(cx - halfSpan, cy),
+      Offset(cx + halfSpan, cy),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.0
         ..strokeCap = StrokeCap.round
         ..color = markColor.withValues(alpha: t),
     );
-
-    if (t > 0.35) {
-      final double dotT = ((t - 0.35) / 0.65).clamp(0.0, 1.0);
-      final Paint dotPaint = Paint()..color = colors.gold.withValues(alpha: dotT);
-      canvas.drawCircle(Offset(cx - halfSpan, cy), 1.05 * dotT, dotPaint);
-      canvas.drawCircle(Offset(cx + halfSpan, cy), 1.05 * dotT, dotPaint);
-    }
   }
 
-  void _paintLeafCheckmark(Canvas canvas, Size size, double t) {
-    final double sx = size.width / 24.0;
-    final double sy = size.height / 24.0;
+  void _paintCheckmark(Canvas canvas, Size size, double t) {
+    final double sx = size.width / 20.0;
+    final double sy = size.height / 20.0;
 
     final Path fullCheck = Path()
-      ..moveTo(5.6 * sx, 12.6 * sy)
-      ..quadraticBezierTo(8.0 * sx, 14.8 * sy, 10.1 * sx, 17.1 * sy)
-      ..cubicTo(
-        12.5 * sx,
-        14.1 * sy,
-        15.4 * sx,
-        10.4 * sy,
-        18.6 * sx,
-        6.9 * sy,
-      );
+      ..moveTo(5.2 * sx, 10.3 * sy)
+      ..quadraticBezierTo(6.9 * sx, 12.1 * sy, 8.6 * sx, 13.7 * sy)
+      ..quadraticBezierTo(11.7 * sx, 10.1 * sy, 14.9 * sx, 6.4 * sy);
 
-    final double strokeT = (t / 0.85).clamp(0.0, 1.0);
     final Path drawn = Path();
     for (final PathMetric metric in fullCheck.computeMetrics()) {
       drawn.addPath(
-        metric.extractPath(0.0, metric.length * strokeT),
+        metric.extractPath(0.0, metric.length * t),
         Offset.zero,
       );
     }
@@ -507,36 +483,11 @@ class _ShioriCheckboxPainter extends CustomPainter {
       drawn,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.1 * math.min(sx, sy)
+        ..strokeWidth = 2.0
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = markColor.withValues(alpha: strokeT.clamp(0.0, 1.0)),
+        ..color = markColor.withValues(alpha: t.clamp(0.0, 1.0)),
     );
-
-    // Sprouting leaf tip unfurling gently as the checkmark completes.
-    if (t > 0.52) {
-      final double leafT = ((t - 0.52) / 0.48).clamp(0.0, 1.0);
-      final Offset leafBase = Offset(17.2 * sx, 8.2 * sy);
-      final Offset leafTip = Offset(
-        (17.2 + 3.1 * leafT) * sx,
-        (8.2 - 3.3 * leafT) * sy,
-      );
-      final Path leafPath = buildNouveauLeafPath(
-        base: leafBase,
-        tip: leafTip,
-        widthFactor: 0.54,
-        curveOffset: -0.18,
-      );
-      canvas.drawPath(
-        leafPath,
-        Paint()..color = markColor.withValues(alpha: 0.94 * leafT),
-      );
-      canvas.drawCircle(
-        Offset(17.1 * sx, 8.4 * sy),
-        1.0 * leafT * math.min(sx, sy),
-        Paint()..color = colors.gold.withValues(alpha: 0.92 * leafT),
-      );
-    }
   }
 
   @override
@@ -551,8 +502,8 @@ class _ShioriCheckboxPainter extends CustomPainter {
   }
 }
 
-/// An Art Nouveau botanical radio button (`24x24`) framed in concentric gilded
-/// rings with a blooming 5-petal central floral stamen.
+/// A clean `20x20` circular radio button with a `1.6px` primary ring when
+/// selected and a pure concentric `9px` inner dot.
 class ShioriRadio<T> extends StatefulWidget {
   const ShioriRadio({
     super.key,
@@ -576,10 +527,10 @@ class ShioriRadio<T> extends StatefulWidget {
   /// Called with [value] (or `null` when [toggleable] deselects) on selection.
   final ValueChanged<T?>? onChanged;
 
-  /// Optional label displayed beside the botanical ring.
+  /// Optional label displayed beside the radio ring.
   final String? label;
 
-  /// Optional tint override for the selected bloom and ring. Defaults to
+  /// Optional tint override for the selected dot and ring. Defaults to
   /// `colors.primary`.
   final Color? activeColor;
 
@@ -601,8 +552,8 @@ class ShioriRadio<T> extends StatefulWidget {
 
 class _ShioriRadioState<T> extends State<ShioriRadio<T>>
     with TickerProviderStateMixin {
-  static const Duration _bloomDuration = Duration(milliseconds: 500);
-  static const double _ringSize = 24.0;
+  static const Duration _selectDuration = Duration(milliseconds: 280);
+  static const double _ringSize = 20.0;
 
   late final AnimationController _selectController;
   late final AnimationController _hoverController;
@@ -622,13 +573,13 @@ class _ShioriRadioState<T> extends State<ShioriRadio<T>>
     super.initState();
     _selectController = AnimationController(
       vsync: this,
-      duration: _bloomDuration,
+      duration: _selectDuration,
       value: _isSelected ? 1.0 : 0.0,
     );
     _selectAnimation = CurvedAnimation(
       parent: _selectController,
-      curve: ShioriMotion.petalSpringCurve,
-      reverseCurve: ShioriMotion.gentleCurve,
+      curve: Curves.easeOutBack,
+      reverseCurve: Curves.easeOutCubic,
     );
 
     _hoverController = AnimationController(
@@ -637,7 +588,7 @@ class _ShioriRadioState<T> extends State<ShioriRadio<T>>
     );
     _hoverAnimation = CurvedAnimation(
       parent: _hoverController,
-      curve: ShioriMotion.gentleCurve,
+      curve: Curves.easeOutCubic,
     );
   }
 
@@ -645,7 +596,7 @@ class _ShioriRadioState<T> extends State<ShioriRadio<T>>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final Duration selectDur =
-        ShioriMotion.resolveDuration(context, _bloomDuration);
+        ShioriMotion.resolveDuration(context, _selectDuration);
     final Duration hoverDur = ShioriMotion.resolveDuration(
       context,
       const Duration(milliseconds: 220),
@@ -667,7 +618,8 @@ class _ShioriRadioState<T> extends State<ShioriRadio<T>>
     super.didUpdateWidget(oldWidget);
     final bool wasSelected = oldWidget.value == oldWidget.groupValue;
     if (_isSelected != wasSelected) {
-      final Duration dur = ShioriMotion.resolveDuration(context, _bloomDuration);
+      final Duration dur =
+          ShioriMotion.resolveDuration(context, _selectDuration);
       if (dur == Duration.zero) {
         _selectController.value = _isSelected ? 1.0 : 0.0;
       } else if (_isSelected) {
@@ -744,7 +696,7 @@ class _ShioriRadioState<T> extends State<ShioriRadio<T>>
             dimension: _ringSize,
             child: CustomPaint(
               painter: _ShioriRadioPainter(
-                bloomProgress: rawT.clamp(0.0, 1.2),
+                dotScale: rawT.clamp(0.0, 1.15),
                 clampedProgress: clampedT,
                 hoverProgress: hoverT,
                 isFocused: _isFocused && _isInteractive,
@@ -846,7 +798,7 @@ class _ShioriRadioState<T> extends State<ShioriRadio<T>>
 
 class _ShioriRadioPainter extends CustomPainter {
   const _ShioriRadioPainter({
-    required this.bloomProgress,
+    required this.dotScale,
     required this.clampedProgress,
     required this.hoverProgress,
     required this.isFocused,
@@ -854,7 +806,7 @@ class _ShioriRadioPainter extends CustomPainter {
     required this.activeColor,
   });
 
-  final double bloomProgress;
+  final double dotScale;
   final double clampedProgress;
   final double hoverProgress;
   final bool isFocused;
@@ -866,32 +818,31 @@ class _ShioriRadioPainter extends CustomPainter {
     final Offset center = Offset(size.width * 0.5, size.height * 0.5);
     final double outerRadius = math.min(size.width, size.height) * 0.5;
 
-    // Soft primary aura on hover or selection.
-    final double auraAlpha =
-        math.max(hoverProgress * 0.60, clampedProgress * 0.55).clamp(0.0, 1.0);
-    if (auraAlpha > 0.01) {
+    // Subtle soft hover halo.
+    if (hoverProgress > 0.01) {
       canvas.drawCircle(
         center,
         outerRadius,
         Paint()
-          ..color = activeColor.withValues(
-            alpha: (0.24 * auraAlpha).clamp(0.0, 1.0),
-          )
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7.5),
+          ..color = activeColor.withValues(alpha: 0.14 * hoverProgress)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0),
       );
     }
 
-    // Recessed circular alcove fill.
+    // Recessed circular surface fill.
     canvas.drawCircle(
       center,
       outerRadius - 0.5,
       Paint()..color = colors.surfaceAlcove,
     );
 
-    // Outer crisp rim.
+    // Outer crisp rim (borderGold idle -> 1.6px primary selected).
+    final Color idleRim = colors.borderGold.withValues(
+      alpha: math.max(colors.borderGold.a, colors.isDark ? 0.24 : 0.22),
+    );
     final Color outerStrokeColor = Color.lerp(
       Color.lerp(
-        colors.inkSubtle.withValues(alpha: 0.35),
+        idleRim,
         activeColor.withValues(alpha: 0.55),
         hoverProgress,
       )!,
@@ -899,8 +850,8 @@ class _ShioriRadioPainter extends CustomPainter {
       clampedProgress,
     )!;
     final double outerStrokeWidth = lerpDouble(
-      lerpDouble(1.15, 1.35, hoverProgress)!,
-      1.55,
+      lerpDouble(1.2, 1.35, hoverProgress)!,
+      1.6,
       clampedProgress,
     )!;
     canvas.drawCircle(
@@ -912,69 +863,31 @@ class _ShioriRadioPainter extends CustomPainter {
         ..color = outerStrokeColor,
     );
 
-    // Concentric fine inner filigree ring.
-    canvas.drawCircle(
-      center,
-      outerRadius - 3.3,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.7
-        ..color = Color.lerp(
-          colors.borderGold,
-          activeColor.withValues(alpha: 0.38),
-          math.max(clampedProgress, hoverProgress),
-        )!,
-    );
-
-    // Keyboard focus halo.
+    // Single crisp keyboard focus ring.
     if (isFocused) {
       canvas.drawCircle(
         center,
         outerRadius + 2.5,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = activeColor.withValues(alpha: 0.85),
+          ..strokeWidth = 1.5
+          ..color = activeColor.withValues(alpha: 0.55),
       );
     }
 
-    // Blooming 5-petal central floral stamen.
-    if (bloomProgress > 0.01) {
-      final double petalRadius = (outerRadius - 5.2) * bloomProgress;
-      final double rotation =
-          -math.pi * 0.5 + (1.0 - clampedProgress) * (math.pi / 5.0);
-      final Path blossom = buildBlossomPath(
-        center: center,
-        outerRadius: petalRadius,
-        petals: 5,
-        innerRadiusRatio: 0.30,
-        petalWidthRatio: 0.58,
-        rotation: rotation,
-      );
-      canvas.drawPath(
-        blossom,
-        Paint()..color = activeColor.withValues(alpha: clampedProgress),
-      );
-      canvas.drawPath(
-        blossom,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.7
-          ..strokeJoin = StrokeJoin.round
-          ..color = Color.lerp(activeColor, const Color(0xFFFFFFFF), 0.25)!
-              .withValues(alpha: 0.55 * clampedProgress),
-      );
+    // Pure concentric 9px inner circle (radius 4.5px) scaling in smoothly.
+    if (dotScale > 0.01) {
       canvas.drawCircle(
         center,
-        1.85 * bloomProgress.clamp(0.0, 1.15),
-        Paint()..color = colors.gold.withValues(alpha: clampedProgress),
+        4.5 * dotScale,
+        Paint()..color = activeColor.withValues(alpha: clampedProgress),
       );
     }
   }
 
   @override
   bool shouldRepaint(_ShioriRadioPainter oldDelegate) {
-    return oldDelegate.bloomProgress != bloomProgress ||
+    return oldDelegate.dotScale != dotScale ||
         oldDelegate.clampedProgress != clampedProgress ||
         oldDelegate.hoverProgress != hoverProgress ||
         oldDelegate.isFocused != isFocused ||

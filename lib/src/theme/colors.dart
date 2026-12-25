@@ -7,57 +7,57 @@ abstract final class ShioriGardenTokens {
   // Modern core neutrals & ink
   static const Color pureWhite = Color(0xFFFFFFFF);
   static const Color obsidianInk = Color(0xFF0B0E14);
-  static const Color snowCanvas = Color(0xFFF6FAF8);
-  static const Color mistAlcove = Color(0xFFECF3EF);
-  static const Color slateCanvas = Color(0xFF0A0E13);
-  static const Color slateSurface = Color(0xFF121820);
-  static const Color slateElevated = Color(0xFF19222D);
+  static const Color snowCanvas = Color(0xFFF7F8F7);
+  static const Color mistAlcove = Color(0xFFEFF2F0);
+  static const Color slateCanvas = Color(0xFF0E1110);
+  static const Color slateSurface = Color(0xFF151A18);
+  static const Color slateElevated = Color(0xFF1D2421);
 
-  // Modern expressive accents (2026 vibrant botanical & crystal palette)
-  static const Color emerald = Color(0xFF10855D);
-  static const Color emeraldGlow = Color(0xFF34D399);
-  static const Color honeyGold = Color(0xFFE09119);
-  static const Color champagneGold = Color(0xFFFBBF24);
-  static const Color irisViolet = Color(0xFF6344F5);
-  static const Color sakuraPink = Color(0xFFD9388A);
-  static const Color lagoonCyan = Color(0xFF037B96);
-  static const Color skyGlow = Color(0xFF38BDF8);
-  static const Color camelliaRose = Color(0xFFD92B5A);
-  static const Color roseGlow = Color(0xFFFB7185);
-  static const Color crimsonError = Color(0xFFE11D48);
-  static const Color roseErrorGlow = Color(0xFFFB7185);
+  // Restrained focal accents & brushed champagne (85 / 12 / 3 tonal discipline)
+  static const Color emerald = Color(0xFF166E52);
+  static const Color emeraldGlow = Color(0xFF4AE3B5);
+  static const Color honeyGold = Color(0xFFB59263);
+  static const Color champagneGold = Color(0xFFD8C3A5);
+  static const Color irisViolet = Color(0xFF584CE6);
+  static const Color sakuraPink = Color(0xFF6C62C9);
+  static const Color lagoonCyan = Color(0xFF0D728C);
+  static const Color skyGlow = Color(0xFF52C7F2);
+  static const Color camelliaRose = Color(0xFFB83B59);
+  static const Color roseGlow = Color(0xFFF0829B);
+  static const Color crimsonError = Color(0xFFC83349);
+  static const Color roseErrorGlow = Color(0xFFEB7B89);
 
   // Verdant Spring / Mucha Garden (Daylight) — legacy names mapped to modern hues
   static const Color forest = emerald;
   static const Color ivory = snowCanvas;
   static const Color softIvory = pureWhite;
   static const Color gold = honeyGold;
-  static const Color wisteria = Color(0xFF7C5CFA);
-  static const Color leaf = Color(0xFF18A572);
-  static const Color springShoot = Color(0xFF16C172);
+  static const Color wisteria = Color(0xFF52728C);
+  static const Color leaf = Color(0xFF2D8467);
+  static const Color springShoot = Color(0xFF1F8060);
   static const Color berryRose = crimsonError;
-  static const Color amberSap = Color(0xFFD97706);
+  static const Color amberSap = Color(0xFFA86A1E);
 
   // Moonlight Slate (Dark) — legacy names mapped to modern hues
   static const Color absintheNight = slateCanvas;
   static const Color conservatoryMoss = slateSurface;
   static const Color pavilionNight = slateElevated;
   static const Color gildedBrass = champagneGold;
-  static const Color moonIris = Color(0xFFA78BFA);
+  static const Color moonIris = Color(0xFF9B8CFF);
   static const Color nightSage = emeraldGlow;
 
   // Lagoon Crystal / Tiffany Peacock — legacy names mapped to modern hues
   static const Color peacockTeal = lagoonCyan;
   static const Color favrileGold = honeyGold;
-  static const Color opalVellum = Color(0xFFF4F9FC);
-  static const Color dragonflyViolet = Color(0xFF5B5BD6);
+  static const Color opalVellum = Color(0xFFF6F8FA);
+  static const Color dragonflyViolet = Color(0xFF4E6E9E);
 
   // Camellia Rose / Autumn Sarah — legacy names mapped to modern hues
   static const Color sarahBurgundy = camelliaRose;
-  static const Color burnishedCopper = Color(0xFFE58E1A);
-  static const Color champagneParchment = Color(0xFFFCF7F9);
-  static const Color oliveVine = Color(0xFF14966E);
-  static const Color sepiaInk = Color(0xFF1D1217);
+  static const Color burnishedCopper = Color(0xFFBC9670);
+  static const Color champagneParchment = Color(0xFFF9F7F8);
+  static const Color oliveVine = Color(0xFF4B7D6D);
+  static const Color sepiaInk = Color(0xFF1B1517);
 }
 
 /// Computes the symmetric WCAG 2.1 contrast ratio between [a] and [b].

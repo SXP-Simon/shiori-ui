@@ -4,7 +4,6 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
 class _AdjustSliderIntent extends Intent {
@@ -15,9 +14,8 @@ class _AdjustSliderIntent extends Intent {
   final double step;
 }
 
-/// An interactive Art Nouveau horizontal slider featuring an undulating tapered
-/// vine-stem active track ([buildSinusoidalVinePath]), optional dewdrop division
-/// buds, and a blooming 6-petal gilded rosette medallion thumb.
+/// A restrained, tactile horizontal slider with a crisp `5px` pill track,
+/// subtle division markers, and a sculpted `20px` circular porcelain thumb.
 class ShioriSlider extends StatefulWidget {
   const ShioriSlider({
     super.key,
@@ -72,7 +70,7 @@ class ShioriSlider extends StatefulWidget {
   /// Optional active vine-stem tint override. Defaults to `colors.primary`.
   final Color? activeColor;
 
-  /// Optional rosette medallion thumb color override. Defaults to `colors.gold`.
+  /// Optional porcelain thumb border color override. Defaults to `colors.primary`.
   final Color? thumbColor;
 
   /// Whether the slider accepts pointer and keyboard interaction.
@@ -91,8 +89,8 @@ class ShioriSlider extends StatefulWidget {
 class _ShioriSliderState extends State<ShioriSlider>
     with SingleTickerProviderStateMixin {
   static const double _interactionHeight = 40.0;
-  static const double _thumbBaseRadius = 11.5;
-  static const double _horizontalPadding = 16.0;
+  static const double _thumbBaseRadius = 10.0;
+  static const double _horizontalPadding = 14.0;
 
   late final AnimationController _bloomController;
   late final CurvedAnimation _bloomAnimation;
@@ -140,12 +138,12 @@ class _ShioriSliderState extends State<ShioriSlider>
     super.initState();
     _bloomController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 240),
     );
     _bloomAnimation = CurvedAnimation(
       parent: _bloomController,
-      curve: ShioriMotion.petalSpringCurve,
-      reverseCurve: ShioriMotion.gentleCurve,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeOutCubic,
     );
   }
 
@@ -154,7 +152,7 @@ class _ShioriSliderState extends State<ShioriSlider>
     super.didChangeDependencies();
     final Duration duration = ShioriMotion.resolveDuration(
       context,
-      const Duration(milliseconds: 300),
+      const Duration(milliseconds: 240),
     );
     _bloomController.duration = duration;
     if (duration == Duration.zero) {
@@ -187,7 +185,7 @@ class _ShioriSliderState extends State<ShioriSlider>
         _isInteractive && (_isHovered || _isFocused || _isDragging);
     final Duration duration = ShioriMotion.resolveDuration(
       context,
-      const Duration(milliseconds: 300),
+      const Duration(milliseconds: 240),
     );
     if (duration == Duration.zero) {
       _bloomController.value = target ? 1.0 : 0.0;
@@ -343,12 +341,12 @@ class _ShioriSliderState extends State<ShioriSlider>
             child: AnimatedBuilder(
               animation: _bloomAnimation,
               builder: (BuildContext context, Widget? _) {
-                final double rawBloom = _bloomAnimation.value;
+                final double rawBloom = _bloomAnimation.value.clamp(0.0, 1.0);
                 return CustomPaint(
                   painter: _ShioriSliderPainter(
                     normalizedValue: _normalizedValue,
-                    bloomProgress: rawBloom.clamp(0.0, 1.25),
-                    haloProgress: rawBloom.clamp(0.0, 1.0),
+                    haloProgress: rawBloom,
+                    isDragging: _isDragging,
                     isFocused: _isFocused && _isInteractive,
                     divisions: widget.divisions,
                     horizontalPadding: _horizontalPadding,
@@ -369,16 +367,7 @@ class _ShioriSliderState extends State<ShioriSlider>
 
     final Widget header = Row(
       children: <Widget>[
-        if (widget.label != null && widget.label!.isNotEmpty) ...<Widget>[
-          Container(
-            width: 3.5,
-            height: 3.5,
-            decoration: BoxDecoration(
-              color: colors.primary.withValues(alpha: _isInteractive ? 0.72 : 0.35),
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 6.0),
+        if (widget.label != null && widget.label!.isNotEmpty)
           Expanded(
             child: Text(
               widget.label!.toUpperCase(),
@@ -389,8 +378,8 @@ class _ShioriSliderState extends State<ShioriSlider>
                 letterSpacing: 1.8,
               ),
             ),
-          ),
-        ] else
+          )
+        else
           const Spacer(),
         if (widget.valueFormatter != null)
           Text(
@@ -475,7 +464,7 @@ class _ShioriSliderState extends State<ShioriSlider>
               if (hasHeader) ...<Widget>[
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: _horizontalPadding - 4.0,
+                    horizontal: _horizontalPadding - 2.0,
                   ),
                   child: header,
                 ),
@@ -493,8 +482,8 @@ class _ShioriSliderState extends State<ShioriSlider>
 class _ShioriSliderPainter extends CustomPainter {
   const _ShioriSliderPainter({
     required this.normalizedValue,
-    required this.bloomProgress,
     required this.haloProgress,
+    required this.isDragging,
     required this.isFocused,
     required this.divisions,
     required this.horizontalPadding,
@@ -507,8 +496,8 @@ class _ShioriSliderPainter extends CustomPainter {
   });
 
   final double normalizedValue;
-  final double bloomProgress;
   final double haloProgress;
+  final bool isDragging;
   final bool isFocused;
   final int? divisions;
   final double horizontalPadding;
@@ -535,55 +524,57 @@ class _ShioriSliderPainter extends CustomPainter {
         ? endX - trackLength * normalizedValue
         : startX + trackLength * normalizedValue;
 
-    const double troughHeight = 8.0;
+    // Razor-clean 5px rounded pill trough.
+    const double trackHeight = 5.0;
+    const Radius trackRadius = Radius.circular(trackHeight * 0.5);
     final Rect troughRect = Rect.fromLTRB(
       startX,
-      centerY - troughHeight * 0.5,
+      centerY - trackHeight * 0.5,
       endX,
-      centerY + troughHeight * 0.5,
+      centerY + trackHeight * 0.5,
     );
-    final RRect troughRRect = RRect.fromRectAndRadius(
-      troughRect,
-      const Radius.circular(troughHeight * 0.5),
-    );
+    final RRect troughRRect = RRect.fromRectAndRadius(troughRect, trackRadius);
 
-    // Recessed parchment/alcove trough.
     canvas.drawRRect(troughRRect, Paint()..color = colors.surfaceAlcove);
     canvas.drawRRect(
       troughRRect,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.9
+        ..strokeWidth = 0.75
         ..color = colors.borderGold,
     );
 
-    // Active botanical wash inside the trough behind the vine stem.
+    // Smooth straight luminous active bar with subtle 1px top specular highlight.
     final double activeSpan = (isRtl ? endX - thumbX : thumbX - startX)
         .clamp(0.0, trackLength);
     if (activeSpan > 0.5) {
-      final Rect activeWashRect = isRtl
-          ? Rect.fromLTRB(
-              thumbX,
-              troughRect.top,
-              endX,
-              troughRect.bottom,
-            )
-          : Rect.fromLTRB(
-              startX,
-              troughRect.top,
-              thumbX,
-              troughRect.bottom,
-            );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          activeWashRect,
-          const Radius.circular(troughHeight * 0.5),
-        ),
-        Paint()..color = activeColor.withValues(alpha: isDark ? 0.24 : 0.16),
+      final Rect activeRect = isRtl
+          ? Rect.fromLTRB(thumbX, troughRect.top, endX, troughRect.bottom)
+          : Rect.fromLTRB(startX, troughRect.top, thumbX, troughRect.bottom);
+      final RRect activeRRect = RRect.fromRectAndRadius(
+        activeRect,
+        trackRadius,
       );
+
+      canvas.drawRRect(activeRRect, Paint()..color = activeColor);
+
+      canvas.save();
+      canvas.clipRRect(activeRRect);
+      canvas.drawLine(
+        Offset(activeRect.left + 1.5, activeRect.top + 0.5),
+        Offset(activeRect.right - 1.5, activeRect.top + 0.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.0
+          ..strokeCap = StrokeCap.round
+          ..color = const Color(0xFFFFFFFF).withValues(
+            alpha: isDark ? 0.30 : 0.24,
+          ),
+      );
+      canvas.restore();
     }
 
-    // Dewdrop division buds along the track.
+    // Clean 2px circular division dots when discrete divisions are enabled.
     final int? count = divisions;
     if (count != null && count > 0) {
       for (int i = 0; i <= count; i++) {
@@ -592,221 +583,86 @@ class _ShioriSliderPainter extends CustomPainter {
             ? endX - trackLength * frac
             : startX + trackLength * frac;
         final bool passed = frac <= normalizedValue + 1e-6;
-        final double dropRadius = passed ? 2.5 : 2.0;
-
         canvas.drawCircle(
           Offset(dx, centerY),
-          dropRadius,
+          1.0,
           Paint()
             ..color = passed
-                ? activeColor.withValues(alpha: 0.90)
-                : colors.inkSubtle.withValues(alpha: 0.35),
+                ? shioriOnSolidColor(activeColor).withValues(alpha: 0.72)
+                : colors.inkSubtle.withValues(alpha: 0.48),
         );
-        if (passed) {
-          canvas.drawCircle(
-            Offset(dx - 0.65, centerY - 0.65),
-            0.85,
-            Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.80),
-          );
-        }
       }
     }
 
-    // Undulating tapered vine-stem active track.
-    if (activeSpan > 2.0) {
-      final double waveStart = isRtl ? thumbX : startX;
-      final Path vinePath = buildSinusoidalVinePath(
-        width: activeSpan,
-        centerY: centerY,
-        amplitude: 2.6,
-        wavelength: 52.0,
-        phase: isRtl ? math.pi : 0.0,
-        startX: waveStart,
-      );
-
-      // Taper the stem gracefully from delicate tail to fuller leading stem.
-      const int segments = 12;
-      final metrics = vinePath.computeMetrics().toList(growable: false);
-      if (metrics.isNotEmpty) {
-        final metric = metrics.first;
-        final double totalLen = metric.length;
-
-        if (totalLen > 0.0) {
-          for (int i = 0; i < segments; i++) {
-            final double f0 = i / segments;
-            final double f1 = (i + 1) / segments;
-            final double tFromTail =
-                isRtl ? (1.0 - (f0 + f1) * 0.5) : (f0 + f1) * 0.5;
-            final double thickness = lerpDouble(1.8, 3.8, tFromTail)!;
-            final Path sub = metric.extractPath(
-              totalLen * f0,
-              totalLen * f1,
-            );
-
-            // Soft luminous upper highlight kissing the stem contour.
-            canvas.save();
-            canvas.translate(0.0, -0.75);
-            canvas.drawPath(
-              sub,
-              Paint()
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = thickness * 0.62
-                ..strokeCap = StrokeCap.round
-                ..color = Color.lerp(
-                  activeColor,
-                  const Color(0xFFFFFFFF),
-                  0.36,
-                )!.withValues(
-                  alpha: lerpDouble(0.28, 0.62, tFromTail)!,
-                ),
-            );
-            canvas.restore();
-
-            // Primary botanical vine stem.
-            canvas.drawPath(
-              sub,
-              Paint()
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = thickness
-                ..strokeCap = StrokeCap.round
-                ..color = activeColor,
-            );
-          }
-
-          // Tiny sprouting leaf buds peeking along longer stems.
-          if (activeSpan >= 44.0) {
-            final int budCount = math.min(5, (activeSpan / 46.0).floor());
-            for (int i = 1; i <= budCount; i++) {
-              final double distFrac = (i / (budCount + 1)).clamp(0.15, 0.85);
-              final double posFrac = isRtl ? 1.0 - distFrac : distFrac;
-              final tangent = metric.getTangentForOffset(totalLen * posFrac);
-              if (tangent == null) {
-                continue;
-              }
-              final bool above = i.isOdd;
-              final Offset tip = tangent.position +
-                  Offset(
-                    isRtl ? -4.8 : 4.8,
-                    above ? -6.2 : 6.2,
-                  );
-              final Path leaf = buildNouveauLeafPath(
-                base: tangent.position,
-                tip: tip,
-                widthFactor: 0.48,
-                curveOffset: above ? -0.15 : 0.15,
-              );
-              canvas.drawPath(leaf, Paint()..color = activeColor);
-              canvas.drawPath(
-                leaf,
-                Paint()
-                  ..style = PaintingStyle.stroke
-                  ..strokeWidth = 0.65
-                  ..color = Color.lerp(
-                    activeColor,
-                    const Color(0xFFFFFFFF),
-                    0.26,
-                  )!.withValues(alpha: 0.62),
-              );
-            }
-          }
-        }
-      }
-    }
-
-    // Blooming 6-petal rosette medallion thumb framed in primary.
+    // Sculpted 20px circular porcelain thumb.
     final Offset thumbCenter = Offset(thumbX, centerY);
-    final double scale = lerpDouble(1.0, 1.15, bloomProgress)!;
+    final double scale = isDragging
+        ? 1.08
+        : lerpDouble(1.0, 1.04, haloProgress)!;
     final double outerRadius = thumbBaseRadius * scale;
 
-    // Fresh primary halo radiating while hovered, focused, or dragged.
-    final double haloAlpha =
-        lerpDouble(0.18, 0.90, haloProgress)!.clamp(0.0, 1.0);
-    final double haloRadius = lerpDouble(16.0, 24.0, haloProgress)!;
-    final Paint haloPaint = Paint()
-      ..shader = RadialGradient(
-        colors: <Color>[
-          thumbColor.withValues(
-            alpha: ((isDark ? 0.34 : 0.26) * haloAlpha).clamp(0.0, 1.0),
-          ),
-          thumbColor.withValues(alpha: 0.0),
-        ],
-      ).createShader(Rect.fromCircle(center: thumbCenter, radius: haloRadius));
-    canvas.drawCircle(thumbCenter, haloRadius, haloPaint);
+    // Soft luminous 14px primary halo on hover, focus, or drag.
+    if (haloProgress > 0.01) {
+      final double haloOuter = outerRadius + 7.0;
+      canvas.drawCircle(
+        thumbCenter,
+        haloOuter,
+        Paint()
+          ..color = thumbColor.withValues(alpha: 0.16 * haloProgress)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
+      );
+    }
 
-    // Subtle grounded contact shadow beneath the medallion.
-    canvas.drawCircle(
-      thumbCenter.translate(0.0, 1.4),
-      outerRadius * 0.84,
-      Paint()
-        ..color = colors.auraForest.withValues(alpha: isDark ? 0.45 : 0.25)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
-    );
-
-    // Keyboard focus ring.
+    // Keyboard focus hairline ring.
     if (isFocused) {
       canvas.drawCircle(
         thumbCenter,
-        outerRadius + 3.4,
+        outerRadius + 3.0,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = thumbColor.withValues(alpha: 0.85),
+          ..strokeWidth = 1.5
+          ..color = thumbColor.withValues(alpha: 0.55),
       );
     }
 
-    final Path rosettePath = buildBlossomPath(
-      center: thumbCenter,
-      outerRadius: outerRadius,
-      petals: 6,
-      innerRadiusRatio: 0.56,
-      petalWidthRatio: 0.72,
-      rotation: -math.pi * 0.5 + normalizedValue * (math.pi / 3.0),
+    // Crisp optical drop shadow beneath the porcelain thumb.
+    canvas.drawCircle(
+      thumbCenter.translate(0.0, 1.5),
+      outerRadius,
+      Paint()
+        ..color = const Color(0xFF000000).withValues(alpha: isDark ? 0.36 : 0.14)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5),
+    );
+    canvas.drawCircle(
+      thumbCenter.translate(0.0, 0.5),
+      outerRadius,
+      Paint()
+        ..color = const Color(0xFF000000).withValues(alpha: isDark ? 0.24 : 0.08)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.0),
     );
 
-    final Color rosetteFill = isDark
-        ? colors.surfaceElevated
-        : const Color(0xFFFFFFFF);
-    canvas.drawPath(rosettePath, Paint()..color = rosetteFill);
-    canvas.drawPath(
-      rosettePath,
+    // Pure #FFFFFF porcelain fill + 1.5px primary/thumbColor border.
+    const double strokeWidth = 1.5;
+    canvas.drawCircle(
+      thumbCenter,
+      outerRadius,
+      Paint()..color = const Color(0xFFFFFFFF),
+    );
+    canvas.drawCircle(
+      thumbCenter,
+      outerRadius - strokeWidth * 0.5,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = strokeWidth
         ..color = thumbColor,
-    );
-
-    // Crisp inner bezel and tiny sunlit gold pinpoint stamen center.
-    canvas.drawCircle(
-      thumbCenter,
-      outerRadius * 0.48,
-      Paint()..color = isDark ? colors.surface : const Color(0xFFFFFFFF),
-    );
-    canvas.drawCircle(
-      thumbCenter,
-      outerRadius * 0.48,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.85
-        ..color = thumbColor.withValues(alpha: 0.28),
-    );
-    canvas.drawCircle(
-      thumbCenter,
-      outerRadius * 0.22,
-      Paint()..color = colors.gold,
-    );
-    canvas.drawCircle(
-      thumbCenter.translate(-outerRadius * 0.07, -outerRadius * 0.07),
-      outerRadius * 0.08,
-      Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.82),
     );
   }
 
   @override
   bool shouldRepaint(_ShioriSliderPainter oldDelegate) {
     return oldDelegate.normalizedValue != normalizedValue ||
-        oldDelegate.bloomProgress != bloomProgress ||
         oldDelegate.haloProgress != haloProgress ||
+        oldDelegate.isDragging != isDragging ||
         oldDelegate.isFocused != isFocused ||
         oldDelegate.divisions != divisions ||
         oldDelegate.horizontalPadding != horizontalPadding ||

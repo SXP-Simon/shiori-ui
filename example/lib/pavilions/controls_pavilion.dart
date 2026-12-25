@@ -87,9 +87,8 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
 
                   // 6 Button Variants
                   ShioriCard(
-                    cornerOrnaments: true,
                     padding: EdgeInsets.all(
-                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                     ),
                     header: Row(
                       children: <Widget>[
@@ -97,8 +96,8 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                           child: AtelierSubHeading(
                             title: s.t('六种藤蔓按钮变体', 'Six Button Variants'),
                             caption: s.t(
-                              '悬停主按钮可观翡翠与鸢尾柔光晕开',
-                              'Hover Primary to watch emerald lift with a luminous botanical bloom',
+                              '悬停主按钮可观单一焦点色柔和浮起与微光边缘',
+                              'Hover Primary to watch the focal pigment lift gently',
                             ),
                           ),
                         ),
@@ -115,7 +114,6 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                               label: s.t('主按钮 Primary', 'Primary'),
                               variant: ShioriButtonVariant.primary,
                               leadingGlyph: ShioriGlyphs.lily,
-                              showTrailingTendril: true,
                               isLoading: _isLoading,
                               onPressed: () => _ping(s, 'Primary'),
                             ),
@@ -150,15 +148,17 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                             ShioriButton(
                               label: s.t('幽微 Ghost', 'Ghost'),
                               variant: ShioriButtonVariant.ghost,
-                              showTrailingTendril: true,
                               isLoading: _isLoading,
                               onPressed: () => _ping(s, 'Ghost'),
                             ),
                           ],
                         ),
-                        const SizedBox(height: ShioriSpacing.lg),
-                        const ShioriWaveDivider(height: 18.0),
-                        const SizedBox(height: ShioriSpacing.lg),
+                        const SizedBox(height: ShioriSpacing.xl),
+                        DecoratedBox(
+                          decoration: BoxDecoration(color: colors.borderGold),
+                          child: const SizedBox(height: 1.0, width: double.infinity),
+                        ),
+                        const SizedBox(height: ShioriSpacing.xl),
 
                         // Sizes + Loading toggle + Withered disabled
                         Wrap(
@@ -169,16 +169,19 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                             ShioriButton(
                               label: s.t('小 · SM', 'Small'),
                               size: ShioriButtonSize.sm,
+                              variant: ShioriButtonVariant.outline,
                               onPressed: () => _ping(s, 'SM'),
                             ),
                             ShioriButton(
                               label: s.t('中 · MD', 'Medium'),
                               size: ShioriButtonSize.md,
+                              variant: ShioriButtonVariant.primary,
                               onPressed: () => _ping(s, 'MD'),
                             ),
                             ShioriButton(
                               label: s.t('大 · LG', 'Large'),
                               size: ShioriButtonSize.lg,
+                              variant: ShioriButtonVariant.outline,
                               onPressed: () => _ping(s, 'LG'),
                             ),
                             ShioriButton(
@@ -196,7 +199,7 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                     ),
                   ),
 
-                  const SizedBox(height: ShioriSpacing.lg),
+                  const SizedBox(height: ShioriSpacing.xl),
 
                   // Icon medallions, Wax Seal, Segmented Control & Connected Group
                   AtelierResponsiveGrid(
@@ -205,13 +208,13 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                     children: <Widget>[
                       ShioriCard(
                         padding: EdgeInsets.all(
-                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                         ),
                         header: AtelierSubHeading(
                           title: s.t('徽章按钮与火漆印', 'Medallions & Wax Seal'),
                           caption: s.t(
-                            '圆形金环图标按钮与浮雕花瓣火漆按钮',
-                            'Circular gilded medallions and floating rosette wax seals',
+                            '圆形细边图标按钮与浮雕印章按钮',
+                            'Circular hairline medallions and floating seal buttons',
                           ),
                         ),
                         child: Column(
@@ -230,7 +233,7 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                                 ),
                                 ShioriIconButton(
                                   glyph: ShioriGlyphs.heartLeaf,
-                                  variant: ShioriButtonVariant.wisteria,
+                                  variant: ShioriButtonVariant.outline,
                                   selected: _selectedIcon,
                                   tooltip: s.t('收藏标本', 'Favorite Specimen'),
                                   onPressed: () {
@@ -239,7 +242,7 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                                 ),
                                 ShioriIconButton(
                                   glyph: ShioriGlyphs.palette,
-                                  variant: ShioriButtonVariant.gilded,
+                                  variant: ShioriButtonVariant.outline,
                                   tooltip: s.t('调制颜料', 'Mix Pigment'),
                                   onPressed: () => _ping(s, 'Palette'),
                                 ),
@@ -251,7 +254,7 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                                 ),
                                 ShioriIconButton(
                                   glyph: ShioriGlyphs.locketLock,
-                                  variant: ShioriButtonVariant.sage,
+                                  variant: ShioriButtonVariant.outline,
                                   tooltip: s.t('封存档案', 'Archive'),
                                   onPressed: () => _ping(s, 'Archive'),
                                 ),
@@ -270,7 +273,7 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                                 ),
                                 ShioriFloatingSealButton(
                                   glyph: ShioriGlyphs.plusBud,
-                                  variant: ShioriButtonVariant.primary,
+                                  variant: ShioriButtonVariant.outline,
                                   semanticLabel: s.t('新建卷页', 'New Folio'),
                                   onPressed: () => _ping(s, s.t('新建卷页', 'New Folio')),
                                 ),
@@ -281,13 +284,13 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                       ),
                       ShioriCard(
                         padding: EdgeInsets.all(
-                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                          isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                         ),
                         header: AtelierSubHeading(
                           title: s.t('凹龛分段器与连体组', 'Segmented & Joined Groups'),
                           caption: s.t(
-                            '丝滑 600ms 滑动雪白琉璃胶囊',
-                            'Silky 600ms sliding crystal-canvas capsule thumb',
+                            '丝滑 600ms 滑动雕塑感胶囊游标',
+                            'Silky 600ms sliding porcelain capsule thumb',
                           ),
                         ),
                         child: Column(
@@ -358,13 +361,12 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                     ],
                   ),
 
-                  const SizedBox(height: ShioriSpacing.xl),
+                  const SizedBox(height: ShioriSpacing.xl + 4.0),
 
                   // Form Atelier Card
                   ShioriCard(
-                    cornerOrnaments: true,
                     padding: EdgeInsets.all(
-                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl,
+                      isCompact ? ShioriSpacing.lg : ShioriSpacing.xl + 4.0,
                     ),
                     header: ShioriWaveDivider(
                       label: s.t('表单工坊 · FORM ATELIER', 'FORM ATELIER'),
@@ -383,8 +385,8 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                               placeholder: s.t('键入卷名…', 'Inscribe a title…'),
                               prefixGlyph: ShioriGlyphs.quill,
                               helperText: s.t(
-                                '聚焦时边框绽放金色微光并萌发嫩叶',
-                                'Focus blooms a golden aura with corner sprouts',
+                                '聚焦时细边转为焦点主色光晕',
+                                'Focus illuminates the hairline rim in the active focal pigment',
                               ),
                             ),
                             const SizedBox(height: ShioriSpacing.md + 4.0),
@@ -412,7 +414,7 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                               onChanged: (String v) => setState(() => _searchQuery = v),
                               onFilterTap: () => _ping(s, s.t('筛选器', 'Filter')),
                             ),
-                            const SizedBox(height: ShioriSpacing.sm + 2.0),
+                            const SizedBox(height: ShioriSpacing.sm + 4.0),
                             Wrap(
                               spacing: ShioriSpacing.sm,
                               runSpacing: ShioriSpacing.sm,
@@ -429,7 +431,7 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                                       .map(
                                         (String h) => ShioriBadge(
                                           label: h,
-                                          variant: ShioriBadgeVariant.forest,
+                                          variant: ShioriBadgeVariant.neutral,
                                           compact: true,
                                         ),
                                       )

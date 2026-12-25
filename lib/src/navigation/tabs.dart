@@ -4,7 +4,6 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/widgets.dart';
 
 import '../glyphs/glyphs_barrel.dart';
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
 /// Tab descriptor displayed inside [ShioriTabs] and [ShioriTabView].
@@ -23,8 +22,8 @@ class ShioriTabItem {
   final String? badgeText;
 }
 
-/// Horizontal Art Nouveau tab strip featuring an animated golden whiplash-curve
-/// underline centered around a blooming 5-petal blossom rosette.
+/// Horizontal tab strip featuring a straight `1px` baseline and a sleek
+/// gliding `2px` luminous primary indicator bar.
 class ShioriTabs extends StatefulWidget {
   /// Creates a horizontal gilded tab strip.
   const ShioriTabs({
@@ -177,21 +176,17 @@ class _ShioriTabsState extends State<ShioriTabs> {
             builder:
                 (BuildContext context, _TabSpan animatedSpan, Widget? child) {
                   return CustomPaint(
-                    foregroundPainter: _ShioriWhiplashTabIndicatorPainter(
+                    foregroundPainter: _ShioriTabIndicatorPainter(
                       span: animatedSpan,
                       baselineColor: colors.borderGold,
-                      goldColor: colors.primary,
-                      highlightColor: colors.primary.withValues(
-                        alpha: colors.isDark ? 0.72 : 0.65,
-                      ),
-                      petalFillColor: colors.primaryContainer,
-                      centerPearlColor: colors.gold,
+                      indicatorColor: colors.primary,
+                      isDark: colors.isDark,
                     ),
                     child: child,
                   );
                 },
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 14.0),
+              padding: const EdgeInsets.only(bottom: 10.0),
               child: Row(
                 mainAxisSize: widget.scrollable
                     ? MainAxisSize.min
@@ -392,128 +387,64 @@ class _ShioriTabButtonState extends State<_ShioriTabButton> {
   }
 }
 
-class _ShioriWhiplashTabIndicatorPainter extends CustomPainter {
-  const _ShioriWhiplashTabIndicatorPainter({
+class _ShioriTabIndicatorPainter extends CustomPainter {
+  const _ShioriTabIndicatorPainter({
     required this.span,
     required this.baselineColor,
-    required this.goldColor,
-    required this.highlightColor,
-    required this.petalFillColor,
-    required this.centerPearlColor,
+    required this.indicatorColor,
+    required this.isDark,
   });
 
   final _TabSpan span;
   final Color baselineColor;
-  final Color goldColor;
-  final Color highlightColor;
-  final Color petalFillColor;
-  final Color centerPearlColor;
+  final Color indicatorColor;
+  final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    final double baseY = size.height - 6.0;
+    final double baseY = size.height - 1.5;
 
-    // Quiet baseline rule extending beneath the full tab row.
+    // Quiet straight 1px baseline extending beneath the full tab row.
     canvas.drawLine(
       Offset(0.0, baseY),
       Offset(size.width, baseY),
       Paint()
         ..color = baselineColor
-        ..strokeWidth = 0.85,
+        ..strokeWidth = 1.0,
     );
 
     if (span.width <= 4.0) return;
 
-    final double inset = math.min(10.0, span.width * 0.14);
+    final double inset = math.min(12.0, span.width * 0.14);
     final double xStart = span.left + inset;
-    final double xEnd = span.left + span.width - inset;
-    final double midX = (xStart + xEnd) * 0.5;
-    final double halfSpan = (xEnd - xStart) * 0.5;
+    final double barWidth = math.max(0.0, span.width - inset * 2.0);
+    if (barWidth <= 2.0) return;
 
-    // Whiplash S-curve arching gracefully toward the central 5-petal blossom.
-    final Path curve = Path()
-      ..moveTo(xStart, baseY)
-      ..cubicTo(
-        xStart + halfSpan * 0.38,
-        baseY - 4.0,
-        midX - halfSpan * 0.36,
-        baseY + 4.8,
-        midX,
-        baseY + 0.5,
-      )
-      ..cubicTo(
-        midX + halfSpan * 0.36,
-        baseY + 4.8,
-        xEnd - halfSpan * 0.38,
-        baseY - 4.0,
-        xEnd,
-        baseY,
+    final RRect bar = RRect.fromRectAndRadius(
+      Rect.fromLTWH(xStart, baseY - 1.0, barWidth, 2.0),
+      const Radius.circular(1.0),
+    );
+
+    if (isDark) {
+      canvas.drawRRect(
+        bar.inflate(1.0),
+        Paint()
+          ..color = indicatorColor.withValues(alpha: 0.28)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
       );
+    }
 
-    // Subtle soft glow beneath the gilded whiplash stroke.
-    canvas.drawPath(
-      curve,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.6
-        ..strokeCap = StrokeCap.round
-        ..color = goldColor.withValues(alpha: 0.24)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
-    );
-
-    canvas.drawPath(
-      curve,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.75
-        ..strokeCap = StrokeCap.round
-        ..shader = LinearGradient(
-          colors: <Color>[
-            goldColor.withValues(alpha: 0.35),
-            highlightColor,
-            goldColor,
-            highlightColor,
-            goldColor.withValues(alpha: 0.35),
-          ],
-        ).createShader(Rect.fromLTRB(xStart, baseY - 6.0, xEnd, baseY + 6.0)),
-    );
-
-    // Terminal dewdrop tips framing the curve.
-    final Paint dotPaint = Paint()..color = goldColor;
-    canvas.drawCircle(Offset(xStart, baseY), 1.6, dotPaint);
-    canvas.drawCircle(Offset(xEnd, baseY), 1.6, dotPaint);
-
-    // Central 5-petal botanical rosette resting on the whiplash crest.
-    final Offset blossomCenter = Offset(midX, baseY);
-    final Path blossom = buildBlossomPath(
-      center: blossomCenter,
-      outerRadius: 5.2,
-      petals: 5,
-      innerRadiusRatio: 0.32,
-      petalWidthRatio: 0.62,
-      rotation: -math.pi * 0.5,
-    );
-    canvas.drawPath(blossom, Paint()..color = petalFillColor);
-    canvas.drawPath(
-      blossom,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.95
-        ..color = goldColor,
-    );
-    canvas.drawCircle(blossomCenter, 1.5, Paint()..color = centerPearlColor);
+    canvas.drawRRect(bar, Paint()..color = indicatorColor);
   }
 
   @override
-  bool shouldRepaint(covariant _ShioriWhiplashTabIndicatorPainter oldDelegate) {
+  bool shouldRepaint(covariant _ShioriTabIndicatorPainter oldDelegate) {
     return oldDelegate.span.left != span.left ||
         oldDelegate.span.width != span.width ||
         oldDelegate.baselineColor != baselineColor ||
-        oldDelegate.goldColor != goldColor ||
-        oldDelegate.highlightColor != highlightColor ||
-        oldDelegate.petalFillColor != petalFillColor ||
-        oldDelegate.centerPearlColor != centerPearlColor;
+        oldDelegate.indicatorColor != indicatorColor ||
+        oldDelegate.isDark != isDark;
   }
 }
 
@@ -631,9 +562,9 @@ class ShioriBreadcrumbItem {
 }
 
 /// Navigational trail separated by curved [ShioriGlyphs.tendrilArrowRight]
-/// glyphs with delicate golden hover wave underlines on clickable items.
+/// glyphs with subtle straight hover underlines on clickable items.
 class ShioriBreadcrumb extends StatelessWidget {
-  /// Creates a botanical breadcrumb trail.
+  /// Creates a breadcrumb trail.
   const ShioriBreadcrumb({super.key, required this.items});
 
   /// Ordered trail segments from root ancestor to current location.
@@ -654,7 +585,7 @@ class ShioriBreadcrumb extends StatelessWidget {
             ShioriGlyphs.tendrilArrowRight,
             size: 14.0,
             color: colors.inkSubtle.withValues(alpha: 0.65),
-            stamenColor: colors.gold,
+            stamenColor: colors.inkSubtle.withValues(alpha: 0.65),
           ),
         );
       }
@@ -709,7 +640,7 @@ class _ShioriBreadcrumbSegmentState extends State<_ShioriBreadcrumbSegment> {
             widget.item.glyph!,
             size: 14.0,
             color: widget.isLast ? colors.primary : textColor,
-            stamenColor: colors.gold,
+            stamenColor: widget.isLast ? colors.primary : textColor,
           ),
           const SizedBox(width: 5.0),
         ],
@@ -762,7 +693,7 @@ class _ShioriBreadcrumbSegmentState extends State<_ShioriBreadcrumbSegment> {
           onTap: onTap,
           child: CustomPaint(
             foregroundPainter: (_hovered || _focused)
-                ? _ShioriBreadcrumbWaveUnderlinePainter(
+                ? _ShioriBreadcrumbUnderlinePainter(
                     color: colors.primary.withValues(alpha: 0.72),
                   )
                 : null,
@@ -777,25 +708,21 @@ class _ShioriBreadcrumbSegmentState extends State<_ShioriBreadcrumbSegment> {
   }
 }
 
-class _ShioriBreadcrumbWaveUnderlinePainter extends CustomPainter {
-  const _ShioriBreadcrumbWaveUnderlinePainter({required this.color});
+class _ShioriBreadcrumbUnderlinePainter extends CustomPainter {
+  const _ShioriBreadcrumbUnderlinePainter({required this.color});
 
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    final Path wave = buildSinusoidalVinePath(
-      width: size.width,
-      centerY: size.height - 1.0,
-      amplitude: 1.4,
-      wavelength: 18.0,
-    );
-    canvas.drawPath(
-      wave,
+    final double y = size.height - 1.0;
+    canvas.drawLine(
+      Offset(0.0, y),
+      Offset(size.width, y),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.05
+        ..strokeWidth = 1.0
         ..strokeCap = StrokeCap.round
         ..color = color,
     );
@@ -803,7 +730,7 @@ class _ShioriBreadcrumbWaveUnderlinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(
-    covariant _ShioriBreadcrumbWaveUnderlinePainter oldDelegate,
+    covariant _ShioriBreadcrumbUnderlinePainter oldDelegate,
   ) {
     return oldDelegate.color != color;
   }

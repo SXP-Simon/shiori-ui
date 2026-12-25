@@ -1,9 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 
 import '../glyphs/glyphs_barrel.dart';
-import '../shapes/shapes_barrel.dart';
 import '../theme/theme_barrel.dart';
 
 /// Lifecycle status controlling a [ShioriTimeline] node's botanical emblem.
@@ -321,176 +318,44 @@ class _TimelineStemSegmentPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final double cx = size.width * 0.5;
-    final double amp = math.min(6.5, size.width * 0.16);
-    final double sign = index.isEven ? 1.0 : -1.0;
 
-    // Upper undulating cubic-Bézier stem entering vertically at y = 0.
+    // Straight 1.2px vertical rail above node.
     if (!isFirst) {
-      final Path upperPath = Path()
-        ..moveTo(cx, 0.0)
-        ..cubicTo(
-          cx,
-          nodeY * 0.34,
-          cx + sign * amp * 0.56,
-          nodeY * 0.68,
-          cx,
-          nodeY,
-        );
-      final Paint upperPaint = Paint()
-        ..color = upperCompleted
-            ? colors.primary.withValues(alpha: 0.72)
-            : colors.borderGold
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = upperCompleted ? 1.6 : 1.05
-        ..strokeCap = StrokeCap.round;
-      canvas.drawPath(upperPath, upperPaint);
+      canvas.drawLine(
+        Offset(cx, 0.0),
+        Offset(cx, nodeY),
+        Paint()
+          ..color = upperCompleted ? colors.primary : colors.borderGold
+          ..strokeWidth = 1.2
+          ..strokeCap = StrokeCap.round,
+      );
     }
 
-    // Lower undulating cubic-Bézier stem exiting vertically at y = size.height.
+    // Straight 1.2px vertical rail below node.
     if (!isLast && size.height > nodeY + 1.0) {
-      final double rem = size.height - nodeY;
       final bool lowerCompleted = status == ShioriTimelineStatus.completed;
-      final Path lowerPath = Path()
-        ..moveTo(cx, nodeY)
-        ..cubicTo(
-          cx - sign * amp * 0.92,
-          nodeY + rem * 0.32,
-          cx,
-          nodeY + rem * 0.68,
-          cx,
-          size.height,
-        );
-      final Paint lowerPaint = Paint()
-        ..color = lowerCompleted
-            ? colors.primary.withValues(alpha: 0.72)
-            : colors.borderGold
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = lowerCompleted ? 1.6 : 1.05
-        ..strokeCap = StrokeCap.round;
-      canvas.drawPath(lowerPath, lowerPaint);
-
-      // Tiny sprouting side leaf bud on completed stems.
-      if (lowerCompleted && rem > 36.0) {
-        final Offset budBase = Offset(cx - sign * amp * 0.42, nodeY + rem * 0.42);
-        final Offset budTip =
-            budBase + Offset(-sign * 9.5, -4.5);
-        final Path bud = buildNouveauLeafPath(
-          base: budBase,
-          tip: budTip,
-          widthFactor: 0.48,
-          curveOffset: sign * 0.14,
-        );
-        canvas.drawPath(
-          bud,
-          Paint()
-            ..color = colors.primary.withValues(alpha: 0.56)
-            ..style = PaintingStyle.fill,
-        );
-      }
+      canvas.drawLine(
+        Offset(cx, nodeY),
+        Offset(cx, size.height),
+        Paint()
+          ..color = lowerCompleted ? colors.primary : colors.borderGold
+          ..strokeWidth = 1.2
+          ..strokeCap = StrokeCap.round,
+      );
     }
 
     final Offset center = Offset(cx, nodeY);
     switch (status) {
       case ShioriTimelineStatus.completed:
-        _paintLeafBud(canvas, center);
+        _paintCompletedNode(canvas, center);
       case ShioriTimelineStatus.active:
-        _paintActiveBlossom(canvas, center);
+        _paintActiveNode(canvas, center);
       case ShioriTimelineStatus.upcoming:
-        _paintUpcomingRing(canvas, center);
+        _paintUpcomingNode(canvas, center);
     }
   }
 
-  void _paintLeafBud(Canvas canvas, Offset center) {
-    canvas.drawCircle(
-      center,
-      10.5,
-      Paint()
-        ..color = colors.primaryContainer
-        ..style = PaintingStyle.fill,
-    );
-    canvas.drawCircle(
-      center,
-      10.5,
-      Paint()
-        ..color = colors.primary.withValues(alpha: 0.52)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0,
-    );
-    final Path bud = buildNouveauLeafPath(
-      base: Offset(center.dx - 1.5, center.dy + 5.5),
-      tip: Offset(center.dx + 2.0, center.dy - 6.0),
-      widthFactor: 0.68,
-      curveOffset: 0.14,
-    );
-    canvas
-      ..drawPath(
-        bud,
-        Paint()
-          ..color = colors.primary
-          ..style = PaintingStyle.fill,
-      )
-      ..drawCircle(
-        Offset(center.dx + 0.3, center.dy - 0.5),
-        1.3,
-        Paint()
-          ..color = colors.gold
-          ..style = PaintingStyle.fill,
-      );
-  }
-
-  void _paintActiveBlossom(Canvas canvas, Offset center) {
-    // Soft luminous primary & wisteria radial aura halo.
-    canvas.drawCircle(
-      center,
-      18.0,
-      Paint()
-        ..shader = RadialGradient(
-          colors: <Color>[
-            colors.primary.withValues(alpha: colors.isDark ? 0.40 : 0.28),
-            colors.wisteria.withValues(alpha: 0.20),
-            colors.wisteria.withValues(alpha: 0.0),
-          ],
-          stops: const <double>[0.0, 0.54, 1.0],
-        ).createShader(Rect.fromCircle(center: center, radius: 18.0)),
-    );
-
-    final Path blossom = buildBlossomPath(
-      center: center,
-      outerRadius: 10.5,
-      petals: 5,
-      innerRadiusRatio: 0.34,
-      petalWidthRatio: 0.62,
-      rotation: -math.pi / 2.0,
-    );
-    canvas
-      ..drawPath(
-        blossom,
-        Paint()
-          ..color = Color.lerp(
-            colors.primaryContainer,
-            colors.wisteriaContainer,
-            0.42,
-          )!
-          ..style = PaintingStyle.fill,
-      )
-      ..drawPath(
-        blossom,
-        Paint()
-          ..color = colors.primary
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.1
-          ..strokeJoin = StrokeJoin.round,
-      )
-      ..drawCircle(
-        center,
-        2.6,
-        Paint()
-          ..color = colors.gold
-          ..style = PaintingStyle.fill,
-      );
-  }
-
-  void _paintUpcomingRing(Canvas canvas, Offset center) {
+  void _paintCompletedNode(Canvas canvas, Offset center) {
     canvas
       ..drawCircle(
         center,
@@ -501,18 +366,69 @@ class _TimelineStemSegmentPainter extends CustomPainter {
       )
       ..drawCircle(
         center,
-        7.5,
+        5.0,
         Paint()
-          ..color = colors.borderGold
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.15,
+          ..color = colors.primary
+          ..style = PaintingStyle.fill,
+      );
+  }
+
+  void _paintActiveNode(Canvas canvas, Offset center) {
+    // Soft ambient radial halo.
+    canvas.drawCircle(
+      center,
+      15.0,
+      Paint()
+        ..shader = RadialGradient(
+          colors: <Color>[
+            colors.primary.withValues(alpha: colors.isDark ? 0.34 : 0.22),
+            colors.primary.withValues(alpha: 0.0),
+          ],
+          stops: const <double>[0.0, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: 15.0)),
+    );
+
+    canvas
+      ..drawCircle(
+        center,
+        8.5,
+        Paint()
+          ..color = surfaceColor
+          ..style = PaintingStyle.fill,
       )
       ..drawCircle(
         center,
-        1.8,
+        8.5,
         Paint()
-          ..color = colors.primary.withValues(alpha: 0.38)
+          ..color = colors.primary.withValues(alpha: 0.72)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
+      )
+      ..drawCircle(
+        center,
+        4.2,
+        Paint()
+          ..color = colors.primary
           ..style = PaintingStyle.fill,
+      );
+  }
+
+  void _paintUpcomingNode(Canvas canvas, Offset center) {
+    canvas
+      ..drawCircle(
+        center,
+        5.5,
+        Paint()
+          ..color = surfaceColor
+          ..style = PaintingStyle.fill,
+      )
+      ..drawCircle(
+        center,
+        5.5,
+        Paint()
+          ..color = colors.borderGold
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
       );
   }
 
