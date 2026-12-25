@@ -1,6 +1,6 @@
 name: shiori_ui
 description: Shiori (栞) UI component library extracted from SXP-Simon/shiori — Art Nouveau botanical ornaments, Prism frosted glass, and 4-palette day/obsidian-dark Material 3 theme.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/SXP-Simon/shiori-ui
 
 environment:

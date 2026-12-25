@@ -326,4 +326,115 @@ void main() {
     expect(find.text('规则编辑'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Detail actionTrailing, episode range auto-sync & 4/6/12 grid, and Theater desktop/portrait extras work', (
+    WidgetTester tester,
+  ) async {
+    final episodes = List<NouveauEpisodeItem>.generate(
+      60,
+      (i) => NouveauEpisodeItem(number: i + 1, title: 'EP ${i + 1}'),
+    );
+
+    // Verify 4 / 6 / 12 columns and auto-sync to range 51-60 when currentEpisodeNumber is 55
+    for (final (width, expectedCols) in const [
+      (360.0, 4),
+      (600.0, 6),
+      (920.0, 12),
+    ]) {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1.0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildNouveauTheme(BotanicalPalette.celadon, Brightness.light),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  NouveauDetailHeroHeader(
+                    title: 'Frieren',
+                    factChips: const ['2023'],
+                    primaryActionLabel: '播放',
+                    onPrimaryAction: () {},
+                    actionTrailing: const Text('LANG_TOGGLE'),
+                    onBack: () {},
+                    onToggleBookmark: () {},
+                  ),
+                  NouveauEpisodePillGrid(
+                    episodes: episodes,
+                    currentEpisodeNumber: 55,
+                    watchedEpisodes: const {55},
+                    onSelectEpisode: (_) {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(find.text('LANG_TOGGLE'), findsOneWidget);
+      expect(find.text('55'), findsOneWidget);
+      final grid = tester.widget<GridView>(find.byType(GridView));
+      final delegate =
+          grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+      expect(delegate.crossAxisCount, expectedCols);
+      expect(tester.takeException(), isNull);
+    }
+
+    // Verify portraitConsole on narrow viewport and desktop bar + route pill variants on wide
+    var exitedWebFullscreen = false;
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildNouveauTheme(BotanicalPalette.azure, Brightness.dark),
+        home: NouveauTheaterWorkbench(
+          stage: Stack(
+            children: [
+              NouveauWebFullscreenExitButton(
+                onTap: () => exitedWebFullscreen = true,
+              ),
+            ],
+          ),
+          consoleSidebar: const Text('DESKTOP_SIDEBAR'),
+          portraitConsole: const Text('PORTRAIT_CONSOLE'),
+          desktopBottomBar: const NouveauTheaterDesktopBar(
+            title: 'Frieren',
+            subtitle: '第 1 集',
+            actions: [
+              NouveauTheaterRoutePill(
+                label: '线路',
+                icon: Icons.dns_rounded,
+              ),
+              NouveauTheaterRoutePill(
+                label: '切回原生 HLS',
+                goldAccent: true,
+              ),
+              NouveauTheaterRoutePill(
+                label: '收起选集',
+                icon: Icons.view_sidebar_rounded,
+                highlighted: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('PORTRAIT_CONSOLE'), findsOneWidget);
+    expect(find.text('DESKTOP_SIDEBAR'), findsNothing);
+    await tester.tap(find.byIcon(Icons.fullscreen_exit_rounded));
+    expect(exitedWebFullscreen, isTrue);
+
+    tester.view.physicalSize = const Size(1280, 800);
+    await tester.pump();
+    expect(find.text('DESKTOP_SIDEBAR'), findsOneWidget);
+    expect(find.text('PORTRAIT_CONSOLE'), findsNothing);
+    expect(find.text('切回原生 HLS'), findsOneWidget);
+    expect(find.text('收起选集'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    addTearDown(tester.view.reset);
+  });
 }

@@ -85,7 +85,7 @@ class _ShowcaseDetailScreenState extends State<ShowcaseDetailScreen> {
                   primaryActionLabel: '继续观看 · EP $_currentEpisode',
                   onPrimaryAction: () => _openTheater(_currentEpisode),
                   onBack: () => Navigator.of(context).maybePop(),
-                  topCenterWidget: PrismSegmentedPill<bool>(
+                  actionTrailing: PrismSegmentedPill<bool>(
                     compact: true,
                     selected: _useJapanese,
                     onChanged: (value) {

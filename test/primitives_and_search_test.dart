@@ -194,4 +194,81 @@ void main() {
     expect(controller.text, isEmpty);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('5-tab NouveauAdaptiveShell fits 360x780 without overflow', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildNouveauTheme(BotanicalPalette.azure, Brightness.light),
+        home: NouveauAdaptiveShell(
+          selectedIndex: 0,
+          onSelect: (_) {},
+          icons: const [
+            Icons.home_rounded,
+            Icons.schedule_rounded,
+            Icons.explore_rounded,
+            Icons.bookmark_rounded,
+            Icons.tune_rounded,
+          ],
+          labels: const ['首页', '放送表', '探索', '书签匣', '设置'],
+          pages: const [
+            SizedBox(),
+            SizedBox(),
+            SizedBox(),
+            SizedBox(),
+            SizedBox(),
+          ],
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(PrismGlassDock), findsOneWidget);
+    expect(find.text('设置'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('NouveauSearchBar onClear does not fire onChanged and empty NouveauNetworkImage uses NouveauEmptyImageFrame', (
+    WidgetTester tester,
+  ) async {
+    final controller = TextEditingController(text: 'frieren');
+    addTearDown(controller.dispose);
+    var clearCount = 0;
+    var changeCount = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildNouveauTheme(BotanicalPalette.celadon, Brightness.dark),
+        home: Scaffold(
+          body: Column(
+            children: [
+              NouveauSearchBar(
+                controller: controller,
+                onClear: () => clearCount++,
+                onChanged: (_) => changeCount++,
+              ),
+              const SizedBox(
+                width: 80,
+                height: 120,
+                child: NouveauNetworkImage(url: ''),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(NouveauEmptyImageFrame), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pump();
+    expect(controller.text, isEmpty);
+    expect(clearCount, 1);
+    expect(changeCount, 0);
+    expect(tester.takeException(), isNull);
+  });
 }

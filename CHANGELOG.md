@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+- Synced `shiori` v0.0.2 visual and responsive improvements:
+  - Added `NouveauStreamingShimmer` loading state, `NouveauEmptyImageFrame` empty/error frame, and optional `loadingPlaceholder` on `NouveauNetworkImage` (keeping `NouveauBotanicalPlaceholder` for backwards compatibility).
+  - Adjusted `PrismGlassDock` horizontal slot width to `62.0` when displaying 5 or more tabs so 360px screens fit without overflow.
+  - Fixed `NouveauSearchBar` clear button so `onChanged('')` is not invoked when `onClear` is provided.
+  - Updated `NouveauDetailHeroHeader` with whisper-light corner `IconButton` controls and an optional `actionTrailing` slot next to the primary action button.
+  - Upgraded `NouveauEpisodePillGrid` to a responsive 4/6/12-column `GridView` with `maxColumns`, `enableSearch`, `NouveauEpisodeItem.data`, and automatic range sync to `currentEpisodeNumber`.
+  - Added `secondaryAction` / `horizontalPadding` to `NouveauCrestEmptyState` and `useSafeArea` to `showNouveauGlassBottomSheet`.
+  - Added `portraitConsole` to `NouveauTheaterWorkbench`, icon/highlight/goldAccent variants to `NouveauTheaterRoutePill`, bold label weight to `NouveauTheaterPrimaryPill`, plus `NouveauTheaterDesktopBar` and `NouveauWebFullscreenExitButton`.
+
 ## 0.1.0
 
 - Extracted the complete UI component library from `SXP-Simon/shiori` (`main` @ `eb033f9`) with zero visual or aesthetic changes.
