@@ -23,7 +23,7 @@ dependencies:
   shiori_ui:
     git:
       url: https://github.com/SXP-Simon/shiori-ui.git
-      ref: feat/shiori-extracted-ui
+      ref: main
 ```
 
 或本地路径引用：
