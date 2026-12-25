@@ -8,7 +8,8 @@
 /// - **Prism Primitives**: [PrismPress], [PrismGlassSurface], [PrismGlassDock],
 ///   [NouveauGlassCircleButton], [PillOption], [PrismSegmentedPill],
 ///   [PrismGlyphBadge], [PrismSectionHeader], [PrismGroupedCard], [PrismListRow],
-///   [PlayingWaveBars], [NouveauNetworkImage], [NouveauBotanicalPlaceholder]
+///   [PlayingWaveBars], [NouveauNetworkImage], [NouveauStreamingShimmer],
+///   [NouveauEmptyImageFrame], [NouveauBotanicalPlaceholder]
 /// - **Pills**: [NouveauTokenPill], [NouveauFactPill], [NouveauSectionLinkPill],
 ///   [NouveauSelectablePill], [NouveauDayPillItem], [NouveauDayPillStrip]
 /// - **Navigation & Search**: [NouveauAdaptiveShell], [NouveauSearchBar],

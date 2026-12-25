@@ -11,6 +11,7 @@ class NouveauNetworkImage extends StatelessWidget {
     this.borderRadius,
     this.headers,
     this.placeholder,
+    this.loadingPlaceholder,
   });
 
   final String url;
@@ -19,22 +20,26 @@ class NouveauNetworkImage extends StatelessWidget {
   final BorderRadius? borderRadius;
   final Map<String, String>? headers;
   final Widget? placeholder;
+  final Widget? loadingPlaceholder;
 
   @override
   Widget build(BuildContext context) {
     final primary = url.trim();
     final fallback = fallbackUrl.trim();
-    final fallbackWidget = placeholder ?? const NouveauBotanicalPlaceholder();
+    final emptyOrErrorWidget = placeholder ?? const NouveauEmptyImageFrame();
+    final loadingWidget =
+        loadingPlaceholder ?? placeholder ?? const NouveauStreamingShimmer();
 
     Widget child;
     if (primary.isEmpty && fallback.isEmpty) {
-      child = fallbackWidget;
+      child = emptyOrErrorWidget;
     } else if (primary.isEmpty) {
       child = _buildImage(
         context,
         fallback,
         fallbackOnError: false,
-        fallbackWidget: fallbackWidget,
+        emptyOrErrorWidget: emptyOrErrorWidget,
+        loadingWidget: loadingWidget,
       );
     } else {
       child = _buildImage(
@@ -42,7 +47,8 @@ class NouveauNetworkImage extends StatelessWidget {
         primary,
         fallbackOnError: fallback.isNotEmpty && fallback != primary,
         fallback: fallback,
-        fallbackWidget: fallbackWidget,
+        emptyOrErrorWidget: emptyOrErrorWidget,
+        loadingWidget: loadingWidget,
       );
     }
 
@@ -59,7 +65,8 @@ class NouveauNetworkImage extends StatelessWidget {
     BuildContext context,
     String sourceUrl, {
     required bool fallbackOnError,
-    required Widget fallbackWidget,
+    required Widget emptyOrErrorWidget,
+    required Widget loadingWidget,
     String fallback = '',
   }) {
     final disableMotion = MediaQuery.disableAnimationsOf(context);
@@ -70,13 +77,21 @@ class NouveauNetworkImage extends StatelessWidget {
       gaplessPlayback: true,
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
         if (wasSynchronouslyLoaded || disableMotion) return child;
+        if (frame != null) {
+          return AnimatedOpacity(
+            opacity: 1,
+            duration: const Duration(milliseconds: 260),
+            curve: NouveauMotion.ease,
+            child: child,
+          );
+        }
         return Stack(
           fit: StackFit.expand,
           children: [
-            fallbackWidget,
+            loadingWidget,
             AnimatedOpacity(
-              opacity: frame == null ? 0 : 1,
-              duration: const Duration(milliseconds: 280),
+              opacity: 0,
+              duration: const Duration(milliseconds: 260),
               curve: NouveauMotion.ease,
               child: child,
             ),
@@ -89,11 +104,90 @@ class NouveauNetworkImage extends StatelessWidget {
             context,
             fallback,
             fallbackOnError: false,
-            fallbackWidget: fallbackWidget,
+            emptyOrErrorWidget: emptyOrErrorWidget,
+            loadingWidget: loadingWidget,
           );
         }
-        return fallbackWidget;
+        return emptyOrErrorWidget;
       },
+    );
+  }
+}
+
+/// Smooth streaming shimmer skeleton box shown while images are loading.
+class NouveauStreamingShimmer extends StatefulWidget {
+  const NouveauStreamingShimmer({super.key});
+
+  @override
+  State<NouveauStreamingShimmer> createState() =>
+      _NouveauStreamingShimmerState();
+}
+
+class _NouveauStreamingShimmerState extends State<NouveauStreamingShimmer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1350),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+      _controller.value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final dark = palette.brightness == Brightness.dark;
+    final base = dark ? const Color(0xFF141418) : scheme.surfaceContainer;
+    final highlight =
+        dark ? const Color(0xFF23232A) : scheme.surfaceContainerHigh;
+
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final shift = (_controller.value * 2.4) - 1.2;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment(shift - 0.85, -0.35),
+              end: Alignment(shift + 0.85, 0.35),
+              colors: [base, highlight, base],
+              stops: const [0.1, 0.5, 0.9],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Clean tonal surface used when no image URL exists or loading fails—zero cheap placeholder icon.
+class NouveauEmptyImageFrame extends StatelessWidget {
+  const NouveauEmptyImageFrame({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final dark = palette.brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xFF121216) : scheme.surfaceContainer,
+      ),
     );
   }
 }

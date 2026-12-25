@@ -102,8 +102,11 @@ class NouveauSearchBar extends StatelessWidget {
                   color: scheme.onSurfaceVariant,
                   onTap: () {
                     controller.clear();
-                    onClear?.call();
-                    onChanged?.call('');
+                    if (onClear != null) {
+                      onClear!();
+                    } else {
+                      onChanged?.call('');
+                    }
                   },
                 ),
               );
