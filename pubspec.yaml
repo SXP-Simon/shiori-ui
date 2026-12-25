@@ -1,0 +1,36 @@
+name: shiori_ui
+description: Shiori (栞) UI component library extracted from SXP-Simon/shiori — Art Nouveau botanical ornaments, Prism frosted glass, and 4-palette day/obsidian-dark Material 3 theme.
+version: 0.1.0
+repository: https://github.com/SXP-Simon/shiori-ui
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.40.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: PlayfairDisplay
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay-Variable.ttf
+        - asset: assets/fonts/PlayfairDisplay-Italic-Variable.ttf
+          style: italic
+    - family: LXGWWenKai
+      fonts:
+        - asset: assets/fonts/LXGWWenKaiLite-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/LXGWWenKaiLite-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/LXGWWenKaiLite-Medium.ttf
+          weight: 600
+        - asset: assets/fonts/LXGWWenKaiLite-Medium.ttf
+          weight: 700

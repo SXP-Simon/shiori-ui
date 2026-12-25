@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shiori_ui/shiori_ui.dart';
+
+void main() {
+  testWidgets('NouveauAdaptiveShell switches between bottom horizontal and left vertical dock', (
+    WidgetTester tester,
+  ) async {
+    var selected = 0;
+
+    Widget buildApp() => MaterialApp(
+          theme: buildNouveauTheme(BotanicalPalette.azure, Brightness.light),
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              return NouveauAdaptiveShell(
+                selectedIndex: selected,
+                onSelect: (index) => setState(() => selected = index),
+                icons: const [
+                  Icons.auto_stories_rounded,
+                  Icons.schedule_rounded,
+                  Icons.explore_rounded,
+                  Icons.bookmark_rounded,
+                ],
+                labels: const ['首页', '放送表', '探索', '书签匣'],
+                pages: const [
+                  Center(child: Text('PAGE_0')),
+                  Center(child: Text('PAGE_1')),
+                  Center(child: Text('PAGE_2')),
+                  Center(child: Text('PAGE_3')),
+                ],
+              );
+            },
+          ),
+        );
+
+    // Narrow mobile viewport
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(buildApp());
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(tester.widget<PrismGlassDock>(find.byType(PrismGlassDock)).vertical, isFalse);
+
+    await tester.tap(find.text('探索'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(selected, 2);
+
+    // Wide desktop viewport
+    tester.view.physicalSize = const Size(1280, 800);
+    await tester.pumpWidget(buildApp());
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(tester.widget<PrismGlassDock>(find.byType(PrismGlassDock)).vertical, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('PrismSegmentedPill, PrismGroupedCard, PrismListRow, PlayingWaveBars work', (
+    WidgetTester tester,
+  ) async {
+    var value = 'A';
+    var rowTapped = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildNouveauTheme(BotanicalPalette.iris, Brightness.dark),
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                PrismGroupedCard(
+                  header: PrismSectionHeader(
+                    title: '设置分组',
+                    icon: Icons.tune_rounded,
+                    badge: '2',
+                    trailing: NouveauSectionLinkPill(label: '全部 →', onTap: () {}),
+                  ),
+                  children: [
+                    PrismListRow(
+                      leading: const PrismGlyphBadge(icon: Icons.palette_rounded),
+                      title: '切换选项',
+                      subtitle: '分段胶囊控件',
+                      trailing: PrismSegmentedPill<String>(
+                        compact: true,
+                        selected: value,
+                        onChanged: (v) => value = v,
+                        options: const [
+                          PillOption(value: 'A', label: '全部'),
+                          PillOption(value: 'B', label: '字幕'),
+                        ],
+                      ),
+                      onTap: () => rowTapped = true,
+                    ),
+                    const PrismListRow(
+                      leading: PlayingWaveBars(size: 14),
+                      title: '正在播放指示器',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('字幕'));
+    await tester.tap(find.text('切换选项'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(value, 'B');
+    expect(rowTapped, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('NouveauSearchBar, NouveauFilterPanel & NouveauDayPillStrip interact properly', (
+    WidgetTester tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    var filtersOpen = true;
+    var toggled = '';
+    var resetCalled = false;
+    var daySelected = 1;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildNouveauTheme(BotanicalPalette.coralRose, Brightness.light),
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            return Scaffold(
+              body: Column(
+                children: [
+                  NouveauSearchBar(
+                    controller: controller,
+                    showFilterButton: true,
+                    filtersHighlighted: filtersOpen,
+                    activeFilterCount: 1,
+                    onToggleFilters: () =>
+                        setState(() => filtersOpen = !filtersOpen),
+                    trailingAction: NouveauGoldSpinActionButton(
+                      icon: Icons.casino_rounded,
+                      tooltip: '随机',
+                      onTap: () {},
+                    ),
+                  ),
+                  NouveauFilterPanel(
+                    isOpen: filtersOpen,
+                    groups: [
+                      NouveauFilterGroupData(
+                        label: '题材',
+                        options: const [
+                          NouveauFilterOption(value: 'Fantasy', label: 'Fantasy'),
+                          NouveauFilterOption(value: 'Drama', label: 'Drama'),
+                        ],
+                        selectedValues: const {'Fantasy'},
+                        onToggle: (v) => toggled = v,
+                      ),
+                    ],
+                    onReset: () => resetCalled = true,
+                  ),
+                  NouveauDayPillStrip(
+                    items: const [
+                      NouveauDayPillItem(label: '昨天'),
+                      NouveauDayPillItem(label: '今天', isToday: true),
+                      NouveauDayPillItem(label: '明天'),
+                    ],
+                    selectedIndex: daySelected,
+                    onSelect: (index) => setState(() => daySelected = index),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Drama'));
+    await tester.tap(find.text('重置筛选'));
+    await tester.tap(find.text('明天'));
+    await tester.enterText(find.byType(TextField), 'Frieren');
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(toggled, 'Drama');
+    expect(resetCalled, isTrue);
+    expect(daySelected, 2);
+    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pump();
+    expect(controller.text, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+}

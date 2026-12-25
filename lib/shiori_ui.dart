@@ -1,0 +1,63 @@
+/// Shiori (栞) UI component library extracted verbatim from `SXP-Simon/shiori`.
+///
+/// Includes:
+/// - **Theme & Palettes**: [BotanicalPalette], [NouveauColors], [NouveauPalette],
+///   [NouveauMotion], [NouveauThemeExtension], [NouveauContextX], [buildNouveauTheme]
+/// - **Ornaments**: [NouveauWaveDivider], [NouveauArchFrame], [NouveauVineCard],
+///   [NouveauVineButton], [ShioriCrest], [ShioriCrestPainter], [NouveauBotanicalOrb]
+/// - **Prism Primitives**: [PrismPress], [PrismGlassSurface], [PrismGlassDock],
+///   [NouveauGlassCircleButton], [PillOption], [PrismSegmentedPill],
+///   [PrismGlyphBadge], [PrismSectionHeader], [PrismGroupedCard], [PrismListRow],
+///   [PlayingWaveBars], [NouveauNetworkImage], [NouveauBotanicalPlaceholder]
+/// - **Pills**: [NouveauTokenPill], [NouveauFactPill], [NouveauSectionLinkPill],
+///   [NouveauSelectablePill], [NouveauDayPillItem], [NouveauDayPillStrip]
+/// - **Navigation & Search**: [NouveauAdaptiveShell], [NouveauSearchBar],
+///   [NouveauCapsuleIconButton], [NouveauFilterCapsuleButton],
+///   [NouveauGoldSpinActionButton], [NouveauFilterOption],
+///   [NouveauFilterGroupData], [NouveauLabeledFilterRow], [NouveauFilterPanel]
+/// - **Cards & Timeline**: [NouveauPosterCard], [AnimePosterCard],
+///   [NouveauAudioDualBadge], [ResumeBackdropCard], [NouveauResumeCard],
+///   [NouveauHeroSlide], [NouveauHeroSpotlightCarousel], [RankMedallion],
+///   [NouveauRankingRowCard], [NouveauVineTimelineRow]
+/// - **Detail**: [NouveauDetailHeroHeader], [NouveauSeasonItem],
+///   [NouveauSeasonStrip], [NouveauExpandableText], [NouveauEpisodeItem],
+///   [NouveauEpisodePillGrid]
+/// - **Overlays & States**: [NouveauGlassBottomSheet],
+///   [showNouveauGlassBottomSheet], [NouveauEditorSurface],
+///   [NouveauPillFieldSurface], [NouveauSelectOption],
+///   [NouveauSelectOptionTile], [showNouveauSelectOptionSheet],
+///   [NouveauCrestEmptyState], [NouveauHomeSkeleton],
+///   [NouveauPosterGridSkeleton], [NouveauTimelineSkeleton]
+/// - **Theater Chrome**: [NouveauTheaterWorkbench], [NouveauTheaterConsoleCard],
+///   [NouveauTheaterConsoleRow], [NouveauTheaterRoutePill],
+///   [NouveauTheaterPrimaryPill], [NouveauCinemaTopBar],
+///   [NouveauCinemaSkipButton], [NouveauCinemaSpeedPopupButton],
+///   [NouveauCinemaSubtitleTrack], [NouveauCinemaSubtitlePopupButton],
+///   [NouveauCinemaNextButton], [NouveauCinemaLoadingOverlay],
+///   [NouveauCinemaRetryPill]
+library;
+
+export 'src/cards/nouveau_hero_carousel.dart';
+export 'src/cards/nouveau_poster_card.dart';
+export 'src/cards/nouveau_ranking_card.dart';
+export 'src/cards/nouveau_vine_timeline.dart';
+export 'src/cards/resume_backdrop_card.dart';
+export 'src/detail/nouveau_detail_hero_header.dart';
+export 'src/detail/nouveau_episode_pill_grid.dart';
+export 'src/detail/nouveau_expandable_text.dart';
+export 'src/detail/nouveau_season_strip.dart';
+export 'src/navigation/nouveau_adaptive_shell.dart';
+export 'src/overlays/nouveau_sheets.dart';
+export 'src/overlays/nouveau_states.dart';
+export 'src/primitives/nouveau_network_image.dart';
+export 'src/primitives/nouveau_pills.dart';
+export 'src/primitives/prism_glass_bar.dart';
+export 'src/primitives/prism_kits.dart';
+export 'src/primitives/prism_press.dart';
+export 'src/primitives/prism_segmented_pill.dart';
+export 'src/search/nouveau_filter_panel.dart';
+export 'src/search/nouveau_search_bar.dart';
+export 'src/theater/nouveau_theater_chrome.dart';
+export 'src/theme/nouveau_ornaments.dart';
+export 'src/theme/nouveau_palette.dart';
+export 'src/theme/nouveau_theme.dart';

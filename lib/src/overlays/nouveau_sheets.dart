@@ -1,0 +1,366 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+
+import '../primitives/prism_kits.dart';
+import '../primitives/prism_press.dart';
+import '../theme/nouveau_palette.dart';
+import '../theme/nouveau_theme.dart';
+
+/// Frosted glass modal bottom sheet container extracted from ShelfScreen's rule editor sheet.
+class NouveauGlassBottomSheet extends StatelessWidget {
+  const NouveauGlassBottomSheet({
+    super.key,
+    required this.child,
+    this.title,
+    this.titleIcon,
+    this.titleIconColor,
+    this.showDragHandle = true,
+  });
+
+  final Widget child;
+  final String? title;
+  final IconData? titleIcon;
+  final Color? titleIconColor;
+  final bool showDragHandle;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final dark = palette.brightness == Brightness.dark;
+    final insetBottom = MediaQuery.viewInsetsOf(context).bottom;
+    const sheetRadius = BorderRadius.vertical(top: Radius.circular(28));
+
+    return ClipRRect(
+      borderRadius: sheetRadius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(
+          sigmaX: dark ? 24 : 0,
+          sigmaY: dark ? 24 : 0,
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            color: dark ? const Color(0xCC0D0D11) : scheme.surface,
+            borderRadius: sheetRadius,
+            border: Border.all(
+              color: palette.glassBorder,
+              width: 1,
+            ),
+          ),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20, 14, 20, insetBottom + 20),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (showDragHandle) ...[
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: NouveauColors.gold.withValues(alpha: 0.45),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                  if (title != null && title!.isNotEmpty) ...[
+                    PrismSectionHeader(
+                      title: title!,
+                      icon: titleIcon,
+                      iconColor: titleIconColor ?? NouveauColors.gold,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  child,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Presents a [NouveauGlassBottomSheet] over a translucent backdrop.
+Future<T?> showNouveauGlassBottomSheet<T>({
+  required BuildContext context,
+  required Widget child,
+  String? title,
+  IconData? titleIcon,
+  Color? titleIconColor,
+  bool showDragHandle = true,
+  bool isScrollControlled = true,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: isScrollControlled,
+    backgroundColor: Colors.transparent,
+    builder: (_) => NouveauGlassBottomSheet(
+      title: title,
+      titleIcon: titleIcon,
+      titleIconColor: titleIconColor,
+      showDragHandle: showDragHandle,
+      child: child,
+    ),
+  );
+}
+
+/// Rounded editor surface container extracted from ShelfScreen's JSON editor box.
+class NouveauEditorSurface extends StatelessWidget {
+  const NouveauEditorSurface({
+    super.key,
+    required this.child,
+    this.height = 210,
+    this.hasError = false,
+    this.padding = const EdgeInsets.all(14),
+  });
+
+  final Widget child;
+  final double? height;
+  final bool hasError;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final dark = palette.brightness == Brightness.dark;
+
+    return Container(
+      height: height,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xB308080B) : scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: hasError ? scheme.error : palette.goldStroke,
+          width: 1,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Stadium pill input container extracted from ShelfScreen's test keyword field.
+class NouveauPillFieldSurface extends StatelessWidget {
+  const NouveauPillFieldSurface({
+    super.key,
+    required this.child,
+    this.height = 44,
+    this.padding = const EdgeInsets.symmetric(horizontal: 14),
+  });
+
+  final Widget child;
+  final double height;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+
+    return Container(
+      height: height,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: palette.goldStroke, width: 1),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Selectable option item for [showNouveauSelectOptionSheet].
+@immutable
+class NouveauSelectOption<T> {
+  const NouveauSelectOption({
+    required this.value,
+    required this.label,
+    this.tag,
+    this.icon = Icons.hd_rounded,
+  });
+
+  final T value;
+  final String label;
+  final String? tag;
+  final IconData icon;
+}
+
+/// Option row tile extracted verbatim from TheaterScreen's server selector sheet.
+class NouveauSelectOptionTile<T> extends StatelessWidget {
+  const NouveauSelectOptionTile({
+    super.key,
+    required this.option,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final NouveauSelectOption<T> option;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return PrismPress(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: selected
+              ? scheme.primary.withValues(alpha: 0.14)
+              : scheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? NouveauColors.gold : palette.goldStroke,
+            width: selected ? 1.4 : 1.0,
+          ),
+        ),
+        child: Row(
+          children: [
+            PrismGlyphBadge(
+              icon: option.icon,
+              color: selected ? scheme.primary : scheme.onSurfaceVariant,
+              size: 32,
+              iconSize: 17,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                option.label,
+                style: textTheme.bodyLarge?.copyWith(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurface,
+                ),
+              ),
+            ),
+            if (option.tag != null && option.tag!.isNotEmpty)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? scheme.primary
+                      : scheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  option.tag!,
+                  style: textTheme.labelSmall?.copyWith(
+                    fontSize: 11,
+                    color: selected
+                        ? scheme.onPrimary
+                        : scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            if (selected) ...[
+              const SizedBox(width: 8),
+              Icon(
+                Icons.check_circle_rounded,
+                size: 18,
+                color: scheme.primary,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Presents a floating blurred glass option-picker sheet extracted verbatim
+/// from `TheaterScreen._openServerSheet`.
+Future<T?> showNouveauSelectOptionSheet<T>({
+  required BuildContext context,
+  required String title,
+  required List<NouveauSelectOption<T>> options,
+  required T selectedValue,
+  IconData titleIcon = Icons.dns_rounded,
+  String? badgeText,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    builder: (sheetCtx) {
+      final palette = sheetCtx.nouveau;
+      final scheme = palette.scheme;
+      final dark = palette.brightness == Brightness.dark;
+
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          MediaQuery.paddingOf(sheetCtx).bottom + 16,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              decoration: BoxDecoration(
+                color: dark
+                    ? const Color(0xCC0D0D11)
+                    : scheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(
+                  color: palette.glassBorder,
+                  width: 1,
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 2, 4, 10),
+                    child: PrismSectionHeader(
+                      title: title,
+                      icon: titleIcon,
+                      badge: badgeText ?? '${options.length} 条可用',
+                    ),
+                  ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final opt in options)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: NouveauSelectOptionTile<T>(
+                                option: opt,
+                                selected: opt.value == selectedValue,
+                                onTap: () => Navigator.of(sheetCtx).pop(
+                                  opt.value,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
