@@ -1,0 +1,18 @@
+name: shiori_ui
+description: An artistic, editorial, and tactile Flutter UI component library blending Washi & Ink aesthetics with fluid spring physics.
+version: 0.1.0
+homepage: https://github.com/SXP-Simon/shiori-ui
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.40.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  collection: ^1.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="栞 Shiori UI — 融合和纸墨韵、文学排版与弹簧阻尼物理的现代 Flutter UI 组件库交互展厅。">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="栞 Shiori UI">
+  <meta name="theme-color" content="#FAFBF7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAFBF7'/%3E%3Crect x='5' y='5' width='54' height='54' rx='12' fill='none' stroke='%23B83B3B' stroke-width='2.5'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='serif' font-weight='700' font-size='34' fill='%23202124'%3E%E6%A0%9E%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;600;700&family=Shippori+Mincho+B1:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <title>栞 Shiori UI · 现代文学感 Flutter 组件库</title>
+
+  <style>
+    :root {
+      --shiori-bg: #FAFBF7;
+      --shiori-card: #FFFFFF;
+      --shiori-ink: #202124;
+      --shiori-muted: #62666C;
+      --shiori-border: #DEDFD7;
+      --shiori-seal: #B83B3B;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --shiori-bg: #161618;
+        --shiori-card: #1E1E21;
+        --shiori-ink: #E8E8ED;
+        --shiori-muted: #9898A2;
+        --shiori-border: #34343A;
+        --shiori-seal: #E06C75;
+      }
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--shiori-bg);
+      color: var(--shiori-ink);
+      font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    }
+
+    #shiori-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--shiori-bg);
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(184, 59, 59, 0.045), transparent 58%);
+      transition: opacity 420ms cubic-bezier(0.2, 0, 0, 1), visibility 420ms ease;
+    }
+
+    #shiori-splash.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .shiori-splash-seal {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background-color: var(--shiori-card);
+      border: 1px solid var(--shiori-border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 12px 28px -10px rgba(0, 0, 0, 0.09);
+      animation: shiori-breathe 2.4s ease-in-out infinite;
+    }
+
+    .shiori-splash-seal::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 13px;
+      border: 1px solid color-mix(in srgb, var(--shiori-seal) 38%, transparent);
+    }
+
+    .shiori-splash-kanji {
+      font-family: "Shippori Mincho B1", "Noto Serif SC", "Songti SC", Georgia, serif;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--shiori-ink);
+      letter-spacing: 0;
+    }
+
+    .shiori-splash-title {
+      margin-top: 18px;
+      font-family: "Shippori Mincho B1", "Noto Serif SC", Georgia, serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: var(--shiori-muted);
+      text-transform: uppercase;
+    }
+
+    .shiori-splash-note {
+      margin-top: 8px;
+      font-size: 12px;
+      color: color-mix(in srgb, var(--shiori-muted) 72%, transparent);
+      letter-spacing: 0.06em;
+    }
+
+    @keyframes shiori-breathe {
+      0%, 100% { transform: translateY(0px); opacity: 0.92; }
+      50% { transform: translateY(-2px); opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .shiori-splash-seal {
+        animation: none;
+      }
+      #shiori-splash {
+        transition: opacity 120ms linear;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="shiori-splash" aria-label="Loading Shiori UI">
+    <div class="shiori-splash-seal">
+      <span class="shiori-splash-kanji">栞</span>
+    </div>
+    <div class="shiori-splash-title">SHIORI UI</div>
+    <div class="shiori-splash-note">铺纸研墨中…</div>
+  </div>
+
+  <script>
+    (function () {
+      var hidden = false;
+      function hideSplash() {
+        if (hidden) return;
+        hidden = true;
+        var el = document.getElementById('shiori-splash');
+        if (!el) return;
+        el.classList.add('is-hidden');
+        window.setTimeout(function () {
+          if (el && el.parentNode) {
+            el.parentNode.removeChild(el);
+          }
+        }, 480);
+      }
+      window.addEventListener('flutter-first-frame', hideSplash, { once: true });
+      // Fallback so a delayed event never traps the viewer behind the splash.
+      window.setTimeout(hideSplash, 8000);
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

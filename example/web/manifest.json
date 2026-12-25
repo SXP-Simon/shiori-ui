@@ -1,0 +1,12 @@
+{
+  "name": "栞 Shiori UI · 现代文学感 Flutter 组件库",
+  "short_name": "Shiori UI",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FAFBF7",
+  "theme_color": "#24262A",
+  "description": "融合和纸墨韵、文学排版与弹簧阻尼物理的现代 Flutter UI 组件库交互展厅。",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": []
+}
