@@ -35,7 +35,8 @@
 ///   [NouveauCinemaSkipButton], [NouveauCinemaSpeedPopupButton],
 ///   [NouveauCinemaSubtitleTrack], [NouveauCinemaSubtitlePopupButton],
 ///   [NouveauCinemaNextButton], [NouveauCinemaLoadingOverlay],
-///   [NouveauCinemaRetryPill]
+///   [NouveauCinemaRetryPill], [NouveauTheaterDesktopBar],
+///   [NouveauWebFullscreenExitButton]
 library;
 
 export 'src/cards/nouveau_hero_carousel.dart';

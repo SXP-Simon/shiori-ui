@@ -17,6 +17,7 @@ class NouveauTheaterWorkbench extends StatelessWidget {
     super.key,
     required this.stage,
     required this.consoleSidebar,
+    this.portraitConsole,
     this.desktopBottomBar,
     this.sidebarOpen = true,
     this.sidebarWidth = 350,
@@ -25,6 +26,7 @@ class NouveauTheaterWorkbench extends StatelessWidget {
 
   final Widget stage;
   final Widget consoleSidebar;
+  final Widget? portraitConsole;
   final Widget? desktopBottomBar;
   final bool sidebarOpen;
   final double sidebarWidth;
@@ -110,7 +112,7 @@ class NouveauTheaterWorkbench extends StatelessWidget {
                   ),
                 ),
               ),
-              Expanded(child: consoleSidebar),
+              Expanded(child: portraitConsole ?? consoleSidebar),
             ],
           );
         },
@@ -189,16 +191,24 @@ class NouveauTheaterConsoleRow extends StatelessWidget {
   }
 }
 
-/// Secondary pill button used in TheaterScreen's source route selector row.
+/// Secondary pill button used in TheaterScreen's source route selector row and desktop bar.
 class NouveauTheaterRoutePill extends StatelessWidget {
   const NouveauTheaterRoutePill({
     super.key,
     required this.label,
     this.onTap,
+    this.icon,
+    this.iconColor,
+    this.highlighted = false,
+    this.goldAccent = false,
   });
 
   final String label;
   final VoidCallback? onTap;
+  final IconData? icon;
+  final Color? iconColor;
+  final bool highlighted;
+  final bool goldAccent;
 
   @override
   Widget build(BuildContext context) {
@@ -206,28 +216,54 @@ class NouveauTheaterRoutePill extends StatelessWidget {
     final scheme = palette.scheme;
     final textTheme = Theme.of(context).textTheme;
 
+    final fillColor = goldAccent
+        ? NouveauColors.gold.withValues(alpha: 0.20)
+        : highlighted
+            ? scheme.primary.withValues(alpha: 0.14)
+            : scheme.surfaceContainerHigh;
+    final borderColor = (goldAccent || highlighted)
+        ? NouveauColors.gold.withValues(alpha: 0.72)
+        : palette.goldStroke;
+    final labelText = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: textTheme.labelSmall?.copyWith(
+        color: scheme.onSurface,
+        fontWeight: goldAccent ? FontWeight.w700 : FontWeight.w600,
+      ),
+    );
+
     return PrismPress(
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        padding: EdgeInsets.symmetric(
+          horizontal: icon != null ? 11 : 12,
+          vertical: 7,
+        ),
         decoration: BoxDecoration(
-          color: scheme.surfaceContainerHigh,
+          color: fillColor,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: palette.goldStroke,
+            color: borderColor,
             width: 1,
           ),
         ),
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: textTheme.labelSmall?.copyWith(
-            color: scheme.onSurface,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        child: icon == null
+            ? labelText
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    size: 15,
+                    color: iconColor ?? scheme.onSurface,
+                  ),
+                  const SizedBox(width: 4),
+                  Flexible(child: labelText),
+                ],
+              ),
       ),
     );
   }
@@ -271,7 +307,7 @@ class NouveauTheaterPrimaryPill extends StatelessWidget {
               label,
               style: textTheme.labelSmall?.copyWith(
                 color: scheme.onPrimary,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
             ),
             if (trailingIcon != null) ...[
@@ -700,3 +736,115 @@ class NouveauCinemaRetryPill extends StatelessWidget {
     );
   }
 }
+
+/// Desktop bottom bar rendered below the stage in landscape [NouveauTheaterWorkbench].
+class NouveauTheaterDesktopBar extends StatelessWidget {
+  const NouveauTheaterDesktopBar({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.actions = const <Widget>[],
+    this.padding = const EdgeInsets.fromLTRB(20, 4, 12, 14),
+  });
+
+  final String title;
+  final String? subtitle;
+  final List<Widget> actions;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: padding,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (title.isNotEmpty)
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                if (title.isNotEmpty &&
+                    subtitle != null &&
+                    subtitle!.isNotEmpty)
+                  const SizedBox(height: 2),
+                if (subtitle != null && subtitle!.isNotEmpty)
+                  Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (actions.isNotEmpty) const SizedBox(width: 12),
+          for (var i = 0; i < actions.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            actions[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Corner floating exit button for unobstructed WebView fullscreen mode.
+class NouveauWebFullscreenExitButton extends StatelessWidget {
+  const NouveauWebFullscreenExitButton({
+    super.key,
+    required this.onTap,
+    this.tooltip = '退出全屏',
+  });
+
+  final VoidCallback onTap;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      top: 10,
+      right: 10,
+      child: SafeArea(
+        child: Tooltip(
+          message: tooltip,
+          child: Material(
+            color: Colors.black.withValues(alpha: 0.48),
+            borderRadius: BorderRadius.circular(999),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
+              onTap: onTap,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                child: Icon(
+                  Icons.fullscreen_exit_rounded,
+                  size: 20,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
