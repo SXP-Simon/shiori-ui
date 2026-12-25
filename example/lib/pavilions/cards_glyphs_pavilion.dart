@@ -133,8 +133,8 @@ class _CardsGlyphsPavilionState extends State<CardsGlyphsPavilion> {
                         ),
                         child: Text(
                           s.t(
-                            'ShioriCard 摒弃冷硬直角与灰色阴影，采用深林色环境光影与可感知悬停的金色辉光。试着将指针停留在卡片上或轻触它。',
-                            'ShioriCard replaces harsh right angles and black shadows with soft forest ambient elevation, golden border glow, and animated corner foliage.',
+                            'ShioriCard 摒弃冷硬直角与死板阴影，采用清透微光环境阴影与随悬停绽放的翡翠/鸢尾辉光。试着将指针停留在卡片上或轻触它。',
+                            'ShioriCard replaces harsh right angles and heavy shadows with airy ambient elevation, luminous hover borders, and animated corner foliage.',
                           ),
                           style: text.body.copyWith(color: colors.ink),
                         ),
@@ -449,14 +449,12 @@ class _GlyphSpecimenTile extends StatelessWidget {
       builder: (BuildContext context, ShioriPressableState state) {
         final double t = state.hoverProgress;
         final Color bg = selected
-            ? colors.goldContainer.withValues(alpha: colors.isDark ? 0.72 : 0.80)
-            : Color.lerp(colors.surfaceElevated, colors.goldContainer, t * 0.40)!;
+            ? colors.primaryContainer.withValues(alpha: colors.isDark ? 0.72 : 0.90)
+            : Color.lerp(colors.surfaceElevated, colors.primaryContainer, t * 0.45)!;
         final Color border = selected
-            ? colors.gold
+            ? colors.primary
             : Color.lerp(colors.borderGold, colors.borderGoldHover, t)!;
-        final Color iconColor = selected
-            ? (colors.isDark ? colors.gold : colors.primary)
-            : colors.ink;
+        final Color iconColor = selected ? colors.primary : colors.ink;
 
         return DecoratedBox(
           decoration: BoxDecoration(

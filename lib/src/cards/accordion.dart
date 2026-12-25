@@ -238,8 +238,8 @@ class _ShioriCollapsibleSectionState extends State<ShioriCollapsibleSection>
                 padding: resolvedHeaderPadding,
                 decoration: BoxDecoration(
                   color: highlight
-                      ? colors.gold.withValues(
-                          alpha: colors.isDark ? 0.08 : 0.06,
+                      ? colors.primary.withValues(
+                          alpha: colors.isDark ? 0.08 : 0.05,
                         )
                       : const Color(0x00000000),
                   borderRadius: ShioriRadius.petalBorder,
@@ -293,7 +293,7 @@ class _ShioriCollapsibleSectionState extends State<ShioriCollapsibleSection>
                           ShioriGlyphs.chevronDown,
                           size: 18.0,
                           color: _isExpanded || highlight
-                              ? colors.gold
+                              ? colors.primary
                               : colors.inkMuted,
                           stamenColor: colors.gold,
                         ),
@@ -567,14 +567,14 @@ class _AccordionWaveDividerPainter extends CustomPainter {
     final Paint paint = Paint()
       ..shader = LinearGradient(
         colors: <Color>[
-          color.withValues(alpha: 0.08),
-          color.withValues(alpha: 0.90),
-          color.withValues(alpha: 0.08),
+          color.withValues(alpha: color.a * 0.15),
+          color,
+          color.withValues(alpha: color.a * 0.15),
         ],
         stops: const <double>[0.0, 0.5, 1.0],
       ).createShader(Offset.zero & size)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
+      ..strokeWidth = 0.85
       ..strokeCap = StrokeCap.round;
 
     canvas.drawPath(wave, paint);
@@ -604,7 +604,7 @@ class _AccordionCornerPainter extends CustomPainter {
     final Paint paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
+      ..strokeWidth = 0.85
       ..strokeCap = StrokeCap.round;
     final double inset = (borderRadius * 0.2).clamp(2.0, 8.0);
 

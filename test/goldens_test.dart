@@ -11,6 +11,11 @@ void _configureGallerySurface(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
+String _hex(Color color) {
+  final int rgb = color.toARGB32() & 0x00FFFFFF;
+  return '#${rgb.toRadixString(16).padLeft(6, '0').toUpperCase()}';
+}
+
 Widget _galleryApp({
   required ShioriColorScheme scheme,
   required Widget child,
@@ -19,12 +24,12 @@ Widget _galleryApp({
     themeMode: scheme.isDark ? ShioriThemeMode.dark : ShioriThemeMode.light,
     theme: ShioriThemeData(
       colorScheme: scheme,
-      ornamentDensity: ShioriOrnamentDensity.opulent,
+      ornamentDensity: ShioriOrnamentDensity.balanced,
       enableShaders: false,
     ),
     darkTheme: ShioriThemeData(
       colorScheme: scheme,
-      ornamentDensity: ShioriOrnamentDensity.opulent,
+      ornamentDensity: ShioriOrnamentDensity.balanced,
       enableShaders: false,
     ),
     home: MediaQuery(
@@ -40,7 +45,7 @@ Widget _galleryApp({
 void main() {
   testWidgets('Golden: Mucha Garden Daylight', (WidgetTester tester) async {
     _configureGallerySurface(tester);
-    final ShioriColorScheme scheme = ShioriColorScheme.muchaGarden();
+    final ShioriColorScheme scheme = ShioriColorScheme.verdantSpring();
     final ShioriTypography text = ShioriTypography.standard(
       ink: scheme.ink,
       muted: scheme.inkMuted,
@@ -56,7 +61,7 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 ShioriMuchaFrame(
-                  cartoucheTitle: 'Edition I · Botanical Art Nouveau',
+                  cartoucheTitle: 'Edition I · Modern Neo-Nouveau',
                   padding: const EdgeInsets.fromLTRB(32, 24, 32, 24),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -81,11 +86,11 @@ void main() {
                             const Row(
                               children: <Widget>[
                                 ShioriRubricLabel(
-                                  label: 'Art Nouveau Design System',
+                                  label: 'Modern Neo-Nouveau Design System',
                                 ),
                                 SizedBox(width: 14),
                                 ShioriBadge(
-                                  label: '新芽初绽',
+                                  label: '清露新芽',
                                   variant: ShioriBadgeVariant.springBud,
                                   leadingGlyph: ShioriGlyphs.sprout,
                                 ),
@@ -93,12 +98,12 @@ void main() {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              '栞 · 新艺术运动 UI 组件库',
+                              '栞 · 现代新艺术 UI 组件库',
                               style: text.heading.copyWith(fontSize: 38),
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Shiori UI — Alphonse Mucha × Tiffany Favrile × Illuminated Manuscript',
+                              'Shiori UI — Verdant Spring · Snow Alabaster × Emerald × Botanical Curves',
                               style: text.subheading.copyWith(fontSize: 19),
                             ),
                           ],
@@ -257,7 +262,7 @@ void main() {
                                         Expanded(
                                           child: ShioriSwitch(
                                             value: true,
-                                            label: 'Gilded Aura · 金辉柔光',
+                                            label: 'Luminous Aura · 清露微光',
                                             onChanged: (_) {},
                                           ),
                                         ),
@@ -371,27 +376,27 @@ void main() {
                                       runSpacing: 10,
                                       children: <Widget>[
                                         ShioriBadge(
-                                          label: 'Forest',
+                                          label: 'Emerald',
                                           variant: ShioriBadgeVariant.forest,
                                           showDot: true,
                                         ),
                                         ShioriBadge(
-                                          label: 'Gilded',
+                                          label: 'Amber',
                                           variant: ShioriBadgeVariant.gilded,
                                           showDot: true,
                                         ),
                                         ShioriBadge(
-                                          label: 'Wisteria',
+                                          label: 'Iris',
                                           variant: ShioriBadgeVariant.wisteria,
                                           showDot: true,
                                         ),
                                         ShioriBadge(
-                                          label: '新芽初绽',
+                                          label: '清露新芽',
                                           variant: ShioriBadgeVariant.springBud,
                                           leadingGlyph: ShioriGlyphs.sprout,
                                         ),
                                         ShioriBadge(
-                                          label: 'Berry',
+                                          label: 'Rose',
                                           variant: ShioriBadgeVariant.berry,
                                           showDot: true,
                                         ),
@@ -429,14 +434,11 @@ void main() {
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: <Widget>[
-                                        for (final (
-                                          Color swatch,
-                                          String hex,
-                                        ) in <(Color, String)>[
-                                          (scheme.background, '#F5F0E1'),
-                                          (scheme.primary, '#2D5016'),
-                                          (scheme.gold, '#C9A227'),
-                                          (scheme.wisteria, '#8B6DB5'),
+                                        for (final Color swatch in <Color>[
+                                          scheme.background,
+                                          scheme.primary,
+                                          scheme.gold,
+                                          scheme.wisteria,
                                         ])
                                           Row(
                                             mainAxisSize: MainAxisSize.min,
@@ -455,9 +457,9 @@ void main() {
                                               ),
                                               const SizedBox(width: 5),
                                               Text(
-                                                hex,
+                                                _hex(swatch),
                                                 style: text.captionItalic
-                                                    .copyWith(fontSize: 11.5),
+                                                    .copyWith(fontSize: 11.0),
                                               ),
                                             ],
                                           ),
@@ -465,7 +467,7 @@ void main() {
                                     ),
                                     const SizedBox(height: 10),
                                     Text(
-                                      '日间羊皮纸与古法森林绿织就温润纸本肌理。',
+                                      '霜白画布与翠韵新芽织就通透清朗的现代新艺术肌理。',
                                       style: text.captionItalic.copyWith(
                                         fontSize: 13.0,
                                       ),
@@ -496,7 +498,7 @@ void main() {
 
   testWidgets('Golden: Mucha Garden Moonlight', (WidgetTester tester) async {
     _configureGallerySurface(tester);
-    final ShioriColorScheme scheme = ShioriColorScheme.muchaGarden(
+    final ShioriColorScheme scheme = ShioriColorScheme.verdantSpring(
       brightness: Brightness.dark,
     );
     final ShioriTypography text = ShioriTypography.standard(
@@ -512,8 +514,8 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               ShioriAppBar(
-                titleText: '月夜温室 · Moonlight Conservatory',
-                subtitle: 'Nocturnal Stained Glass & Botanical Telemetry',
+                titleText: '星露夜庭 · Verdant Spring Dark',
+                subtitle: 'Midnight Slate & Iridescent Crystal Glass',
                 ornateCartouche: true,
                 frosted: false,
                 actions: <Widget>[
@@ -532,9 +534,9 @@ void main() {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       ShioriBanner(
-                        title: '月光玻璃花房已点亮 · Nocturnal Conservatory Ready',
+                        title: '月夜晶幕已点亮 · Nocturnal Aurora Ready',
                         message:
-                            '深苔墨绿 (#111612) 与鎏金黄铜 (#D8B44A) 交织暮色鸢尾微光。',
+                            '深海夜蓝 (${_hex(scheme.background)}) 与翡翠微光 (${_hex(scheme.primary)})、香槟金 (${_hex(scheme.gold)}) 交织柔和极光。',
                         variant: ShioriFeedbackVariant.gilded,
                         action: ShioriButton(
                           label: 'Inspect',
@@ -556,9 +558,6 @@ void main() {
                                   ShioriTiffanyGlass(
                                     height: 158,
                                     padding: const EdgeInsets.all(26),
-                                    primaryColor: const Color(0xFF1F4032),
-                                    accentColor: const Color(0xFF3E3060),
-                                    goldColor: scheme.gold,
                                     alpha: 0.96,
                                     child: Row(
                                       children: <Widget>[
@@ -576,28 +575,48 @@ void main() {
                                                 MainAxisAlignment.center,
                                             children: <Widget>[
                                               const ShioriBadge(
-                                                label: 'Tiffany Favrile',
+                                                label: 'Crystal Prism',
                                                 variant:
                                                     ShioriBadgeVariant.gilded,
                                                 compact: true,
                                               ),
                                               const SizedBox(height: 8),
                                               Text(
-                                                '琉璃彩绘 · Iridescent Glass Panel',
+                                                '虹彩晶玻 · Iridescent Prism Glass',
                                                 style: text.title.copyWith(
                                                   fontSize: 22,
-                                                  color: const Color(0xFFFAF7EF),
+                                                  color: scheme.ink,
+                                                  shadows: <Shadow>[
+                                                    Shadow(
+                                                      color: scheme.background
+                                                          .withValues(
+                                                            alpha: 0.55,
+                                                          ),
+                                                      blurRadius: 10,
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
                                               const SizedBox(height: 4),
                                               Text(
-                                                'Procedural Voronoi lead-came glasswork with antique brass solder lines.',
+                                                'Procedural Voronoi crystal facets with champagne-pearl hairline seams.',
                                                 style: text.captionItalic
                                                     .copyWith(
                                                       fontSize: 13.5,
-                                                      color: const Color(
-                                                        0xFFF0E9D6,
-                                                      ),
+                                                      color: scheme.ink
+                                                          .withValues(
+                                                            alpha: 0.94,
+                                                          ),
+                                                      shadows: <Shadow>[
+                                                        Shadow(
+                                                          color: scheme
+                                                              .background
+                                                              .withValues(
+                                                                alpha: 0.55,
+                                                              ),
+                                                          blurRadius: 8,
+                                                        ),
+                                                      ],
                                                     ),
                                               ),
                                             ],
@@ -698,7 +717,7 @@ void main() {
                                           CrossAxisAlignment.stretch,
                                       children: <Widget>[
                                         Text(
-                                          'Glasswork Pigment Balance · 釉色比例',
+                                          'Crystal Pigment Balance · 晶韵比例',
                                           style: text.label.copyWith(
                                             fontSize: 13,
                                             color: scheme.gold,
@@ -709,7 +728,7 @@ void main() {
                                           height: 18,
                                           segments: <ShioriProportionSegment>[
                                             ShioriProportionSegment(
-                                              label: 'Night Sage',
+                                              label: 'Mint Teal',
                                               value: 42,
                                               color: scheme.leaf,
                                             ),
@@ -719,7 +738,7 @@ void main() {
                                               color: scheme.wisteria,
                                             ),
                                             ShioriProportionSegment(
-                                              label: 'Gilded Brass',
+                                              label: 'Champagne',
                                               value: 25,
                                               color: scheme.gold,
                                             ),
@@ -744,7 +763,7 @@ void main() {
                                     badgeText: 'NOCTURNE',
                                     padding: const EdgeInsets.all(14),
                                     body: Text(
-                                      'Arched cathedral vignette framed in antique brass.',
+                                      'Arched cathedral vignette with luminous prism framing.',
                                       style: text.captionItalic.copyWith(
                                         fontSize: 13.5,
                                       ),
@@ -821,7 +840,7 @@ void main() {
 
   testWidgets('Golden: Tiffany Peacock Showcase', (WidgetTester tester) async {
     _configureGallerySurface(tester);
-    final ShioriColorScheme scheme = ShioriColorScheme.tiffanyPeacock();
+    final ShioriColorScheme scheme = ShioriColorScheme.lagoonCrystal();
     final ShioriTypography text = ShioriTypography.standard(
       ink: scheme.ink,
       muted: scheme.inkMuted,
@@ -833,8 +852,9 @@ void main() {
         child: ShioriScaffold(
           useParchmentBackdrop: true,
           appBar: ShioriAppBar(
-            titleText: '孔雀琉璃 · Tiffany Peacock',
-            subtitle: 'Opal Vellum (#F4F1E4) × Peacock Teal (#195B5F)',
+            titleText: '琉璃晴海 · Lagoon Crystal',
+            subtitle:
+                'Ice-Mist Canvas (${_hex(scheme.background)}) × Lagoon Cyan (${_hex(scheme.primary)})',
             ornateCartouche: true,
             frosted: false,
             actions: <Widget>[
@@ -864,7 +884,7 @@ void main() {
                 const SizedBox(height: 8),
                 Text('Shiori Atelier', style: text.title.copyWith(fontSize: 18)),
                 Text(
-                  '蒂凡尼孔雀蓝典藏',
+                  '琉璃晴海 · 晶透典藏',
                   style: text.captionItalic.copyWith(fontSize: 12.5),
                 ),
               ],
@@ -941,7 +961,7 @@ void main() {
                       onTap: () {},
                     ),
                     const ShioriBreadcrumbItem(
-                      label: 'Peacock Studies',
+                      label: 'Lagoon Studies',
                       glyph: ShioriGlyphs.peacockFeather,
                     ),
                   ],
@@ -956,7 +976,7 @@ void main() {
                       glyph: ShioriGlyphs.shioriBookmark,
                     ),
                     ShioriTabItem(
-                      label: 'Stained Glass',
+                      label: 'Crystal Glass',
                       glyph: ShioriGlyphs.palette,
                       badgeText: 'New',
                     ),
@@ -983,12 +1003,12 @@ void main() {
                                 ShioriListTile(
                                   dense: true,
                                   leading: ShioriAvatar(
-                                    initials: 'P1',
+                                    initials: 'L1',
                                     size: 40,
                                     statusColor: scheme.springBud,
                                   ),
-                                  title: const Text('Peacock Vase · 孔雀瓶'),
-                                  subtitle: const Text('Iridescent opal & teal'),
+                                  title: const Text('Lagoon Prism · 晴海琉璃'),
+                                  subtitle: const Text('Ice mist & lagoon cyan'),
                                   trailing: const ShioriBadge(
                                     label: '新增',
                                     variant: ShioriBadgeVariant.springBud,
@@ -998,10 +1018,10 @@ void main() {
                                 const ShioriListTile(
                                   dense: true,
                                   leadingGlyph: ShioriGlyphs.wisteria,
-                                  title: Text('Wisteria Lamp · 紫藤灯'),
-                                  subtitle: Text('Bronze trunk & leaded crown'),
+                                  title: Text('Iris Pendant · 鸢尾晶灯'),
+                                  subtitle: Text('Opalescent periwinkle glow'),
                                   trailing: ShioriBadge(
-                                    label: 'Gilded',
+                                    label: 'Amber',
                                     variant: ShioriBadgeVariant.gilded,
                                     compact: true,
                                   ),
@@ -1009,8 +1029,8 @@ void main() {
                                 const ShioriListTile(
                                   dense: true,
                                   leadingGlyph: ShioriGlyphs.compassRose,
-                                  title: Text('Dragonfly Shade · 蜻蜓罩'),
-                                  subtitle: Text('Favrile violet glasswork'),
+                                  title: Text('Sky Compass · 晴空星盘'),
+                                  subtitle: Text('Crystal violet refraction'),
                                   trailing: ShioriBadge(
                                     label: 'Archive',
                                     variant: ShioriBadgeVariant.wisteria,
@@ -1025,19 +1045,19 @@ void main() {
                               runSpacing: 10,
                               children: <Widget>[
                                 ShioriChip(
-                                  label: 'Peacock Teal',
+                                  label: 'Lagoon Cyan',
                                   selected: true,
                                   variant: ShioriBadgeVariant.forest,
                                   onSelected: (_) {},
                                 ),
                                 ShioriChip(
-                                  label: 'Favrile Gold',
+                                  label: 'Honey Amber',
                                   leadingGlyph: ShioriGlyphs.sparkleDew,
                                   variant: ShioriBadgeVariant.gilded,
                                   onSelected: (_) {},
                                 ),
                                 ShioriChip(
-                                  label: 'Dragonfly Violet',
+                                  label: 'Periwinkle',
                                   leadingGlyph: ShioriGlyphs.lily,
                                   variant: ShioriBadgeVariant.wisteria,
                                   onSelected: (_) {},
@@ -1107,11 +1127,11 @@ void main() {
                               cornerOrnaments: true,
                               items: <ShioriAccordionItem>[
                                 ShioriAccordionItem(
-                                  title: 'Lead Came Technique · 铅条工艺',
+                                  title: 'Prism Facet Technique · 晶面工艺',
                                   glyph: ShioriGlyphs.palette,
                                   initiallyExpanded: true,
                                   child: Text(
-                                    'Copper foil wraps each opalescent shard before brass-gold solder joins the organic silhouette.',
+                                    'Iridescent crystal facets blend airy cyan washes with ultra-fine champagne-pearl seams.',
                                   ),
                                 ),
                                 ShioriAccordionItem(
@@ -1122,7 +1142,7 @@ void main() {
                                   ),
                                 ),
                                 ShioriAccordionItem(
-                                  title: 'Vellum Contrast · 纸本对比度',
+                                  title: 'Surface Contrast · 明晰对比度',
                                   glyph: ShioriGlyphs.eyeIris,
                                   child: Text(
                                     'Every semantic surface preserves WCAG AA legibility across light and dark modes.',
@@ -1141,7 +1161,7 @@ void main() {
                                     padding: EdgeInsets.all(12),
                                     title: '尚无待校样稿 · Quiet Conservatory',
                                     message:
-                                        'All Favrile plates have been cataloged and archived.',
+                                        'All crystal plates have been cataloged and archived.',
                                   ),
                                 ),
                               ),
@@ -1170,7 +1190,7 @@ void main() {
     WidgetTester tester,
   ) async {
     _configureGallerySurface(tester);
-    final ShioriColorScheme scheme = ShioriColorScheme.muchaGarden();
+    final ShioriColorScheme scheme = ShioriColorScheme.verdantSpring();
     final ShioriTypography text = ShioriTypography.standard(
       ink: scheme.ink,
       muted: scheme.inkMuted,
@@ -1256,7 +1276,7 @@ void main() {
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    '“Graceful botanical rhythm across every letterform, balanced on warm cotton parchment.”',
+                                    '“Graceful botanical rhythm across every letterform, balanced on airy snow alabaster.”',
                                     style: text.captionItalic.copyWith(
                                       fontSize: 14.5,
                                     ),
@@ -1282,7 +1302,7 @@ void main() {
                                       height: 1.65,
                                     ),
                                     text:
-                                        '艺术运动以自然藤蔓与花卉曲线为骨，借霞鹜新致宋之庄重标题与朱雀仿宋之秀逸正文，令中英文混排如泥金手抄本般典雅清朗。',
+                                        '艺术运动以自然藤蔓与花卉曲线为骨，借霞鹜新致宋之庄重标题与朱雀仿宋之秀逸正文，令中英文混排清朗通透、舒展有度。',
                                   ),
                                   const SizedBox(height: 14),
                                   ShioriDropCap(
@@ -1296,7 +1316,7 @@ void main() {
                                       height: 1.55,
                                     ),
                                     text:
-                                        'lphonse Mucha illuminated posters pair concentric floral halos with gilded cartouches and soft watercolor washes on warm rag paper.',
+                                        'lphonse Mucha curves meet airy snow-alabaster surfaces, luminous botanical halos, and delicate hairline framing for modern interfaces.',
                                   ),
                                 ],
                               ),

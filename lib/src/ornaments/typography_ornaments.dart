@@ -119,7 +119,11 @@ class ShioriRubricLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ShioriThemeData theme = ShioriTheme.of(context);
-    final Color effectiveColor = color ?? theme.colorScheme.gold;
+    final ShioriColorScheme colors = theme.colorScheme;
+    final Color effectiveColor = color ?? colors.primary;
+    final Color flourishColor =
+        color?.withValues(alpha: 0.45) ?? colors.borderGold;
+    final Color terminalColor = color ?? colors.gold;
     final TextStyle style = theme.typography.rubric.copyWith(
       color: effectiveColor,
       fontSize: fontSize,
@@ -147,7 +151,8 @@ class ShioriRubricLabel extends StatelessWidget {
             height: flourishHeight,
             child: CustomPaint(
               painter: _RubricFlourishPainter(
-                color: effectiveColor,
+                color: flourishColor,
+                terminalColor: terminalColor,
                 mirror: false,
               ),
             ),
@@ -162,7 +167,8 @@ class ShioriRubricLabel extends StatelessWidget {
             height: flourishHeight,
             child: CustomPaint(
               painter: _RubricFlourishPainter(
-                color: effectiveColor,
+                color: flourishColor,
+                terminalColor: terminalColor,
                 mirror: true,
               ),
             ),
@@ -176,10 +182,12 @@ class ShioriRubricLabel extends StatelessWidget {
 class _RubricFlourishPainter extends CustomPainter {
   const _RubricFlourishPainter({
     required this.color,
+    required this.terminalColor,
     required this.mirror,
   });
 
   final Color color;
+  final Color terminalColor;
   final bool mirror;
 
   @override
@@ -196,9 +204,9 @@ class _RubricFlourishPainter extends CustomPainter {
     }
 
     final Paint stroke = Paint()
-      ..color = color.withValues(alpha: 0.78)
+      ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.05
+      ..strokeWidth = 1.0
       ..strokeCap = StrokeCap.round;
 
     // Sweeping horizontal curl leading into the rubric label.
@@ -213,15 +221,15 @@ class _RubricFlourishPainter extends CustomPainter {
     // Delicate outer dewdrop terminal.
     canvas.drawCircle(
       Offset(2.0, cy),
-      1.6,
+      1.4,
       Paint()
-        ..color = color.withValues(alpha: 0.85)
+        ..color = color
         ..style = PaintingStyle.fill,
     );
 
-    // Tiny inner diamond terminal closest to the text.
+    // Tiny inner diamond pinpoint closest to the text.
     final double dx = w - 2.5;
-    const double r = 2.4;
+    const double r = 2.0;
     final Path diamond = Path()
       ..moveTo(dx - r, cy)
       ..lineTo(dx, cy - r * 0.85)
@@ -231,7 +239,7 @@ class _RubricFlourishPainter extends CustomPainter {
     canvas.drawPath(
       diamond,
       Paint()
-        ..color = color
+        ..color = terminalColor
         ..style = PaintingStyle.fill,
     );
 
@@ -240,7 +248,9 @@ class _RubricFlourishPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RubricFlourishPainter oldDelegate) {
-    return oldDelegate.color != color || oldDelegate.mirror != mirror;
+    return oldDelegate.color != color ||
+        oldDelegate.terminalColor != terminalColor ||
+        oldDelegate.mirror != mirror;
   }
 }
 
@@ -277,7 +287,7 @@ class ShioriDropCap extends StatelessWidget {
   /// Background wash override for the drop-cap tile.
   final Color? tileColor;
 
-  /// Frame gilding override for the double arch and corner ivy tendrils.
+  /// Frame hairline override for the double arch and outer rim.
   final Color? borderColor;
 
   static const double _gapRight = 14.0;
@@ -292,12 +302,11 @@ class ShioriDropCap extends StatelessWidget {
         Directionality.maybeOf(context) ?? TextDirection.ltr;
     final TextScaler textScaler = MediaQuery.textScalerOf(context);
 
-    final Color effectiveGold = borderColor ?? colors.gold;
+    final Color effectiveStroke =
+        borderColor ?? colors.primary.withValues(alpha: 0.38);
     final Color effectiveCap = capColor ?? colors.primary;
-    final Color effectiveTile = tileColor ??
-        (colors.isDark
-            ? Color.lerp(colors.surfaceElevated, colors.goldContainer, 0.45)!
-            : Color.lerp(colors.surfaceElevated, colors.goldContainer, 0.55)!);
+    final Color effectiveTile =
+        tileColor ?? colors.primaryContainer.withValues(alpha: 0.55);
 
     final Widget tile = SizedBox.square(
       dimension: dropCapSize,
@@ -308,12 +317,13 @@ class ShioriDropCap extends StatelessWidget {
             child: CustomPaint(
               painter: _DropCapTilePainter(
                 tileColor: effectiveTile,
-                goldColor: effectiveGold,
+                strokeColor: effectiveStroke,
+                pearlColor: colors.gold,
                 leafColor: colors.leaf,
                 accentColor: colors.wisteria,
                 highlightColor: colors.isDark
-                    ? colors.ink.withValues(alpha: 0.14)
-                    : ShioriGardenTokens.softIvory,
+                    ? colors.ink.withValues(alpha: 0.08)
+                    : ShioriGardenTokens.pureWhite.withValues(alpha: 0.65),
               ),
             ),
           ),
@@ -453,14 +463,16 @@ class ShioriDropCap extends StatelessWidget {
 class _DropCapTilePainter extends CustomPainter {
   const _DropCapTilePainter({
     required this.tileColor,
-    required this.goldColor,
+    required this.strokeColor,
+    required this.pearlColor,
     required this.leafColor,
     required this.accentColor,
     required this.highlightColor,
   });
 
   final Color tileColor;
-  final Color goldColor;
+  final Color strokeColor;
+  final Color pearlColor;
   final Color leafColor;
   final Color accentColor;
   final Color highlightColor;
@@ -474,7 +486,7 @@ class _DropCapTilePainter extends CustomPainter {
       Radius.circular(dim * 0.24),
     );
 
-    // Parchment and floral watercolor tile wash.
+    // Clean frosted tinted tile wash with soft pastel prism corners.
     canvas
       ..save()
       ..clipRRect(outerRRect)
@@ -485,52 +497,52 @@ class _DropCapTilePainter extends CustomPainter {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: <Color>[
-              Color.lerp(tileColor, highlightColor, 0.55)!,
+              Color.lerp(tileColor, highlightColor, 0.38)!,
               tileColor,
             ],
           ).createShader(rect),
       )
       ..drawCircle(
         Offset(dim * 0.14, dim * 0.88),
-        dim * 0.52,
+        dim * 0.50,
         Paint()
           ..shader = RadialGradient(
             colors: <Color>[
-              accentColor.withValues(alpha: 0.16),
+              accentColor.withValues(alpha: 0.12),
               accentColor.withValues(alpha: 0.0),
             ],
           ).createShader(
             Rect.fromCircle(
               center: Offset(dim * 0.14, dim * 0.88),
-              radius: dim * 0.52,
+              radius: dim * 0.50,
             ),
           ),
       )
       ..drawCircle(
         Offset(dim * 0.86, dim * 0.14),
-        dim * 0.48,
+        dim * 0.46,
         Paint()
           ..shader = RadialGradient(
             colors: <Color>[
-              goldColor.withValues(alpha: 0.18),
-              goldColor.withValues(alpha: 0.0),
+              strokeColor.withValues(alpha: 0.14),
+              strokeColor.withValues(alpha: 0.0),
             ],
           ).createShader(
             Rect.fromCircle(
               center: Offset(dim * 0.86, dim * 0.14),
-              radius: dim * 0.48,
+              radius: dim * 0.46,
             ),
           ),
       )
       ..restore();
 
-    // Outer gilded rim.
+    // Outer sleek rim.
     canvas.drawRRect(
-      outerRRect.deflate(0.9),
+      outerRRect.deflate(0.6),
       Paint()
-        ..color = goldColor.withValues(alpha: 0.86)
+        ..color = strokeColor
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
+        ..strokeWidth = 1.0,
     );
 
     // Inner double cathedral arch hairline.
@@ -543,7 +555,7 @@ class _DropCapTilePainter extends CustomPainter {
     canvas.drawPath(
       innerArch,
       Paint()
-        ..color = goldColor.withValues(alpha: 0.52)
+        ..color = strokeColor.withValues(alpha: strokeColor.a * 0.72)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.85,
     );
@@ -554,12 +566,12 @@ class _DropCapTilePainter extends CustomPainter {
       margin: dim * 0.04,
     );
     final Paint vinePaint = Paint()
-      ..color = leafColor.withValues(alpha: 0.58)
+      ..color = leafColor.withValues(alpha: 0.40)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
+      ..strokeWidth = 0.8
       ..strokeCap = StrokeCap.round;
     final Paint leafFill = Paint()
-      ..color = leafColor.withValues(alpha: 0.28)
+      ..color = leafColor.withValues(alpha: 0.20)
       ..style = PaintingStyle.fill;
 
     canvas.drawPath(topLeftVine, vinePaint);
@@ -589,20 +601,21 @@ class _DropCapTilePainter extends CustomPainter {
       )
       ..restore();
 
-    // Apex and lower dewdrop pearls.
+    // Apex and lower pinpoint pearls.
     final Paint pearl = Paint()
-      ..color = goldColor.withValues(alpha: 0.90)
+      ..color = pearlColor.withValues(alpha: 0.90)
       ..style = PaintingStyle.fill;
     canvas
-      ..drawCircle(Offset(dim * 0.5, dim * 0.075), 1.9, pearl)
-      ..drawCircle(Offset(dim * 0.13, dim * 0.87), 1.5, pearl)
-      ..drawCircle(Offset(dim * 0.87, dim * 0.13), 1.5, pearl);
+      ..drawCircle(Offset(dim * 0.5, dim * 0.075), 1.5, pearl)
+      ..drawCircle(Offset(dim * 0.13, dim * 0.87), 1.2, pearl)
+      ..drawCircle(Offset(dim * 0.87, dim * 0.13), 1.2, pearl);
   }
 
   @override
   bool shouldRepaint(covariant _DropCapTilePainter oldDelegate) {
     return oldDelegate.tileColor != tileColor ||
-        oldDelegate.goldColor != goldColor ||
+        oldDelegate.strokeColor != strokeColor ||
+        oldDelegate.pearlColor != pearlColor ||
         oldDelegate.leafColor != leafColor ||
         oldDelegate.accentColor != accentColor ||
         oldDelegate.highlightColor != highlightColor;

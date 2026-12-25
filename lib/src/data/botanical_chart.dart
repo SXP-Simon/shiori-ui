@@ -226,10 +226,10 @@ class _ShioriBotanicalChartState extends State<ShioriBotanicalChart>
     final ShioriTypography text = context.shioriText;
     final String Function(double) format =
         widget.valueFormatter ?? _defaultNumberFormat;
-    final Color primaryLine = widget.lineColor ?? colors.gold;
-    final Color primaryFill = widget.fillColor ?? colors.wisteria;
-    final Color secondaryLine = widget.secondaryLineColor ?? colors.leaf;
-    final Color secondaryFill = widget.secondaryFillColor ?? colors.leaf;
+    final Color primaryLine = widget.lineColor ?? colors.primary;
+    final Color primaryFill = widget.fillColor ?? colors.primary;
+    final Color secondaryLine = widget.secondaryLineColor ?? colors.wisteria;
+    final Color secondaryFill = widget.secondaryFillColor ?? colors.wisteria;
     final bool displayLegend =
         widget.showLegend ??
         (widget.primaryLabel != null || widget.secondaryLabel != null);
@@ -320,7 +320,9 @@ class _ShioriBotanicalChartState extends State<ShioriBotanicalChart>
                             primaryFill: primaryFill,
                             secondaryLine: secondaryLine,
                             secondaryFill: secondaryFill,
-                            goldColor: colors.gold,
+                            guideColor: colors.borderGold,
+                            stamenColor: colors.gold,
+                            dotCoreColor: colors.surface,
                             mutedInk: colors.inkSubtle,
                             isDark: colors.isDark,
                             labelStyle: text.captionItalic.copyWith(
@@ -523,7 +525,9 @@ class _BotanicalChartPainter extends CustomPainter {
     required this.primaryFill,
     required this.secondaryLine,
     required this.secondaryFill,
-    required this.goldColor,
+    required this.guideColor,
+    required this.stamenColor,
+    required this.dotCoreColor,
     required this.mutedInk,
     required this.isDark,
     required this.labelStyle,
@@ -543,7 +547,9 @@ class _BotanicalChartPainter extends CustomPainter {
   final Color primaryFill;
   final Color secondaryLine;
   final Color secondaryFill;
-  final Color goldColor;
+  final Color guideColor;
+  final Color stamenColor;
+  final Color dotCoreColor;
   final Color mutedInk;
   final bool isDark;
   final TextStyle labelStyle;
@@ -552,10 +558,10 @@ class _BotanicalChartPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // 1. Delicate wavy golden baseline guides + Y-axis serif tick labels.
+    // 1. Whisper-fine wavy baseline guides + Y-axis serif tick labels.
     final int intervals = yTickCount - 1;
     final Paint guidePaint = Paint()
-      ..color = goldColor.withValues(alpha: isDark ? 0.24 : 0.28)
+      ..color = guideColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.85
       ..strokeCap = StrokeCap.round;
@@ -567,7 +573,7 @@ class _BotanicalChartPainter extends CustomPainter {
         width: plotRect.width,
         startX: plotRect.left,
         centerY: y,
-        amplitude: i == 0 ? 0.9 : 1.5,
+        amplitude: i == 0 ? 0.8 : 1.2,
         wavelength: 96.0,
         phase: i * 0.7,
       );
@@ -602,7 +608,7 @@ class _BotanicalChartPainter extends CustomPainter {
             text: primaryLabels[i],
             style: isHighlighted
                 ? labelStyle.copyWith(
-                    color: goldColor,
+                    color: primaryLine,
                     fontWeight: FontWeight.w600,
                   )
                 : labelStyle,
@@ -637,7 +643,7 @@ class _BotanicalChartPainter extends CustomPainter {
         secondaryCoords,
         secondaryLine,
         secondaryFill,
-        fillAlpha: isDark ? 0.16 : 0.14,
+        fillAlpha: isDark ? 0.14 : 0.11,
         strokeWidth: 1.65,
       );
     }
@@ -648,8 +654,8 @@ class _BotanicalChartPainter extends CustomPainter {
         primaryCoords,
         primaryLine,
         primaryFill,
-        fillAlpha: isDark ? 0.34 : 0.30,
-        strokeWidth: 2.3,
+        fillAlpha: isDark ? 0.24 : 0.18,
+        strokeWidth: 2.25,
       );
     } else if (primaryCoords.length == 1) {
       canvas.drawCircle(
@@ -661,7 +667,7 @@ class _BotanicalChartPainter extends CustomPainter {
 
     canvas.restore();
 
-    // 4. Subtle ambient datum pearls when idle.
+    // 4. Crisp ambient datum pearls when idle.
     for (int i = 0; i < primaryCoords.length; i++) {
       final Offset p = primaryCoords[i];
       if (p.dx > clipRight - 6.0) continue;
@@ -671,16 +677,14 @@ class _BotanicalChartPainter extends CustomPainter {
           p,
           3.2,
           Paint()
-            ..color = primaryLine.withValues(alpha: 0.90)
+            ..color = primaryLine.withValues(alpha: 0.92)
             ..style = PaintingStyle.fill,
         )
         ..drawCircle(
           p,
-          1.3,
+          1.4,
           Paint()
-            ..color = isDark
-                ? ShioriGardenTokens.absintheNight
-                : ShioriGardenTokens.softIvory
+            ..color = dotCoreColor
             ..style = PaintingStyle.fill,
         );
     }
@@ -693,7 +697,7 @@ class _BotanicalChartPainter extends CustomPainter {
         Offset(focus.dx, plotRect.top),
         Offset(focus.dx, plotRect.bottom),
         Paint()
-          ..color = goldColor.withValues(alpha: 0.42)
+          ..color = primaryLine.withValues(alpha: 0.34)
           ..strokeWidth = 1.0,
       );
 
@@ -703,9 +707,9 @@ class _BotanicalChartPainter extends CustomPainter {
           ..drawCircle(
             sec,
             6.5,
-            Paint()..color = secondaryLine.withValues(alpha: 0.25),
+            Paint()..color = secondaryLine.withValues(alpha: 0.22),
           )
-          ..drawCircle(sec, 3.8, Paint()..color = secondaryLine);
+          ..drawCircle(sec, 3.6, Paint()..color = secondaryLine);
       }
 
       _paintBlossomNode(canvas, focus, primaryLine);
@@ -760,9 +764,11 @@ class _BotanicalChartPainter extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           colors: <Color>[
-            goldColor.withValues(alpha: 0.45),
-            goldColor.withValues(alpha: 0.0),
+            color.withValues(alpha: isDark ? 0.36 : 0.26),
+            secondaryLine.withValues(alpha: 0.14),
+            color.withValues(alpha: 0.0),
           ],
+          stops: const <double>[0.0, 0.54, 1.0],
         ).createShader(Rect.fromCircle(center: center, radius: 14.0)),
     );
     final Path blossom = buildBlossomPath(
@@ -776,7 +782,7 @@ class _BotanicalChartPainter extends CustomPainter {
       ..drawPath(
         blossom,
         Paint()
-          ..color = primaryFill.withValues(alpha: 0.38)
+          ..color = primaryFill.withValues(alpha: 0.26)
           ..style = PaintingStyle.fill,
       )
       ..drawPath(
@@ -784,13 +790,13 @@ class _BotanicalChartPainter extends CustomPainter {
         Paint()
           ..color = color
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.25,
+          ..strokeWidth = 1.15,
       )
       ..drawCircle(
         center,
-        2.6,
+        2.3,
         Paint()
-          ..color = color
+          ..color = stamenColor
           ..style = PaintingStyle.fill,
       );
   }
@@ -808,7 +814,9 @@ class _BotanicalChartPainter extends CustomPainter {
         oldDelegate.primaryFill != primaryFill ||
         oldDelegate.secondaryLine != secondaryLine ||
         oldDelegate.secondaryFill != secondaryFill ||
-        oldDelegate.goldColor != goldColor ||
+        oldDelegate.guideColor != guideColor ||
+        oldDelegate.stamenColor != stamenColor ||
+        oldDelegate.dotCoreColor != dotCoreColor ||
         oldDelegate.mutedInk != mutedInk ||
         oldDelegate.labelStyle != labelStyle ||
         oldDelegate.activeIndex != activeIndex ||
@@ -880,12 +888,12 @@ class ShioriProportionBar extends StatelessWidget {
 
   Color _defaultSegmentColor(ShioriColorScheme colors, int index) {
     final List<Color> palette = <Color>[
-      colors.leaf,
-      colors.wisteria,
-      colors.gold,
       colors.primary,
+      colors.wisteria,
+      colors.leaf,
+      colors.gold,
+      colors.springBud,
       colors.error,
-      colors.warning,
     ];
     return palette[index % palette.length];
   }
@@ -915,7 +923,7 @@ class ShioriProportionBar extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: ShioriRadius.pillBorder,
           color: colors.surfaceAlcove,
-          border: Border.all(color: colors.borderGoldHover, width: 1.1),
+          border: Border.all(color: colors.borderGold, width: 1.0),
           boxShadow: <BoxShadow>[
             BoxShadow(
               color: colors.auraForest.withValues(
@@ -935,7 +943,7 @@ class ShioriProportionBar extends StatelessWidget {
                     segments: resolved
                         .map((item) => (color: item.color, fraction: item.value / total))
                         .toList(),
-                    seamColor: colors.gold,
+                    seamColor: colors.surface.withValues(alpha: 0.85),
                   ),
                 ),
         ),
@@ -1009,8 +1017,8 @@ class _StainedGlassBarPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     double cursorX = 0.0;
     final Paint seamPaint = Paint()
-      ..color = seamColor.withValues(alpha: 0.92)
-      ..strokeWidth = 1.5;
+      ..color = seamColor
+      ..strokeWidth = 1.25;
 
     for (int i = 0; i < segments.length; i++) {
       final ({Color color, double fraction}) seg = segments[i];
@@ -1020,11 +1028,11 @@ class _StainedGlassBarPainter extends CustomPainter {
           : size.width * seg.fraction;
       final Rect rect = Rect.fromLTWH(cursorX, 0.0, segW, size.height);
 
-      // Subtle top-lit Tiffany glass sheen across each colored pane.
+      // Clean luminous top-lit stained-glass sheen across each vibrant pane.
       final Color highlight =
-          Color.lerp(seg.color, const Color(0xFFFFFFFF), 0.24) ?? seg.color;
+          Color.lerp(seg.color, const Color(0xFFFFFFFF), 0.22) ?? seg.color;
       final Color shade =
-          Color.lerp(seg.color, const Color(0xFF000000), 0.14) ?? seg.color;
+          Color.lerp(seg.color, const Color(0xFF0B1220), 0.08) ?? seg.color;
       canvas.drawRect(
         rect,
         Paint()

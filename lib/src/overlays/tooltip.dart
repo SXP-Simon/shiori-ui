@@ -188,11 +188,13 @@ class _ShioriTooltipState extends State<ShioriTooltip>
     final ShioriColorScheme colors = theme.colorScheme;
     final ShioriTypography typography = theme.typography;
 
-    final Color bg = colors.isDark ? colors.surfaceElevated : colors.primary;
-    final Color fg = colors.isDark ? colors.ink : colors.onPrimary;
-    final Color rimColor = colors.gold.withValues(
-      alpha: colors.isDark ? 0.78 : 0.90,
-    );
+    final Color bg = colors.isDark
+        ? colors.surfaceElevated
+        : const Color(0xFF0F172A);
+    final Color fg = colors.isDark ? colors.ink : const Color(0xFFF8FAFC);
+    final Color rimColor = colors.isDark
+        ? colors.borderGold
+        : const Color(0xFFFFFFFF).withValues(alpha: 0.12);
 
     final Alignment targetAnchor = _resolvedBelow
         ? Alignment.bottomCenter
@@ -213,13 +215,7 @@ class _ShioriTooltipState extends State<ShioriTooltip>
             color: bg,
             borderRadius: ShioriRadius.pillBorder,
             border: Border.all(color: rimColor, width: 1.0),
-            boxShadow: <BoxShadow>[
-              ...ShioriShadows.goldBloom(
-                colors,
-                intensity: colors.isDark ? 0.44 : 0.36,
-              ),
-              ...ShioriShadows.softForest(colors),
-            ],
+            boxShadow: ShioriShadows.softForest(colors),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -265,7 +261,8 @@ class _ShioriTooltipState extends State<ShioriTooltip>
                       final double t = ShioriMotion.unfurlCurve.transform(
                         _controller.value.clamp(0.0, 1.0),
                       );
-                      final double dy = (_resolvedBelow ? -4.0 : 4.0) * (1.0 - t);
+                      final double dy =
+                          (_resolvedBelow ? -4.0 : 4.0) * (1.0 - t);
                       return Opacity(
                         opacity: t.clamp(0.0, 1.0),
                         child: Transform.translate(

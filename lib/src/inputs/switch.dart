@@ -351,20 +351,20 @@ class _ShioriSwitchPainter extends CustomPainter {
 
     // Outer ambient bloom when active, hovered, or keyboard-focused.
     final double auraIntensity =
-        math.max(progress * 0.72, hoverProgress * 0.56).clamp(0.0, 1.0);
+        math.max(progress * 0.85, hoverProgress * 0.50).clamp(0.0, 1.0);
     if (auraIntensity > 0.01) {
       final Paint auraPaint = Paint()
-        ..color = colors.auraGold.withValues(
-          alpha: (colors.auraGold.a * auraIntensity * 0.85).clamp(0.0, 1.0),
+        ..color = activeColor.withValues(
+          alpha: ((isDark ? 0.30 : 0.24) * auraIntensity).clamp(0.0, 1.0),
         )
         ..maskFilter = MaskFilter.blur(
           BlurStyle.normal,
-          lerpDouble(5.0, 11.0, auraIntensity)!,
+          lerpDouble(5.0, 12.0, auraIntensity)!,
         );
       canvas.drawRRect(trackRRect, auraPaint);
     }
 
-    // Track interior crossfading from recessed alcove to botanical tint.
+    // Track interior crossfading from recessed alcove to vibrant primary.
     final Color trackFill = Color.lerp(
       colors.surfaceAlcove,
       activeColor,
@@ -372,21 +372,21 @@ class _ShioriSwitchPainter extends CustomPainter {
     )!;
     canvas.drawRRect(trackRRect, Paint()..color = trackFill);
 
-    // Subtle upper watercolor sheen inside active track.
+    // Subtle upper sheen inside active track.
     if (progress > 0.01) {
       final Paint sheenPaint = Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: <Color>[
-            colors.surfaceElevated.withValues(alpha: 0.14 * progress),
-            colors.surfaceElevated.withValues(alpha: 0.0),
+            const Color(0xFFFFFFFF).withValues(alpha: 0.16 * progress),
+            const Color(0xFFFFFFFF).withValues(alpha: 0.0),
           ],
         ).createShader(trackRect);
       canvas.drawRRect(trackRRect, sheenPaint);
     }
 
-    // Delicate inner filigree dots indicating resting endpoints.
+    // Delicate inner pips indicating resting endpoints.
     final bool isRtl = textDirection == TextDirection.rtl;
     final double leftX = r;
     final double rightX = w - r;
@@ -397,43 +397,45 @@ class _ShioriSwitchPainter extends CustomPainter {
       final Paint offPipPaint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0
-        ..color = colors.borderGoldHover.withValues(alpha: 0.65 * (1.0 - progress));
-      canvas.drawCircle(Offset(offPipX, r), 3.0, offPipPaint);
+        ..color = colors.inkSubtle.withValues(alpha: 0.32 * (1.0 - progress));
+      canvas.drawCircle(Offset(offPipX, r), 2.8, offPipPaint);
     }
     if (progress > 0.1) {
-      final Color onPipColor = shioriContrastRatio(activeColor, colors.gold) >= 1.8
-          ? colors.gold
-          : shioriOnSolidColor(activeColor);
+      final Color onPipColor = shioriOnSolidColor(activeColor);
       final Paint onPipPaint = Paint()
         ..style = PaintingStyle.fill
-        ..color = onPipColor.withValues(alpha: 0.78 * progress);
-      canvas.drawCircle(Offset(onPipX, r), 2.1, onPipPaint);
+        ..color = onPipColor.withValues(alpha: 0.72 * progress);
+      canvas.drawCircle(Offset(onPipX, r), 1.9, onPipPaint);
       final Paint sparkleLine = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.85
         ..strokeCap = StrokeCap.round
-        ..color = onPipColor.withValues(alpha: 0.56 * progress);
+        ..color = onPipColor.withValues(alpha: 0.50 * progress);
       canvas.drawLine(
-        Offset(onPipX - 4.2, r),
-        Offset(onPipX + 4.2, r),
+        Offset(onPipX - 3.8, r),
+        Offset(onPipX + 3.8, r),
         sparkleLine,
       );
       canvas.drawLine(
-        Offset(onPipX, r - 4.2),
-        Offset(onPipX, r + 4.2),
+        Offset(onPipX, r - 3.8),
+        Offset(onPipX, r + 3.8),
         sparkleLine,
       );
     }
 
-    // Gilded track rim.
+    // Crisp hairline track rim.
     final Color rimColor = Color.lerp(
-      Color.lerp(colors.borderGold, colors.borderGoldHover, hoverProgress)!,
-      colors.gold,
+      Color.lerp(
+        colors.borderGold,
+        activeColor.withValues(alpha: 0.42),
+        hoverProgress,
+      )!,
+      Color.lerp(activeColor, const Color(0xFFFFFFFF), 0.14)!,
       progress,
     )!;
     final double rimWidth = lerpDouble(
-      lerpDouble(1.1, 1.35, hoverProgress)!,
-      1.6,
+      lerpDouble(1.0, 1.15, hoverProgress)!,
+      1.25,
       progress,
     )!;
     canvas.drawRRect(
@@ -457,7 +459,7 @@ class _ShioriSwitchPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.4
-          ..color = colors.gold.withValues(alpha: 0.85),
+          ..color = activeColor.withValues(alpha: 0.85),
       );
     }
 
@@ -469,7 +471,7 @@ class _ShioriSwitchPainter extends CustomPainter {
       r,
     );
 
-    // Rotates 72° (2π/5) and blooms open from a tucked sage bud.
+    // Rotates 72° (2π/5) and blooms open from a tucked petal bud.
     final double rotation =
         -math.pi * 0.5 + progress * ((2.0 * math.pi) / 5.0);
     final double baseRadius = lerpDouble(9.4, 11.8, progress)!;
@@ -477,13 +479,16 @@ class _ShioriSwitchPainter extends CustomPainter {
     final double innerRatio = lerpDouble(0.62, 0.30, progress)!;
     final double petalSpread = lerpDouble(0.50, 0.60, progress)!;
 
-    // Soft thumb elevation & golden aura.
+    // Soft thumb elevation & primary glow.
     final Paint thumbShadow = Paint()
-      ..color = Color.lerp(colors.auraForest, colors.auraGold, progress)!
-          .withValues(alpha: lerpDouble(0.28, 0.55, progress)!)
+      ..color = Color.lerp(
+        colors.auraForest,
+        activeColor.withValues(alpha: isDark ? 0.34 : 0.24),
+        progress,
+      )!
       ..maskFilter = MaskFilter.blur(
         BlurStyle.normal,
-        lerpDouble(3.5, 7.0, progress)!,
+        lerpDouble(3.5, 6.5, progress)!,
       );
     canvas.drawCircle(
       thumbCenter.translate(0.0, lerpDouble(1.0, 0.0, progress)!),
@@ -501,16 +506,16 @@ class _ShioriSwitchPainter extends CustomPainter {
     );
 
     final Color offPetalFill = isDark
-        ? Color.lerp(colors.surfaceElevated, colors.leaf, 0.28)!
-        : Color.lerp(colors.surfaceElevated, colors.leafContainer, 0.68)!;
-    final Color onPetalFill = isDark
-        ? Color.lerp(colors.ink, colors.gold, 0.22)!
-        : colors.surfaceElevated;
+        ? colors.surfaceElevated
+        : const Color(0xFFFFFFFF);
+    const Color onPetalFill = Color(0xFFFFFFFF);
     final Color petalFill = Color.lerp(offPetalFill, onPetalFill, progress)!;
 
     final Color petalRim = Color.lerp(
-      colors.leaf.withValues(alpha: isDark ? 0.85 : 0.72),
-      colors.gold,
+      isDark
+          ? colors.inkSubtle.withValues(alpha: 0.42)
+          : colors.borderGold,
+      Color.lerp(activeColor, const Color(0xFFFFFFFF), 0.22)!,
       progress,
     )!;
 
@@ -519,7 +524,7 @@ class _ShioriSwitchPainter extends CustomPainter {
       blossomPath,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = lerpDouble(1.05, 1.35, progress)!
+        ..strokeWidth = lerpDouble(1.0, 1.25, progress)!
         ..strokeJoin = StrokeJoin.round
         ..color = petalRim,
     );
@@ -529,31 +534,31 @@ class _ShioriSwitchPainter extends CustomPainter {
       final double creaseAlpha = ((progress - 0.25) / 0.75).clamp(0.0, 1.0);
       final Paint creasePaint = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.7
+        ..strokeWidth = 0.65
         ..strokeCap = StrokeCap.round
-        ..color = colors.gold.withValues(alpha: 0.45 * creaseAlpha);
+        ..color = activeColor.withValues(alpha: 0.24 * creaseAlpha);
       for (int i = 0; i < 5; i++) {
         final double a = rotation + i * (2.0 * math.pi / 5.0);
-        final Offset p0 = thumbCenter + Offset(math.cos(a), math.sin(a)) * 3.8;
+        final Offset p0 = thumbCenter + Offset(math.cos(a), math.sin(a)) * 3.4;
         final Offset p1 =
             thumbCenter + Offset(math.cos(a), math.sin(a)) * (thumbRadius * 0.72);
         canvas.drawLine(p0, p1, creasePaint);
       }
     }
 
-    // Golden stamen core blooming inside the blossom.
-    final double coreRadius = lerpDouble(2.2, 3.6, progress)!;
+    // Tiny sunlit gold pinpoint center stamen when bloomed.
+    final double coreRadius = lerpDouble(1.9, 2.5, progress)!;
     final Color coreColor = Color.lerp(
-      colors.leaf.withValues(alpha: 0.65),
+      colors.inkSubtle.withValues(alpha: 0.35),
       colors.gold,
       progress,
     )!;
     canvas.drawCircle(thumbCenter, coreRadius, Paint()..color = coreColor);
     if (progress > 0.2) {
       canvas.drawCircle(
-        thumbCenter.translate(-coreRadius * 0.25, -coreRadius * 0.25),
+        thumbCenter.translate(-coreRadius * 0.28, -coreRadius * 0.28),
         coreRadius * 0.36,
-        Paint()..color = colors.surfaceElevated.withValues(alpha: 0.72 * progress),
+        Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.80 * progress),
       );
     }
   }

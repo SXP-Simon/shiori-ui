@@ -65,7 +65,12 @@ class ShioriMuchaFrame extends StatelessWidget {
     final ShioriColorScheme colors = theme.colorScheme;
     final ShioriOrnamentDensity density = theme.ornamentDensity;
     final Color effectiveBg = backgroundColor ?? colors.surface;
-    final Color effectiveGold = borderColor ?? colors.gold;
+    final Color effectiveStroke =
+        borderColor ??
+        colors.primary.withValues(alpha: colors.isDark ? 0.30 : 0.24);
+    final Color effectiveInner =
+        borderColor?.withValues(alpha: 0.32) ?? colors.borderGold;
+    final Color effectivePearl = borderColor ?? colors.gold;
     final Color effectiveAccent = accentColor ?? colors.wisteria;
     final Color effectiveLeaf = leafColor ?? colors.leaf;
     final String? trimmedTitle = cartoucheTitle?.trim();
@@ -78,14 +83,14 @@ class ShioriMuchaFrame extends StatelessWidget {
     final ShioriMuchaPosterBorder border = ShioriMuchaPosterBorder(
       borderRadius: borderRadius,
       side: BorderSide(
-        color: effectiveGold.withValues(alpha: colors.isDark ? 0.62 : 0.72),
-        width: 1.75,
+        color: effectiveStroke,
+        width: 1.05,
       ),
       innerSide: BorderSide(
-        color: effectiveGold.withValues(alpha: colors.isDark ? 0.30 : 0.38),
-        width: 0.9,
+        color: effectiveInner,
+        width: 0.85,
       ),
-      ruleInset: 9.0,
+      ruleInset: 8.0,
     );
 
     final EdgeInsetsGeometry effectivePadding =
@@ -125,8 +130,8 @@ class ShioriMuchaFrame extends StatelessWidget {
                         child: Opacity(
                           opacity:
                               density == ShioriOrnamentDensity.opulent
-                                  ? 0.92
-                                  : 0.56,
+                                  ? 0.72
+                                  : 0.44,
                           child: Stack(
                             fit: StackFit.expand,
                             children: <Widget>[
@@ -136,7 +141,7 @@ class ShioriMuchaFrame extends StatelessWidget {
                                 child: ShioriCornerVine(
                                   position: ShioriCornerPosition.topLeft,
                                   size: 42.0,
-                                  goldColor: effectiveGold,
+                                  goldColor: effectiveStroke,
                                   leafColor: effectiveLeaf,
                                   budColor: effectiveAccent,
                                 ),
@@ -147,7 +152,7 @@ class ShioriMuchaFrame extends StatelessWidget {
                                 child: ShioriCornerVine(
                                   position: ShioriCornerPosition.topRight,
                                   size: 42.0,
-                                  goldColor: effectiveGold,
+                                  goldColor: effectiveStroke,
                                   leafColor: effectiveLeaf,
                                   budColor: effectiveAccent,
                                 ),
@@ -158,7 +163,7 @@ class ShioriMuchaFrame extends StatelessWidget {
                                 child: ShioriCornerVine(
                                   position: ShioriCornerPosition.bottomLeft,
                                   size: 42.0,
-                                  goldColor: effectiveGold,
+                                  goldColor: effectiveStroke,
                                   leafColor: effectiveLeaf,
                                   budColor: effectiveAccent,
                                 ),
@@ -169,7 +174,7 @@ class ShioriMuchaFrame extends StatelessWidget {
                                 child: ShioriCornerVine(
                                   position: ShioriCornerPosition.bottomRight,
                                   size: 42.0,
-                                  goldColor: effectiveGold,
+                                  goldColor: effectiveStroke,
                                   leafColor: effectiveLeaf,
                                   budColor: effectiveAccent,
                                 ),
@@ -201,7 +206,8 @@ class ShioriMuchaFrame extends StatelessWidget {
                     height: 30.0,
                     child: CustomPaint(
                       painter: _TopBotanicalCrestPainter(
-                        goldColor: effectiveGold,
+                        strokeColor: effectiveStroke,
+                        pearlColor: effectivePearl,
                         petalColor: effectiveAccent,
                         leafColor: effectiveLeaf,
                         surfaceColor: colors.surfaceElevated,
@@ -220,7 +226,9 @@ class ShioriMuchaFrame extends StatelessWidget {
             child: Center(
               child: _BottomCartoucheRibbon(
                 title: trimmedTitle,
-                goldColor: effectiveGold,
+                borderColor:
+                    borderColor?.withValues(alpha: 0.45) ?? colors.borderGold,
+                dotColor: effectivePearl,
                 surfaceColor: colors.surfaceElevated,
                 textColor: colors.ink,
                 shadows: ShioriShadows.softForest(colors),
@@ -235,13 +243,15 @@ class ShioriMuchaFrame extends StatelessWidget {
 
 class _TopBotanicalCrestPainter extends CustomPainter {
   const _TopBotanicalCrestPainter({
-    required this.goldColor,
+    required this.strokeColor,
+    required this.pearlColor,
     required this.petalColor,
     required this.leafColor,
     required this.surfaceColor,
   });
 
-  final Color goldColor;
+  final Color strokeColor;
+  final Color pearlColor;
   final Color petalColor;
   final Color leafColor;
   final Color surfaceColor;
@@ -250,11 +260,11 @@ class _TopBotanicalCrestPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final Offset center = Offset(size.width * 0.5, size.height * 0.52);
 
-    // Sweeping gilded backing curls.
+    // Sweeping sleek backing curls.
     final Paint curlPaint = Paint()
-      ..color = goldColor.withValues(alpha: 0.85)
+      ..color = strokeColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.25
+      ..strokeWidth = 0.95
       ..strokeCap = StrokeCap.round;
 
     final Path leftCurl = Path()
@@ -283,12 +293,12 @@ class _TopBotanicalCrestPainter extends CustomPainter {
 
     // Flanking twin leaf blades.
     final Paint leafFill = Paint()
-      ..color = leafColor.withValues(alpha: 0.42)
+      ..color = leafColor.withValues(alpha: 0.24)
       ..style = PaintingStyle.fill;
     final Paint leafStroke = Paint()
-      ..color = leafColor.withValues(alpha: 0.82)
+      ..color = leafColor.withValues(alpha: 0.52)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85;
+      ..strokeWidth = 0.75;
 
     final List<Path> leaves = <Path>[
       buildNouveauLeafPath(
@@ -335,7 +345,7 @@ class _TopBotanicalCrestPainter extends CustomPainter {
     // Central 5-petal crest blossom.
     final Path blossom = buildBlossomPath(
       center: center,
-      outerRadius: 11.2,
+      outerRadius: 10.6,
       petals: 5,
       innerRadiusRatio: 0.30,
       petalWidthRatio: 0.62,
@@ -345,41 +355,42 @@ class _TopBotanicalCrestPainter extends CustomPainter {
       ..drawPath(
         blossom,
         Paint()
-          ..color = petalColor.withValues(alpha: 0.82)
+          ..color = petalColor.withValues(alpha: 0.68)
           ..style = PaintingStyle.fill,
       )
       ..drawPath(
         blossom,
         Paint()
-          ..color = goldColor
+          ..color = strokeColor.withValues(alpha: (strokeColor.a * 1.4).clamp(0.0, 1.0))
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.15,
+          ..strokeWidth = 0.9,
       )
       ..drawCircle(
         center,
-        3.2,
-        Paint()..color = goldColor,
+        2.7,
+        Paint()..color = pearlColor,
       )
       ..drawCircle(
         center,
-        1.4,
+        1.1,
         Paint()..color = surfaceColor,
       )
       ..drawCircle(
         center + const Offset(-49.0, 2.0),
-        2.0,
-        Paint()..color = goldColor,
+        1.7,
+        Paint()..color = pearlColor,
       )
       ..drawCircle(
         center + const Offset(49.0, 2.0),
-        2.0,
-        Paint()..color = goldColor,
+        1.7,
+        Paint()..color = pearlColor,
       );
   }
 
   @override
   bool shouldRepaint(covariant _TopBotanicalCrestPainter oldDelegate) {
-    return oldDelegate.goldColor != goldColor ||
+    return oldDelegate.strokeColor != strokeColor ||
+        oldDelegate.pearlColor != pearlColor ||
         oldDelegate.petalColor != petalColor ||
         oldDelegate.leafColor != leafColor ||
         oldDelegate.surfaceColor != surfaceColor;
@@ -389,7 +400,8 @@ class _TopBotanicalCrestPainter extends CustomPainter {
 class _BottomCartoucheRibbon extends StatelessWidget {
   const _BottomCartoucheRibbon({
     required this.title,
-    required this.goldColor,
+    required this.borderColor,
+    required this.dotColor,
     required this.surfaceColor,
     required this.textColor,
     required this.shadows,
@@ -397,7 +409,8 @@ class _BottomCartoucheRibbon extends StatelessWidget {
   });
 
   final String title;
-  final Color goldColor;
+  final Color borderColor;
+  final Color dotColor;
   final Color surfaceColor;
   final Color textColor;
   final List<BoxShadow> shadows;
@@ -410,8 +423,8 @@ class _BottomCartoucheRibbon extends StatelessWidget {
         color: surfaceColor,
         borderRadius: ShioriRadius.pillBorder,
         border: Border.all(
-          color: goldColor.withValues(alpha: 0.82),
-          width: 1.25,
+          color: borderColor,
+          width: 1.0,
         ),
         boxShadow: shadows,
       ),
@@ -420,7 +433,7 @@ class _BottomCartoucheRibbon extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            _CartoucheDot(color: goldColor),
+            _CartoucheDot(color: dotColor),
             const SizedBox(width: 10.0),
             Flexible(
               child: Text(
@@ -431,7 +444,7 @@ class _BottomCartoucheRibbon extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10.0),
-            _CartoucheDot(color: goldColor),
+            _CartoucheDot(color: dotColor),
           ],
         ),
       ),
@@ -452,7 +465,7 @@ class _CartoucheDot extends StatelessWidget {
           color: color,
           shape: BoxShape.circle,
         ),
-        child: const SizedBox.square(dimension: 4.5),
+        child: const SizedBox.square(dimension: 4.0),
       ),
     );
   }
@@ -516,7 +529,12 @@ class ShioriArchFrame extends StatelessWidget {
     final ShioriThemeData theme = ShioriTheme.of(context);
     final ShioriColorScheme colors = theme.colorScheme;
     final Color effectiveBg = backgroundColor ?? colors.surface;
-    final Color effectiveGold = borderColor ?? colors.gold;
+    final Color effectiveStroke =
+        borderColor ??
+        colors.primary.withValues(alpha: colors.isDark ? 0.30 : 0.24);
+    final Color effectiveInner =
+        borderColor?.withValues(alpha: 0.32) ?? colors.borderGold;
+    final Color effectivePearl = borderColor ?? colors.gold;
     final Color effectiveAccent = accentColor ?? colors.wisteria;
     final Color effectiveLeaf = leafColor ?? colors.leaf;
     final String? trimmedCaption = caption?.trim();
@@ -529,11 +547,11 @@ class ShioriArchFrame extends StatelessWidget {
       bottomRadius: bottomRadius,
       shoulderInset: shoulderInset,
       side: BorderSide(
-        color: effectiveGold.withValues(alpha: colors.isDark ? 0.62 : 0.72),
-        width: 1.5,
+        color: effectiveStroke,
+        width: 1.05,
       ),
       innerSide: BorderSide(
-        color: effectiveGold.withValues(alpha: colors.isDark ? 0.30 : 0.38),
+        color: effectiveInner,
         width: 0.85,
       ),
       showSpandrels: showSpandrels,
@@ -567,10 +585,8 @@ class ShioriArchFrame extends StatelessWidget {
         if (hasCaption)
           _ArchCaptionBand(
             caption: trimmedCaption,
-            goldColor: effectiveGold,
-            surfaceColor: colors.surfaceAlcove.withValues(
-              alpha: colors.isDark ? 0.55 : 0.45,
-            ),
+            borderColor: effectiveInner,
+            surfaceColor: colors.surfaceAlcove.withValues(alpha: 0.42),
             style: theme.typography.captionItalic.copyWith(
               color: colors.inkMuted,
             ),
@@ -588,7 +604,8 @@ class ShioriArchFrame extends StatelessWidget {
         shoulderInset: shoulderInset,
         shadows: effectiveShadows,
         showSpandrelLilies: showSpandrels,
-        goldColor: effectiveGold,
+        strokeColor: effectiveStroke,
+        pearlColor: effectivePearl,
         accentColor: effectiveAccent,
         leafColor: effectiveLeaf,
       ),
@@ -610,13 +627,13 @@ class ShioriArchFrame extends StatelessWidget {
 class _ArchCaptionBand extends StatelessWidget {
   const _ArchCaptionBand({
     required this.caption,
-    required this.goldColor,
+    required this.borderColor,
     required this.surfaceColor,
     required this.style,
   });
 
   final String caption;
-  final Color goldColor;
+  final Color borderColor;
   final Color surfaceColor;
   final TextStyle style;
 
@@ -627,8 +644,8 @@ class _ArchCaptionBand extends StatelessWidget {
         color: surfaceColor,
         border: Border(
           top: BorderSide(
-            color: goldColor.withValues(alpha: 0.42),
-            width: 0.9,
+            color: borderColor,
+            width: 0.85,
           ),
         ),
       ),
@@ -654,7 +671,8 @@ class _ArchShadowPainter extends CustomPainter {
     required this.shoulderInset,
     required this.shadows,
     required this.showSpandrelLilies,
-    required this.goldColor,
+    required this.strokeColor,
+    required this.pearlColor,
     required this.accentColor,
     required this.leafColor,
   });
@@ -664,7 +682,8 @@ class _ArchShadowPainter extends CustomPainter {
   final double shoulderInset;
   final List<BoxShadow> shadows;
   final bool showSpandrelLilies;
-  final Color goldColor;
+  final Color strokeColor;
+  final Color pearlColor;
   final Color accentColor;
   final Color leafColor;
 
@@ -733,12 +752,12 @@ class _ArchShadowPainter extends CustomPainter {
       curveOffset: -0.14,
     );
     final Paint leafFill = Paint()
-      ..color = leafColor.withValues(alpha: 0.24)
+      ..color = leafColor.withValues(alpha: 0.18)
       ..style = PaintingStyle.fill;
     final Paint leafStroke = Paint()
-      ..color = leafColor.withValues(alpha: 0.52)
+      ..color = leafColor.withValues(alpha: 0.42)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.75;
+      ..strokeWidth = 0.7;
 
     final Path lily = buildBlossomPath(
       center: center,
@@ -757,20 +776,20 @@ class _ArchShadowPainter extends CustomPainter {
       ..drawPath(
         lily,
         Paint()
-          ..color = accentColor.withValues(alpha: 0.26)
+          ..color = accentColor.withValues(alpha: 0.22)
           ..style = PaintingStyle.fill,
       )
       ..drawPath(
         lily,
         Paint()
-          ..color = goldColor.withValues(alpha: 0.58)
+          ..color = strokeColor.withValues(alpha: (strokeColor.a * 1.3).clamp(0.0, 1.0))
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.85,
       )
       ..drawCircle(
         center,
-        math.max(1.4, dim * 0.08),
-        Paint()..color = goldColor.withValues(alpha: 0.82),
+        math.max(1.2, dim * 0.07),
+        Paint()..color = pearlColor.withValues(alpha: 0.88),
       )
       ..restore();
   }
@@ -781,7 +800,8 @@ class _ArchShadowPainter extends CustomPainter {
         oldDelegate.bottomRadius != bottomRadius ||
         oldDelegate.shoulderInset != shoulderInset ||
         oldDelegate.showSpandrelLilies != showSpandrelLilies ||
-        oldDelegate.goldColor != goldColor ||
+        oldDelegate.strokeColor != strokeColor ||
+        oldDelegate.pearlColor != pearlColor ||
         oldDelegate.accentColor != accentColor ||
         oldDelegate.leafColor != leafColor ||
         oldDelegate.shadows.length != shadows.length) {

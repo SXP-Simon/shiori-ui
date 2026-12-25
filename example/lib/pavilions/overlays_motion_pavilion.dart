@@ -73,8 +73,8 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                     rubric: s.t('第五展馆 · OVERLAYS & MOTION', 'PAVILION V · OVERLAYS'),
                     title: s.t('浮层、花窗与有机律动', 'Overlays & Motion'),
                     subtitle: s.t(
-                      '羊皮纸对话框、抽屉、浮动菜单、丝带提示、花蔓进度与六瓣花轮骨架屏。',
-                      'Vellum dialogs, sheets, popovers, ribbon toasts, growing vine progress, and rosette loaders.',
+                      '晨雾画卷对话框、抽屉、浮动菜单、丝带提示、花蔓进度与六瓣花轮骨架屏。',
+                      'Frosted-canvas dialogs, sheets, popovers, ribbon toasts, growing vine progress, and rosette loaders.',
                     ),
                   ),
                   const SizedBox(height: ShioriSpacing.xl),
@@ -289,7 +289,7 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                                 s,
                                 ShioriFeedbackVariant.error,
                                 s.t('校验未过', 'Validation Thorn'),
-                                s.t('无法读取破损的羊皮纸索引。', 'Could not parse damaged vellum index.'),
+                                s.t('无法读取破损的画卷索引。', 'Could not parse damaged canvas index.'),
                               ),
                             ),
                             ShioriButton(
@@ -331,7 +331,7 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                           title: s.t('植物学校验通过', 'Contrast Verified'),
                           message: s.t(
                             '当前色板正文与底色皆满足清晰易读的 WCAG AA 对比度规范。',
-                            'Foreground ink and parchment surfaces honor legible WCAG contrast.',
+                            'Foreground ink and alabaster surfaces honor legible WCAG contrast.',
                           ),
                           variant: ShioriFeedbackVariant.success,
                         ),
@@ -365,7 +365,7 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
                               showPercent: !_indeterminate,
                               label: _indeterminate
                                   ? s.t('不定态流光蔓生', 'Indeterminate Flow')
-                                  : s.t('羊皮纸润色进度', 'Vellum Illumination'),
+                                  : s.t('画卷润色进度', 'Canvas Illumination'),
                               height: 24.0,
                             ),
                             const SizedBox(height: ShioriSpacing.md),
@@ -492,13 +492,13 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
       context: context,
       builder: (BuildContext dialogContext) {
         return ShioriDialog(
-          title: s.t('羊皮纸典藏谕令', 'Illuminated Folio Notice'),
+          title: s.t('晨雾典藏谕令', 'Illuminated Folio Notice'),
           subtitle: s.t('ShioriDialog · 五瓣花冠与四角卷须', 'Crest blossom & four-corner scrollwork'),
           glyph: ShioriGlyphs.waxSeal,
           content: Text(
             s.t(
-              '每一枚弹窗皆由温润的羊皮纸表面、双层细金边与模糊墨色幕布承托，支持点击外部或按下 Escape 温柔收起。',
-              'Every dialog rests upon warm vellum framed by double brass hairlines and a softly blurred scrim. Press Escape or tap outside to close.',
+              '每一枚弹窗皆由清透的晨雾画布、纤细微光边框与柔和模糊幕布承托，支持点击外部或按下 Escape 温柔收起。',
+              'Every dialog rests upon crisp frosted canvas framed by slender luminous hairlines and a softly blurred scrim. Press Escape or tap outside to close.',
             ),
           ),
           actions: <Widget>[
@@ -549,8 +549,8 @@ class _OverlaysMotionPavilionState extends State<OverlaysMotionPavilion> {
             children: <Widget>[
               ShioriListTile(
                 leadingGlyph: ShioriGlyphs.palette,
-                title: Text(s.t('采选花窗色板', 'Select Stained-Glass Palette')),
-                subtitle: Text(s.t('穆夏花园 · 暮色紫藤 · 蒂芙尼孔雀', 'Mucha · Wisteria · Tiffany')),
+                title: Text(s.t('采选琉璃色板', 'Select Neo-Nouveau Palette')),
+                subtitle: Text(s.t('清露新芽 · 星夜鸢尾 · 琉璃晴海', 'Verdant · Iris · Lagoon')),
                 dense: true,
               ),
               ShioriListTile(

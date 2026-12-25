@@ -70,7 +70,7 @@ class ShioriAppBar extends StatelessWidget {
         topInset + height + (showWaveBorder ? _waveAmplitude : 0.0);
     final Color surfaceColor =
         backgroundColor ??
-        colors.surfaceTranslucent.withValues(alpha: frosted ? 0.80 : 0.96);
+        (frosted ? colors.surfaceTranslucent : colors.surface);
 
     final Widget? titleContent = _buildTitleContent(theme);
     final Widget barRow = Padding(
@@ -80,20 +80,14 @@ class ShioriAppBar extends StatelessWidget {
         left: ShioriSpacing.md,
         right: ShioriSpacing.md,
       ),
-      child: SizedBox(
-        height: height,
-        child: _buildTitleLayout(titleContent),
-      ),
+      child: SizedBox(height: height, child: _buildTitleLayout(titleContent)),
     );
 
-    Widget surface = ColoredBox(
-      color: surfaceColor,
-      child: barRow,
-    );
+    Widget surface = ColoredBox(color: surfaceColor, child: barRow);
 
     if (frosted) {
       surface = BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
         child: surface,
       );
     }
@@ -101,8 +95,8 @@ class ShioriAppBar extends StatelessWidget {
     if (showWaveBorder) {
       surface = CustomPaint(
         foregroundPainter: _ShioriWaveHeaderBorderPainter(
-          goldColor: colors.gold.withValues(alpha: 0.72),
-          highlightColor: colors.borderGoldHover,
+          goldColor: colors.borderGold,
+          highlightColor: colors.primary.withValues(alpha: 0.24),
           shadowColor: colors.auraForest.withValues(
             alpha: colors.auraForest.a * 0.45,
           ),
@@ -182,11 +176,12 @@ class ShioriAppBar extends StatelessWidget {
     if (ornateCartouche) {
       composed = CustomPaint(
         painter: _ShioriCartouchePainter(
-          goldColor: colors.gold,
-          fillColor: colors.goldContainer.withValues(
-            alpha: colors.isDark ? 0.55 : 0.42,
+          goldColor: colors.gold.withValues(alpha: 0.85),
+          fillColor: colors.surfaceElevated.withValues(
+            alpha: colors.isDark ? 0.78 : 0.88,
           ),
-          borderColor: colors.borderGoldHover,
+          borderColor: colors.borderGold,
+          innerRuleColor: colors.primary.withValues(alpha: 0.14),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -198,10 +193,7 @@ class ShioriAppBar extends StatelessWidget {
       );
     }
 
-    return Semantics(
-      header: true,
-      child: composed,
-    );
+    return Semantics(header: true, child: composed);
   }
 
   Widget _buildTitleLayout(Widget? titleContent) {
@@ -249,13 +241,7 @@ class ShioriAppBar extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: sidePad),
             child: titleContent,
           ),
-        Row(
-          children: <Widget>[
-            ?leadingSlot,
-            const Spacer(),
-            ?trailingSlot,
-          ],
-        ),
+        Row(children: <Widget>[?leadingSlot, const Spacer(), ?trailingSlot]),
       ],
     );
   }
@@ -278,8 +264,7 @@ class _ShioriWaveHeaderClipper extends CustomClipper<Path> {
     final double omega = (2.0 * math.pi) / safeWavelength;
 
     double sampleY(double x) => centerY + amplitude * math.sin(x * omega);
-    double sampleSlope(double x) =>
-        amplitude * omega * math.cos(x * omega);
+    double sampleSlope(double x) => amplitude * omega * math.cos(x * omega);
 
     final Path clip = Path()
       ..moveTo(0.0, 0.0)
@@ -360,26 +345,29 @@ class _ShioriWaveHeaderBorderPainter extends CustomPainter {
       wave.shift(const Offset(0.0, -3.0)),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.6
-        ..color = highlightColor.withValues(alpha: highlightColor.a * 0.42),
+        ..strokeWidth = 0.5
+        ..color = goldColor.withValues(alpha: goldColor.a * 0.45),
     );
 
-    // Primary antique gold sinusoidal rule.
+    // Ultra-refined 1px micro-wave bottom hairline.
     canvas.drawPath(
       wave,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.35
+        ..strokeWidth = 1.0
         ..strokeCap = StrokeCap.round
-        ..shader = LinearGradient(
-          colors: <Color>[
-            goldColor.withValues(alpha: goldColor.a * 0.45),
-            goldColor,
-            highlightColor,
-            goldColor,
-            goldColor.withValues(alpha: goldColor.a * 0.45),
-          ],
-        ).createShader(Rect.fromLTWH(0.0, centerY - amplitude, size.width, amplitude * 2.0)),
+        ..shader =
+            LinearGradient(
+              colors: <Color>[goldColor, highlightColor, goldColor],
+              stops: const <double>[0.0, 0.5, 1.0],
+            ).createShader(
+              Rect.fromLTWH(
+                0.0,
+                centerY - amplitude,
+                size.width,
+                amplitude * 2.0,
+              ),
+            ),
     );
   }
 
@@ -398,11 +386,13 @@ class _ShioriCartouchePainter extends CustomPainter {
     required this.goldColor,
     required this.fillColor,
     required this.borderColor,
+    required this.innerRuleColor,
   });
 
   final Color goldColor;
   final Color fillColor;
   final Color borderColor;
+  final Color innerRuleColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -420,7 +410,7 @@ class _ShioriCartouchePainter extends CustomPainter {
       outer,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
+        ..strokeWidth = 1.0
         ..color = borderColor,
     );
 
@@ -428,21 +418,22 @@ class _ShioriCartouchePainter extends CustomPainter {
       inner,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.65
-        ..color = goldColor.withValues(alpha: 0.45),
+        ..strokeWidth = 0.6
+        ..color = innerRuleColor,
     );
 
-    // Delicate gilded bud pearls at the left and right ribbon apexes.
+    // Tiny sunlit gold pinpoint pearls at the left and right ribbon apexes.
     final Paint pearlPaint = Paint()..color = goldColor;
     final double midY = size.height * 0.5;
-    canvas.drawCircle(Offset(3.0, midY), 2.1, pearlPaint);
-    canvas.drawCircle(Offset(size.width - 3.0, midY), 2.1, pearlPaint);
+    canvas.drawCircle(Offset(3.0, midY), 1.6, pearlPaint);
+    canvas.drawCircle(Offset(size.width - 3.0, midY), 1.6, pearlPaint);
   }
 
   @override
   bool shouldRepaint(covariant _ShioriCartouchePainter oldDelegate) {
     return oldDelegate.goldColor != goldColor ||
         oldDelegate.fillColor != fillColor ||
-        oldDelegate.borderColor != borderColor;
+        oldDelegate.borderColor != borderColor ||
+        oldDelegate.innerRuleColor != innerRuleColor;
   }
 }

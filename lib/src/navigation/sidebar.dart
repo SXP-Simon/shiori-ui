@@ -78,9 +78,7 @@ class ShioriSidebar extends StatelessWidget {
     final ShioriThemeData theme = ShioriTheme.of(context);
     final ShioriColorScheme colors = theme.colorScheme;
     final EdgeInsets safePadding = MediaQuery.paddingOf(context);
-    final Color surfaceColor =
-        backgroundColor ??
-        colors.surface.withValues(alpha: colors.isDark ? 0.94 : 0.92);
+    final Color surfaceColor = backgroundColor ?? colors.surface;
 
     final List<Widget> entries = <Widget>[];
     String? lastSection;
@@ -121,9 +119,8 @@ class ShioriSidebar extends StatelessWidget {
         ),
         child: CustomPaint(
           foregroundPainter: _ShioriSidebarDoubleEdgePainter(
-            innerRuleColor: colors.gold.withValues(alpha: 0.18),
-            textDirection:
-                Directionality.maybeOf(context) ?? TextDirection.ltr,
+            innerRuleColor: colors.primary.withValues(alpha: 0.06),
+            textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
           ),
           child: Padding(
             padding: EdgeInsets.only(
@@ -205,14 +202,14 @@ class _ShioriSidebarHeaderCrest extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: <Color>[
-                  colors.goldContainer.withValues(
-                    alpha: colors.isDark ? 0.50 : 0.65,
+                  colors.primaryContainer.withValues(
+                    alpha: colors.isDark ? 0.34 : 0.48,
                   ),
-                  colors.surfaceElevated.withValues(alpha: 0.45),
+                  colors.surfaceElevated,
                 ],
               ),
               shape: ShioriArchBorder(
-                side: BorderSide(color: colors.borderGoldHover, width: 1.1),
+                side: BorderSide(color: colors.borderGold, width: 1.0),
                 archHeightRatio: 0.34,
                 bottomRadius: 16.0,
                 ruleInset: 3.5,
@@ -285,7 +282,7 @@ class _ShioriSidebarSectionHeader extends StatelessWidget {
               height: 8.0,
               child: CustomPaint(
                 painter: _ShioriTinyWaveRulePainter(
-                  color: colors.borderGold.withValues(alpha: 0.72),
+                  color: colors.borderGold,
                   amplitude: 2.0,
                   wavelength: 44.0,
                 ),
@@ -332,17 +329,17 @@ class _ShioriSidebarTileState extends State<_ShioriSidebarTile> {
     );
 
     final Color bgColor = selected
-        ? colors.goldContainer.withValues(alpha: colors.isDark ? 0.80 : 0.76)
+        ? colors.primaryContainer
         : (_hovered
-              ? colors.auraGold.withValues(alpha: 0.14)
+              ? colors.primary.withValues(alpha: 0.06)
               : const Color(0x00000000));
     final Color borderColor = selected
-        ? colors.borderGoldHover
+        ? colors.primary.withValues(alpha: 0.28)
         : (_focused
-              ? colors.borderGoldHover
+              ? colors.primary.withValues(alpha: 0.48)
               : (_hovered ? colors.borderGold : const Color(0x00000000)));
     final Color iconColor = selected
-        ? (colors.isDark ? colors.gold : colors.primary)
+        ? colors.primary
         : (_hovered ? colors.ink : colors.inkMuted);
 
     return Semantics(
@@ -377,7 +374,10 @@ class _ShioriSidebarTileState extends State<_ShioriSidebarTile> {
               borderRadius: ShioriRadius.pillBorder,
               border: Border.all(color: borderColor, width: 1.0),
               boxShadow: selected
-                  ? ShioriShadows.goldBloom(colors, intensity: 0.36)
+                  ? ShioriShadows.goldBloom(
+                      colors,
+                      intensity: colors.isDark ? 0.24 : 0.16,
+                    )
                   : const <BoxShadow>[],
             ),
             padding: const EdgeInsets.symmetric(
@@ -398,7 +398,7 @@ class _ShioriSidebarTileState extends State<_ShioriSidebarTile> {
                     opacity: selected ? 1.0 : 0.0,
                     child: CustomPaint(
                       painter: _ShioriSproutingLeafPainter(
-                        leafColor: colors.isDark ? colors.gold : colors.leaf,
+                        leafColor: colors.primary,
                         veinColor: colors.gold,
                       ),
                     ),
@@ -414,7 +414,7 @@ class _ShioriSidebarTileState extends State<_ShioriSidebarTile> {
                   size: 19.0,
                   color: iconColor,
                   accentColor: selected
-                      ? colors.gold.withValues(alpha: 0.78)
+                      ? colors.primary.withValues(alpha: 0.68)
                       : iconColor.withValues(alpha: 0.65),
                   stamenColor: colors.gold,
                 ),
@@ -428,9 +428,9 @@ class _ShioriSidebarTileState extends State<_ShioriSidebarTile> {
                       fontSize: 14.5,
                       height: 1.25,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color: selected || _hovered
-                          ? colors.ink
-                          : colors.inkMuted,
+                      color: selected
+                          ? colors.onPrimaryContainer
+                          : (_hovered ? colors.ink : colors.inkMuted),
                     ),
                   ),
                 ),
@@ -442,7 +442,7 @@ class _ShioriSidebarTileState extends State<_ShioriSidebarTile> {
                       color: colors.wisteriaContainer,
                       borderRadius: ShioriRadius.pillBorder,
                       border: Border.all(
-                        color: colors.wisteria.withValues(alpha: 0.35),
+                        color: colors.wisteria.withValues(alpha: 0.24),
                         width: 0.8,
                       ),
                     ),
@@ -458,7 +458,12 @@ class _ShioriSidebarTileState extends State<_ShioriSidebarTile> {
                           fontSize: 10.5,
                           height: 1.15,
                           letterSpacing: 0.4,
-                          color: colors.isDark ? colors.wisteria : colors.ink,
+                          color: shioriEnsureContrast(
+                            colors.isDark ? colors.wisteria : colors.ink,
+                            colors.wisteriaContainer,
+                            minContrast: 4.5,
+                            preferLighter: colors.isDark,
+                          ),
                         ),
                       ),
                     ),
@@ -562,7 +567,9 @@ class _ShioriSidebarDoubleEdgePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    final double x = textDirection == TextDirection.rtl ? 4.0 : size.width - 4.0;
+    final double x = textDirection == TextDirection.rtl
+        ? 4.0
+        : size.width - 4.0;
     canvas.drawLine(
       Offset(x, 0.0),
       Offset(x, size.height),

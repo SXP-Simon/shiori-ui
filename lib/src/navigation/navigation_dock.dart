@@ -91,17 +91,17 @@ class ShioriNavigationDock extends StatelessWidget {
         child: ClipRRect(
           borderRadius: ShioriRadius.pillBorder,
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
+            filter: ImageFilter.blur(sigmaX: 20.0, sigmaY: 20.0),
             child: CustomPaint(
               foregroundPainter: _ShioriDoubleCapsuleRimPainter(
-                outerColor: colors.borderGoldHover,
-                innerColor: colors.gold.withValues(alpha: 0.28),
+                outerColor: colors.borderGold,
+                innerColor: colors.borderGold.withValues(
+                  alpha: colors.borderGold.a * 0.45,
+                ),
               ),
               child: Container(
                 height: dockHeight,
-                color: colors.surfaceTranslucent.withValues(
-                  alpha: colors.isDark ? 0.84 : 0.82,
-                ),
+                color: colors.surfaceTranslucent,
                 padding: const EdgeInsets.symmetric(
                   horizontal: horizontalInset,
                   vertical: 5.0,
@@ -159,20 +159,20 @@ class _ShioriGoldenAuraPill extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: ShioriRadius.pillBorder,
-        gradient: RadialGradient(
-          center: Alignment.center,
-          radius: 0.95,
-          colors: <Color>[
-            colors.auraGold.withValues(alpha: colors.isDark ? 0.42 : 0.46),
-            colors.goldContainer.withValues(alpha: colors.isDark ? 0.72 : 0.68),
-            colors.goldContainer.withValues(alpha: 0.35),
-          ],
-        ),
+        color: colors.primaryContainer,
         border: Border.all(
-          color: colors.borderGoldHover.withValues(alpha: 0.65),
+          color: colors.primary.withValues(alpha: 0.30),
           width: 1.0,
         ),
-        boxShadow: ShioriShadows.goldBloom(colors, intensity: 0.55),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: colors.primary.withValues(
+              alpha: colors.isDark ? 0.22 : 0.14,
+            ),
+            blurRadius: 16.0,
+            spreadRadius: -2.0,
+          ),
+        ],
       ),
       child: const SizedBox.expand(),
     );
@@ -225,7 +225,7 @@ class _ShioriDockTileState extends State<_ShioriDockTile> {
         ? (widget.item.selectedGlyph ?? widget.item.glyph)
         : widget.item.glyph;
     final Color glyphColor = selected
-        ? (colors.isDark ? colors.gold : colors.primary)
+        ? colors.primary
         : (_hovered ? colors.ink : colors.inkMuted);
     final String? badge = _resolvedBadge;
 
@@ -245,7 +245,7 @@ class _ShioriDockTileState extends State<_ShioriDockTile> {
                   effectiveGlyph,
                   size: widget.compact ? 22.0 : 20.0,
                   color: glyphColor,
-                  accentColor: colors.gold.withValues(alpha: 0.78),
+                  accentColor: colors.primary.withValues(alpha: 0.72),
                   stamenColor: colors.gold,
                   duration: ShioriMotion.resolveDuration(
                     context,
@@ -259,7 +259,7 @@ class _ShioriDockTileState extends State<_ShioriDockTile> {
                   size: widget.compact ? 22.0 : 20.0,
                   color: glyphColor,
                   accentColor: glyphColor.withValues(alpha: 0.65),
-                  stamenColor: colors.gold.withValues(alpha: 0.8),
+                  stamenColor: colors.gold.withValues(alpha: 0.72),
                 ),
         ),
         if (badge != null)
@@ -285,7 +285,9 @@ class _ShioriDockTileState extends State<_ShioriDockTile> {
               height: 1.15,
               letterSpacing: 0.6,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? colors.ink : (_hovered ? colors.ink : colors.inkMuted),
+              color: selected
+                  ? colors.onPrimaryContainer
+                  : (_hovered ? colors.ink : colors.inkMuted),
             ),
             child: Text(
               widget.item.label,
@@ -327,10 +329,13 @@ class _ShioriDockTileState extends State<_ShioriDockTile> {
             decoration: BoxDecoration(
               borderRadius: ShioriRadius.pillBorder,
               color: !selected && _hovered
-                  ? colors.auraGold.withValues(alpha: 0.14)
+                  ? colors.primary.withValues(alpha: 0.06)
                   : const Color(0x00000000),
               border: _focused
-                  ? Border.all(color: colors.borderGoldHover, width: 1.2)
+                  ? Border.all(
+                      color: colors.primary.withValues(alpha: 0.45),
+                      width: 1.0,
+                    )
                   : null,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 6.0),
@@ -390,21 +395,21 @@ class _ShioriDoubleCapsuleRimPainter extends CustomPainter {
     final RRect outer = RRect.fromRectAndRadius(
       Offset.zero & size,
       Radius.circular(size.height * 0.5),
-    ).deflate(0.75);
+    ).deflate(0.5);
     final RRect inner = outer.deflate(3.0);
 
     canvas.drawRRect(
       outer,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.25
+        ..strokeWidth = 1.0
         ..color = outerColor,
     );
     canvas.drawRRect(
       inner,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.65
+        ..strokeWidth = 0.55
         ..color = innerColor,
     );
   }

@@ -1,19 +1,19 @@
 # Shiori UI (栞)
 
-> *A pressed botanical bookmark between the pages of Flutter — an expressive Art Nouveau UI component library inspired by Alphonse Mucha, Tiffany stained glass, and illuminated manuscripts.*
+> *A pressed botanical bookmark between the pages of Flutter — a modern Neo-Nouveau UI component library blending Alphonse Mucha curves, iridescent crystal prism glass, and luminous East–West editorial typography.*
 
 **English** · [简体中文](README.zh-CN.md) · [Design Philosophy & Engineering Handbook](doc/DESIGN_PHILOSOPHY.md) · [Changelog](CHANGELOG.md) · [License (MIT)](LICENSE)
 
 ---
 
-**Shiori** (*栞*, Japanese for *bookmark*) replaces sterile flat rectangles with undulating sinusoidal vines, gilded double-ruled hairline frames, dual-layered East–West serif typography, iridescent leaded glass shaders, and calm botanical motion. Every widget is built purely on `package:flutter/widgets.dart` with **zero** Material or Cupertino dependencies.
+**Shiori** (*栞*, Japanese for *bookmark*) softens sterile flat rectangles with undulating sinusoidal vines, de-brassed single/double hairline frames (density-aware via `ShioriOrnamentDensity`), dual-layered East–West serif typography, iridescent crystal prism shaders, airy aurora silk canvases, and calm botanical motion. Every widget is built purely on `package:flutter/widgets.dart` with **zero** Material or Cupertino dependencies.
 
 ### Aesthetic Synthesis & Attribution
 
-Shiori UI synthesizes three design inspirations into a unified Flutter design system:
+Shiori UI synthesizes three design inspirations into a unified modern Flutter design system:
 
-- **StyleKit Art Nouveau** — Alphonse Mucha poster geometry, ivory/forest/gold/wisteria harmonies, `120px / 8px` sinusoidal vine dividers, rounded `32px` cards, and `48px` gilded frames.
-- **[`SXP-Simon/Panache`](https://github.com/SXP-Simon/Panache)** — Twin-leaf icon medallions, delicate botanical editorial pacing, and warm paper-and-ink craftsmanship.
+- **Modern Neo-Nouveau (Art Nouveau × 2026 Clarity)** — Alphonse Mucha arch geometry and `120px / 8px` sinusoidal vine dividers paired with crisp snow-alabaster daylight surfaces, sleek midnight-slate dark modes, vibrant botanical/crystal accents, `32px` rounded cards, and `48px` poster frames with restrained hairline borders.
+- **[`SXP-Simon/Panache`](https://github.com/SXP-Simon/Panache)** — Twin-leaf icon medallions, delicate botanical editorial pacing, and airy bookish craftsmanship.
 - **Architectural Inspiration from [`chen08209/prism_ui`](https://github.com/chen08209/prism_ui)** — Layered design-system discipline: semantic surface-level propagation, contrast-checked seed palette generation, modular pure-`widgets.dart` barrels, and shader-backed decorative surfaces.
 
 > **Clean-Room Notice:** `shiori_ui` is a 100% original, clean-room **MIT-licensed** implementation authored from scratch on `package:flutter/widgets.dart`. No source code or proprietary assets were copied from `prism_ui` or external UI kits.
@@ -25,8 +25,8 @@ Shiori UI synthesizes three design inspirations into a unified Flutter design sy
 - **Dual-Layered East–West Open-Source Typography** — Bundled Latin display and editorial serifs harmoniously paired with classical CJK serifs:
   - `Playfair Display` × **霞鹜新致宋 (`LXGW Neo ZhiSong`)** for monumental headings, titles, tracked labels, and rubrics.
   - `Cormorant Garamond` × **朱雀仿宋 (`Zhuque Fangsong`)** for lyrical subheadings, long-form editorial prose (`bodyLg`), and italic captions.
-- **5 Palette Modes & Dual Atmospheres** — Four curated Art Nouveau presets (`muchaGarden`, `twilightWisteria`, `tiffanyPeacock`, `autumnSarah`) plus procedural `ShioriColorScheme.fromSeed`, each crafted for both **Daylight Vellum** (light) and **Moonlight Conservatory** (dark) modes with a built-in **WCAG 2.1 `≥ 4.5:1`** binary-search contrast solver (`shioriEnsureContrast`).
-- **2 Custom GLSL Fragment Shaders with Procedural Fallbacks** — [`shaders/tiffany_glass.frag`](shaders/tiffany_glass.frag) (Voronoi Favrile iridescent leaded glass with hover caustics and antique seed bubbles) and [`shaders/gilded_parchment.frag`](shaders/gilded_parchment.frag) (cotton-rag laid paper fibers, dual diagonal floral blooms, vine watermark, and edge warmth vignette), each backed by a pure `CustomPainter` fallback when shaders are disabled or unavailable.
+- **5 Palette Modes & Dual Atmospheres** — Four curated presets with modern expressive aliases — `muchaGarden` / `verdantSpring` (清露新芽), `twilightWisteria` / `irisSakura` (星夜鸢尾), `tiffanyPeacock` / `lagoonCrystal` (琉璃晴海), and `autumnSarah` / `camelliaRose` (朝露山茶) — plus procedural `ShioriColorScheme.fromSeed`. Each is crafted for both **Snow Alabaster** (light) and **Midnight Slate** (dark) modes with a built-in **WCAG 2.1 `≥ 4.5:1`** binary-search contrast solver (`shioriEnsureContrast`).
+- **2 Custom GLSL Fragment Shaders with Procedural Fallbacks** — [`shaders/tiffany_glass.frag`](shaders/tiffany_glass.frag) (**Iridescent Crystal & Prism Glass**: fluid-warped Voronoi facets, pearl/sky/rose/mint thin-film iridescence, crystal micro-sparkle glints, hover caustics, and ultra-fine champagne-pearl hairline seams) and [`shaders/gilded_parchment.frag`](shaders/gilded_parchment.frag) (**Airy Aurora Silk Canvas & Midnight Bioluminescent Shader**: diffused dual aurora light orbs, silk shimmer micro-grain, and ultra-gentle edge depth), each backed by a pure `CustomPainter` fallback when shaders are disabled or unavailable.
 - **44 Handcrafted Two-Tone Botanical & Atelier Glyphs** — [`ShioriGlyphs`](lib/src/glyphs/glyphs.dart) defines 44 constant vector icons on a `24×24` coordinate grid with semantic `stem`, `petal`, and `stamen` layer roles, RTL mirroring, and staggered path-metric growth animation (`ShioriAnimatedGlyph`).
 - **35+ Pure `widgets.dart` Components Across 10 Modules** — Over 50 exported widgets, borders, primitives, and imperative helpers covering theme foundations, glyphs, organic shapes, ornaments, buttons, inputs, cards, data visualization, navigation shells, and overlays — with built-in English & Simplified Chinese copy (`ShioriLocalizations`) and reduced-motion support (`ShioriMotion`).
 
@@ -144,20 +144,22 @@ class ConservatoryHomePage extends StatelessWidget {
 
 ### Curated Palettes & Procedural Seed Generator
 
-Every factory accepts `brightness: Brightness.light` (**Daylight Vellum**) or `brightness: Brightness.dark` (**Moonlight Conservatory**).
+Every factory accepts `brightness: Brightness.light` (**Snow Alabaster**) or `brightness: Brightness.dark` (**Midnight Slate**). Modern expressive aliases (`verdantSpring`, `irisSakura`, `lagoonCrystal`, `camelliaRose`) delegate directly to the four preset factories.
 
-| Factory | Mood & Inspiration | Daylight (`light`) Key Pigments | Moonlight (`dark`) Key Pigments | Ink / Ground Contrast (Light · Dark) |
+| Factory · Modern Alias | Mood & Inspiration | Light (`Snow Alabaster`) Key Pigments | Dark (`Midnight Slate`) Key Pigments | `ink / bg` Contrast (Light · Dark) |
 | :--- | :--- | :--- | :--- | :---: |
-| `ShioriColorScheme.muchaGarden` | Classic Mucha poster: sunlit vellum, forest ink, antique gold, wisteria | `#F5F0E1` ground · `#2D5016` primary · `#C9A227` gold · `#8B6DB5` wisteria | `#111612` ground · `#BDCAAB` primary · `#D8B44A` brass · `#C8BAFF` iris | `8.12:1` · `16.07:1` |
-| `ShioriColorScheme.twilightWisteria` | Dusk pergola in violet mist, antique brass, and night sage | `#F4F1F8` ground · `#563B7E` primary · `#C9A227` gold · `#8B6DB5` wisteria | `#14131D` ground · `#C8BAFF` primary · `#D8B44A` brass · `#BDCAAB` leaf | `13.58:1` · `16.26:1` |
-| `ShioriColorScheme.tiffanyPeacock` | Favrile stained glass: peacock teal, amber gold, opal vellum, dragonfly violet | `#F4F1E4` ground · `#195B5F` primary · `#D4A024` gold · `#7A62A8` violet | `#0D1819` ground · `#7FD0CE` primary · `#E0B23A` gold · `#BCA8E8` violet | `10.61:1` · `15.97:1` |
-| `ShioriColorScheme.autumnSarah` | Theatrical Sarah Bernhardt velvet: burgundy, burnished copper, champagne | `#F7EFE2` ground · `#6E2635` primary · `#C8922A` copper · `#2E2218` sepia ink | `#1A1113` ground · `#E6A1AD` primary · `#E0A948` copper · `#D2A4CE` plum | `13.55:1` · `16.23:1` |
-| `ShioriColorScheme.fromSeed` | Procedural WCAG-checked palette from any `seedColor` & optional `floralAccent` | Supports 4 `ShioriPaletteStyle` modes: `botanical`, `illuminated`, `tintedVellum`, `monochromeInk` | Same 4 styles with lifted accents & nocturnal grounds | Enforced `≥ 4.5:1` for ink/muted/primary |
+| `muchaGarden` · **`verdantSpring`** | 清露新芽 · Crisp snow alabaster, emerald, honey gold, iris violet | `#F6FAF8` bg · `#10855D` primary · `#E09119` gold · `#7C5CFA` wisteria | `#0A0E13` bg · `#34D399` primary · `#FBBF24` gold · `#A78BFA` wisteria | `16.62:1` · `17.88:1` |
+| `twilightWisteria` · **`irisSakura`** | 星夜鸢尾 · Luminous iris violet, sakura pink, starlight slate | `#F7F7FC` bg · `#6344F5` primary · `#E5921A` gold · `#D9388A` wisteria | `#0B0C14` bg · `#9E86FF` primary · `#FCD34D` gold · `#F472B6` wisteria | `17.35:1` · `17.69:1` |
+| `tiffanyPeacock` · **`lagoonCrystal`** | 琉璃晴海 · Clear lagoon cyan, sky glow, periwinkle, ice-mist glass | `#F4F9FC` bg · `#037B96` primary · `#E09119` gold · `#5B5BD6` wisteria | `#090F16` bg · `#38BDF8` primary · `#FBBF24` gold · `#818CF8` wisteria | `16.20:1` · `17.76:1` |
+| `autumnSarah` · **`camelliaRose`** | 朝露山茶 · Dew-fresh camellia rose, orchid violet, petal snow | `#FCF7F9` bg · `#D92B5A` primary · `#E58E1A` gold · `#8B5CF6` wisteria | `#0E0B12` bg · `#FB7185` primary · `#FBBF6B` gold · `#C084FC` wisteria | `17.21:1` · `17.96:1` |
+| `ShioriColorScheme.fromSeed` | Procedural WCAG-checked palette from any `seedColor` & optional `floralAccent` | 4 `ShioriPaletteStyle` modes: `botanical`, `illuminated`, `tintedVellum`, `monochromeInk` | Same 4 styles with lifted accents & midnight-slate grounds | Enforced `≥ 4.5:1` for `ink`/`inkMuted`/`primary`/`on*` |
+
+> **Verified Accent & Secondary Contrast (WCAG 2.1):** Across all four presets, `ink / surface` ranges from `17.18:1` to `18.53:1` (Light) and `16.34:1` to `16.82:1` (Dark); `inkMuted / bg` ranges from `6.27:1` to `7.68:1` (Light) and `7.19:1` to `8.09:1` (Dark); `primary / surface` passes AA (`4.63:1`–`5.71:1` Light, `6.31:1`–`9.28:1` Dark); and `onPrimary`, `onGold`, `onWisteria` all exceed `4.63:1`.
 
 ```dart
 final scheme = ShioriColorScheme.fromSeed(
-  seedColor: const Color(0xFF285943),
-  floralAccent: const Color(0xFF9B6FA8),
+  seedColor: const Color(0xFF10855D),
+  floralAccent: const Color(0xFF7C5CFA),
   brightness: Brightness.light,
   style: ShioriPaletteStyle.illuminated,
 );
@@ -165,15 +167,15 @@ final scheme = ShioriColorScheme.fromSeed(
 
 ### Nested Surface Hierarchy (`ShioriSurfaceLevel`)
 
-Containers inherit and advance elevation automatically through `ShioriSurfaceScope` so nested cards, alcoves, and frosted panels maintain subtle tonal separation without harsh drop shadows:
+Containers inherit and advance elevation automatically through `ShioriSurfaceScope` so nested cards, alcoves, and frosted panels maintain crisp tonal separation with ultra-soft ambient diffusion:
 
-| Level | Color Token | Daylight (`muchaGarden`) | Moonlight (`muchaGarden`) | Intended Role |
+| Level | Color Token | Light (`verdantSpring`) | Dark (`verdantSpring`) | Intended Role |
 | :--- | :--- | :---: | :---: | :--- |
-| `ground` | `colors.background` | `#F5F0E1` | `#111612` | Full-bleed parchment / nocturnal canvas (`ShioriScaffold`) |
-| `vellum` | `colors.surface` | `#FAF7EF` | `#182019` | Primary cards, grouped lists, modal bodies |
-| `pavilion` | `colors.surfaceElevated` | `#FFFDF8` | `#202A21` | Highlighted raised panels, popovers, active segments |
-| `alcove` | `colors.surfaceAlcove` | `#EDE6D3` | `#0C100D` | Recessed input wells, segmented tracks, inset frames |
-| `stained` | `colors.surfaceTranslucent` | `#FAF7EF` @ `78%` | `#182019` @ `80%` | Frosted app bars, floating capsule docks, glass overlays |
+| `ground` | `colors.background` | `#F6FAF8` | `#0A0E13` | Full-bleed aurora silk / midnight slate canvas (`ShioriScaffold`) |
+| `vellum` | `colors.surface` | `#FFFFFF` | `#121820` | Primary cards, grouped lists, modal bodies |
+| `pavilion` | `colors.surfaceElevated` | `#FFFFFF` | `#19222D` | Highlighted raised panels, popovers, active segments |
+| `alcove` | `colors.surfaceAlcove` | `#ECF3EF` | `#070A0E` | Recessed input wells, segmented tracks, inset frames |
+| `stained` | `colors.surfaceTranslucent` | `#FFFFFF` @ `80%` | `#121820` @ `78%` | Frosted app bars, floating capsule docks, glass overlays |
 
 ---
 
@@ -204,10 +206,10 @@ Every module is re-exported from [`lib/shiori_ui.dart`](lib/shiori_ui.dart).
 
 | Module | Barrel File | Exported Widgets, Primitives & Helpers | Description |
 | :--- | :--- | :--- | :--- |
-| **Theme & Tokens** | [`theme_barrel.dart`](lib/src/theme/theme_barrel.dart) | `ShioriTheme`, `ShioriAnimatedTheme`, `ShioriThemeData`, `ShioriThemeDataTween`, `ShioriColorScheme`, `ShioriPaletteStyle`, `ShioriGardenTokens`, `ShioriTypography`, `ShioriSpacing`, `ShioriRadius`, `ShioriShadows`, `ShioriMotion`, `BotanicalSpringCurve`, `ShioriSurface`, `ShioriSurfaceLevel`, `ShioriSurfaceScope`, `ShioriOrnamentDensity`, `ShioriLocalizations`, `ShioriLocalizationsScope`, `ShioriBuildContext`, `shioriContrastRatio`, `shioriEnsureContrast`, `shioriOnSolidColor` | Design tokens, 4 curated presets + seed generator, WCAG solver, dual-layered typography, motion physics, nested surface scoping, and EN/ZH copy. |
+| **Theme & Tokens** | [`theme_barrel.dart`](lib/src/theme/theme_barrel.dart) | `ShioriTheme`, `ShioriAnimatedTheme`, `ShioriThemeData`, `ShioriThemeDataTween`, `ShioriColorScheme`, `ShioriPaletteStyle`, `ShioriGardenTokens`, `ShioriTypography`, `ShioriSpacing`, `ShioriRadius`, `ShioriShadows`, `ShioriMotion`, `BotanicalSpringCurve`, `ShioriSurface`, `ShioriSurfaceLevel`, `ShioriSurfaceScope`, `ShioriOrnamentDensity`, `ShioriLocalizations`, `ShioriLocalizationsScope`, `ShioriBuildContext`, `shioriContrastRatio`, `shioriEnsureContrast`, `shioriOnSolidColor` | Design tokens, 4 curated presets + modern aliases + seed generator, WCAG solver, dual-layered typography, motion physics, nested surface scoping, and EN/ZH copy. |
 | **Glyphs** | [`glyphs_barrel.dart`](lib/src/glyphs/glyphs_barrel.dart) | `ShioriGlyphs` (44 glyphs), `ShioriGlyph`, `ShioriGlyphIcon`, `ShioriAnimatedGlyph`, `ShioriGlyphPainter`, `ShioriGlyphLayerRole`, `ShioriGlyphSegment`, `ShioriGlyphCmd` | Two-tone `24×24` botanical and atelier vector iconography with `stem`/`petal`/`stamen` roles and staggered unfurling animations. |
 | **Shapes & Shaders** | [`shapes_barrel.dart`](lib/src/shapes/shapes_barrel.dart) | `ShioriArchBorder`, `ShioriArchClipper`, `ShioriMuchaPosterBorder`, `ShioriWhiplashBorder`, `ShioriShaders`, `buildSinusoidalVinePath`, `buildNouveauLeafPath`, `buildBlossomPath`, `buildCornerVinePath`, `buildSecondaryCornerStemPath`, `buildArchClipPath`, `buildCatmullRomPath` | Organic `OutlinedBorder`s, cathedral arch clipper, analytic Hermite-to-Bezier wave & spline builders, and cached GLSL shader loader. |
-| **Ornaments** | [`ornaments_barrel.dart`](lib/src/ornaments/ornaments_barrel.dart) | `ShioriWaveDivider`, `ShioriCornerVine`, `ShioriCornerVineFrame`, `ShioriCornerPosition`, `ShioriMuchaFrame`, `ShioriArchFrame`, `ShioriMuchaHalo`, `ShioriTiffanyGlass`, `ShioriParchmentBackdrop`, `ShioriBlossomMark`, `ShioriIconSeal`, `ShioriText`, `ShioriTextRole`, `ShioriRubricLabel`, `ShioriDropCap` | Sinusoidal dividers, four-corner vine overlays, Mucha poster & arch frames, zodiac halos, Favrile stained glass, cotton-rag backdrops, seals, rubrics, and illuminated drop caps. |
+| **Ornaments** | [`ornaments_barrel.dart`](lib/src/ornaments/ornaments_barrel.dart) | `ShioriWaveDivider`, `ShioriCornerVine`, `ShioriCornerVineFrame`, `ShioriCornerPosition`, `ShioriMuchaFrame`, `ShioriArchFrame`, `ShioriMuchaHalo`, `ShioriTiffanyGlass`, `ShioriParchmentBackdrop`, `ShioriBlossomMark`, `ShioriIconSeal`, `ShioriText`, `ShioriTextRole`, `ShioriRubricLabel`, `ShioriDropCap` | Sinusoidal dividers, four-corner vine overlays, Mucha poster & arch frames, zodiac halos, iridescent crystal prism glass, airy aurora silk backdrops, seals, rubrics, and illuminated drop caps. |
 | **Buttons** | [`buttons_barrel.dart`](lib/src/buttons/buttons_barrel.dart) | `ShioriButton`, `ShioriButtonVariant` (6 variants), `ShioriButtonSize` (`sm`/`md`/`lg`), `ShioriIconButton`, `ShioriFloatingSealButton`, `ShioriPressable`, `ShioriPressableState`, `ShioriSegmentedControl<T>`, `ShioriSegment<T>`, `ShioriConnectedButtonGroup`, `ShioriGroupAction` | Capsule buttons (`primary`, `gilded`, `wisteria`, `sage`, `outline`, `ghost`), scalloped wax-seal FAB, gliding alcove segmented control, and pure interaction wrapper. |
 | **Inputs** | [`inputs_barrel.dart`](lib/src/inputs/inputs_barrel.dart) | `ShioriTextField`, `ShioriSearchField`, `ShioriSwitch`, `ShioriCheckbox`, `ShioriRadio<T>`, `ShioriSlider` | Blooming-border text & search fields, 72° blossom toggle switch, path-metric sprouting leaf checkbox, concentric floral radio, and sinusoidal vine slider with rosette thumb. |
 | **Cards** | [`cards_barrel.dart`](lib/src/cards/cards_barrel.dart) | `ShioriCard`, `ShioriExhibitionCard`, `ShioriCollapsibleSection`, `ShioriAccordion`, `ShioriAccordionItem` | `32px` climbing-vine cards, arched-artwork exhibition cards with ribbon badges, and smoothly unfurling collapsible sections / accordions. |

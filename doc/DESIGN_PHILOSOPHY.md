@@ -2,9 +2,9 @@
 
 [English README](../README.md) · [简体中文 README](../README.zh-CN.md) · [License (MIT)](../LICENSE)
 
-> **Shiori UI (栞)** treats software surfaces not as sterile machined metal, but as *illuminated botanical vellum*, *hand-blown Favrile glass*, and *living climbing vines*. This bilingual handbook documents the aesthetic laws, mathematical curves, typographic pairings, motion physics, contrast solver, and pure `widgets.dart` shader architecture behind the library.
+> **Shiori UI (栞)** treats software surfaces not as sterile machined metal, but as *airy snow alabaster silk*, *iridescent crystal prism glass*, and *living botanical curves*. This bilingual handbook documents the modern Neo-Nouveau aesthetic laws, mathematical curves, typographic pairings, motion physics, contrast solver, and pure `widgets.dart` shader architecture behind the library.
 >
-> **Shiori UI（栞）** 不将屏幕视作冰冷冲压的金属板，而视作**泥金羊皮纸**、**吹制虹彩花窗**与**缓步攀援的藤蔓**。本手册完整记录本库背后的美学法则、曲线数学、双层排印、动态物理、对比度算法以及纯 `widgets.dart` 着色器架构。
+> **Shiori UI（栞）** 不将屏幕视作冰冷冲压的金属板，而视作**霜白极光丝绸**、**虹彩晶玻棱镜**与**缓步攀援的有机藤蔓**。本手册完整记录本库背后的现代新艺术（Neo-Nouveau）美学法则、曲线数学、双层排印、动态物理、对比度算法以及纯 `widgets.dart` 着色器架构。
 
 ---
 
@@ -16,11 +16,11 @@
 | Principle · 准则 | What Blooms · 繁盛（鼓励） | What Withers · 枯萎（忌讳） |
 | :--- | :--- | :--- |
 | **Silhouette · 轮廓** | `999px` capsules, `32px` cards, `48px` Mucha frames, gothic arches, and `120px / 8px` sinusoidal vine dividers. | Harsh `0px` box edges, unstyled `1px` gray horizontal dividers, or cramped uniform `4px` rectangles. |
-| **Elevation · 层次** | Warm ambient blooms (`auraForest`, `auraGold`, `auraWisteria`) and nested tonal paper steps (`ground → vellum → pavilion → alcove → stained`). | Heavy pure-black (`#000000`) drop shadows or blinding stark `#FFFFFF` slabs against `#000000` backgrounds. |
+| **Elevation · 层次** | Diffused ambient floats (`auraForest`, `auraGold`, `auraWisteria`) and nested tonal steps (`ground → vellum → pavilion → alcove → stained`) pairing `#FFFFFF` cards over tinted `#F6FAF8` alabaster grounds. | Heavy pure-black (`#000000`) drop shadows, muddy brown antique washes, or harsh unbuffered `#FFFFFF` slabs on pure `#000000`. |
 | **Typography · 排印** | High-contrast East–West serif pairs (`Playfair Display × 霞鹜新致宋`, `Cormorant Garamond × 朱雀仿宋`), generous `1.75–1.80` prose leading, tracked uppercase rubrics (`+1.6` to `+2.2`), and illuminated drop caps. | Dense sans-serif telemetry walls, tight `1.1` body line height, or mixed CJK/Latin baselines broken by `package:` fallback hijacking. |
-| **Ornament · 装饰** | Restrained, density-aware double hairline rules, corner whiplash curls, twin-leaf medallions, and `ShioriOrnamentDensity` (`subtle` / `balanced` / `opulent`). | Visual noise on every pixel, decorative clutter obscuring tappable targets, or bright neon `#4BC542` (`springShoot`) used as large background fills instead of small sprout/`New` badges with dark ink. |
+| **Ornament · 装饰** | **De-brassed modern restraint**: crisp low-alpha hairline borders (`#0F2E22` @ `10%` light / `#E6F4EE` @ `9%` dark), density-aware double rules (`opulent` only for inner double rules & corner curls on glass panels), and `ShioriOrnamentDensity` (`subtle` / `balanced` / `opulent`, defaulting to `balanced`). | Heavy opaque brass borders on every pixel, decorative clutter obscuring tappable targets, or vivid `#16C172` (`springShoot`) used as large background fills instead of small sprout/`New` badges with high-contrast ink. |
 | **Motion · 动态** | Slow organic unfurling (`550ms`), calm blooming (`700ms`), subtle `0.98` petal press, `3°` vine hover sway, and immediate `Duration.zero` under reduced motion. | Jittery bouncy overshoots, snappy `80ms` mechanical flips, or unguarded infinite tickers that break `pumpAndSettle()` and cause vestibular fatigue. |
-| **Color & Ink · 色彩** | Pigment-derived harmony enforcing WCAG 2.1 `≥ 4.5:1` contrast via HSL lightness solving while keeping hue and saturation alive. | Unchecked pastel-on-vellum text, white text blindly stamped onto gold (`#C9A227`) or spring bud (`#4BC542`), or hardcoded light-only colors that collapse in Moonlight Conservatory mode. |
+| **Color & Ink · 色彩** | Crisp modern pigment harmony enforcing WCAG 2.1 `≥ 4.5:1` contrast via HSL lightness solving while keeping hue and saturation alive. | Unchecked pastel-on-snow text, white text blindly stamped onto honey gold (`#E09119`), or hardcoded light-only colors that collapse in Midnight Slate dark mode. |
 
 ---
 
@@ -119,11 +119,22 @@ Every animated component consults `MediaQuery.maybeDisableAnimationsOf(context)`
 
 ---
 
-## 5. Daylight Vellum & Moonlight Conservatory Color Architecture · 昼光羊皮纸与月光温室色彩架构
+## 5. Snow Alabaster & Midnight Slate Color Architecture · 霜白浅色与深海夜蓝色彩架构
 
-### Dual Atmospheric Modes · 双昼夜氛围
+### Dual Atmospheric Modes & De-Brassed Modern Neo-Nouveau · 双昼夜氛围与去黄铜化克制美学
 
-Shiori UI treats dark mode not as an inverted black grid, but as a **Moonlight Conservatory** (`#111612` absinthe night, `#182019` conservatory moss, `#202A21` pavilion night) lit by gilded brass (`#D8B44A`), moon iris (`#C8BAFF`), and night sage (`#BDCAAB`). Daylight mode rests on warm cotton-rag **Daylight Vellum** (`#F5F0E1` ivory, `#FAF7EF` soft ivory) paired with deep botanical ink (`#2D5016` forest) and antique gold (`#C9A227`).
+Shiori UI pairs crisp **Snow Alabaster** light surfaces (`#F6FAF8` canvas, `#FFFFFF` cards, `#ECF3EF` alcoves) with vibrant emerald (`#10855D`), honey gold (`#E09119`), and iris violet (`#7C5CFA`) accents in **Verdant Spring** (`verdantSpring` / `muchaGarden`). In dark mode, it shifts to sleek **Midnight Slate** (`#0A0E13` canvas, `#121820` surface, `#19222D` elevated) illuminated by bioluminescent emerald glow (`#34D399`), champagne gold (`#FBBF24`), and moon iris (`#A78BFA`).
+
+Rather than wrapping every card in thick antique brass, borders default to low-alpha neutral hairlines (`#0F2E22` @ `10%` light, `#E6F4EE` @ `9%` dark) that bloom into accent tones on hover/focus (`borderGoldHover`), while `ShioriOrnamentDensity.balanced` (the default) keeps corners airy and reserves double-ruled inner frames and corner curls on panels like `ShioriTiffanyGlass` for `ShioriOrnamentDensity.opulent`.
+
+### Curated Presets, Modern Aliases & Verified WCAG Ratios · 预设、现代别名与对比度验证
+
+| Preset Factory · Modern Alias | Light `ink / bg` | Light `ink / surface` | Light `primary / surface` | Dark `ink / bg` | Dark `ink / surface` | Dark `primary / surface` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `muchaGarden` · **`verdantSpring`** (清露新芽) | `16.62:1` | `17.49:1` | `4.63:1` | `17.88:1` | `16.48:1` | `9.28:1` |
+| `twilightWisteria` · **`irisSakura`** (星夜鸢尾) | `17.35:1` | `18.53:1` | `5.71:1` | `17.69:1` | `16.45:1` | `6.31:1` |
+| `tiffanyPeacock` · **`lagoonCrystal`** (琉璃晴海) | `16.20:1` | `17.18:1` | `4.91:1` | `17.76:1` | `16.34:1` | `8.26:1` |
+| `autumnSarah` · **`camelliaRose`** (朝露山茶) | `17.21:1` | `18.24:1` | `4.73:1` | `17.96:1` | `16.82:1` | `6.79:1` |
 
 ### WCAG 2.1 Binary-Search Contrast Solver · WCAG 二分对比度求解器
 
@@ -131,9 +142,9 @@ Shiori UI treats dark mode not as an inverted black grid, but as a **Moonlight C
 
 1. **`shioriContrastRatio(Color a, Color b)`** — Computes symmetric WCAG 2.1 relative luminance contrast: `(L_lighter + 0.05) / (L_darker + 0.05)` in `[1.0, 21.0]`.
 2. **`shioriEnsureContrast(candidate, background, {minContrast = 4.5, preferLighter = false})`** — Preserves the candidate's **HSL hue and saturation** while running a **20-iteration binary search** on lightness along the preferred direction (automatically flipping if the preferred extreme cannot satisfy `minContrast`). Because 8-bit sRGB channel quantization can nudge a borderline color just beneath the threshold, a final `±0.005` lightness step guard guarantees the returned pigment strictly passes `minContrast`.
-3. **`shioriOnSolidColor(Color background)`** — Picks either `ShioriGardenTokens.absintheNight` (`#111612`) or `ShioriGardenTokens.softIvory` (`#FAF7EF`), whichever yields the higher contrast ratio against solid buttons, badges, or gold/spring-bud fills.
+3. **`shioriOnSolidColor(Color background)`** — Picks either `ShioriGardenTokens.obsidianInk` (`#0B0E14`) or `ShioriGardenTokens.pureWhite` (`#FFFFFF`), whichever yields the higher contrast ratio against solid buttons, badges, or gold/spring-bud fills.
 
-*中文说明：* `shioriEnsureContrast` 在保持原始色相与饱和度的前提下，对 HSL 明度执行 20 次二分搜索以达成目标 WCAG 对比度（默认 `4.5:1`）；若 8 位 sRGB 量化导致边界误差，则追加 `±0.005` 步长微调兜底。`ShioriColorScheme.fromSeed` 会据此依次校验 `primary`、`onPrimaryContainer`、`ink`、`inkMuted`（均 `≥ 4.5:1`）及 `inkSubtle`（`≥ 3.5:1`），同时支持 `botanical`、`illuminated`、`tintedVellum`、`monochromeInk` 四种色调策略。
+*中文说明：* `shioriEnsureContrast` 在保持原始色相与饱和度的前提下，对 HSL 明度执行 20 次二分搜索以达成目标 WCAG 对比度（默认 `4.5:1`）；若 8 位 sRGB 量化导致边界误差，则追加 `±0.005` 步长微调兜底。`ShioriColorScheme.fromSeed` 会据此依次校验 `primary`、`onPrimary`、`onPrimaryContainer`、`ink`、`inkMuted`（均 `≥ 4.5:1`）及 `inkSubtle`（`≥ 3.5:1`），同时支持 `botanical`、`illuminated`、`tintedVellum`、`monochromeInk` 四种色调策略。
 
 ### Nested Surface Hierarchy · 嵌套纸面层级流转
 
@@ -157,7 +168,7 @@ flowchart LR
 - **Zero Material / Cupertino imports** across the entire `lib/` tree — only `package:flutter/widgets.dart`, `dart:math`, `dart:ui`, `collection`, and `vector_math` are imported.
 - **Root App Replacement:** [`ShioriApp`](../lib/src/navigation/app.dart) wraps `WidgetsApp` directly with `ShioriAnimatedTheme`, `ShioriLocalizationsScope`, `ShioriScrollBehavior`, and a serene fade-plus-rise page transition.
 - **Modular 10-Barrel Export:** `lib/shiori_ui.dart` exposes 10 focused subsystem barrels (`theme`, `glyphs`, `shapes`, `ornaments`, `buttons`, `inputs`, `cards`, `data`, `navigation`, `overlays`) so dependencies flow cleanly downward: `theme → glyphs/shapes → ornaments → controls/cards/data → navigation/overlays`.
-- **Two-Tone Layered Vector Glyphs:** Every `ShioriGlyph` combines compile-time constant `ShioriGlyphSegment` primitives tagged with `ShioriGlyphLayerRole.stem` (ink linework), `petal` (translucent botanical wash), or `stamen` (gilded focal bead), allowing `ShioriGlyphPainter` to tint and animate each layer independently.
+- **Two-Tone Layered Vector Glyphs:** Every `ShioriGlyph` combines compile-time constant `ShioriGlyphSegment` primitives tagged with `ShioriGlyphLayerRole.stem` (ink linework), `petal` (translucent botanical wash), or `stamen` (amber/honey focal bead), allowing `ShioriGlyphPainter` to tint and animate each layer independently.
 
 ### Shader Loading & Procedural Fallback Strategy · 着色器加载与降级策略
 
@@ -169,38 +180,38 @@ flowchart LR
 
 ### Uniform Float Slot Maps · 着色器 Uniform 槽位表
 
-#### [`shaders/tiffany_glass.frag`](../shaders/tiffany_glass.frag) — *Favrile Iridescent Stained Glass*
+#### [`shaders/tiffany_glass.frag`](../shaders/tiffany_glass.frag) — *Iridescent Crystal & Prism Glass*
 
-Renders aspect-correct Voronoi panes with `F2 - F1` perpendicular lead-came distance, botanical domain warping, 4-octave FBM slag-glass marbling, antique seed bubbles, thin-film spectral iridescence, diagonal cathedral sheen, pointer-reactive caustic glow, patina solder grooves, and metallic raised brass came.
+Renders aspect-correct fluid-warped Voronoi crystal facets with `F2 - F1` perpendicular seam distance, silky 4-octave FBM internal sheen and directional ripples, clarified prism tinting (blending `primary`, `accent`, and champagne pearl), pearl/sky/rose/mint thin-film iridescence (`opalescentSpectrum`), delicate crystal seed sparkles & micro-pearl glints, smooth optical beveled rims, diagonal prism light sweep, pointer-reactive caustic glow, and ultra-fine translucent champagne-pearl hairline seams (`~0.8–1.2px`, replacing dark solder patina).
 
 | Float Slots | Uniform Name | GLSL Type | Description · 用途 |
 | :---: | :--- | :---: | :--- |
 | `0..1` | `uSize` | `vec2` | Logical widget dimensions `(width, height)` in pixels. |
-| `2` | `uTime` | `float` | Iridescent phase shimmer clock in seconds. |
+| `2` | `uTime` | `float` | Slow iridescent phase shimmer clock in seconds. |
 | `3..4` | `uPointer` | `vec2` | Normalized `0..1` hover position driving caustic glow. |
 | `5` | `uHover` | `float` | Normalized `0..1` hover intensity. |
-| `6..9` | `uPrimaryColor` | `vec4` | Primary glass tint (e.g. forest / peacock teal). |
-| `10..13` | `uAccentColor` | `vec4` | Secondary glass tint (e.g. wisteria / dragonfly violet). |
-| `14..17` | `uGoldColor` | `vec4` | Gilded brass lead came pigment (e.g. `#C9A227`). |
+| `6..9` | `uPrimaryColor` | `vec4` | Primary crystal prism tint (e.g. `#10855D` / `#34D399`). |
+| `10..13` | `uAccentColor` | `vec4` | Secondary opalescent tint (e.g. `#7C5CFA` / `#A78BFA`). |
+| `14..17` | `uGoldColor` | `vec4` | Champagne-pearl hairline seam accent (e.g. `#E09119` / `#FBBF24`). |
 | `18` | `uAlpha` | `float` | Overall glass opacity (`0..1`). |
 
-*Procedural Fallback:* `_TiffanyGlassPainter` caches procedural Voronoi facet polygons keyed by rounded widget size so stained-glass panes remain rich even in software rendering or widget tests.
+*Procedural Fallback:* `_TiffanyGlassPainter` caches procedural Voronoi facet polygons keyed by rounded widget size, rendering airy pastel pearl prism facets in light mode and deep jewel facets in dark mode (or when explicit low-luminance tint overrides are supplied).
 
-#### [`shaders/gilded_parchment.frag`](../shaders/gilded_parchment.frag) — *Cotton-Rag Parchment & Nocturnal Conservatory*
+#### [`shaders/gilded_parchment.frag`](../shaders/gilded_parchment.frag) — *Airy Aurora Silk Canvas & Midnight Bioluminescent Shader*
 
-Synthesizes handmade laid paper with dual diagonal floral radial blooms (bottom-left wisteria, top-right gold), cotton-rag clouding (`softFbm`), elongated fibers, horizontal laid wire lines, vertical chain lines (`68px` spacing), etched sweeping Art Nouveau vine watermarks, corner rosette rings, and a warm sepia (light) or deep conservatory (dark) vignette.
+Synthesizes an ultra-clean modern silk canvas with dual diagonal aurora light orbs (`orbPrimary` bottom-left, `orbGold` top-right), an opalescent mist bridge and sweeping aurora ribbon (`auroraRibbon`), pastel lifting + sunlit upper-left center highlight in light mode, soft screen-blended bioluminescent washes in dark mode (preventing muddy banding), delicate silk shimmer micro-grain (replacing heavy laid-paper wire & chain lines), ultra-gentle edge depth, and subtle anti-banding dither.
 
 | Float Slots | Uniform Name | GLSL Type | Description · 用途 |
 | :---: | :--- | :---: | :--- |
 | `0..1` | `uSize` | `vec2` | Logical surface size `(width, height)` in pixels. |
-| `2..5` | `uBaseColor` | `vec4` | Ground parchment (`#F5F0E1`) or nocturnal night (`#111612`). |
-| `6..9` | `uBloomPrimary` | `vec4` | Bottom-left wisteria radial floral bloom. |
-| `10..13` | `uBloomGold` | `vec4` | Top-right gilded ambient radial bloom. |
-| `14` | `uGrainIntensity` | `float` | Cotton-fiber grain strength (default `0.035`, clamped `0..0.25`). |
-| `15` | `uVignetteIntensity` | `float` | Edge warmth vignette strength (default `0.14`, clamped `0..0.65`). |
+| `2..5` | `uBaseColor` | `vec4` | Snow alabaster (`#F6FAF8`) or midnight slate (`#0A0E13`) base ground. |
+| `6..9` | `uBloomPrimary` | `vec4` | Bottom-left primary aurora light orb (`colors.primary` @ `0.08` light / `0.11` dark). |
+| `10..13` | `uBloomGold` | `vec4` | Top-right secondary aurora light orb (`colors.wisteria` @ `0.07` light / `0.10` dark). |
+| `14` | `uGrainIntensity` | `float` | Silk shimmer micro-grain strength (default `0.010`, clamped `0..0.25`, scaled `0.35x` in shader). |
+| `15` | `uVignetteIntensity` | `float` | Edge depth strength (default `0.03`, clamped `0..0.65`, scaled `0.13x` light / `0.42x` dark). |
 
-*Procedural Fallback:* `ShioriParchmentBackdrop` and `ShioriScaffold` fall back to layered radial gradient blooms, subtle laid-paper wire strokes, and delicate etched corner vine arcs whenever `enableShaders` is `false` or the compiled shader is unavailable.
+*Procedural Fallback:* `ShioriParchmentBackdrop` paints radial pastel/aurora gradient washes, ultra-subtle radial edge depth, and optional low-opacity etched corner botanical vine arcs (suppressed when `ornamentDensity == ShioriOrnamentDensity.subtle`) whenever `enableShaders` is `false` or the compiled shader is unavailable.
 
 ---
 
-*Clean-room MIT-licensed design system crafted by SXP-Simon · 以纯 `widgets.dart` 与开源字体书写的新艺术设计系统。*
+*Clean-room MIT-licensed design system crafted by SXP-Simon · 以纯 `widgets.dart` 与开源字体书写的现代新艺术设计系统。*

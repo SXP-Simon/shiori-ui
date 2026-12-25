@@ -39,14 +39,28 @@ class _LawsTokensPavilionState extends State<LawsTokensPavilion> {
 
     final List<({String name, Color color, Color compareAgainst, String compareLabel})> swatches =
         <({String name, Color color, Color compareAgainst, String compareLabel})>[
-          (name: s.t('主森色 Primary', 'Primary'), color: colors.primary, compareAgainst: colors.onPrimary, compareLabel: 'onPrimary'),
-          (name: s.t('古金色 Gold', 'Gold'), color: colors.gold, compareAgainst: colors.onGold, compareLabel: 'onGold'),
-          (name: s.t('紫藤色 Wisteria', 'Wisteria'), color: colors.wisteria, compareAgainst: colors.onWisteria, compareLabel: 'onWisteria'),
-          (name: s.t('叶脉绿 Leaf', 'Leaf'), color: colors.leaf, compareAgainst: colors.onLeaf, compareLabel: 'onLeaf'),
-          (name: s.t('新芽绿 SpringBud', 'SpringBud'), color: colors.springBud, compareAgainst: shioriOnSolidColor(colors.springBud), compareLabel: 'ink'),
-          (name: s.t('羊皮底 Background', 'Background'), color: colors.background, compareAgainst: colors.ink, compareLabel: 'ink'),
-          (name: s.t('画纸面 Surface', 'Surface'), color: colors.surface, compareAgainst: colors.ink, compareLabel: 'ink'),
-          (name: s.t('莓果红 Error', 'Error'), color: colors.error, compareAgainst: colors.onError, compareLabel: 'onError'),
+          (name: s.t('主翡翠色 Primary', 'Primary'), color: colors.primary, compareAgainst: colors.onPrimary, compareLabel: 'onPrimary'),
+          (name: s.t('蜜金琥珀 Gold', 'Gold'), color: colors.gold, compareAgainst: colors.onGold, compareLabel: 'onGold'),
+          (name: s.t('鸢尾紫藤 Wisteria', 'Wisteria'), color: colors.wisteria, compareAgainst: colors.onWisteria, compareLabel: 'onWisteria'),
+          (name: s.t('叶脉青绿 Leaf', 'Leaf'), color: colors.leaf, compareAgainst: colors.onLeaf, compareLabel: 'onLeaf'),
+          (name: s.t('新芽嫩绿 SpringBud', 'SpringBud'), color: colors.springBud, compareAgainst: shioriOnSolidColor(colors.springBud), compareLabel: 'ink'),
+          (
+            name: colors.isDark
+                ? s.t('午夜岩灰 Background', 'Background')
+                : s.t('雪白画底 Background', 'Background'),
+            color: colors.background,
+            compareAgainst: colors.ink,
+            compareLabel: 'ink',
+          ),
+          (
+            name: colors.isDark
+                ? s.t('清透深层 Surface', 'Surface')
+                : s.t('纯净画纸 Surface', 'Surface'),
+            color: colors.surface,
+            compareAgainst: colors.ink,
+            compareLabel: 'ink',
+          ),
+          (name: s.t('绯莓警示 Error', 'Error'), color: colors.error, compareAgainst: colors.onError, compareLabel: 'onError'),
         ];
 
     return LayoutBuilder(
@@ -350,8 +364,8 @@ class _LawsTokensPavilionState extends State<LawsTokensPavilion> {
                         _TypeRow(
                           role: 'subheading · Cormorant × 朱雀仿宋',
                           sample: s.t(
-                            '纸页微暖，金线轻垂，万物皆生自柔软的贝塞尔弧线。',
-                            'Warm vellum, gentle brass hairlines, and living Bézier geometry.',
+                            '雪白画卷，细若游丝的微光边框，万物皆生自柔软的贝塞尔弧线。',
+                            'Crisp alabaster canvas, slender luminous hairlines, and living Bézier geometry.',
                           ),
                           style: text.subheading.copyWith(
                             fontSize: isCompact ? 18.0 : 22.0,
@@ -377,7 +391,7 @@ class _LawsTokensPavilionState extends State<LawsTokensPavilion> {
                         _TypeRow(
                           role: 'captionItalic · Cormorant × 朱雀仿宋',
                           sample: s.t(
-                            '注：摄于一八九九年晨露初散之时 · Plate IV, Conservatory Folio.',
+                            '注：摄于晨露初散之时 · Plate IV, Conservatory Folio.',
                             'Note: Recorded at dawn as morning dew warmed the glasshouse.',
                           ),
                           style: text.captionItalic.copyWith(color: colors.inkMuted),
@@ -413,18 +427,18 @@ class _LawsTokensPavilionState extends State<LawsTokensPavilion> {
                             title: s.t('何者盛放 · What Blooms', 'What Blooms'),
                             items: s.isZh
                                 ? const <String>[
-                                    '温润象牙羊皮纸与月夜深苔底色',
+                                    '清透雪白画布（#F6FAF8）与午夜岩灰深色底',
                                     '连续三次贝塞尔拱顶、藤蔓与有机圆角（20–48px）',
                                     '550ms–700ms 缓慢舒展的物理弹簧动效',
                                     'Playfair Display × 霞鹜新致宋 与 朱雀仿宋 双层衬线',
-                                    '森绿柔和环境光影与金箔焦散光晕',
+                                    '空气感环境微光阴影与翡翠/鸢尾色晕',
                                   ]
                                 : const <String>[
-                                    'Warm ivory parchment and moonlight conservatory grounds',
+                                    'Crisp snow-alabaster (#F6FAF8) and midnight-slate grounds',
                                     'Continuous cubic-Bézier arches, vines, and organic radii (20–48px)',
                                     'Serene 550ms–700ms botanical unfurl spring motion',
                                     'Dual-layered CJK + Latin serif typography pairing',
-                                    'Soft forest ambient shadows and gilded caustic blooms',
+                                    'Airy ambient elevation and luminous emerald/iris blooms',
                                   ],
                           ),
                           _LawComparisonCard(
@@ -432,18 +446,18 @@ class _LawsTokensPavilionState extends State<LawsTokensPavilion> {
                             title: s.t('何者枯萎 · What Withers', 'What Withers'),
                             items: s.isZh
                                 ? const <String>[
-                                    '刺眼纯白 #FFFFFF 或生硬纯黑 #000000 背景',
+                                    '沉闷泛黄的做旧泥灰底或死板纯黑 #000000 背景',
                                     '僵硬的直角方框与 1px 灰色分割直线',
                                     '急促弹跳的霓虹闪烁与 Material 水波纹',
                                     '冷漠机械的无衬线系统默认字体堆砌',
-                                    '大面积刺目亮绿（#4BC542 仅用于小型新芽徽记）',
+                                    '大面积刺目荧光绿（springBud 仅用于小型新芽徽记）',
                                   ]
                                 : const <String>[
-                                    'Stark pure #FFFFFF or flat #000000 harsh slabs',
+                                    'Muddy sepia slabs or flat lifeless #000000 backgrounds',
                                     'Rigid 90° sharp rectangles and flat gray divider rules',
                                     'Snappy neon flashes and Material ink ripples',
                                     'Generic cold sans-serif text walls without editorial rhythm',
-                                    'Overuse of bright #4BC542 (reserved only for compact springBud tags)',
+                                    'Overuse of bright springBud accents (reserved for compact tags)',
                                   ],
                           ),
                         ],

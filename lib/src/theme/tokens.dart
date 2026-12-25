@@ -39,18 +39,25 @@ abstract final class ShioriRadius {
 
 /// Luminous shadows and soft botanical blooms calibrated for light and dark themes.
 abstract final class ShioriShadows {
-  /// Grounded forest ambient elevation for cards and buttons.
+  /// Soft diffused ambient float with a subtle crisp contact shadow.
   static List<BoxShadow> softForest(ShioriColorScheme colors) {
     return <BoxShadow>[
       BoxShadow(
         color: colors.auraForest,
-        blurRadius: 16.0,
-        offset: const Offset(0.0, 4.0),
+        blurRadius: 22.0,
+        offset: const Offset(0.0, 6.0),
+      ),
+      BoxShadow(
+        color: colors.auraForest.withValues(
+          alpha: (colors.auraForest.a * 0.5).clamp(0.0, 1.0),
+        ),
+        blurRadius: 4.0,
+        offset: const Offset(0.0, 1.0),
       ),
     ];
   }
 
-  /// Layered gilded halo radiating from brass borders and focused elements.
+  /// Clean luminous radial aura for focused and highlighted elements.
   static List<BoxShadow> goldBloom(
     ShioriColorScheme colors, {
     double intensity = 1.0,
@@ -61,18 +68,18 @@ abstract final class ShioriShadows {
         color: colors.auraGold.withValues(
           alpha: (colors.auraGold.a * factor).clamp(0.0, 1.0),
         ),
-        blurRadius: 25.0,
+        blurRadius: 24.0,
       ),
       BoxShadow(
         color: colors.auraGold.withValues(
-          alpha: (colors.auraGold.a * 0.62 * factor).clamp(0.0, 1.0),
+          alpha: (colors.auraGold.a * 0.45 * factor).clamp(0.0, 1.0),
         ),
         blurRadius: 8.0,
       ),
     ];
   }
 
-  /// Layered twilight floral glow for secondary highlights and selections.
+  /// Crisp radial floral bloom for secondary highlights and selections.
   static List<BoxShadow> wisteriaBloom(
     ShioriColorScheme colors, {
     double intensity = 1.0,
@@ -87,24 +94,24 @@ abstract final class ShioriShadows {
       ),
       BoxShadow(
         color: colors.auraWisteria.withValues(
-          alpha: (colors.auraWisteria.a * 0.58 * factor).clamp(0.0, 1.0),
+          alpha: (colors.auraWisteria.a * 0.45 * factor).clamp(0.0, 1.0),
         ),
         blurRadius: 8.0,
       ),
     ];
   }
 
-  /// Deep floating elevation suited to dialogs, popovers, and floating panels.
+  /// Deep smooth modern modal elevation for dialogs, popovers, and floating panels.
   static List<BoxShadow> floatingConservatory(ShioriColorScheme colors) {
     return <BoxShadow>[
       BoxShadow(
         color: colors.auraForest,
-        blurRadius: 32.0,
-        offset: const Offset(0.0, 12.0),
+        blurRadius: 36.0,
+        offset: const Offset(0.0, 14.0),
       ),
       BoxShadow(
         color: colors.auraForest.withValues(
-          alpha: (colors.auraForest.a * 0.72).clamp(0.0, 1.0),
+          alpha: (colors.auraForest.a * 0.55).clamp(0.0, 1.0),
         ),
         blurRadius: 10.0,
         offset: const Offset(0.0, 3.0),

@@ -23,7 +23,7 @@ class _ShioriAtelierAppState extends State<ShioriAtelierApp> {
   int _currentIndex = 0;
   bool _isZh = true;
   bool _isDark = false;
-  AtelierPalettePreset _palette = AtelierPalettePreset.muchaGarden;
+  AtelierPalettePreset _palette = AtelierPalettePreset.verdantSpring;
   ShioriOrnamentDensity _density = ShioriOrnamentDensity.balanced;
   bool _enableShaders = true;
 
@@ -352,8 +352,12 @@ class _SidebarPaletteFooter extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: AtelierPalettePreset.values.map((AtelierPalettePreset p) {
             final bool selected = p == palette;
+            final Brightness brightness =
+                isDark ? Brightness.dark : Brightness.light;
+            final Color swatchStart = p.swatchPrimary(brightness);
+            final Color swatchEnd = p.swatchAccent(brightness);
             return ShioriTooltip(
-              message: p.label(strings.isZh),
+              message: '${p.label(strings.isZh)} · ${p.description(strings.isZh)}',
               child: ShioriPressable(
                 onPressed: () => onSelectPalette(p),
                 selected: selected,
@@ -365,12 +369,12 @@ class _SidebarPaletteFooter extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: selected
-                            ? colors.gold
-                            : colors.borderGold.withValues(alpha: 0.55),
+                            ? colors.primary
+                            : colors.borderGold.withValues(alpha: 0.72),
                         width: selected ? 2.0 : 1.0,
                       ),
                       boxShadow: selected
-                          ? ShioriShadows.goldBloom(colors, intensity: 0.55)
+                          ? ShioriShadows.goldBloom(colors, intensity: 0.45)
                           : const <BoxShadow>[],
                     ),
                     child: Padding(
@@ -381,7 +385,7 @@ class _SidebarPaletteFooter extends StatelessWidget {
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: <Color>[p.swatchPrimary, p.swatchGold],
+                            colors: <Color>[swatchStart, swatchEnd],
                           ),
                         ),
                         child: const SizedBox.square(dimension: 28.0),

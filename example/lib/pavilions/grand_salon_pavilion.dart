@@ -53,7 +53,7 @@ class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
                 children: <Widget>[
                   // Hero inside ShioriMuchaFrame with ShioriMuchaHalo centerpiece
                   ShioriMuchaFrame(
-                    cartoucheTitle: s.t('新艺术温室展厅 · 一八九九', 'ART NOUVEAU CONSERVATORY · 1899'),
+                    cartoucheTitle: s.t('新艺术晨雾温室 · NEO-NOUVEAU', 'NEO-NOUVEAU CONSERVATORY'),
                     padding: EdgeInsets.fromLTRB(
                       isCompact ? ShioriSpacing.md + 4.0 : ShioriSpacing.xxl,
                       isCompact ? ShioriSpacing.xl + 8.0 : ShioriSpacing.xxl,
@@ -173,14 +173,16 @@ class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
                         ),
                         child: Builder(
                           builder: (BuildContext context) {
-                            const Color glassInk = Color(0xFFFFFCF3);
-                            const Color glassSub = Color(0xFFF3EBD3);
+                            const Color glassInk = Color(0xFFFFFFFF);
+                            const Color glassSub = Color(0xFFEBF6FA);
                             return DecoratedBox(
                               decoration: BoxDecoration(
-                                color: const Color(0xFF101914).withValues(alpha: 0.56),
+                                color: colors.isDark
+                                    ? const Color(0xFF09131B).withValues(alpha: 0.62)
+                                    : const Color(0xFF0B1F2A).withValues(alpha: 0.46),
                                 borderRadius: ShioriRadius.alcoveBorder,
                                 border: Border.all(
-                                  color: colors.gold.withValues(alpha: 0.65),
+                                  color: const Color(0xFFFFFFFF).withValues(alpha: 0.34),
                                   width: 1.0,
                                 ),
                               ),
@@ -200,7 +202,7 @@ class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
                                         const SizedBox(width: ShioriSpacing.sm),
                                         Expanded(
                                           child: Text(
-                                            s.t('蒂芙尼琉璃花窗', 'Favrile Stained Glass'),
+                                            s.t('晴海琉璃花窗', 'Favrile Stained Glass'),
                                             style: text.title.copyWith(color: glassInk),
                                           ),
                                         ),
@@ -209,8 +211,8 @@ class _GrandSalonPavilionState extends State<GrandSalonPavilion> {
                                     const SizedBox(height: ShioriSpacing.sm + 2.0),
                                     Text(
                                       s.t(
-                                        '移动指针可实时观察铅条琉璃内的焦散高光游走；由 tiffany_glass.frag GLSL 着色器与 Voronoi 程序回退共同驱动。',
-                                        'Move your pointer across the pane to sweep warm caustics over the leaded brass came. Backed by tiffany_glass.frag with a procedural Voronoi fallback.',
+                                        '移动指针可实时观察清透琉璃内的焦散高光游走；由 tiffany_glass.frag GLSL 着色器与 Voronoi 程序回退共同驱动。',
+                                        'Move your pointer across the pane to sweep luminous caustics across the crystal glass. Backed by tiffany_glass.frag with a procedural Voronoi fallback.',
                                       ),
                                       style: text.bodySm.copyWith(color: glassSub),
                                     ),

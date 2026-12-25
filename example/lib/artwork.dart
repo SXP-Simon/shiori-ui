@@ -5,8 +5,8 @@ import 'package:shiori_ui/shiori_ui.dart';
 
 /// 1. *La Lune & Iris (月光鸢尾)*
 ///
-/// Mucha-inspired crescent moon framed by a golden mosaic zodiac halo, layered
-/// wisteria iris blooms, and sweeping whiplash hair-like ribbons.
+/// Airy Neo-Nouveau crescent moon framed by a pearlescent mosaic halo,
+/// jewel iris & sakura blossoms, and sweeping silk-like ribbons.
 class MuchaMoonIrisArtwork extends StatelessWidget {
   const MuchaMoonIrisArtwork({super.key});
 
@@ -33,7 +33,7 @@ class _MoonIrisPainter extends CustomPainter {
     final double h = size.height;
     final bool isDark = colors.isDark;
 
-    // Nocturnal-to-dawn parchment sky wash.
+    // Bright twilight-pastel aurora wash (or luminous midnight iris in dark mode).
     canvas.drawRect(
       bounds,
       Paint()
@@ -42,46 +42,50 @@ class _MoonIrisPainter extends CustomPainter {
           end: Alignment.bottomCenter,
           colors: isDark
               ? <Color>[
-                  const Color(0xFF1A1630),
-                  const Color(0xFF2B2448),
-                  Color.lerp(colors.goldContainer, const Color(0xFF1C261E), 0.5)!,
+                  const Color(0xFF10132E),
+                  const Color(0xFF2B2466),
+                  Color.lerp(colors.primaryContainer, const Color(0xFF2E1A47), 0.45)!,
                 ]
-              : <Color>[
-                  const Color(0xFF2A2648),
-                  const Color(0xFF6B5A94),
-                  const Color(0xFFE8D9B5),
+              : const <Color>[
+                  Color(0xFF5D50F0),
+                  Color(0xFFB39DFF),
+                  Color(0xFFFCE7F3),
+                  Color(0xFFF6FAF8),
                 ],
-          stops: const <double>[0.0, 0.55, 1.0],
+          stops: isDark
+              ? const <double>[0.0, 0.54, 1.0]
+              : const <double>[0.0, 0.42, 0.78, 1.0],
         ).createShader(bounds),
     );
 
-    final Offset center = Offset(w * 0.5, h * 0.44);
+    final Offset center = Offset(w * 0.5, h * 0.42);
     final double haloR = math.min(w, h) * 0.37;
 
-    // Outer celestial glow.
+    // Outer pearlescent & sky-aqua celestial bloom.
     canvas.drawCircle(
       center,
-      haloR * 1.45,
+      haloR * 1.48,
       Paint()
         ..shader = RadialGradient(
           colors: <Color>[
-            colors.gold.withValues(alpha: 0.42),
-            colors.wisteria.withValues(alpha: 0.16),
+            const Color(0xFFFFFFFF).withValues(alpha: isDark ? 0.34 : 0.62),
+            const Color(0xFF38BDF8).withValues(alpha: 0.22),
+            const Color(0xFFF472B6).withValues(alpha: 0.14),
             const Color(0x00000000),
           ],
-          stops: const <double>[0.0, 0.58, 1.0],
-        ).createShader(Rect.fromCircle(center: center, radius: haloR * 1.45)),
+          stops: const <double>[0.0, 0.38, 0.68, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: haloR * 1.48)),
     );
 
-    // Zodiac mosaic wedge ring.
+    // Translucent pearl zodiac mosaic halo ring.
     const int wedges = 16;
     const double step = (2.0 * math.pi) / wedges;
     final Rect outerRect = Rect.fromCircle(center: center, radius: haloR);
     final Rect innerRect = Rect.fromCircle(center: center, radius: haloR * 0.72);
-    final Paint leadPaint = Paint()
-      ..color = colors.gold.withValues(alpha: 0.84)
+    final Paint pearlLine = Paint()
+      ..color = const Color(0xFFFFFFFF).withValues(alpha: isDark ? 0.58 : 0.80)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9;
+      ..strokeWidth = 0.95;
 
     for (int i = 0; i < wedges; i++) {
       final double a0 = -math.pi * 0.5 + i * step;
@@ -89,14 +93,15 @@ class _MoonIrisPainter extends CustomPainter {
         ..arcTo(outerRect, a0, step, true)
         ..arcTo(innerRect, a0 + step, -step, false)
         ..close();
-      final Color fill = switch (i % 3) {
-        0 => colors.gold.withValues(alpha: 0.34),
-        1 => colors.wisteria.withValues(alpha: 0.36),
-        _ => const Color(0xFFF5ECD2).withValues(alpha: 0.24),
+      final Color fill = switch (i % 4) {
+        0 => const Color(0xFFFFFFFF).withValues(alpha: isDark ? 0.24 : 0.40),
+        1 => const Color(0xFFA78BFA).withValues(alpha: 0.36),
+        2 => const Color(0xFFF472B6).withValues(alpha: 0.30),
+        _ => const Color(0xFF7DD3FC).withValues(alpha: 0.32),
       };
       canvas
         ..drawPath(tile, Paint()..color = fill)
-        ..drawPath(tile, leadPaint);
+        ..drawPath(tile, pearlLine);
 
       final Offset pearlPos =
           center +
@@ -104,18 +109,18 @@ class _MoonIrisPainter extends CustomPainter {
               (haloR * 0.86);
       canvas.drawCircle(
         pearlPos,
-        math.max(1.2, haloR * 0.045),
-        Paint()..color = const Color(0xFFFBF3D5).withValues(alpha: 0.85),
+        math.max(1.3, haloR * 0.044),
+        Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.92),
       );
     }
 
-    // Concentric gilded bezel rings.
+    // Concentric luminous bezel rings.
     canvas
       ..drawCircle(
         center,
         haloR * 1.06,
         Paint()
-          ..color = colors.gold.withValues(alpha: 0.55)
+          ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.52)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.0,
       )
@@ -123,20 +128,24 @@ class _MoonIrisPainter extends CustomPainter {
         center,
         haloR * 0.68,
         Paint()
-          ..color = const Color(0xFF1F1B38).withValues(alpha: 0.65)
+          ..shader = RadialGradient(
+            colors: isDark
+                ? const <Color>[Color(0xFF312E81), Color(0xFF1E1B4B)]
+                : const <Color>[Color(0xFF6366F1), Color(0xFF4338CA)],
+          ).createShader(Rect.fromCircle(center: center, radius: haloR * 0.68))
           ..style = PaintingStyle.fill,
       )
       ..drawCircle(
         center,
         haloR * 0.68,
         Paint()
-          ..color = colors.gold.withValues(alpha: 0.92)
+          ..color = const Color(0xFFFDE68A).withValues(alpha: 0.92)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4,
+          ..strokeWidth = 1.35,
       );
 
-    // Crescent moon nestled inside the halo.
-    final Offset moonCenter = center + Offset(haloR * 0.06, -haloR * 0.04);
+    // Bright pearl-to-sunlit-honey crescent moon nestled inside the halo.
+    final Offset moonCenter = center + Offset(haloR * 0.06, -haloR * 0.03);
     final double moonR = haloR * 0.44;
     final Path moonOuter = Path()
       ..addOval(Rect.fromCircle(center: moonCenter, radius: moonR));
@@ -155,34 +164,39 @@ class _MoonIrisPainter extends CustomPainter {
     canvas.drawPath(
       crescent,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: <Color>[
-            const Color(0xFFFFF8DF),
-            colors.gold,
-            const Color(0xFFD8A836),
+            Color(0xFFFFFFFF),
+            Color(0xFFFEF3C7),
+            Color(0xFFFBBF24),
           ],
         ).createShader(Rect.fromCircle(center: moonCenter, radius: moonR)),
     );
 
-    // Twinkling four-point Art Nouveau stars.
-    _paintStar(canvas, Offset(w * 0.20, h * 0.24), haloR * 0.13, const Color(0xFFFDF3CE));
-    _paintStar(canvas, Offset(w * 0.81, h * 0.22), haloR * 0.11, const Color(0xFFFDF3CE));
-    _paintStar(canvas, center + Offset(-haloR * 0.26, -haloR * 0.18), haloR * 0.08, const Color(0xFFE7DEFF));
-    _paintStar(canvas, Offset(w * 0.78, h * 0.48), haloR * 0.07, colors.gold);
+    // Crisp four-point Neo-Nouveau sparkles.
+    _paintStar(canvas, Offset(w * 0.19, h * 0.22), haloR * 0.13, const Color(0xFFFFFFFF));
+    _paintStar(canvas, Offset(w * 0.82, h * 0.20), haloR * 0.11, const Color(0xFFFEF3C7));
+    _paintStar(
+      canvas,
+      center + Offset(-haloR * 0.26, -haloR * 0.18),
+      haloR * 0.085,
+      const Color(0xFFE0F2FE),
+    );
+    _paintStar(canvas, Offset(w * 0.78, h * 0.46), haloR * 0.075, const Color(0xFFFBCFE8));
 
-    // Swirling hair-like golden ribbons framing the lower composition.
+    // Flowing pearl & sunlit-honey silk ribbons framing the lower composition.
     final Paint ribbonPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..color = colors.gold.withValues(alpha: 0.78)
-      ..strokeWidth = 1.6;
-    final Paint ribbonHighlight = Paint()
+      ..color = const Color(0xFFFFFFFF).withValues(alpha: isDark ? 0.65 : 0.86)
+      ..strokeWidth = 1.7;
+    final Paint ribbonAccent = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFFFF4D2).withValues(alpha: 0.45)
-      ..strokeWidth = 0.8;
+      ..color = const Color(0xFFFDE68A).withValues(alpha: 0.72)
+      ..strokeWidth = 0.9;
 
     for (final double side in <double>[-1.0, 1.0]) {
       final Path ribbonA = Path()
@@ -215,54 +229,57 @@ class _MoonIrisPainter extends CustomPainter {
         );
       canvas
         ..drawPath(ribbonA, ribbonPaint)
-        ..drawPath(ribbonA, ribbonHighlight)
-        ..drawPath(ribbonB, ribbonPaint..strokeWidth = 1.0);
+        ..drawPath(ribbonA, ribbonAccent)
+        ..drawPath(ribbonB, ribbonPaint..strokeWidth = 1.1);
     }
 
-    // Layered foreground iris blossoms & wisteria silhouettes.
-    final List<({Offset pos, double r, double rot, Color fill})> irises =
-        <({Offset pos, double r, double rot, Color fill})>[
+    // Layered foreground jewel iris & sakura blossoms with spring emerald leaves.
+    final List<({Offset pos, double r, double rot, Color fill, Color rim})> irises =
+        <({Offset pos, double r, double rot, Color fill, Color rim})>[
           (
             pos: Offset(w * 0.24, h * 0.82),
-            r: math.min(w, h) * 0.17,
+            r: math.min(w, h) * 0.175,
             rot: -0.35,
-            fill: const Color(0xFF9C7FD1),
+            fill: const Color(0xFFF472B6),
+            rim: const Color(0xFFDB2777),
           ),
           (
             pos: Offset(w * 0.76, h * 0.84),
-            r: math.min(w, h) * 0.16,
+            r: math.min(w, h) * 0.165,
             rot: 0.35,
-            fill: const Color(0xFF8366B8),
+            fill: const Color(0xFF38BDF8),
+            rim: const Color(0xFF0284C7),
           ),
           (
-            pos: Offset(w * 0.50, h * 0.86),
-            r: math.min(w, h) * 0.20,
+            pos: Offset(w * 0.50, h * 0.85),
+            r: math.min(w, h) * 0.205,
             rot: -math.pi * 0.5,
-            fill: const Color(0xFFBBA4E6),
+            fill: const Color(0xFF8B5CF6),
+            rim: const Color(0xFF6344F5),
           ),
         ];
 
     for (final iris in irises) {
       final Path leftLeaf = buildNouveauLeafPath(
         base: Offset(iris.pos.dx, h),
-        tip: iris.pos + Offset(-iris.r * 1.1, -iris.r * 0.18),
+        tip: iris.pos + Offset(-iris.r * 1.12, -iris.r * 0.18),
         widthFactor: 0.36,
         curveOffset: 0.18,
       );
       final Path rightLeaf = buildNouveauLeafPath(
         base: Offset(iris.pos.dx, h),
-        tip: iris.pos + Offset(iris.r * 1.05, -iris.r * 0.22),
+        tip: iris.pos + Offset(iris.r * 1.08, -iris.r * 0.22),
         widthFactor: 0.36,
         curveOffset: -0.18,
       );
       canvas
         ..drawPath(
           leftLeaf,
-          Paint()..color = colors.leaf.withValues(alpha: 0.65),
+          Paint()..color = const Color(0xFF10B981).withValues(alpha: 0.80),
         )
         ..drawPath(
           rightLeaf,
-          Paint()..color = colors.leaf.withValues(alpha: 0.55),
+          Paint()..color = const Color(0xFF34D399).withValues(alpha: 0.78),
         );
 
       final Path blossom = buildBlossomPath(
@@ -279,23 +296,24 @@ class _MoonIrisPainter extends CustomPainter {
           Paint()
             ..shader = RadialGradient(
               colors: <Color>[
-                const Color(0xFFF6F0FF),
+                const Color(0xFFFFFFFF),
                 iris.fill,
-                Color.lerp(iris.fill, const Color(0xFF392759), 0.45)!,
+                iris.rim,
               ],
+              stops: const <double>[0.0, 0.55, 1.0],
             ).createShader(Rect.fromCircle(center: iris.pos, radius: iris.r)),
         )
         ..drawPath(
           blossom,
           Paint()
-            ..color = colors.gold.withValues(alpha: 0.88)
+            ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.88)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.05,
+            ..strokeWidth = 1.1,
         )
         ..drawCircle(
           iris.pos,
           iris.r * 0.16,
-          Paint()..color = colors.gold,
+          Paint()..color = const Color(0xFFFBBF24),
         );
     }
   }
@@ -317,10 +335,10 @@ class _MoonIrisPainter extends CustomPainter {
       oldDelegate.colors != colors;
 }
 
-/// 2. *Tiffany Dragonfly (蒂芙尼蜻蜓花窗)*
+/// 2. *Crystal Dragonfly (晴海蜻蜓花窗)*
 ///
-/// Iridescent peacock-teal and amber leaded stained-glass dragonfly wings
-/// hovering over arched lotus pads and water reeds.
+/// Bright translucent aqua, mint emerald, iris violet, and sunlit honey
+/// stained-glass dragonfly hovering over sparkling water ripples and sakura lotus.
 class TiffanyDragonflyArtwork extends StatelessWidget {
   const TiffanyDragonflyArtwork({super.key});
 
@@ -346,37 +364,39 @@ class _TiffanyDragonflyPainter extends CustomPainter {
     final double w = size.width;
     final double h = size.height;
 
-    const Color deepTeal = Color(0xFF0E474C);
-    const Color peacock = Color(0xFF218386);
-    const Color opalAqua = Color(0xFF7FD0CE);
-    const Color amber = Color(0xFFE5B13A);
-    const Color honey = Color(0xFFF6D984);
-    const Color cameo = Color(0xFF241B10);
+    const Color lagoonBlue = Color(0xFF0284C7);
+    const Color aquaGlow = Color(0xFF06B6D4);
+    const Color skyPearl = Color(0xFFBAE6FD);
+    const Color mintJade = Color(0xFF34D399);
+    const Color irisTint = Color(0xFFA78BFA);
+    const Color sakuraTint = Color(0xFFF9A8D4);
+    const Color honey = Color(0xFFFDE68A);
+    const Color deepTealCame = Color(0xFF0C4A6E);
 
-    // Backlit Favrile glass background gradient.
+    // Backlit crystal lagoon stained-glass wash.
     canvas.drawRect(
       bounds,
       Paint()
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[deepTeal, peacock, Color(0xFF3E6F64), amber],
-          stops: <double>[0.0, 0.42, 0.72, 1.0],
+          colors: <Color>[lagoonBlue, aquaGlow, mintJade, skyPearl],
+          stops: <double>[0.0, 0.38, 0.72, 1.0],
         ).createShader(bounds),
     );
 
-    // Leaded radial sun rays behind the dragonfly.
+    // Translucent pearl & glass leaded sun rays.
     final Offset sunCenter = Offset(w * 0.50, h * 0.30);
-    final double maxR = math.max(w, h) * 0.85;
+    final double maxR = math.max(w, h) * 0.88;
     const int sectors = 12;
-    final Paint leadCame = Paint()
-      ..color = cameo.withValues(alpha: 0.72)
+    final Paint tealCame = Paint()
+      ..color = deepTealCame.withValues(alpha: 0.36)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
-    final Paint brassCame = Paint()
-      ..color = honey.withValues(alpha: 0.62)
+      ..strokeWidth = 1.6;
+    final Paint pearlCame = Paint()
+      ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.78)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85;
+      ..strokeWidth = 0.9;
 
     for (int i = 0; i < sectors; i++) {
       final double a0 = (i / sectors) * math.pi * 2.0;
@@ -393,37 +413,34 @@ class _TiffanyDragonflyPainter extends CustomPainter {
         )
         ..close();
       final Color paneColor = switch (i % 4) {
-        0 => opalAqua.withValues(alpha: 0.28),
-        1 => honey.withValues(alpha: 0.22),
-        2 => peacock.withValues(alpha: 0.32),
-        _ => const Color(0xFF6B5A94).withValues(alpha: 0.24),
+        0 => skyPearl.withValues(alpha: 0.34),
+        1 => honey.withValues(alpha: 0.28),
+        2 => mintJade.withValues(alpha: 0.24),
+        _ => irisTint.withValues(alpha: 0.22),
       };
       canvas
         ..drawPath(wedge, Paint()..color = paneColor)
-        ..drawPath(wedge, leadCame)
-        ..drawPath(wedge, brassCame);
+        ..drawPath(wedge, tealCame)
+        ..drawPath(wedge, pearlCame);
     }
 
-    // Concentric leaded glass rings around the sun.
+    // Concentric leaded crystal rings around the sun.
     for (final double factor in <double>[0.18, 0.34, 0.54]) {
       final double r = math.min(w, h) * factor;
       canvas
-        ..drawCircle(sunCenter, r, leadCame)
-        ..drawCircle(sunCenter, r, brassCame);
+        ..drawCircle(sunCenter, r, tealCame)
+        ..drawCircle(sunCenter, r, pearlCame);
     }
 
-    // Arched lotus reeds and sinusoidal pond ripples below.
+    // Clear shimmering lagoon water and sinusoidal ripples.
     final double waterY = h * 0.72;
     canvas.drawRect(
       Rect.fromLTRB(0.0, waterY, w, h),
       Paint()
-        ..shader = LinearGradient(
+        ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: <Color>[
-            deepTeal.withValues(alpha: 0.85),
-            const Color(0xFF0A2E31),
-          ],
+          colors: <Color>[Color(0xD90EA5E9), Color(0xFF0369A1)],
         ).createShader(Rect.fromLTRB(0.0, waterY, w, h)),
     );
 
@@ -444,19 +461,19 @@ class _TiffanyDragonflyPainter extends CustomPainter {
       ..drawPath(
         ripple1,
         Paint()
-          ..color = honey.withValues(alpha: 0.70)
+          ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.85)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.4,
       )
       ..drawPath(
         ripple2,
         Paint()
-          ..color = opalAqua.withValues(alpha: 0.55)
+          ..color = honey.withValues(alpha: 0.78)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.1,
+          ..strokeWidth = 1.15,
       );
 
-    // Lotus pads floating on the water.
+    // Vibrant jade lotus pads floating on the water.
     for (final ({double cx, double cy, double rx, double ry}) pad
         in <({double cx, double cy, double rx, double ry})>[
           (cx: w * 0.22, cy: h * 0.86, rx: w * 0.14, ry: h * 0.065),
@@ -468,16 +485,21 @@ class _TiffanyDragonflyPainter extends CustomPainter {
         height: pad.ry * 2.0,
       );
       canvas
-        ..drawOval(pr, Paint()..color = const Color(0xFF2D6A56))
-        ..drawOval(pr, leadCame)
-        ..drawOval(pr, brassCame);
+        ..drawOval(
+          pr,
+          Paint()
+            ..shader = const LinearGradient(
+              colors: <Color>[Color(0xFF34D399), Color(0xFF059669)],
+            ).createShader(pr),
+        )
+        ..drawOval(pr, pearlCame);
     }
 
-    // Arching lotus reeds on both flanks.
+    // Arching emerald-teal lotus reeds on both flanks.
     final Paint reedPaint = Paint()
-      ..color = cameo.withValues(alpha: 0.8)
+      ..color = const Color(0xFF047857).withValues(alpha: 0.82)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.6
+      ..strokeWidth = 2.4
       ..strokeCap = StrokeCap.round;
     final Path leftReed = Path()
       ..moveTo(w * 0.10, h)
@@ -489,9 +511,9 @@ class _TiffanyDragonflyPainter extends CustomPainter {
       ..drawPath(leftReed, reedPaint)
       ..drawPath(rightReed, reedPaint);
 
-    // Center lotus blossom rising at the bottom.
+    // Sakura-pink & snow-white lotus blossom rising at the bottom.
     final Offset lotusPos = Offset(w * 0.50, h * 0.82);
-    final double lotusR = math.min(w, h) * 0.14;
+    final double lotusR = math.min(w, h) * 0.145;
     final Path lotus = buildBlossomPath(
       center: lotusPos,
       outerRadius: lotusR,
@@ -505,18 +527,18 @@ class _TiffanyDragonflyPainter extends CustomPainter {
         lotus,
         Paint()
           ..shader = const RadialGradient(
-            colors: <Color>[Color(0xFFFFF5DC), Color(0xFFD68FA0)],
+            colors: <Color>[Color(0xFFFFFFFF), sakuraTint, Color(0xFFEC4899)],
+            stops: <double>[0.0, 0.6, 1.0],
           ).createShader(Rect.fromCircle(center: lotusPos, radius: lotusR)),
       )
-      ..drawPath(lotus, leadCame..strokeWidth = 1.4)
-      ..drawCircle(lotusPos, lotusR * 0.22, Paint()..color = amber);
+      ..drawPath(lotus, pearlCame..strokeWidth = 1.3)
+      ..drawCircle(lotusPos, lotusR * 0.22, Paint()..color = const Color(0xFFFBBF24));
 
-    // Hero stained-glass dragonfly hovering gracefully.
+    // Iridescent jewel stained-glass dragonfly hovering gracefully.
     final Offset dfOrigin = Offset(w * 0.50, h * 0.43);
     final double wingSpan = math.min(w * 0.42, h * 0.56);
 
     for (final double side in <double>[-1.0, 1.0]) {
-      // Forewing
       final Path foreWing = Path()
         ..moveTo(dfOrigin.dx, dfOrigin.dy - 4.0)
         ..cubicTo(
@@ -537,7 +559,6 @@ class _TiffanyDragonflyPainter extends CustomPainter {
         )
         ..close();
 
-      // Hindwing
       final Path hindWing = Path()
         ..moveTo(dfOrigin.dx, dfOrigin.dy + 2.0)
         ..cubicTo(
@@ -561,28 +582,33 @@ class _TiffanyDragonflyPainter extends CustomPainter {
       final Paint wingFillFore = Paint()
         ..shader = LinearGradient(
           colors: <Color>[
-            amber.withValues(alpha: 0.90),
-            opalAqua.withValues(alpha: 0.84),
-            const Color(0xFF8C72C9).withValues(alpha: 0.86),
+            const Color(0xFFFFFFFF).withValues(alpha: 0.90),
+            const Color(0xFF38BDF8).withValues(alpha: 0.82),
+            irisTint.withValues(alpha: 0.84),
+            sakuraTint.withValues(alpha: 0.78),
           ],
-        ).createShader(Rect.fromCenter(center: dfOrigin, width: wingSpan * 2, height: wingSpan));
+        ).createShader(
+          Rect.fromCenter(center: dfOrigin, width: wingSpan * 2, height: wingSpan),
+        );
       final Paint wingFillHind = Paint()
         ..shader = LinearGradient(
           colors: <Color>[
-            honey.withValues(alpha: 0.88),
-            peacock.withValues(alpha: 0.85),
+            honey.withValues(alpha: 0.86),
+            mintJade.withValues(alpha: 0.82),
+            aquaGlow.withValues(alpha: 0.82),
           ],
-        ).createShader(Rect.fromCenter(center: dfOrigin, width: wingSpan * 2, height: wingSpan));
+        ).createShader(
+          Rect.fromCenter(center: dfOrigin, width: wingSpan * 2, height: wingSpan),
+        );
 
       canvas
         ..drawPath(foreWing, wingFillFore)
-        ..drawPath(foreWing, leadCame..strokeWidth = 2.0)
-        ..drawPath(foreWing, brassCame)
+        ..drawPath(foreWing, tealCame..strokeWidth = 1.6)
+        ..drawPath(foreWing, pearlCame..strokeWidth = 1.0)
         ..drawPath(hindWing, wingFillHind)
-        ..drawPath(hindWing, leadCame..strokeWidth = 1.8)
-        ..drawPath(hindWing, brassCame);
+        ..drawPath(hindWing, tealCame..strokeWidth = 1.4)
+        ..drawPath(hindWing, pearlCame..strokeWidth = 0.95);
 
-      // Delicate leaded wing-cell filigree lines.
       for (int k = 1; k <= 3; k++) {
         final double frac = k * 0.24;
         final Offset pStart = Offset(
@@ -593,31 +619,36 @@ class _TiffanyDragonflyPainter extends CustomPainter {
           dfOrigin.dx + side * wingSpan * (frac + 0.06),
           dfOrigin.dy + 1.0,
         );
-        canvas.drawLine(pStart, pEnd, leadCame..strokeWidth = 1.15);
+        canvas.drawLine(pStart, pEnd, pearlCame..strokeWidth = 1.05);
       }
     }
 
-    // Dragonfly jeweled thorax & segmented amber abdomen.
+    // Dragonfly jeweled thorax & glistening aqua-emerald abdomen.
     canvas
       ..drawOval(
         Rect.fromCenter(center: dfOrigin + const Offset(0, -14), width: 10, height: 10),
-        Paint()..color = cameo,
+        Paint()..color = const Color(0xFF0F766E),
       )
       ..drawCircle(
         dfOrigin + const Offset(-3, -15),
-        2.4,
-        Paint()..color = const Color(0xFFD9644A),
+        2.5,
+        Paint()..color = const Color(0xFFFB7185),
       )
       ..drawCircle(
         dfOrigin + const Offset(3, -15),
-        2.4,
-        Paint()..color = const Color(0xFFD9644A),
+        2.5,
+        Paint()..color = const Color(0xFFFB7185),
       );
     final Path abdomen = Path()
       ..moveTo(dfOrigin.dx - 4.0, dfOrigin.dy - 6.0)
       ..quadraticBezierTo(dfOrigin.dx, dfOrigin.dy - 10.0, dfOrigin.dx + 4.0, dfOrigin.dy - 6.0)
       ..lineTo(dfOrigin.dx + 1.8, dfOrigin.dy + wingSpan * 0.56)
-      ..quadraticBezierTo(dfOrigin.dx, dfOrigin.dy + wingSpan * 0.62, dfOrigin.dx - 1.8, dfOrigin.dy + wingSpan * 0.56)
+      ..quadraticBezierTo(
+        dfOrigin.dx,
+        dfOrigin.dy + wingSpan * 0.62,
+        dfOrigin.dx - 1.8,
+        dfOrigin.dy + wingSpan * 0.56,
+      )
       ..close();
     canvas
       ..drawPath(
@@ -626,10 +657,10 @@ class _TiffanyDragonflyPainter extends CustomPainter {
           ..shader = const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: <Color>[opalAqua, peacock, amber],
+            colors: <Color>[Color(0xFF67E8F9), Color(0xFF10B981), Color(0xFF6366F1)],
           ).createShader(abdomen.getBounds()),
       )
-      ..drawPath(abdomen, leadCame..strokeWidth = 1.6);
+      ..drawPath(abdomen, pearlCame..strokeWidth = 1.15);
   }
 
   @override
@@ -639,8 +670,8 @@ class _TiffanyDragonflyPainter extends CustomPainter {
 
 /// 3. *Panache Scriptorium (羽笔手稿工坊)*
 ///
-/// Homage to `SXP-Simon/Panache`: warm illuminated parchment folio, white quill
-/// feather in a gilded inkwell, cascading ivy, and subtle calligraphic flourish lines.
+/// Homage to `SXP-Simon/Panache`: crisp snow-canvas folio, jewel emerald glass
+/// inkwell, luminous pearl quill, and fresh mint-emerald ivy flourishes.
 class PanacheScriptoriumArtwork extends StatelessWidget {
   const PanacheScriptoriumArtwork({super.key});
 
@@ -667,51 +698,59 @@ class _PanacheScriptoriumPainter extends CustomPainter {
     final double h = size.height;
     final bool isDark = colors.isDark;
 
-    // Warm sunlit desk/parchment backdrop.
+    // Bright morning-mist snow/mint/iris backdrop (or clean slate in dark mode).
     canvas.drawRect(
       bounds,
       Paint()
         ..shader = RadialGradient(
-          center: const Alignment(0.0, -0.2),
-          radius: 1.05,
+          center: const Alignment(0.15, -0.25),
+          radius: 1.15,
           colors: isDark
-              ? <Color>[
-                  const Color(0xFF2B241A),
-                  const Color(0xFF1A1F18),
-                  const Color(0xFF101511),
+              ? const <Color>[
+                  Color(0xFF192638),
+                  Color(0xFF111827),
+                  Color(0xFF0A0E13),
                 ]
               : const <Color>[
-                  Color(0xFFFFF8E8),
-                  Color(0xFFF0E4C8),
-                  Color(0xFFDCC9A3),
+                  Color(0xFFFFFFFF),
+                  Color(0xFFECFDF5),
+                  Color(0xFFE0F2FE),
+                  Color(0xFFEDE9FE),
                 ],
+          stops: isDark
+              ? const <double>[0.0, 0.55, 1.0]
+              : const <double>[0.0, 0.42, 0.76, 1.0],
         ).createShader(bounds),
     );
 
-    // Subtle concentric manuscript halo lines behind the folio.
+    // Subtle concentric luminous halo rings behind the folio.
     final Offset focal = Offset(w * 0.50, h * 0.48);
-    for (final double factor in <double>[0.28, 0.39, 0.50]) {
+    for (int idx = 0; idx < 3; idx++) {
+      final double factor = 0.28 + idx * 0.11;
       canvas.drawCircle(
         focal,
         math.min(w, h) * factor,
         Paint()
-          ..color = colors.gold.withValues(alpha: 0.22)
+          ..color = (idx.isEven ? colors.primary : colors.wisteria)
+              .withValues(alpha: isDark ? 0.24 : 0.18)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.9,
+          ..strokeWidth = 1.0,
       );
     }
 
-    // Open parchment folio sheet.
+    // Crisp open snow-canvas folio sheet.
     final Rect folio = Rect.fromCenter(
       center: Offset(w * 0.46, h * 0.56),
       width: w * 0.64,
       height: h * 0.66,
     );
-    final RRect folioRR = RRect.fromRectAndRadius(folio, const Radius.circular(12.0));
+    final RRect folioRR = RRect.fromRectAndRadius(folio, const Radius.circular(14.0));
     canvas
       ..drawRRect(
-        folioRR.shift(const Offset(4.0, 6.0)),
-        Paint()..color = const Color(0xFF2D2110).withValues(alpha: 0.22),
+        folioRR.shift(const Offset(4.0, 8.0)),
+        Paint()
+          ..color = (isDark ? const Color(0xFF000000) : const Color(0xFF0F241C))
+              .withValues(alpha: isDark ? 0.34 : 0.08),
       )
       ..drawRRect(
         folioRR,
@@ -720,23 +759,23 @@ class _PanacheScriptoriumPainter extends CustomPainter {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: isDark
-                ? const <Color>[Color(0xFF332D22), Color(0xFF242018)]
-                : const <Color>[Color(0xFFFFFCF3), Color(0xFFF4EBD3)],
+                ? const <Color>[Color(0xFF1F2B3B), Color(0xFF16202E)]
+                : const <Color>[Color(0xFFFFFFFF), Color(0xFFF6FAF8)],
           ).createShader(folio),
       )
       ..drawRRect(
         folioRR,
         Paint()
-          ..color = colors.gold.withValues(alpha: 0.78)
+          ..color = colors.primary.withValues(alpha: isDark ? 0.55 : 0.34)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4,
+          ..strokeWidth = 1.35,
       )
       ..drawRRect(
         folioRR.deflate(5.0),
         Paint()
-          ..color = colors.gold.withValues(alpha: 0.38)
+          ..color = colors.wisteria.withValues(alpha: 0.24)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.75,
+          ..strokeWidth = 0.8,
       );
 
     // Illuminated drop-cap square on the folio.
@@ -748,29 +787,37 @@ class _PanacheScriptoriumPainter extends CustomPainter {
     );
     canvas
       ..drawRRect(
-        RRect.fromRectAndRadius(capRect, const Radius.circular(6.0)),
-        Paint()..color = colors.wisteria.withValues(alpha: 0.28),
+        RRect.fromRectAndRadius(capRect, const Radius.circular(7.0)),
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[
+              colors.wisteria.withValues(alpha: 0.26),
+              colors.primary.withValues(alpha: 0.20),
+            ],
+          ).createShader(capRect),
       )
       ..drawRRect(
-        RRect.fromRectAndRadius(capRect, const Radius.circular(6.0)),
+        RRect.fromRectAndRadius(capRect, const Radius.circular(7.0)),
         Paint()
-          ..color = colors.gold.withValues(alpha: 0.85)
+          ..color = colors.wisteria.withValues(alpha: 0.72)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.1,
+          ..strokeWidth = 1.15,
       )
       ..drawCircle(
         capRect.center,
         capRect.width * 0.22,
         Paint()
-          ..color = colors.primary.withValues(alpha: 0.78)
+          ..color = colors.primary.withValues(alpha: 0.88)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.3,
+          ..strokeWidth = 1.4,
       );
 
-    // Delicate calligraphic ink flourish lines across the parchment.
+    // Crisp calligraphic ink lines across the sheet.
     final Paint inkLine = Paint()
-      ..color = (isDark ? const Color(0xFFD8CBB2) : ShioriGardenTokens.sepiaInk)
-          .withValues(alpha: 0.52)
+      ..color = (isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155))
+          .withValues(alpha: 0.42)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.1
       ..strokeCap = StrokeCap.round;
@@ -793,7 +840,7 @@ class _PanacheScriptoriumPainter extends CustomPainter {
       canvas.drawPath(line, inkLine);
     }
 
-    // Calligraphic gold flourish loop near bottom of folio.
+    // Vibrant emerald-to-violet gradient flourish loop near bottom of folio.
     final Path flourish = Path()
       ..moveTo(folio.left + folio.width * 0.16, folio.bottom - folio.height * 0.16)
       ..cubicTo(
@@ -807,41 +854,50 @@ class _PanacheScriptoriumPainter extends CustomPainter {
     canvas.drawPath(
       flourish,
       Paint()
-        ..color = colors.gold.withValues(alpha: 0.82)
+        ..shader = LinearGradient(
+          colors: <Color>[colors.primary, colors.wisteria, const Color(0xFFF472B6)],
+        ).createShader(folio)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.25
+        ..strokeWidth = 1.45
         ..strokeCap = StrokeCap.round,
     );
 
-    // Gilded inkwell perched bottom-right.
+    // Jewel emerald & lagoon glass inkwell perched bottom-right.
     final Offset wellCenter = Offset(w * 0.74, h * 0.72);
     final double wellR = math.min(w, h) * 0.11;
+    final RRect wellBody = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: wellCenter, width: wellR * 1.9, height: wellR * 1.45),
+      Radius.circular(wellR * 0.45),
+    );
     canvas
       ..drawOval(
-        Rect.fromCenter(center: wellCenter + Offset(0, wellR * 0.55), width: wellR * 2.2, height: wellR * 0.7),
-        Paint()..color = const Color(0xFF1A140B).withValues(alpha: 0.24),
+        Rect.fromCenter(
+          center: wellCenter + Offset(0, wellR * 0.58),
+          width: wellR * 2.2,
+          height: wellR * 0.65,
+        ),
+        Paint()..color = const Color(0xFF064E3B).withValues(alpha: 0.18),
       )
       ..drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(center: wellCenter, width: wellR * 1.9, height: wellR * 1.45),
-          Radius.circular(wellR * 0.45),
-        ),
+        wellBody,
         Paint()
           ..shader = const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: <Color>[Color(0xFF3E6B5C), Color(0xFF1B3A35), Color(0xFF0E211D)],
-          ).createShader(Rect.fromCircle(center: wellCenter, radius: wellR)),
+            colors: <Color>[Color(0xFF34D399), Color(0xFF10855D), Color(0xFF037B96)],
+          ).createShader(wellBody.outerRect),
       )
       ..drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(center: wellCenter, width: wellR * 1.9, height: wellR * 1.45),
-          Radius.circular(wellR * 0.45),
-        ),
+        wellBody,
         Paint()
-          ..color = colors.gold
+          ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.72)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.35,
+          ..strokeWidth = 1.2,
+      )
+      ..drawCircle(
+        wellCenter + Offset(-wellR * 0.42, -wellR * 0.18),
+        wellR * 0.22,
+        Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.34),
       )
       ..drawRRect(
         RRect.fromRectAndRadius(
@@ -854,11 +910,11 @@ class _PanacheScriptoriumPainter extends CustomPainter {
         ),
         Paint()
           ..shader = const LinearGradient(
-            colors: <Color>[Color(0xFFF6E6AF), Color(0xFFC9A227), Color(0xFF8C6914)],
+            colors: <Color>[Color(0xFFFEF08A), Color(0xFFFBBF24), Color(0xFFF59E0B)],
           ).createShader(Rect.fromCircle(center: wellCenter, radius: wellR)),
       );
 
-    // Sweeping white & gold quill feather rising out of the inkwell.
+    // Luminous pearl & iridescent iris quill feather rising out of the inkwell.
     final Offset quillBase = wellCenter + Offset(0, -wellR * 0.72);
     final Offset quillTip = Offset(w * 0.88, h * 0.14);
     final Path quillVane = Path()
@@ -887,13 +943,13 @@ class _PanacheScriptoriumPainter extends CustomPainter {
           ..shader = const LinearGradient(
             begin: Alignment.bottomLeft,
             end: Alignment.topRight,
-            colors: <Color>[Color(0xFFEBDDB8), Color(0xFFFFFDF8), Color(0xFFF1E6C8)],
+            colors: <Color>[Color(0xFFE0F2FE), Color(0xFFFFFFFF), Color(0xFFEDE9FE)],
           ).createShader(quillVane.getBounds()),
       )
       ..drawPath(
         quillVane,
         Paint()
-          ..color = colors.gold.withValues(alpha: 0.86)
+          ..color = colors.primary.withValues(alpha: 0.72)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.1,
       );
@@ -904,32 +960,34 @@ class _PanacheScriptoriumPainter extends CustomPainter {
     canvas.drawPath(
       quillShaft,
       Paint()
-        ..color = colors.gold
+        ..shader = LinearGradient(
+          colors: <Color>[const Color(0xFFFBBF24), colors.primary],
+        ).createShader(quillVane.getBounds())
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
+        ..strokeWidth = 1.7
         ..strokeCap = StrokeCap.round,
     );
 
-    // Cascading top-left ivy vine hugging the poster corner.
+    // Fresh spring emerald & mint-jade ivy vine hugging the top-left corner.
     final Path ivyStem = Path()
       ..moveTo(w * 0.04, h * 0.02)
       ..cubicTo(w * 0.14, h * 0.24, w * 0.06, h * 0.46, w * 0.18, h * 0.72);
     canvas.drawPath(
       ivyStem,
       Paint()
-        ..color = colors.leaf.withValues(alpha: 0.86)
+        ..color = const Color(0xFF10B981).withValues(alpha: 0.88)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
+        ..strokeWidth = 1.7
         ..strokeCap = StrokeCap.round,
     );
 
-    final List<({Offset base, Offset tip, double bend})> ivyLeaves =
-        <({Offset base, Offset tip, double bend})>[
-          (base: Offset(w * 0.08, h * 0.12), tip: Offset(w * 0.20, h * 0.14), bend: -0.15),
-          (base: Offset(w * 0.10, h * 0.26), tip: Offset(w * 0.02, h * 0.34), bend: 0.14),
-          (base: Offset(w * 0.09, h * 0.40), tip: Offset(w * 0.22, h * 0.46), bend: -0.16),
-          (base: Offset(w * 0.12, h * 0.54), tip: Offset(w * 0.04, h * 0.64), bend: 0.14),
-          (base: Offset(w * 0.16, h * 0.66), tip: Offset(w * 0.26, h * 0.74), bend: -0.12),
+    final List<({Offset base, Offset tip, double bend, Color fill})> ivyLeaves =
+        <({Offset base, Offset tip, double bend, Color fill})>[
+          (base: Offset(w * 0.08, h * 0.12), tip: Offset(w * 0.20, h * 0.14), bend: -0.15, fill: const Color(0xFF34D399)),
+          (base: Offset(w * 0.10, h * 0.26), tip: Offset(w * 0.02, h * 0.34), bend: 0.14, fill: const Color(0xFF10B981)),
+          (base: Offset(w * 0.09, h * 0.40), tip: Offset(w * 0.22, h * 0.46), bend: -0.16, fill: const Color(0xFF2DD4BF)),
+          (base: Offset(w * 0.12, h * 0.54), tip: Offset(w * 0.04, h * 0.64), bend: 0.14, fill: const Color(0xFF34D399)),
+          (base: Offset(w * 0.16, h * 0.66), tip: Offset(w * 0.26, h * 0.74), bend: -0.12, fill: const Color(0xFF10B981)),
         ];
     for (final leaf in ivyLeaves) {
       final Path blade = buildNouveauLeafPath(
@@ -939,13 +997,13 @@ class _PanacheScriptoriumPainter extends CustomPainter {
         curveOffset: leaf.bend,
       );
       canvas
-        ..drawPath(blade, Paint()..color = colors.leaf.withValues(alpha: 0.72))
+        ..drawPath(blade, Paint()..color = leaf.fill.withValues(alpha: 0.86))
         ..drawPath(
           blade,
           Paint()
-            ..color = colors.gold.withValues(alpha: 0.55)
+            ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.72)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.7,
+            ..strokeWidth = 0.75,
         );
     }
   }

@@ -11,11 +11,7 @@ import '../theme/theme_barrel.dart';
 @immutable
 class ShioriTabItem {
   /// Creates a tab descriptor.
-  const ShioriTabItem({
-    required this.label,
-    this.glyph,
-    this.badgeText,
-  });
+  const ShioriTabItem({required this.label, this.glyph, this.badgeText});
 
   /// Serif label displayed inside the tab button.
   final String label;
@@ -178,24 +174,28 @@ class _ShioriTabsState extends State<ShioriTabs> {
             tween: _TabSpanTween(end: targetSpan),
             duration: duration,
             curve: ShioriMotion.unfurlCurve,
-            builder: (BuildContext context, _TabSpan animatedSpan, Widget? child) {
-              return CustomPaint(
-                foregroundPainter: _ShioriWhiplashTabIndicatorPainter(
-                  span: animatedSpan,
-                  baselineColor: colors.borderGold.withValues(alpha: 0.48),
-                  goldColor: colors.gold,
-                  highlightColor: colors.borderGoldHover,
-                  petalFillColor: colors.goldContainer,
-                  centerPearlColor: colors.isDark ? colors.gold : colors.primary,
-                ),
-                child: child,
-              );
-            },
+            builder:
+                (BuildContext context, _TabSpan animatedSpan, Widget? child) {
+                  return CustomPaint(
+                    foregroundPainter: _ShioriWhiplashTabIndicatorPainter(
+                      span: animatedSpan,
+                      baselineColor: colors.borderGold,
+                      goldColor: colors.primary,
+                      highlightColor: colors.primary.withValues(
+                        alpha: colors.isDark ? 0.72 : 0.65,
+                      ),
+                      petalFillColor: colors.primaryContainer,
+                      centerPearlColor: colors.gold,
+                    ),
+                    child: child,
+                  );
+                },
             child: Padding(
               padding: const EdgeInsets.only(bottom: 14.0),
               child: Row(
-                mainAxisSize:
-                    widget.scrollable ? MainAxisSize.min : MainAxisSize.max,
+                mainAxisSize: widget.scrollable
+                    ? MainAxisSize.min
+                    : MainAxisSize.max,
                 children: <Widget>[
                   for (int i = 0; i < widget.tabs.length; i++)
                     widget.scrollable
@@ -313,10 +313,13 @@ class _ShioriTabButtonState extends State<_ShioriTabButton> {
             decoration: BoxDecoration(
               borderRadius: ShioriRadius.pillBorder,
               color: _hovered && !selected
-                  ? colors.auraGold.withValues(alpha: 0.12)
+                  ? colors.primary.withValues(alpha: 0.06)
                   : const Color(0x00000000),
               border: _focused
-                  ? Border.all(color: colors.borderGoldHover, width: 1.0)
+                  ? Border.all(
+                      color: colors.primary.withValues(alpha: 0.45),
+                      width: 1.0,
+                    )
                   : null,
             ),
             padding: const EdgeInsets.symmetric(
@@ -331,9 +334,7 @@ class _ShioriTabButtonState extends State<_ShioriTabButton> {
                   ShioriGlyphIcon(
                     widget.item.glyph!,
                     size: 16.0,
-                    color: selected
-                        ? (colors.isDark ? colors.gold : colors.primary)
-                        : foreground,
+                    color: selected ? colors.primary : foreground,
                     stamenColor: colors.gold,
                   ),
                   const SizedBox(width: 7.0),
@@ -357,9 +358,12 @@ class _ShioriTabButtonState extends State<_ShioriTabButton> {
                   const SizedBox(width: 6.0),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: colors.goldContainer,
+                      color: colors.primaryContainer,
                       borderRadius: ShioriRadius.pillBorder,
-                      border: Border.all(color: colors.borderGold, width: 0.8),
+                      border: Border.all(
+                        color: colors.primary.withValues(alpha: 0.22),
+                        width: 0.8,
+                      ),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -373,7 +377,7 @@ class _ShioriTabButtonState extends State<_ShioriTabButton> {
                           fontSize: 10.0,
                           height: 1.15,
                           letterSpacing: 0.2,
-                          color: colors.ink,
+                          color: colors.onPrimaryContainer,
                         ),
                       ),
                     ),
@@ -577,10 +581,7 @@ class ShioriTabView extends StatelessWidget {
           layoutBuilder: (Widget? currentChild, List<Widget> previousChildren) {
             return Stack(
               alignment: AlignmentDirectional.topStart,
-              children: <Widget>[
-                ...previousChildren,
-                ?currentChild,
-              ],
+              children: <Widget>[...previousChildren, ?currentChild],
             );
           },
           transitionBuilder: (Widget child, Animation<double> animation) {
@@ -617,11 +618,7 @@ class ShioriTabView extends StatelessWidget {
 @immutable
 class ShioriBreadcrumbItem {
   /// Creates a breadcrumb trail item.
-  const ShioriBreadcrumbItem({
-    required this.label,
-    this.glyph,
-    this.onTap,
-  });
+  const ShioriBreadcrumbItem({required this.label, this.glyph, this.onTap});
 
   /// Visible segment label.
   final String label;
@@ -637,10 +634,7 @@ class ShioriBreadcrumbItem {
 /// glyphs with delicate golden hover wave underlines on clickable items.
 class ShioriBreadcrumb extends StatelessWidget {
   /// Creates a botanical breadcrumb trail.
-  const ShioriBreadcrumb({
-    super.key,
-    required this.items,
-  });
+  const ShioriBreadcrumb({super.key, required this.items});
 
   /// Ordered trail segments from root ancestor to current location.
   final List<ShioriBreadcrumbItem> items;
@@ -659,16 +653,13 @@ class ShioriBreadcrumb extends StatelessWidget {
           ShioriGlyphIcon(
             ShioriGlyphs.tendrilArrowRight,
             size: 14.0,
-            color: colors.gold.withValues(alpha: 0.80),
+            color: colors.inkSubtle.withValues(alpha: 0.65),
             stamenColor: colors.gold,
           ),
         );
       }
       children.add(
-        _ShioriBreadcrumbSegment(
-          item: items[i],
-          isLast: i == items.length - 1,
-        ),
+        _ShioriBreadcrumbSegment(item: items[i], isLast: i == items.length - 1),
       );
     }
 
@@ -685,10 +676,7 @@ class ShioriBreadcrumb extends StatelessWidget {
 }
 
 class _ShioriBreadcrumbSegment extends StatefulWidget {
-  const _ShioriBreadcrumbSegment({
-    required this.item,
-    required this.isLast,
-  });
+  const _ShioriBreadcrumbSegment({required this.item, required this.isLast});
 
   final ShioriBreadcrumbItem item;
   final bool isLast;
@@ -720,9 +708,7 @@ class _ShioriBreadcrumbSegmentState extends State<_ShioriBreadcrumbSegment> {
           ShioriGlyphIcon(
             widget.item.glyph!,
             size: 14.0,
-            color: widget.isLast
-                ? (colors.isDark ? colors.gold : colors.primary)
-                : textColor,
+            color: widget.isLast ? colors.primary : textColor,
             stamenColor: colors.gold,
           ),
           const SizedBox(width: 5.0),
@@ -777,7 +763,7 @@ class _ShioriBreadcrumbSegmentState extends State<_ShioriBreadcrumbSegment> {
           child: CustomPaint(
             foregroundPainter: (_hovered || _focused)
                 ? _ShioriBreadcrumbWaveUnderlinePainter(
-                    color: colors.gold.withValues(alpha: 0.85),
+                    color: colors.primary.withValues(alpha: 0.72),
                   )
                 : null,
             child: Padding(

@@ -97,8 +97,8 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                           child: AtelierSubHeading(
                             title: s.t('六种藤蔓按钮变体', 'Six Button Variants'),
                             caption: s.t(
-                              '悬停主按钮可观森绿向古金渐染绽放',
-                              'Hover Primary to watch forest green unfurl into antique gold',
+                              '悬停主按钮可观翡翠与鸢尾柔光晕开',
+                              'Hover Primary to watch emerald lift with a luminous botanical bloom',
                             ),
                           ),
                         ),
@@ -286,8 +286,8 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                         header: AtelierSubHeading(
                           title: s.t('凹龛分段器与连体组', 'Segmented & Joined Groups'),
                           caption: s.t(
-                            '丝滑 600ms 滑动鎏金拇指胶囊',
-                            'Silky 600ms sliding vellum-gold capsule thumb',
+                            '丝滑 600ms 滑动雪白琉璃胶囊',
+                            'Silky 600ms sliding crystal-canvas capsule thumb',
                           ),
                         ),
                         child: Column(
@@ -391,7 +391,7 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                             ShioriTextField(
                               controller: _notesController,
                               label: s.t('多行批注凹龛', 'Multiline Alcove'),
-                              placeholder: s.t('记下花材、光影与纸纹…', 'Note specimens, light, and vellum…'),
+                              placeholder: s.t('记下花材、光影与纸纹…', 'Note specimens, light, and canvas…'),
                               maxLines: 3,
                               minLines: 3,
                               prefixGlyph: ShioriGlyphs.manuscriptScroll,
@@ -446,7 +446,7 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                               value: _switchGilding,
                               onChanged: (bool v) => setState(() => _switchGilding = v),
                               label: s.t('启用泥金花边', 'Gilded Borders'),
-                              subtitle: s.t('在画框外沿绘制双线金丝', 'Draw concentric brass hairlines'),
+                              subtitle: s.t('在画框外沿绘制纤细微光边框', 'Draw concentric luminous hairlines'),
                             ),
                             const SizedBox(height: ShioriSpacing.sm + 4.0),
                             ShioriSwitch(
@@ -488,7 +488,7 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                             ),
                             const SizedBox(height: ShioriSpacing.md),
                             Text(
-                              s.t('羊皮纸基底单选', 'Parchment Stock Radio'),
+                              s.t('画布基底单选', 'Canvas Stock Radio'),
                               style: text.rubric.copyWith(color: colors.inkMuted),
                             ),
                             const SizedBox(height: ShioriSpacing.sm),
@@ -502,7 +502,7 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                                   onChanged: (String? v) {
                                     if (v != null) setState(() => _paperChoice = v);
                                   },
-                                  label: s.t('棉浆原纸', 'Cotton Rag'),
+                                  label: s.t('晨雾画卷', 'Mist Paper'),
                                 ),
                                 ShioriRadio<String>(
                                   value: 'ivory',
@@ -510,7 +510,7 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                                   onChanged: (String? v) {
                                     if (v != null) setState(() => _paperChoice = v);
                                   },
-                                  label: s.t('象牙犊皮', 'Ivory Vellum'),
+                                  label: s.t('雪白画布', 'Snow Canvas'),
                                 ),
                                 ShioriRadio<String>(
                                   value: 'opal',
@@ -518,7 +518,7 @@ class _ControlsPavilionState extends State<ControlsPavilion> {
                                   onChanged: (String? v) {
                                     if (v != null) setState(() => _paperChoice = v);
                                   },
-                                  label: s.t('蛋白琉璃', 'Opal Sheet'),
+                                  label: s.t('清透琉璃', 'Crystal Glass'),
                                 ),
                               ],
                             ),

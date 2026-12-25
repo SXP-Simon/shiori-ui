@@ -193,8 +193,8 @@ class _ShioriCardState extends State<ShioriCard>
           ShioriShadows.goldBloom(colors),
           t,
         );
-        final double bloomAlpha = (colors.isDark ? 0.14 : 0.12) * t;
-        final double wisteriaAlpha = (colors.isDark ? 0.10 : 0.08) * t;
+        final double bloomAlpha = (colors.isDark ? 0.11 : 0.08) * t;
+        final double wisteriaAlpha = (colors.isDark ? 0.08 : 0.06) * t;
 
         return DecoratedBox(
           decoration: BoxDecoration(
@@ -217,9 +217,9 @@ class _ShioriCardState extends State<ShioriCard>
                             center: const Alignment(-0.75, -0.75),
                             radius: 1.65,
                             colors: <Color>[
-                              colors.gold.withValues(alpha: bloomAlpha),
+                              colors.primary.withValues(alpha: bloomAlpha),
                               colors.wisteria.withValues(alpha: wisteriaAlpha),
-                              colors.gold.withValues(alpha: 0.0),
+                              colors.primary.withValues(alpha: 0.0),
                             ],
                             stops: const <double>[0.0, 0.45, 1.0],
                           ),
@@ -234,12 +234,12 @@ class _ShioriCardState extends State<ShioriCard>
                         painter: _CardCornerOrnamentsPainter(
                           color: Color.lerp(
                                 colors.borderGold,
-                                colors.gold,
-                                0.35 + t * 0.45,
+                                colors.primary.withValues(alpha: 0.46),
+                                0.35 + t * 0.65,
                               ) ??
-                              colors.gold,
-                          secondaryColor: colors.leaf.withValues(
-                            alpha: 0.32 + t * 0.18,
+                              colors.borderGoldHover,
+                          secondaryColor: colors.primary.withValues(
+                            alpha: 0.18 + t * 0.16,
                           ),
                           borderRadius: widget.borderRadius,
                           opulent:
@@ -260,7 +260,7 @@ class _ShioriCardState extends State<ShioriCard>
                         child: CustomPaint(
                           size: const Size(84.0, 96.0),
                           painter: _ClimbingVinePainter(
-                            leafColor: colors.leaf,
+                            primaryColor: colors.primary,
                             goldColor: colors.gold,
                             hoverProgress: t,
                           ),
@@ -337,43 +337,43 @@ class _ShioriCardState extends State<ShioriCard>
 
 class _ClimbingVinePainter extends CustomPainter {
   const _ClimbingVinePainter({
-    required this.leafColor,
+    required this.primaryColor,
     required this.goldColor,
     required this.hoverProgress,
   });
 
-  final Color leafColor;
+  final Color primaryColor;
   final Color goldColor;
   final double hoverProgress;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double stemAlpha = 0.78 + hoverProgress * 0.18;
+    final double vineAlpha = 0.26 + hoverProgress * 0.36;
     final Paint stemPaint = Paint()
-      ..color = leafColor.withValues(alpha: stemAlpha)
+      ..color = primaryColor.withValues(alpha: vineAlpha)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.65
+      ..strokeWidth = 1.05
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
     final Paint delicatePaint = Paint()
-      ..color = leafColor.withValues(alpha: 0.45 + hoverProgress * 0.20)
+      ..color = primaryColor.withValues(alpha: vineAlpha * 0.72)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.95
+      ..strokeWidth = 0.85
       ..strokeCap = StrokeCap.round;
 
     final Paint leafFill = Paint()
-      ..color = leafColor.withValues(alpha: 0.68 + hoverProgress * 0.22)
+      ..color = primaryColor.withValues(alpha: vineAlpha * 0.45)
       ..style = PaintingStyle.fill;
 
     final Paint leafEdge = Paint()
-      ..color = leafColor.withValues(alpha: 0.90)
+      ..color = primaryColor.withValues(alpha: vineAlpha * 0.85)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.75
       ..strokeJoin = StrokeJoin.round;
 
     final Paint dewFill = Paint()
-      ..color = goldColor.withValues(alpha: 0.72 + hoverProgress * 0.24)
+      ..color = goldColor.withValues(alpha: 0.56 + hoverProgress * 0.34)
       ..style = PaintingStyle.fill;
 
     // Graceful cubic-Bézier vine sweeping from upper edge down the left margin.
@@ -443,23 +443,23 @@ class _ClimbingVinePainter extends CustomPainter {
       canvas.drawPath(
         midrib,
         Paint()
-          ..color = goldColor.withValues(alpha: 0.42)
+          ..color = primaryColor.withValues(alpha: vineAlpha * 0.50)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.65
+          ..strokeWidth = 0.6
           ..strokeCap = StrokeCap.round,
       );
     }
 
-    // Tiny gilded dewdrop buds tipping the vine and tendril.
+    // Tiny sunlit dewdrop pinpoint buds tipping the vine and tendril.
     canvas
-      ..drawCircle(const Offset(18.0, 88.0), 2.1, dewFill)
-      ..drawCircle(const Offset(39.0, 24.0), 1.45, dewFill)
-      ..drawCircle(const Offset(58.0, 6.0), 1.35, dewFill);
+      ..drawCircle(const Offset(18.0, 88.0), 1.7, dewFill)
+      ..drawCircle(const Offset(39.0, 24.0), 1.25, dewFill)
+      ..drawCircle(const Offset(58.0, 6.0), 1.15, dewFill);
   }
 
   @override
   bool shouldRepaint(covariant _ClimbingVinePainter oldDelegate) {
-    return oldDelegate.leafColor != leafColor ||
+    return oldDelegate.primaryColor != primaryColor ||
         oldDelegate.goldColor != goldColor ||
         oldDelegate.hoverProgress != hoverProgress;
   }
@@ -492,14 +492,14 @@ class _CardCornerOrnamentsPainter extends CustomPainter {
     final Paint primaryPaint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.15
+      ..strokeWidth = 0.9
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
     final Paint secondaryPaint = Paint()
       ..color = secondaryColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
+      ..strokeWidth = 0.8
       ..strokeCap = StrokeCap.round;
 
     final double inset = (borderRadius * 0.22).clamp(2.0, 8.0);

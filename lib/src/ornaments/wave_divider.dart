@@ -51,10 +51,15 @@ class ShioriWaveDivider extends StatelessWidget {
     final ShioriThemeData theme = ShioriTheme.of(context);
     final ShioriColorScheme colors = theme.colorScheme;
     final ShioriTypography typography = theme.typography;
-    final Color effectiveGold = color ?? colors.gold;
+    final Color effectiveLine =
+        color?.withValues(alpha: 0.72) ??
+        colors.primary.withValues(alpha: 0.28);
+    final Color effectiveNode =
+        color ?? colors.borderGoldHover.withValues(alpha: 0.55);
+    final Color effectiveStamen = color ?? colors.gold;
     final Color effectiveLeaf = colors.leaf;
     final Color effectivePetal =
-        petalColor ?? colors.wisteria.withValues(alpha: 0.78);
+        petalColor ?? colors.wisteria.withValues(alpha: 0.72);
     final String? trimmedLabel = label?.trim();
     final bool hasLabel = trimmedLabel != null && trimmedLabel.isNotEmpty;
 
@@ -77,7 +82,9 @@ class ShioriWaveDivider extends StatelessWidget {
                       painter: _WaveSpanPainter(
                         amplitude: amplitude,
                         wavelength: wavelength,
-                        goldColor: effectiveGold,
+                        lineColor: effectiveLine,
+                        nodeColor: effectiveNode,
+                        stamenColor: effectiveStamen,
                         leafColor: effectiveLeaf,
                         phase: 0.0,
                         drawRightCurl: true,
@@ -98,7 +105,9 @@ class ShioriWaveDivider extends StatelessWidget {
                       color: colors.surfaceElevated,
                       borderRadius: ShioriRadius.pillBorder,
                       border: Border.all(
-                        color: effectiveGold.withValues(alpha: 0.58),
+                        color: color != null
+                            ? color!.withValues(alpha: 0.45)
+                            : colors.borderGold,
                         width: 1.0,
                       ),
                       boxShadow: ShioriShadows.softForest(colors),
@@ -108,7 +117,7 @@ class ShioriWaveDivider extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: typography.rubric.copyWith(
-                        color: color ?? colors.ink,
+                        color: color ?? colors.primary,
                       ),
                     ),
                   ),
@@ -121,7 +130,9 @@ class ShioriWaveDivider extends StatelessWidget {
                       painter: _WaveSpanPainter(
                         amplitude: amplitude,
                         wavelength: wavelength,
-                        goldColor: effectiveGold,
+                        lineColor: effectiveLine,
+                        nodeColor: effectiveNode,
+                        stamenColor: effectiveStamen,
                         leafColor: effectiveLeaf,
                         phase: math.pi,
                         drawRightCurl: false,
@@ -144,7 +155,9 @@ class ShioriWaveDivider extends StatelessWidget {
             painter: _FullWaveDividerPainter(
               amplitude: amplitude,
               wavelength: wavelength,
-              goldColor: effectiveGold,
+              lineColor: effectiveLine,
+              nodeColor: effectiveNode,
+              stamenColor: effectiveStamen,
               leafColor: effectiveLeaf,
               petalColor: effectivePetal,
               centerFillColor: colors.surfaceElevated,
@@ -166,7 +179,9 @@ class _FullWaveDividerPainter extends CustomPainter {
   const _FullWaveDividerPainter({
     required this.amplitude,
     required this.wavelength,
-    required this.goldColor,
+    required this.lineColor,
+    required this.nodeColor,
+    required this.stamenColor,
     required this.leafColor,
     required this.petalColor,
     required this.centerFillColor,
@@ -175,7 +190,9 @@ class _FullWaveDividerPainter extends CustomPainter {
 
   final double amplitude;
   final double wavelength;
-  final Color goldColor;
+  final Color lineColor;
+  final Color nodeColor;
+  final Color stamenColor;
   final Color leafColor;
   final Color petalColor;
   final Color centerFillColor;
@@ -199,22 +216,22 @@ class _FullWaveDividerPainter extends CustomPainter {
       wavelength: safeWave,
     );
 
-    // Subtle soft gilded aura beneath the vine.
+    // Whisper-elegant sinusoidal vine with a subtle airy halo.
     canvas
       ..drawPath(
         wave,
         Paint()
-          ..color = goldColor.withValues(alpha: 0.14)
+          ..color = lineColor.withValues(alpha: lineColor.a * 0.28)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.2
+          ..strokeWidth = 2.4
           ..strokeCap = StrokeCap.round,
       )
       ..drawPath(
         wave,
         Paint()
-          ..color = goldColor.withValues(alpha: 0.78)
+          ..color = lineColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.25
+          ..strokeWidth = 1.0
           ..strokeCap = StrokeCap.round,
       );
 
@@ -223,7 +240,7 @@ class _FullWaveDividerPainter extends CustomPainter {
     final double centerX = size.width * 0.5;
     final double blossomClear = showBlossom ? math.min(size.height * 0.9, 22.0) : 0.0;
 
-    // Alternating gold & leaf dewdrop nodes nestled at peaks and troughs.
+    // Delicate alternating primary & leaf dewdrop buds at peaks and troughs.
     int nodeIndex = 0;
     for (double x = safeWave * 0.25; x < size.width - 8.0; x += halfWave) {
       if (showBlossom && (x - centerX).abs() < blossomClear) {
@@ -231,12 +248,12 @@ class _FullWaveDividerPainter extends CustomPainter {
         continue;
       }
       final double y = centerY + safeAmp * math.sin(x * omega);
-      final bool isGold = nodeIndex.isEven;
-      final Color nodeColor = isGold ? goldColor : leafColor;
+      final bool isAccent = nodeIndex.isEven;
+      final Color dotColor = isAccent ? nodeColor : leafColor.withValues(alpha: 0.62);
       final double dir = math.sin(x * omega) >= 0 ? 1.0 : -1.0;
 
-      // Tiny companion leaf blade sprouting gently from alternate troughs.
-      if (!isGold && size.height >= 14.0) {
+      // Tiny companion leaf bud sprouting gently from alternate troughs.
+      if (!isAccent && size.height >= 14.0) {
         final Path leaf = buildNouveauLeafPath(
           base: Offset(x, y),
           tip: Offset(x + 9.0, y - dir * math.min(6.5, size.height * 0.28)),
@@ -247,33 +264,33 @@ class _FullWaveDividerPainter extends CustomPainter {
           ..drawPath(
             leaf,
             Paint()
-              ..color = leafColor.withValues(alpha: 0.26)
+              ..color = leafColor.withValues(alpha: 0.20)
               ..style = PaintingStyle.fill,
           )
           ..drawPath(
             leaf,
             Paint()
-              ..color = leafColor.withValues(alpha: 0.65)
+              ..color = leafColor.withValues(alpha: 0.48)
               ..style = PaintingStyle.stroke
-              ..strokeWidth = 0.7,
+              ..strokeWidth = 0.65,
           );
       }
 
       canvas
         ..drawCircle(
           Offset(x, y),
-          isGold ? 2.6 : 2.3,
+          isAccent ? 2.1 : 1.9,
           Paint()
-            ..color = nodeColor.withValues(alpha: 0.92)
+            ..color = dotColor
             ..style = PaintingStyle.fill,
         )
         ..drawCircle(
           Offset(x, y),
-          isGold ? 4.4 : 3.9,
+          isAccent ? 3.8 : 3.4,
           Paint()
-            ..color = nodeColor.withValues(alpha: 0.26)
+            ..color = dotColor.withValues(alpha: dotColor.a * 0.36)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.8,
+            ..strokeWidth = 0.7,
         );
       nodeIndex++;
     }
@@ -287,7 +304,7 @@ class _FullWaveDividerPainter extends CustomPainter {
         center,
         outerR * 0.96,
         Paint()
-          ..color = centerFillColor.withValues(alpha: 0.88)
+          ..color = centerFillColor.withValues(alpha: 0.94)
           ..style = PaintingStyle.fill,
       );
 
@@ -304,12 +321,12 @@ class _FullWaveDividerPainter extends CustomPainter {
         curveOffset: -0.14,
       );
       final Paint flankFill = Paint()
-        ..color = leafColor.withValues(alpha: 0.36)
+        ..color = leafColor.withValues(alpha: 0.24)
         ..style = PaintingStyle.fill;
       final Paint flankStroke = Paint()
-        ..color = leafColor.withValues(alpha: 0.78)
+        ..color = leafColor.withValues(alpha: 0.56)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.75;
+        ..strokeWidth = 0.7;
       canvas
         ..drawPath(leftLeaf, flankFill)
         ..drawPath(leftLeaf, flankStroke)
@@ -334,20 +351,20 @@ class _FullWaveDividerPainter extends CustomPainter {
         ..drawPath(
           petals,
           Paint()
-            ..color = goldColor.withValues(alpha: 0.92)
+            ..color = nodeColor
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.0,
+            ..strokeWidth = 0.9,
         )
         ..drawCircle(
           center,
-          outerR * 0.28,
+          outerR * 0.24,
           Paint()
-            ..color = goldColor
+            ..color = stamenColor
             ..style = PaintingStyle.fill,
         )
         ..drawCircle(
           center,
-          outerR * 0.12,
+          outerR * 0.10,
           Paint()
             ..color = centerFillColor
             ..style = PaintingStyle.fill,
@@ -359,7 +376,9 @@ class _FullWaveDividerPainter extends CustomPainter {
   bool shouldRepaint(covariant _FullWaveDividerPainter oldDelegate) {
     return oldDelegate.amplitude != amplitude ||
         oldDelegate.wavelength != wavelength ||
-        oldDelegate.goldColor != goldColor ||
+        oldDelegate.lineColor != lineColor ||
+        oldDelegate.nodeColor != nodeColor ||
+        oldDelegate.stamenColor != stamenColor ||
         oldDelegate.leafColor != leafColor ||
         oldDelegate.petalColor != petalColor ||
         oldDelegate.centerFillColor != centerFillColor ||
@@ -371,7 +390,9 @@ class _WaveSpanPainter extends CustomPainter {
   const _WaveSpanPainter({
     required this.amplitude,
     required this.wavelength,
-    required this.goldColor,
+    required this.lineColor,
+    required this.nodeColor,
+    required this.stamenColor,
     required this.leafColor,
     required this.phase,
     required this.drawRightCurl,
@@ -380,7 +401,9 @@ class _WaveSpanPainter extends CustomPainter {
 
   final double amplitude;
   final double wavelength;
-  final Color goldColor;
+  final Color lineColor;
+  final Color nodeColor;
+  final Color stamenColor;
   final Color leafColor;
   final double phase;
   final bool drawRightCurl;
@@ -412,9 +435,9 @@ class _WaveSpanPainter extends CustomPainter {
       canvas.drawPath(
         wave,
         Paint()
-          ..color = goldColor.withValues(alpha: 0.72)
+          ..color = lineColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.15
+          ..strokeWidth = 1.0
           ..strokeCap = StrokeCap.round,
       );
 
@@ -425,9 +448,9 @@ class _WaveSpanPainter extends CustomPainter {
         final double y = centerY + safeAmp * math.sin((x - startX) * omega + phase);
         canvas.drawCircle(
           Offset(x, y),
-          2.0,
+          1.8,
           Paint()
-            ..color = (i.isEven ? goldColor : leafColor).withValues(alpha: 0.85)
+            ..color = i.isEven ? nodeColor : leafColor.withValues(alpha: 0.62)
             ..style = PaintingStyle.fill,
         );
         i++;
@@ -436,12 +459,12 @@ class _WaveSpanPainter extends CustomPainter {
 
     // Flanking tiny leaf curls pointing gracefully toward the cartouche.
     final Paint leafFill = Paint()
-      ..color = leafColor.withValues(alpha: 0.34)
+      ..color = leafColor.withValues(alpha: 0.22)
       ..style = PaintingStyle.fill;
     final Paint leafStroke = Paint()
-      ..color = leafColor.withValues(alpha: 0.75)
+      ..color = leafColor.withValues(alpha: 0.52)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.75;
+      ..strokeWidth = 0.7;
 
     if (drawRightCurl) {
       final Offset tip = Offset(size.width, centerY);
@@ -464,8 +487,8 @@ class _WaveSpanPainter extends CustomPainter {
         ..drawPath(lowerLeaf, leafStroke)
         ..drawCircle(
           tip + const Offset(-1.5, 0.0),
-          1.8,
-          Paint()..color = goldColor,
+          1.6,
+          Paint()..color = stamenColor,
         );
     }
 
@@ -490,8 +513,8 @@ class _WaveSpanPainter extends CustomPainter {
         ..drawPath(lowerLeaf, leafStroke)
         ..drawCircle(
           tip + const Offset(1.5, 0.0),
-          1.8,
-          Paint()..color = goldColor,
+          1.6,
+          Paint()..color = stamenColor,
         );
     }
   }
@@ -500,7 +523,9 @@ class _WaveSpanPainter extends CustomPainter {
   bool shouldRepaint(covariant _WaveSpanPainter oldDelegate) {
     return oldDelegate.amplitude != amplitude ||
         oldDelegate.wavelength != wavelength ||
-        oldDelegate.goldColor != goldColor ||
+        oldDelegate.lineColor != lineColor ||
+        oldDelegate.nodeColor != nodeColor ||
+        oldDelegate.stamenColor != stamenColor ||
         oldDelegate.leafColor != leafColor ||
         oldDelegate.phase != phase ||
         oldDelegate.drawRightCurl != drawRightCurl ||

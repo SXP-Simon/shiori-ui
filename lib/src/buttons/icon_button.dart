@@ -166,8 +166,8 @@ class _ShioriIconButtonState extends State<ShioriIconButton> {
                     (widget.variant != ShioriButtonVariant.ghost ||
                         widget.selected ||
                         t > 0.02),
-                rimWidth: widget.selected ? 1.4 : 1.1,
-                doubleLine: !isDisabled && widget.size >= 34.0,
+                rimWidth: widget.selected ? 1.25 : 1.0,
+                doubleLine: false,
               ),
               child: Center(
                 child: Transform.rotate(
@@ -330,9 +330,12 @@ class ShioriFloatingSealButton extends StatelessWidget {
         final List<BoxShadow> pillShadows = elevation && !isDisabled
             ? <BoxShadow>[
                 ...ShioriShadows.floatingConservatory(colors),
-                ...ShioriShadows.goldBloom(
-                  colors,
-                  intensity: lerpDouble(0.45, 1.15, t)!,
+                BoxShadow(
+                  color: palette.auraColor.withValues(
+                    alpha: (palette.auraColor.a * lerpDouble(0.50, 1.0, t)!)
+                        .clamp(0.0, 1.0),
+                  ),
+                  blurRadius: lerpDouble(16.0, 26.0, t)!,
                 ),
               ]
             : const <BoxShadow>[];
@@ -491,54 +494,56 @@ _MedallionVisuals _resolveMedallionVisuals({
       final double activeT = selected
           ? math.max(0.85, hoverProgress)
           : hoverProgress;
-      final Color bg = Color.lerp(colors.primary, colors.gold, activeT)!;
-      final Color idleFg = shioriEnsureContrast(
+      final Color hoverBlend = Color.lerp(colors.primary, colors.leaf, 0.25)!;
+      final Color hoverBg = Color.lerp(
+        hoverBlend,
+        const Color(0xFFFFFFFF),
+        isDark ? 0.12 : 0.04,
+      )!;
+      final Color bg = Color.lerp(colors.primary, hoverBg, activeT)!;
+      final Color fg = shioriEnsureContrast(
         colors.onPrimary,
         colors.primary,
         minContrast: 4.5,
       );
-      final Color hoverFg = shioriEnsureContrast(
-        colors.onGold,
-        colors.gold,
-        minContrast: 4.5,
-      );
-      final bool flips = shioriContrastRatio(idleFg, colors.gold) < 3.0;
-      final double fgT = flips
-          ? ((activeT - 0.32) / 0.34).clamp(0.0, 1.0)
-          : activeT;
-      final Color fg = Color.lerp(idleFg, hoverFg, fgT)!;
       return _MedallionVisuals(
         fill: bg,
         gradient: null,
         foreground: fg,
-        stamenColor: Color.lerp(colors.gold, fg, fgT)!,
+        stamenColor: Color.lerp(fg, colors.gold, 0.35 * activeT)!,
         borderColor: Color.lerp(
-          colors.gold,
-          const Color(0xFFF6E6AF),
-          activeT * 0.45,
+          bg,
+          const Color(0xFFFFFFFF),
+          lerpDouble(0.16, 0.28, activeT)!,
         )!,
-        innerBorderColor: fg.withValues(alpha: 0.32),
+        innerBorderColor: const Color(0x00000000),
         shadows: ShioriShadows.lerpList(
           ShioriShadows.softForest(colors),
-          ShioriShadows.goldBloom(colors, intensity: 1.0),
-          glowFactor.clamp(0.0, 1.3),
+          <BoxShadow>[
+            ...ShioriShadows.softForest(colors),
+            BoxShadow(
+              color: colors.primary.withValues(alpha: 0.30),
+              blurRadius: 18.0,
+            ),
+          ],
+          glowFactor.clamp(0.0, 1.2),
         ),
       );
 
     case ShioriButtonVariant.gilded:
       final Color top = Color.lerp(
         colors.gold,
-        const Color(0xFFFBF3D5),
-        lerpDouble(0.24, 0.38, glowFactor.clamp(0.0, 1.0))!,
+        const Color(0xFFFFF8E5),
+        lerpDouble(0.36, 0.52, glowFactor.clamp(0.0, 1.0))!,
       )!;
       final Color bottom = Color.lerp(
         colors.gold,
-        const Color(0xFF7D5D0F),
-        isDark ? 0.18 : 0.22,
+        const Color(0xFFF5A623),
+        isDark ? 0.12 : 0.08,
       )!;
       final Color fg = shioriEnsureContrast(
         colors.onGold,
-        bottom,
+        colors.gold,
         minContrast: 4.5,
       );
       return _MedallionVisuals(
@@ -550,61 +555,70 @@ _MedallionVisuals _resolveMedallionVisuals({
         ),
         foreground: fg,
         stamenColor: fg,
-        borderColor: top,
-        innerBorderColor: top.withValues(alpha: 0.65),
+        borderColor: Color.lerp(colors.gold, const Color(0xFFFFF8E5), 0.38)!,
+        innerBorderColor: top.withValues(alpha: 0.55),
         shadows: <BoxShadow>[
           ...ShioriShadows.softForest(colors),
-          ...ShioriShadows.goldBloom(
-            colors,
-            intensity: lerpDouble(0.45, 1.15, glowFactor.clamp(0.0, 1.2))!,
+          BoxShadow(
+            color: colors.gold.withValues(
+              alpha: lerpDouble(0.18, 0.32, glowFactor.clamp(0.0, 1.2))!,
+            ),
+            blurRadius: lerpDouble(14.0, 22.0, glowFactor.clamp(0.0, 1.2))!,
           ),
         ],
       );
 
     case ShioriButtonVariant.wisteria:
-      final Color base = selected
-          ? Color.lerp(
-              colors.wisteria,
-              isDark ? const Color(0xFFE7DEFF) : const Color(0xFF6B4C9A),
-              0.16,
-            )!
-          : colors.wisteria;
-      final Color fill = Color.lerp(
-        base,
-        isDark ? const Color(0xFFEBE4FF) : const Color(0xFF6B4C9A),
-        hoverProgress * 0.14,
+      final Color top = Color.lerp(
+        colors.wisteria,
+        const Color(0xFFFFFFFF),
+        lerpDouble(0.14, 0.26, glowFactor.clamp(0.0, 1.0))!,
+      )!;
+      final Color bottom = Color.lerp(
+        colors.wisteria,
+        const Color(0xFFFFFFFF),
+        hoverProgress * 0.06,
       )!;
       final Color fg = shioriEnsureContrast(
         colors.onWisteria,
-        fill,
+        colors.wisteria,
         minContrast: 4.5,
       );
       return _MedallionVisuals(
-        fill: fill,
-        gradient: null,
+        fill: null,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[top, bottom],
+        ),
         foreground: fg,
         stamenColor: colors.gold,
         borderColor: Color.lerp(
-          colors.gold.withValues(alpha: 0.55),
-          colors.gold,
-          glowFactor.clamp(0.0, 1.0),
+          colors.wisteria,
+          const Color(0xFFFFFFFF),
+          lerpDouble(0.20, 0.34, glowFactor.clamp(0.0, 1.0))!,
         )!,
-        innerBorderColor: fg.withValues(alpha: 0.28),
+        innerBorderColor: const Color(0x00000000),
         shadows: ShioriShadows.lerpList(
           ShioriShadows.softForest(colors),
-          ShioriShadows.wisteriaBloom(colors, intensity: 1.1),
+          ShioriShadows.wisteriaBloom(colors, intensity: 1.05),
           glowFactor.clamp(0.0, 1.2),
         ),
       );
 
     case ShioriButtonVariant.sage:
       final double activeT = selected
-          ? math.max(0.65, hoverProgress)
+          ? math.max(0.70, hoverProgress)
           : hoverProgress;
-      final Color fill = Color.lerp(
+      final Color baseBg = Color.lerp(
         colors.leafContainer,
+        colors.primaryContainer,
+        0.35,
+      )!;
+      final Color fill = Color.lerp(
+        baseBg,
         colors.leaf,
-        activeT * (isDark ? 0.30 : 0.22),
+        activeT * (isDark ? 0.26 : 0.16),
       )!;
       final Color fg = shioriEnsureContrast(
         isDark ? colors.ink : colors.onPrimaryContainer,
@@ -618,71 +632,104 @@ _MedallionVisuals _resolveMedallionVisuals({
         stamenColor: colors.gold,
         borderColor: Color.lerp(
           colors.borderVine,
-          colors.gold,
-          activeT * 0.85,
+          colors.leaf.withValues(alpha: 0.55),
+          activeT,
         )!,
-        innerBorderColor: colors.gold.withValues(alpha: 0.32 * activeT),
+        innerBorderColor: const Color(0x00000000),
         shadows: ShioriShadows.lerpList(
           ShioriShadows.softForest(colors),
-          ShioriShadows.goldBloom(colors, intensity: 0.65),
+          <BoxShadow>[
+            ...ShioriShadows.softForest(colors),
+            BoxShadow(
+              color: colors.leaf.withValues(alpha: isDark ? 0.24 : 0.18),
+              blurRadius: 16.0,
+            ),
+          ],
           activeT,
         ),
       );
 
     case ShioriButtonVariant.outline:
-      final double activeT = selected
-          ? math.max(0.75, hoverProgress)
-          : hoverProgress;
-      final Color wash = isDark
-          ? Color.lerp(colors.surfaceTranslucent, colors.gold, 0.20)!
-          : Color.lerp(colors.surfaceTranslucent, colors.goldContainer, 0.82)!;
-      final Color fill = Color.lerp(colors.surfaceTranslucent, wash, activeT)!;
-      final Color fg = shioriEnsureContrast(
-        colors.ink,
-        Color.alphaBlend(fill, colors.background),
+      final Color baseFill = selected
+          ? colors.primaryContainer
+          : colors.surfaceElevated;
+      final Color fill = Color.alphaBlend(
+        colors.primary.withValues(alpha: 0.10 * hoverProgress),
+        baseFill,
+      );
+      final Color idleFg = selected
+          ? shioriEnsureContrast(colors.primary, baseFill, minContrast: 4.5)
+          : shioriEnsureContrast(colors.ink, baseFill, minContrast: 4.5);
+      final Color hoverFg = shioriEnsureContrast(
+        colors.primary,
+        fill,
         minContrast: 4.5,
       );
+      final Color fg = Color.lerp(idleFg, hoverFg, hoverProgress)!;
+      final Color idleBorder = selected
+          ? colors.primary.withValues(alpha: 0.45)
+          : colors.borderGold;
+      final Color hoverBorder = colors.primary.withValues(
+        alpha: selected ? 0.60 : 0.35,
+      );
+      final double glowStrength = selected
+          ? lerpDouble(0.55, 1.0, hoverProgress)!
+          : hoverProgress;
       return _MedallionVisuals(
         fill: fill,
         gradient: null,
         foreground: fg,
         stamenColor: colors.gold,
-        borderColor: Color.lerp(
-          colors.borderGoldHover,
-          colors.gold,
-          activeT,
-        )!,
-        innerBorderColor: Color.lerp(
-          colors.borderGold,
-          colors.gold.withValues(alpha: 0.7),
-          activeT,
-        )!,
-        shadows: activeT > 0.01
-            ? ShioriShadows.goldBloom(colors, intensity: 0.78 * activeT)
+        borderColor: Color.lerp(idleBorder, hoverBorder, hoverProgress)!,
+        innerBorderColor: const Color(0x00000000),
+        shadows: glowStrength > 0.01
+            ? <BoxShadow>[
+                BoxShadow(
+                  color: colors.primary.withValues(
+                    alpha: (isDark ? 0.22 : 0.14) * glowStrength,
+                  ),
+                  blurRadius: 14.0 * glowStrength,
+                ),
+              ]
             : const <BoxShadow>[],
       );
 
     case ShioriButtonVariant.ghost:
       final double activeT = selected
-          ? math.max(0.72, hoverProgress)
+          ? math.max(0.75, hoverProgress)
           : hoverProgress;
       final Color fill = activeT > 0.01
-          ? colors.gold.withValues(alpha: (isDark ? 0.14 : 0.13) * activeT)
+          ? (selected
+                ? colors.primaryContainer.withValues(alpha: 0.90)
+                : colors.primary.withValues(alpha: 0.10 * activeT))
           : const Color(0x00000000);
-      final Color fg = shioriEnsureContrast(
-        Color.lerp(colors.ink, colors.gold, isDark ? 0.35 * activeT : 0.18 * activeT)!,
-        colors.background,
-        minContrast: 4.5,
-      );
+      final Color fg = Color.lerp(
+        shioriEnsureContrast(colors.ink, colors.background, minContrast: 4.5),
+        shioriEnsureContrast(
+          colors.primary,
+          colors.background,
+          minContrast: 4.5,
+        ),
+        activeT,
+      )!;
       return _MedallionVisuals(
         fill: fill,
         gradient: null,
         foreground: fg,
         stamenColor: colors.gold,
-        borderColor: colors.gold.withValues(alpha: 0.62 * activeT),
-        innerBorderColor: colors.borderGold.withValues(alpha: 0.45 * activeT),
+        borderColor: colors.primary.withValues(
+          alpha: (selected ? 0.45 : 0.35) * activeT,
+        ),
+        innerBorderColor: const Color(0x00000000),
         shadows: activeT > 0.01
-            ? ShioriShadows.goldBloom(colors, intensity: 0.55 * activeT)
+            ? <BoxShadow>[
+                BoxShadow(
+                  color: colors.primary.withValues(
+                    alpha: (isDark ? 0.18 : 0.12) * activeT,
+                  ),
+                  blurRadius: 12.0 * activeT,
+                ),
+              ]
             : const <BoxShadow>[],
       );
   }
@@ -752,7 +799,7 @@ class _VellumTooltip extends StatelessWidget {
         color: colors.surfaceElevated,
         shape: ShioriWhiplashBorder(
           borderRadius: ShioriRadius.seedBorder,
-          side: BorderSide(color: colors.borderGoldHover, width: 1.0),
+          side: BorderSide(color: colors.borderGold, width: 1.0),
           doubleRule: false,
           cornerCurls: false,
         ),
@@ -788,6 +835,7 @@ class _SealPalette {
     required this.rimColor,
     required this.innerRingColor,
     required this.pearlColor,
+    required this.auraColor,
   });
 
   final Color highlight;
@@ -798,6 +846,15 @@ class _SealPalette {
   final Color rimColor;
   final Color innerRingColor;
   final Color pearlColor;
+  final Color auraColor;
+}
+
+Color _luminousJewelDepth(Color base, double darkenAmount) {
+  final HSLColor hsl = HSLColor.fromColor(base);
+  return hsl
+      .withLightness((hsl.lightness - darkenAmount).clamp(0.08, 0.92))
+      .withSaturation((hsl.saturation + 0.04).clamp(0.0, 1.0))
+      .toColor();
 }
 
 _SealPalette _resolveSealPalette({
@@ -823,6 +880,7 @@ _SealPalette _resolveSealPalette({
       rimColor: colors.inkSubtle.withValues(alpha: 0.28),
       innerRingColor: colors.inkSubtle.withValues(alpha: 0.18),
       pearlColor: colors.inkSubtle.withValues(alpha: 0.28),
+      auraColor: const Color(0x00000000),
     );
   }
 
@@ -830,48 +888,105 @@ _SealPalette _resolveSealPalette({
   final Color baseInk;
   final Color baseStamen;
   final Color baseRim;
+  final Color baseAura;
+  final Color highlight;
+  final Color deep;
+  final Color pearl;
 
   switch (variant) {
     case ShioriButtonVariant.gilded:
       baseMid = colors.gold;
       baseInk = colors.onGold;
       baseStamen = colors.onGold;
-      baseRim = Color.lerp(colors.gold, const Color(0xFFFBF3D5), 0.46)!;
+      highlight = Color.lerp(
+        colors.gold,
+        const Color(0xFFFFF8E5),
+        lerpDouble(0.36, 0.50, hoverProgress)!,
+      )!;
+      deep = Color.lerp(
+        colors.gold,
+        const Color(0xFFF5A623),
+        isDark ? 0.14 : 0.10,
+      )!;
+      baseRim = Color.lerp(colors.gold, const Color(0xFFFFF8E5), 0.44)!;
+      baseAura = colors.gold.withValues(alpha: 0.34);
+      pearl = const Color(0xFFFFFDF7).withValues(alpha: 0.90);
     case ShioriButtonVariant.primary:
-      baseMid = Color.lerp(colors.primary, colors.gold, hoverProgress * 0.65)!;
-      baseInk = hoverProgress > 0.45 && shioriContrastRatio(colors.onPrimary, baseMid) < 4.5
-          ? colors.onGold
-          : colors.onPrimary;
-      baseStamen = colors.gold;
-      baseRim = colors.gold;
+      final Color hoverBlend = Color.lerp(colors.primary, colors.leaf, 0.25)!;
+      baseMid = Color.lerp(colors.primary, hoverBlend, hoverProgress)!;
+      baseInk = colors.onPrimary;
+      baseStamen = Color.lerp(colors.onPrimary, colors.gold, 0.40 * hoverProgress)!;
+      highlight = Color.lerp(
+        baseMid,
+        const Color(0xFFFFFFFF),
+        lerpDouble(0.22, 0.34, hoverProgress)!,
+      )!;
+      deep = _luminousJewelDepth(baseMid, isDark ? 0.06 : 0.05);
+      baseRim = Color.lerp(baseMid, const Color(0xFFFFFFFF), 0.28)!;
+      baseAura = colors.primary.withValues(alpha: 0.34);
+      pearl = const Color(0xFFFFFFFF).withValues(alpha: 0.86);
     case ShioriButtonVariant.wisteria:
       baseMid = colors.wisteria;
       baseInk = colors.onWisteria;
       baseStamen = colors.gold;
-      baseRim = Color.lerp(colors.gold, colors.wisteria, 0.25)!;
+      highlight = Color.lerp(
+        baseMid,
+        const Color(0xFFFFFFFF),
+        lerpDouble(0.22, 0.34, hoverProgress)!,
+      )!;
+      deep = _luminousJewelDepth(baseMid, isDark ? 0.06 : 0.05);
+      baseRim = Color.lerp(baseMid, const Color(0xFFFFFFFF), 0.28)!;
+      baseAura = colors.wisteria.withValues(alpha: 0.32);
+      pearl = const Color(0xFFFFFFFF).withValues(alpha: 0.86);
     case ShioriButtonVariant.sage:
-      baseMid = Color.lerp(colors.leafContainer, colors.leaf, isDark ? 0.24 : 0.20)!;
+      baseMid = Color.lerp(
+        colors.leafContainer,
+        colors.primaryContainer,
+        0.35,
+      )!;
       baseInk = isDark ? colors.ink : colors.onPrimaryContainer;
       baseStamen = colors.gold;
-      baseRim = Color.lerp(colors.leaf, colors.gold, 0.55)!;
+      highlight = Color.lerp(
+        baseMid,
+        const Color(0xFFFFFFFF),
+        lerpDouble(0.24, 0.36, hoverProgress)!,
+      )!;
+      deep = Color.lerp(
+        baseMid,
+        colors.leaf,
+        isDark ? 0.26 : 0.16,
+      )!;
+      baseRim = colors.leaf.withValues(alpha: 0.55);
+      baseAura = colors.leaf.withValues(alpha: 0.28);
+      pearl = const Color(0xFFFFFFFF).withValues(alpha: 0.88);
     case ShioriButtonVariant.outline:
     case ShioriButtonVariant.ghost:
       baseMid = colors.surfaceElevated;
-      baseInk = colors.ink;
+      baseInk = Color.lerp(colors.ink, colors.primary, hoverProgress)!;
       baseStamen = colors.gold;
-      baseRim = colors.gold;
+      highlight = Color.lerp(
+        colors.surfaceElevated,
+        const Color(0xFFFFFFFF),
+        isDark ? 0.08 : 0.25,
+      )!;
+      deep = Color.lerp(
+        colors.surfaceElevated,
+        colors.surfaceAlcove,
+        isDark ? 0.22 : 0.35,
+      )!;
+      baseRim = Color.lerp(
+        colors.borderGold,
+        colors.primary.withValues(alpha: 0.50),
+        hoverProgress,
+      )!;
+      baseAura = colors.primary.withValues(alpha: 0.22);
+      pearl = Color.lerp(
+        colors.inkSubtle.withValues(alpha: 0.45),
+        colors.primary.withValues(alpha: 0.72),
+        hoverProgress,
+      )!;
   }
 
-  final Color highlight = Color.lerp(
-    baseMid,
-    const Color(0xFFFFFAEB),
-    lerpDouble(0.24, 0.36, hoverProgress)!,
-  )!;
-  final Color deep = Color.lerp(
-    baseMid,
-    ShioriGardenTokens.absintheNight,
-    lerpDouble(isDark ? 0.22 : 0.18, isDark ? 0.12 : 0.10, hoverProgress)!,
-  )!;
   final Color fg = shioriEnsureContrast(baseInk, baseMid, minContrast: 4.5);
 
   return _SealPalette(
@@ -881,9 +996,9 @@ _SealPalette _resolveSealPalette({
     foreground: fg,
     stamenColor: baseStamen,
     rimColor: baseRim,
-    innerRingColor: Color.lerp(fg, baseRim, 0.55)!.withValues(alpha: 0.58),
-    pearlColor: Color.lerp(baseRim, const Color(0xFFFFF8E2), 0.45)!
-        .withValues(alpha: 0.88),
+    innerRingColor: Color.lerp(fg, baseRim, 0.45)!.withValues(alpha: 0.44),
+    pearlColor: pearl,
+    auraColor: baseAura,
   );
 }
 
@@ -938,11 +1053,14 @@ class _WaxSealPainter extends CustomPainter {
     final Path sealPath = _buildScallopedSealPath(center, outerRadius);
     final Rect bounds = Rect.fromCircle(center: center, radius: outerRadius);
 
-    // Warm floating conservatory drop shadow & gilded hover halo.
+    // Clean floating elevation shadow & variant-matched hover glow.
     if (elevation && !disabled) {
+      final Color effectiveAura = palette.auraColor.a > 0.0
+          ? palette.auraColor
+          : auraColor;
       final Paint auraPaint = Paint()
-        ..color = auraColor.withValues(
-          alpha: (auraColor.a * lerpDouble(0.55, 1.15, hoverProgress)!)
+        ..color = effectiveAura.withValues(
+          alpha: (effectiveAura.a * lerpDouble(0.55, 1.15, hoverProgress)!)
               .clamp(0.0, 1.0),
         )
         ..maskFilter = MaskFilter.blur(

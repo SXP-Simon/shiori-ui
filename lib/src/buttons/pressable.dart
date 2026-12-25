@@ -464,8 +464,8 @@ class _ShioriPressableState extends State<ShioriPressable>
                         child: IgnorePointer(
                           child: CustomPaint(
                             painter: _GildedFocusRingPainter(
-                              color: colors.gold,
-                              glowColor: colors.auraGold,
+                              color: colors.primary,
+                              glowColor: colors.primary.withValues(alpha: 0.28),
                               borderRadius: widget.focusRingBorderRadius,
                               progress: focusProgress,
                               textDirection: textDirection,

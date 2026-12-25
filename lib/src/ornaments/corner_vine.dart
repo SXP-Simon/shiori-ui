@@ -67,7 +67,9 @@ class ShioriCornerVine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ShioriColorScheme colors = ShioriTheme.of(context).colorScheme;
-    final Color effectiveGold = goldColor ?? colors.gold;
+    final Color effectiveStroke =
+        goldColor ?? colors.primary.withValues(alpha: 0.34);
+    final Color effectivePearl = goldColor ?? colors.gold;
     final Color effectiveLeaf = leafColor ?? colors.leaf;
     final Color effectiveBud = budColor ?? colors.wisteria;
     final Duration duration = ShioriMotion.resolveDuration(
@@ -87,12 +89,13 @@ class ShioriCornerVine extends StatelessWidget {
             child: CustomPaint(
               painter: _CornerVinePainter(
                 position: position,
-                goldColor: effectiveGold,
+                strokeColor: effectiveStroke,
+                pearlColor: effectivePearl,
                 leafColor: effectiveLeaf,
                 budColor: effectiveBud,
                 highlightColor: colors.isDark
                     ? colors.ink.withValues(alpha: 0.72)
-                    : ShioriGardenTokens.softIvory.withValues(alpha: 0.85),
+                    : ShioriGardenTokens.pureWhite.withValues(alpha: 0.88),
               ),
             ),
           ),
@@ -105,14 +108,16 @@ class ShioriCornerVine extends StatelessWidget {
 class _CornerVinePainter extends CustomPainter {
   const _CornerVinePainter({
     required this.position,
-    required this.goldColor,
+    required this.strokeColor,
+    required this.pearlColor,
     required this.leafColor,
     required this.budColor,
     required this.highlightColor,
   });
 
   final ShioriCornerPosition position;
-  final Color goldColor;
+  final Color strokeColor;
+  final Color pearlColor;
   final Color leafColor;
   final Color budColor;
   final Color highlightColor;
@@ -146,27 +151,27 @@ class _CornerVinePainter extends CustomPainter {
     Offset pt(double u, double v) =>
         Offset(margin + u * span, margin + v * span);
 
-    // Secondary sage stem nestled inside the golden sweep.
+    // Secondary botanical stem nestled inside the primary sweep.
     final Path secondaryStem = buildSecondaryCornerStemPath(
       size: dim,
       margin: margin,
     );
     final Paint stemPaint = Paint()
-      ..color = leafColor.withValues(alpha: 0.72)
+      ..color = leafColor.withValues(alpha: 0.42)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.022).clamp(0.8, 1.5)
+      ..strokeWidth = (dim * 0.017).clamp(0.75, 0.95)
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(secondaryStem, stemPaint);
 
     // Tilted elliptical Art Nouveau leaves sprouting along the stem.
     final Paint leafFill = Paint()
-      ..color = leafColor.withValues(alpha: 0.34)
+      ..color = leafColor.withValues(alpha: 0.18)
       ..style = PaintingStyle.fill;
     final Paint leafStroke = Paint()
-      ..color = leafColor.withValues(alpha: 0.78)
+      ..color = leafColor.withValues(alpha: 0.46)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.015).clamp(0.55, 1.0)
+      ..strokeWidth = (dim * 0.013).clamp(0.65, 0.85)
       ..strokeCap = StrokeCap.round;
 
     final List<(Offset, Offset, double, double)> leaves =
@@ -200,40 +205,40 @@ class _CornerVinePainter extends CustomPainter {
       canvas.drawPath(
         vein,
         leafStroke
-          ..strokeWidth = (dim * 0.009).clamp(0.4, 0.7)
-          ..color = leafColor.withValues(alpha: 0.48),
+          ..strokeWidth = (dim * 0.008).clamp(0.4, 0.6)
+          ..color = leafColor.withValues(alpha: 0.30),
       );
       leafStroke
-        ..strokeWidth = (dim * 0.015).clamp(0.55, 1.0)
-        ..color = leafColor.withValues(alpha: 0.78);
+        ..strokeWidth = (dim * 0.013).clamp(0.65, 0.85)
+        ..color = leafColor.withValues(alpha: 0.46);
     }
 
-    // Primary golden sweeping whiplash curve.
+    // Primary sleek whiplash curve.
     final Path vinePath = buildCornerVinePath(size: dim, margin: margin);
     final Paint vineGlow = Paint()
-      ..color = goldColor.withValues(alpha: 0.18)
+      ..color = strokeColor.withValues(alpha: strokeColor.a * 0.25)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.06).clamp(2.2, 4.0)
+      ..strokeWidth = (dim * 0.04).clamp(1.8, 2.6)
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final Paint vinePaint = Paint()
-      ..color = goldColor.withValues(alpha: 0.92)
+      ..color = strokeColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.03).clamp(1.0, 2.0)
+      ..strokeWidth = (dim * 0.020).clamp(0.85, 1.1)
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas
       ..drawPath(vinePath, vineGlow)
       ..drawPath(vinePath, vinePaint);
 
-    // Dewdrop berry buds tucked at shoulder curls and terminals.
-    final double baseBudR = (dim * 0.042).clamp(1.6, 3.1);
+    // Dewdrop berry buds tucked at shoulder curls and tiny gold pearl terminals.
+    final double baseBudR = (dim * 0.036).clamp(1.4, 2.5);
     final List<(Offset, double, Color)> buds = <(Offset, double, Color)>[
-      (pt(0.15, 0.32), baseBudR * 1.12, budColor),
-      (pt(0.26, 0.48), baseBudR * 0.88, budColor.withValues(alpha: 0.88)),
-      (pt(0.12, 0.12), baseBudR * 0.95, goldColor),
-      (pt(0.76, 0.14), baseBudR * 0.65, goldColor.withValues(alpha: 0.85)),
-      (pt(0.15, 0.78), baseBudR * 0.65, goldColor.withValues(alpha: 0.85)),
+      (pt(0.15, 0.32), baseBudR * 1.08, budColor.withValues(alpha: 0.86)),
+      (pt(0.26, 0.48), baseBudR * 0.84, budColor.withValues(alpha: 0.76)),
+      (pt(0.12, 0.12), baseBudR * 0.80, pearlColor),
+      (pt(0.76, 0.14), baseBudR * 0.56, pearlColor.withValues(alpha: 0.82)),
+      (pt(0.15, 0.78), baseBudR * 0.56, pearlColor.withValues(alpha: 0.82)),
     ];
 
     for (final (Offset center, double r, Color color) in buds) {
@@ -249,13 +254,13 @@ class _CornerVinePainter extends CustomPainter {
           center,
           r,
           Paint()
-            ..color = goldColor.withValues(alpha: 0.55)
+            ..color = strokeColor.withValues(alpha: strokeColor.a * 0.65)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = (dim * 0.011).clamp(0.45, 0.8),
+            ..strokeWidth = (dim * 0.010).clamp(0.45, 0.65),
         )
         ..drawCircle(
-          center + Offset(-r * 0.30, -r * 0.30),
-          r * 0.32,
+          center + Offset(-r * 0.28, -r * 0.28),
+          r * 0.30,
           Paint()
             ..color = highlightColor
             ..style = PaintingStyle.fill,
@@ -268,7 +273,8 @@ class _CornerVinePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CornerVinePainter oldDelegate) {
     return oldDelegate.position != position ||
-        oldDelegate.goldColor != goldColor ||
+        oldDelegate.strokeColor != strokeColor ||
+        oldDelegate.pearlColor != pearlColor ||
         oldDelegate.leafColor != leafColor ||
         oldDelegate.budColor != budColor ||
         oldDelegate.highlightColor != highlightColor;
@@ -321,7 +327,7 @@ class ShioriCornerVineFrame extends StatelessWidget {
 
     final bool opulent = density == ShioriOrnamentDensity.opulent;
     final double effectiveSize = opulent ? size * 1.12 : size;
-    final double effectiveOpacity = opulent ? 1.0 : 0.80;
+    final double effectiveOpacity = opulent ? 0.92 : 0.72;
 
     final Widget overlay = IgnorePointer(
       child: Opacity(

@@ -234,13 +234,13 @@ class AtelierPillToggle extends StatelessWidget {
       builder: (BuildContext context, ShioriPressableState state) {
         final double t = state.hoverProgress;
         final Color bg = Color.lerp(
-          colors.surfaceElevated.withValues(alpha: 0.72),
-          colors.goldContainer,
+          colors.surfaceElevated.withValues(alpha: 0.78),
+          colors.primaryContainer,
           t,
         )!;
         final Color border = Color.lerp(
           colors.borderGoldHover,
-          colors.gold,
+          colors.primary,
           t,
         )!;
         return DecoratedBox(
@@ -249,7 +249,7 @@ class AtelierPillToggle extends StatelessWidget {
             borderRadius: ShioriRadius.pillBorder,
             border: Border.all(color: border, width: 1.1),
             boxShadow: t > 0.05
-                ? ShioriShadows.goldBloom(colors, intensity: t * 0.45)
+                ? ShioriShadows.goldBloom(colors, intensity: t * 0.35)
                 : const <BoxShadow>[],
           ),
           child: Padding(

@@ -2,39 +2,62 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// Named botanical and Art Nouveau pigments forming the foundation of Shiori UI.
+/// Named botanical and modern neo-nouveau pigments forming the foundation of Shiori UI.
 abstract final class ShioriGardenTokens {
-  // Mucha Garden (Daylight)
-  static const Color forest = Color(0xFF2D5016);
-  static const Color ivory = Color(0xFFF5F0E1);
-  static const Color softIvory = Color(0xFFFAF7EF);
-  static const Color gold = Color(0xFFC9A227);
-  static const Color wisteria = Color(0xFF8B6DB5);
-  static const Color leaf = Color(0xFF4A7C3F);
-  static const Color springShoot = Color(0xFF4BC542);
-  static const Color berryRose = Color(0xFF9E3342);
-  static const Color amberSap = Color(0xFFB87A1E);
+  // Modern core neutrals & ink
+  static const Color pureWhite = Color(0xFFFFFFFF);
+  static const Color obsidianInk = Color(0xFF0B0E14);
+  static const Color snowCanvas = Color(0xFFF6FAF8);
+  static const Color mistAlcove = Color(0xFFECF3EF);
+  static const Color slateCanvas = Color(0xFF0A0E13);
+  static const Color slateSurface = Color(0xFF121820);
+  static const Color slateElevated = Color(0xFF19222D);
 
-  // Moonlight Conservatory (Dark)
-  static const Color absintheNight = Color(0xFF111612);
-  static const Color conservatoryMoss = Color(0xFF182019);
-  static const Color pavilionNight = Color(0xFF202A21);
-  static const Color gildedBrass = Color(0xFFD8B44A);
-  static const Color moonIris = Color(0xFFC8BAFF);
-  static const Color nightSage = Color(0xFFBDCAAB);
+  // Modern expressive accents (2026 vibrant botanical & crystal palette)
+  static const Color emerald = Color(0xFF10855D);
+  static const Color emeraldGlow = Color(0xFF34D399);
+  static const Color honeyGold = Color(0xFFE09119);
+  static const Color champagneGold = Color(0xFFFBBF24);
+  static const Color irisViolet = Color(0xFF6344F5);
+  static const Color sakuraPink = Color(0xFFD9388A);
+  static const Color lagoonCyan = Color(0xFF037B96);
+  static const Color skyGlow = Color(0xFF38BDF8);
+  static const Color camelliaRose = Color(0xFFD92B5A);
+  static const Color roseGlow = Color(0xFFFB7185);
+  static const Color crimsonError = Color(0xFFE11D48);
+  static const Color roseErrorGlow = Color(0xFFFB7185);
 
-  // Tiffany Peacock
-  static const Color peacockTeal = Color(0xFF195B5F);
-  static const Color favrileGold = Color(0xFFD4A024);
-  static const Color opalVellum = Color(0xFFF4F1E4);
-  static const Color dragonflyViolet = Color(0xFF7A62A8);
+  // Verdant Spring / Mucha Garden (Daylight) — legacy names mapped to modern hues
+  static const Color forest = emerald;
+  static const Color ivory = snowCanvas;
+  static const Color softIvory = pureWhite;
+  static const Color gold = honeyGold;
+  static const Color wisteria = Color(0xFF7C5CFA);
+  static const Color leaf = Color(0xFF18A572);
+  static const Color springShoot = Color(0xFF16C172);
+  static const Color berryRose = crimsonError;
+  static const Color amberSap = Color(0xFFD97706);
 
-  // Autumn Sarah
-  static const Color sarahBurgundy = Color(0xFF6E2635);
-  static const Color burnishedCopper = Color(0xFFC8922A);
-  static const Color champagneParchment = Color(0xFFF7EFE2);
-  static const Color oliveVine = Color(0xFF566B30);
-  static const Color sepiaInk = Color(0xFF2E2218);
+  // Moonlight Slate (Dark) — legacy names mapped to modern hues
+  static const Color absintheNight = slateCanvas;
+  static const Color conservatoryMoss = slateSurface;
+  static const Color pavilionNight = slateElevated;
+  static const Color gildedBrass = champagneGold;
+  static const Color moonIris = Color(0xFFA78BFA);
+  static const Color nightSage = emeraldGlow;
+
+  // Lagoon Crystal / Tiffany Peacock — legacy names mapped to modern hues
+  static const Color peacockTeal = lagoonCyan;
+  static const Color favrileGold = honeyGold;
+  static const Color opalVellum = Color(0xFFF4F9FC);
+  static const Color dragonflyViolet = Color(0xFF5B5BD6);
+
+  // Camellia Rose / Autumn Sarah — legacy names mapped to modern hues
+  static const Color sarahBurgundy = camelliaRose;
+  static const Color burnishedCopper = Color(0xFFE58E1A);
+  static const Color champagneParchment = Color(0xFFFCF7F9);
+  static const Color oliveVine = Color(0xFF14966E);
+  static const Color sepiaInk = Color(0xFF1D1217);
 }
 
 /// Computes the symmetric WCAG 2.1 contrast ratio between [a] and [b].
@@ -119,18 +142,19 @@ Color shioriEnsureContrast(
   return best;
 }
 
-/// Picks either dark obsidian-forest ink or soft ivory for foreground content
-/// placed over a solid [background] color, maximizing WCAG contrast.
+/// Picks either crisp obsidian ink (`#0B0E14`) or pure white (`#FFFFFF`) for
+/// foreground content placed over a solid [background] color, maximizing WCAG
+/// contrast.
 Color shioriOnSolidColor(Color background) {
   final double darkRatio = shioriContrastRatio(
-    ShioriGardenTokens.absintheNight,
+    ShioriGardenTokens.obsidianInk,
     background,
   );
   final double lightRatio = shioriContrastRatio(
-    ShioriGardenTokens.softIvory,
+    ShioriGardenTokens.pureWhite,
     background,
   );
   return darkRatio >= lightRatio
-      ? ShioriGardenTokens.absintheNight
-      : ShioriGardenTokens.softIvory;
+      ? ShioriGardenTokens.obsidianInk
+      : ShioriGardenTokens.pureWhite;
 }

@@ -217,10 +217,10 @@ class _ShioriListTileState extends State<ShioriListTile>
       builder: (BuildContext context, Widget? child) {
         final double t = _hoverCurve.value;
         final double baseTint = widget.selected
-            ? (colors.isDark ? 0.14 : 0.10)
+            ? (colors.isDark ? 0.13 : 0.09)
             : 0.0;
-        final double hoverTint = (colors.isDark ? 0.10 : 0.08) * t;
-        final double totalAlpha = (baseTint + hoverTint).clamp(0.0, 0.25);
+        final double hoverTint = (colors.isDark ? 0.08 : 0.05) * t;
+        final double totalAlpha = (baseTint + hoverTint).clamp(0.0, 0.22);
 
         return DecoratedBox(
           decoration: BoxDecoration(
@@ -230,9 +230,9 @@ class _ShioriListTileState extends State<ShioriListTile>
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: <Color>[
-                      colors.gold.withValues(alpha: totalAlpha),
-                      colors.wisteria.withValues(alpha: totalAlpha * 0.55),
-                      colors.gold.withValues(alpha: 0.0),
+                      colors.primary.withValues(alpha: totalAlpha),
+                      colors.wisteria.withValues(alpha: totalAlpha * 0.35),
+                      colors.primary.withValues(alpha: 0.0),
                     ],
                     stops: const <double>[0.0, 0.65, 1.0],
                   )
@@ -253,8 +253,8 @@ class _ShioriListTileState extends State<ShioriListTile>
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         borderRadius: ShioriRadius.pillBorder,
-                        color: colors.gold.withValues(
-                          alpha: widget.selected ? 0.92 : (0.55 * t),
+                        color: colors.primary.withValues(
+                          alpha: widget.selected ? 0.90 : (0.55 * t),
                         ),
                       ),
                       child: const SizedBox(width: 2.5),
@@ -317,22 +317,24 @@ class _TwinLeafMedallion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color ringColor = highlighted ? colors.gold : colors.borderGoldHover;
+    final Color ringColor = highlighted
+        ? colors.primary.withValues(alpha: 0.55)
+        : colors.borderGold;
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(
         painter: _TwinLeafMedallionPainter(
           ringColor: ringColor,
-          leafColor: colors.leaf,
+          leafColor: colors.primary,
           fillColor: highlighted
-              ? colors.goldContainer
-              : colors.surfaceElevated,
+              ? colors.primaryContainer
+              : colors.primaryContainer.withValues(alpha: 0.58),
         ),
         child: Center(
           child: ShioriGlyphIcon(
             glyph,
             size: size * 0.46,
-            color: highlighted ? colors.primary : colors.ink,
+            color: colors.primary,
             stamenColor: colors.gold,
           ),
         ),
@@ -372,12 +374,12 @@ class _TwinLeafMedallionPainter extends CustomPainter {
     );
 
     final Paint leafPaint = Paint()
-      ..color = leafColor.withValues(alpha: 0.52)
+      ..color = leafColor.withValues(alpha: 0.24)
       ..style = PaintingStyle.fill;
     final Paint leafStroke = Paint()
-      ..color = leafColor.withValues(alpha: 0.85)
+      ..color = leafColor.withValues(alpha: 0.44)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.7;
+      ..strokeWidth = 0.65;
 
     canvas
       ..drawPath(leftLeaf, leafPaint)
@@ -397,13 +399,13 @@ class _TwinLeafMedallionPainter extends CustomPainter {
         Paint()
           ..color = ringColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.05,
+          ..strokeWidth = 0.95,
       )
       ..drawCircle(
         center,
         r * 0.84,
         Paint()
-          ..color = ringColor.withValues(alpha: 0.36)
+          ..color = ringColor.withValues(alpha: 0.30)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.6,
       );
@@ -418,7 +420,7 @@ class _TwinLeafMedallionPainter extends CustomPainter {
 }
 
 /// A `32px`-rounded vellum card grouping rows with optional rubric [header],
-/// editorial [footer], and sinusoidal golden hairline separators.
+/// editorial [footer], and sinusoidal hairline separators.
 class ShioriGroupedList extends StatelessWidget {
   const ShioriGroupedList({
     super.key,
@@ -448,7 +450,7 @@ class ShioriGroupedList extends StatelessWidget {
   /// Inner padding around the grouped rows.
   final EdgeInsetsGeometry? padding;
 
-  /// Whether to paint delicate sinusoidal gold hairlines between rows.
+  /// Whether to paint delicate sinusoidal hairlines between rows.
   final bool showDividers;
 
   /// Explicit container fill overriding the ambient [ShioriSurfaceScope].
@@ -457,7 +459,7 @@ class ShioriGroupedList extends StatelessWidget {
   /// Explicit border color overriding `colors.borderGold`.
   final Color? borderColor;
 
-  /// Whether to paint subtle four-corner gilded vine curls.
+  /// Whether to paint subtle four-corner vine curls.
   final bool cornerOrnaments;
 
   @override
@@ -476,7 +478,7 @@ class ShioriGroupedList extends StatelessWidget {
           vertical: ShioriSpacing.sm + 4.0,
         );
     final Color rubricColor = shioriEnsureContrast(
-      colors.gold,
+      colors.primary,
       colors.background,
       minContrast: 4.5,
       preferLighter: colors.isDark,
@@ -585,15 +587,15 @@ class _SinusoidalHairlinePainter extends CustomPainter {
     final Path wave = buildSinusoidalVinePath(
       width: size.width,
       centerY: size.height * 0.5,
-      amplitude: 1.4,
+      amplitude: 1.3,
       wavelength: 78.0,
     );
     final Paint paint = Paint()
       ..shader = LinearGradient(
         colors: <Color>[
-          color.withValues(alpha: 0.05),
-          color.withValues(alpha: 0.85),
-          color.withValues(alpha: 0.05),
+          color.withValues(alpha: color.a * 0.15),
+          color,
+          color.withValues(alpha: color.a * 0.15),
         ],
         stops: const <double>[0.0, 0.5, 1.0],
       ).createShader(Offset.zero & size)
@@ -627,7 +629,7 @@ class _ListCornerPainter extends CustomPainter {
     final Paint paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.95
+      ..strokeWidth = 0.85
       ..strokeCap = StrokeCap.round;
     final double inset = (borderRadius * 0.2).clamp(2.0, 8.0);
 

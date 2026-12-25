@@ -4,7 +4,7 @@ import 'color_scheme.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
-/// Semantic elevation depth for nested parchment and glass surfaces.
+/// Semantic elevation depth for nested alabaster, slate, and glass surfaces.
 enum ShioriSurfaceLevel {
   ground,
   vellum,

@@ -61,10 +61,7 @@ class ShioriScrollBehavior extends ScrollBehavior {
     Widget child,
     ScrollableDetails details,
   ) {
-    return ShioriVineScrollbar(
-      controller: details.controller,
-      child: child,
-    );
+    return ShioriVineScrollbar(controller: details.controller, child: child);
   }
 }
 
@@ -221,6 +218,7 @@ class _ShioriVineScrollbarState extends State<ShioriVineScrollbar>
     final bool canScroll = _metrics.canScroll;
     if (!canScroll) {
       _isScrolling = false;
+      _metrics.setScrolling(false);
       if (_fadeController.value != 0.0) {
         _fadeController.value = 0.0;
       }
@@ -231,9 +229,11 @@ class _ShioriVineScrollbarState extends State<ShioriVineScrollbar>
         notification is ScrollUpdateNotification ||
         notification is OverscrollNotification) {
       _isScrolling = true;
+      _metrics.setScrolling(true);
       _fadeIn();
     } else if (notification is ScrollEndNotification) {
       _isScrolling = false;
+      _metrics.setScrolling(false);
       _fadeOut();
     }
     return false;
@@ -274,8 +274,11 @@ class _ShioriVineScrollbarState extends State<ShioriVineScrollbar>
         : details.localPosition.dx;
     final double deltaTrack = currentOffset - _dragStartOffset;
     final double extent = _metrics.maxScrollExtent - _metrics.minScrollExtent;
-    final double target = (_dragStartPixels + (deltaTrack / scrollableTrack) * extent)
-        .clamp(_metrics.minScrollExtent, _metrics.maxScrollExtent);
+    final double target =
+        (_dragStartPixels + (deltaTrack / scrollableTrack) * extent).clamp(
+          _metrics.minScrollExtent,
+          _metrics.maxScrollExtent,
+        );
     controller.jumpTo(target);
   }
 
@@ -309,9 +312,10 @@ class _ShioriVineScrollbarState extends State<ShioriVineScrollbar>
       foregroundPainter: _ShioriVineScrollbarPainter(
         metrics: _metrics,
         fadeAnimation: _fadeController,
-        color: colors.gold,
-        rimColor: colors.borderGoldHover,
-        auraColor: colors.auraGold,
+        idleColor: colors.inkMuted,
+        activeColor: colors.primary,
+        rimColor: colors.primary.withValues(alpha: 0.25),
+        auraColor: colors.primary.withValues(alpha: 0.22),
         thickness: widget.thickness + (_isHovered || _isDragging ? 2.0 : 0.0),
         padding: resolvedPadding,
         radius: widget.radius,
@@ -324,10 +328,7 @@ class _ShioriVineScrollbarState extends State<ShioriVineScrollbar>
     final Widget content = hasInteractiveController && _canScroll
         ? Stack(
             fit: StackFit.passthrough,
-            children: <Widget>[
-              paintedChild,
-              _buildHitArea(resolvedPadding),
-            ],
+            children: <Widget>[paintedChild, _buildHitArea(resolvedPadding)],
           )
         : paintedChild;
 
@@ -427,11 +428,18 @@ class _ShioriScrollTrackMetrics extends ChangeNotifier {
   double viewportDimension = 0.0;
   Axis axis = Axis.vertical;
   bool reverse = false;
+  bool isScrolling = false;
 
   bool get isVertical => axis == Axis.vertical;
 
   bool get canScroll =>
       maxScrollExtent - minScrollExtent > 0.5 && viewportDimension > 0.0;
+
+  void setScrolling(bool value) {
+    if (isScrolling == value) return;
+    isScrolling = value;
+    notifyListeners();
+  }
 
   void update(ScrollMetrics metrics) {
     final bool nextReverse =
@@ -469,7 +477,8 @@ class _ShioriVineScrollbarPainter extends CustomPainter {
   _ShioriVineScrollbarPainter({
     required this.metrics,
     required this.fadeAnimation,
-    required this.color,
+    required this.idleColor,
+    required this.activeColor,
     required this.rimColor,
     required this.auraColor,
     required this.thickness,
@@ -481,7 +490,8 @@ class _ShioriVineScrollbarPainter extends CustomPainter {
 
   final _ShioriScrollTrackMetrics metrics;
   final Animation<double> fadeAnimation;
-  final Color color;
+  final Color idleColor;
+  final Color activeColor;
   final Color rimColor;
   final Color auraColor;
   final double thickness;
@@ -533,7 +543,9 @@ class _ShioriVineScrollbarPainter extends CustomPainter {
       );
     }
 
-    // Soft golden halo when hovered or dragged.
+    final bool active = emphasized || metrics.isScrolling;
+
+    // Soft primary halo when hovered or dragged.
     if (emphasized) {
       final Paint auraPaint = Paint()
         ..color = auraColor.withValues(alpha: auraColor.a * opacity * 0.85)
@@ -541,31 +553,27 @@ class _ShioriVineScrollbarPainter extends CustomPainter {
       canvas.drawRRect(thumbRect.inflate(1.5), auraPaint);
     }
 
-    // Delicate gilded capsule fill.
-    final double fillAlpha = (emphasized ? 0.86 : 0.62) * opacity;
+    // Clean capsule thumb: inkMuted (0.35) resting, primary (0.65) on scroll/drag.
+    final Color baseColor = active ? activeColor : idleColor;
+    final double fillAlpha = (active ? 0.65 : 0.35) * opacity;
     final Paint fillPaint = Paint()
-      ..shader = LinearGradient(
-        begin: metrics.isVertical ? Alignment.topCenter : Alignment.centerLeft,
-        end: metrics.isVertical ? Alignment.bottomCenter : Alignment.centerRight,
-        colors: <Color>[
-          color.withValues(alpha: fillAlpha * 0.78),
-          color.withValues(alpha: fillAlpha),
-          color.withValues(alpha: fillAlpha * 0.82),
-        ],
-      ).createShader(thumbRect.outerRect);
+      ..color = baseColor.withValues(alpha: fillAlpha);
     canvas.drawRRect(thumbRect, fillPaint);
 
-    // Fine burnished brass rim hairline.
-    final Paint rimPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8
-      ..color = rimColor.withValues(alpha: rimColor.a * opacity * 0.9);
-    canvas.drawRRect(thumbRect, rimPaint);
+    // Subtle primary rim hairline only while active.
+    if (active) {
+      final Paint rimPaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.7
+        ..color = rimColor.withValues(alpha: rimColor.a * opacity);
+      canvas.drawRRect(thumbRect, rimPaint);
+    }
   }
 
   @override
   bool shouldRepaint(covariant _ShioriVineScrollbarPainter oldDelegate) {
-    return oldDelegate.color != color ||
+    return oldDelegate.idleColor != idleColor ||
+        oldDelegate.activeColor != activeColor ||
         oldDelegate.rimColor != rimColor ||
         oldDelegate.auraColor != auraColor ||
         oldDelegate.thickness != thickness ||

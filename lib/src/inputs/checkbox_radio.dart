@@ -371,15 +371,15 @@ class _ShioriCheckboxPainter extends CustomPainter {
     final Rect rect = Offset.zero & size;
     final Path seedPath = _buildSeedSuperellipsePath(rect, cornerRadius: 10.0);
 
-    // Ambient golden aura on hover or active bloom.
+    // Ambient primary aura on hover or active bloom.
     final double auraAlpha =
-        math.max(hoverProgress * 0.65, progress * 0.42).clamp(0.0, 1.0);
+        math.max(hoverProgress * 0.65, progress * 0.55).clamp(0.0, 1.0);
     if (auraAlpha > 0.01) {
       canvas.drawPath(
         seedPath,
         Paint()
-          ..color = colors.auraGold.withValues(
-            alpha: (colors.auraGold.a * auraAlpha).clamp(0.0, 1.0),
+          ..color = activeColor.withValues(
+            alpha: (0.24 * auraAlpha).clamp(0.0, 1.0),
           )
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7.0),
       );
@@ -395,13 +395,17 @@ class _ShioriCheckboxPainter extends CustomPainter {
 
     // Outer border rim.
     final Color rimColor = Color.lerp(
-      Color.lerp(colors.borderGold, colors.borderGoldHover, hoverProgress)!,
-      colors.gold,
+      Color.lerp(
+        colors.inkSubtle.withValues(alpha: 0.35),
+        activeColor.withValues(alpha: 0.55),
+        hoverProgress,
+      )!,
+      Color.lerp(activeColor, const Color(0xFFFFFFFF), 0.16)!,
       progress,
     )!;
     final double rimWidth = lerpDouble(
-      lerpDouble(1.2, 1.45, hoverProgress)!,
-      1.6,
+      lerpDouble(1.15, 1.35, hoverProgress)!,
+      1.4,
       progress,
     )!;
     final Path rimPath = _buildSeedSuperellipsePath(
@@ -427,7 +431,7 @@ class _ShioriCheckboxPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.4
-          ..color = colors.gold.withValues(alpha: 0.85),
+          ..color = activeColor.withValues(alpha: 0.85),
       );
     }
 
@@ -469,8 +473,8 @@ class _ShioriCheckboxPainter extends CustomPainter {
     if (t > 0.35) {
       final double dotT = ((t - 0.35) / 0.65).clamp(0.0, 1.0);
       final Paint dotPaint = Paint()..color = colors.gold.withValues(alpha: dotT);
-      canvas.drawCircle(Offset(cx - halfSpan, cy), 1.3 * dotT, dotPaint);
-      canvas.drawCircle(Offset(cx + halfSpan, cy), 1.3 * dotT, dotPaint);
+      canvas.drawCircle(Offset(cx - halfSpan, cy), 1.05 * dotT, dotPaint);
+      canvas.drawCircle(Offset(cx + halfSpan, cy), 1.05 * dotT, dotPaint);
     }
   }
 
@@ -529,8 +533,8 @@ class _ShioriCheckboxPainter extends CustomPainter {
       );
       canvas.drawCircle(
         Offset(17.1 * sx, 8.4 * sy),
-        1.15 * leafT * math.min(sx, sy),
-        Paint()..color = colors.gold.withValues(alpha: 0.95 * leafT),
+        1.0 * leafT * math.min(sx, sy),
+        Paint()..color = colors.gold.withValues(alpha: 0.92 * leafT),
       );
     }
   }
@@ -862,16 +866,16 @@ class _ShioriRadioPainter extends CustomPainter {
     final Offset center = Offset(size.width * 0.5, size.height * 0.5);
     final double outerRadius = math.min(size.width, size.height) * 0.5;
 
-    // Warm golden aura on hover or selection.
+    // Soft primary aura on hover or selection.
     final double auraAlpha =
-        math.max(hoverProgress * 0.6, clampedProgress * 0.48).clamp(0.0, 1.0);
+        math.max(hoverProgress * 0.60, clampedProgress * 0.55).clamp(0.0, 1.0);
     if (auraAlpha > 0.01) {
       canvas.drawCircle(
         center,
         outerRadius,
         Paint()
-          ..color = colors.auraGold.withValues(
-            alpha: (colors.auraGold.a * auraAlpha).clamp(0.0, 1.0),
+          ..color = activeColor.withValues(
+            alpha: (0.24 * auraAlpha).clamp(0.0, 1.0),
           )
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7.5),
       );
@@ -884,15 +888,19 @@ class _ShioriRadioPainter extends CustomPainter {
       Paint()..color = colors.surfaceAlcove,
     );
 
-    // Outer gilded rim.
+    // Outer crisp rim.
     final Color outerStrokeColor = Color.lerp(
-      Color.lerp(colors.borderGold, colors.borderGoldHover, hoverProgress)!,
-      colors.gold,
+      Color.lerp(
+        colors.inkSubtle.withValues(alpha: 0.35),
+        activeColor.withValues(alpha: 0.55),
+        hoverProgress,
+      )!,
+      activeColor,
       clampedProgress,
     )!;
     final double outerStrokeWidth = lerpDouble(
-      lerpDouble(1.2, 1.45, hoverProgress)!,
-      1.65,
+      lerpDouble(1.15, 1.35, hoverProgress)!,
+      1.55,
       clampedProgress,
     )!;
     canvas.drawCircle(
@@ -911,9 +919,11 @@ class _ShioriRadioPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.7
-        ..color = colors.gold.withValues(
-          alpha: lerpDouble(0.24, 0.58, math.max(clampedProgress, hoverProgress))!,
-        ),
+        ..color = Color.lerp(
+          colors.borderGold,
+          activeColor.withValues(alpha: 0.38),
+          math.max(clampedProgress, hoverProgress),
+        )!,
     );
 
     // Keyboard focus halo.
@@ -924,7 +934,7 @@ class _ShioriRadioPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.4
-          ..color = colors.gold.withValues(alpha: 0.85),
+          ..color = activeColor.withValues(alpha: 0.85),
       );
     }
 
@@ -951,11 +961,12 @@ class _ShioriRadioPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.7
           ..strokeJoin = StrokeJoin.round
-          ..color = colors.gold.withValues(alpha: 0.8 * clampedProgress),
+          ..color = Color.lerp(activeColor, const Color(0xFFFFFFFF), 0.25)!
+              .withValues(alpha: 0.55 * clampedProgress),
       );
       canvas.drawCircle(
         center,
-        2.1 * bloomProgress.clamp(0.0, 1.15),
+        1.85 * bloomProgress.clamp(0.0, 1.15),
         Paint()..color = colors.gold.withValues(alpha: clampedProgress),
       );
     }

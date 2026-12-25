@@ -2,15 +2,15 @@
 #include <flutter/runtime_effect.glsl>
 
 // -----------------------------------------------------------------------------
-// Gilded Cotton-Rag Parchment & Nocturnal Conservatory Shader (MIT - shiori_ui)
+// Modern Airy Aurora Silk Canvas & Midnight Bioluminescent Shader (MIT - shiori_ui)
 //
 // Uniform float slot indices (set via FragmentShader.setFloat):
 //   0..1   uSize               (vec2)  Logical surface size in pixels
-//   2..5   uBaseColor          (vec4)  Parchment (#F5F0E1) or night (#111612)
-//   6..9   uBloomPrimary       (vec4)  Wisteria radial bloom (bottom-left)
-//   10..13 uBloomGold          (vec4)  Gold radial bloom (top-right)
-//   14     uGrainIntensity     (float) Subtle cotton fiber strength (e.g. 0.035)
-//   15     uVignetteIntensity  (float) Edge warmth vignette strength (e.g. 0.14)
+//   2..5   uBaseColor          (vec4)  Snow alabaster (light) or midnight slate (dark)
+//   6..9   uBloomPrimary       (vec4)  Primary aurora light orb (bottom-left)
+//   10..13 uBloomGold          (vec4)  Secondary aurora light orb (top-right)
+//   14     uGrainIntensity     (float) Silk shimmer micro-grain strength (scaled 0.35x)
+//   15     uVignetteIntensity  (float) Edge depth strength (light 0.13x, dark 0.42x)
 // -----------------------------------------------------------------------------
 
 precision highp float;
@@ -24,7 +24,7 @@ uniform float uVignetteIntensity;
 
 out vec4 fragColor;
 
-// --- Hash & smooth value noise ---
+// --- Deterministic hash & smooth value noise ---
 
 float hash21(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -51,33 +51,31 @@ float softFbm(vec2 p) {
   mat2 rot = mat2(0.86, -0.50, 0.50, 0.86);
   for (int i = 0; i < 3; i++) {
     sum += amp * valueNoise(p);
-    p = rot * p * 2.07 + vec2(9.2, 13.7);
+    p = rot * p * 2.04 + vec2(9.2, 13.7);
     amp *= 0.48;
   }
   return sum;
 }
 
-// --- Subtle sweeping Art Nouveau vine watermark etched into paper ---
+// --- Soft diffused pastel lifting for light alabaster aurora orbs ---
 
-float vineWatermark(vec2 uv) {
-  float curveA = abs(uv.y - (0.72 - 0.16 * sin(uv.x * 5.2 + 0.45) - 0.22 * uv.x));
-  float curveB = abs(uv.y - (0.28 + 0.14 * sin(uv.x * 4.4 - 0.6) + 0.16 * uv.x));
-  float cA = curveA / 0.0085;
-  float cB = curveB / 0.0075;
-  float tendrilA = exp(-cA * cA);
-  float tendrilB = exp(-cB * cB);
+vec3 liftPastel(vec3 c, float amount) {
+  float luma = dot(c, vec3(0.299, 0.587, 0.114));
+  vec3 pearl = vec3(0.985, 0.990, 1.0);
+  float lift = amount * (0.45 + 0.55 * (1.0 - clamp(luma, 0.0, 1.0)));
+  return mix(c, pearl, clamp(lift, 0.0, 0.68));
+}
 
-  // Soft ornamental rosette rings near opposite corners.
-  vec2 cBL = uv - vec2(0.10, 0.90);
-  vec2 cTR = uv - vec2(0.90, 0.10);
-  float rBL = length(cBL);
-  float rTR = length(cTR);
-  float kBL = (rBL - 0.24) / 0.006;
-  float kTR = (rTR - 0.26) / 0.006;
-  float ringBL = exp(-kBL * kBL) * 0.55;
-  float ringTR = exp(-kTR * kTR) * 0.55;
+// --- Soft silk aurora veil contour sweeping subtly across the canvas ---
 
-  return clamp((tendrilA + tendrilB) * 0.5 + ringBL + ringTR, 0.0, 1.0);
+float auroraRibbon(vec2 uv, float drift) {
+  float curveA = abs(uv.y - (0.74 - 0.14 * sin(uv.x * 4.1 + 0.5 + drift) - 0.28 * uv.x));
+  float curveB = abs(uv.y - (0.28 + 0.12 * sin(uv.x * 3.6 - 0.7 - drift) + 0.22 * uv.x));
+  float sA = curveA / 0.18;
+  float sB = curveB / 0.21;
+  float veilA = exp(-sA * sA);
+  float veilB = exp(-sB * sB);
+  return clamp((veilA + veilB) * 0.5, 0.0, 1.0);
 }
 
 void main() {
@@ -90,56 +88,111 @@ void main() {
 
   vec3 color = uBaseColor.rgb;
 
-  // Dual StyleKit diagonal floral radial blooms (bottom-left wisteria, top-right gold).
+  // Aspect-balanced coordinates with ultra-soft organic domain drift.
   float aspectRatio = safeSize.x / safeSize.y;
-  vec2 aspectVec = vec2(max(aspectRatio, 0.6), max(1.0 / aspectRatio, 0.6));
+  vec2 aspectVec = vec2(max(aspectRatio, 0.72), max(1.0 / aspectRatio, 0.72));
+  float cloudFlow = softFbm(uv * 2.4 + vec2(2.7, 6.1)) - 0.5;
+  vec2 flowOffset = vec2(cloudFlow * 0.065, -cloudFlow * 0.055);
 
-  vec2 dPrimary = (uv - vec2(0.06, 0.94)) / vec2(0.78, 0.72) * mix(vec2(1.0), aspectVec, 0.22);
-  vec2 dGold = (uv - vec2(0.94, 0.06)) / vec2(0.80, 0.74) * mix(vec2(1.0), aspectVec, 0.22);
+  // Dual diffused aurora light orbs: primary (bottom-left) & gold/accent (top-right).
+  vec2 pMain = ((uv + flowOffset) - vec2(0.08, 0.90)) / vec2(0.76, 0.70) *
+      mix(vec2(1.0), aspectVec, 0.26);
+  vec2 pLobe = ((uv - flowOffset * 0.6) - vec2(0.28, 0.78)) / vec2(0.58, 0.52) *
+      mix(vec2(1.0), aspectVec, 0.22);
+  float orbPrimary = clamp(
+      exp(-dot(pMain, pMain) * 1.65) * 0.88 +
+      exp(-dot(pLobe, pLobe) * 2.25) * 0.28,
+      0.0,
+      1.0
+  );
 
-  float bloomPrimaryMask = exp(-dot(dPrimary, dPrimary) * 2.15);
-  float bloomGoldMask = exp(-dot(dGold, dGold) * 2.25);
+  vec2 gMain = ((uv - flowOffset) - vec2(0.92, 0.10)) / vec2(0.78, 0.72) *
+      mix(vec2(1.0), aspectVec, 0.26);
+  vec2 gLobe = ((uv + flowOffset * 0.6) - vec2(0.72, 0.24)) / vec2(0.58, 0.52) *
+      mix(vec2(1.0), aspectVec, 0.22);
+  float orbGold = clamp(
+      exp(-dot(gMain, gMain) * 1.70) * 0.86 +
+      exp(-dot(gLobe, gLobe) * 2.30) * 0.28,
+      0.0,
+      1.0
+  );
 
-  float pStrength = bloomPrimaryMask * clamp(uBloomPrimary.a, 0.0, 1.0);
-  float gStrength = bloomGoldMask * clamp(uBloomGold.a, 0.0, 1.0);
+  // Whisper-soft opalescent silk bridge between the two aurora orbs.
+  vec2 mCenter = ((uv + flowOffset * 0.5) - vec2(0.50, 0.46)) / vec2(0.82, 0.66);
+  float orbMist = exp(-dot(mCenter, mCenter) * 1.85);
+  float ribbon = auroraRibbon(uv, cloudFlow * 0.85);
 
-  color = mix(color, uBloomPrimary.rgb, clamp(pStrength * 0.78, 0.0, 0.78));
-  color = mix(color, uBloomGold.rgb, clamp(gStrength * 0.72, 0.0, 0.72));
+  float pAlpha = clamp(uBloomPrimary.a, 0.0, 1.0);
+  float gAlpha = clamp(uBloomGold.a, 0.0, 1.0);
 
-  // Broad organic cotton-rag clouding for handmade sheet depth.
-  float ragCloud = softFbm(fragCoord * 0.012 + vec2(3.1, 7.4)) - 0.5;
-  // Fine paper fibers (slightly horizontally elongated).
-  float fineGrain = valueNoise(fragCoord * vec2(0.55, 0.85)) - 0.5;
-  float tooth = valueNoise(fragCoord * 1.45 + vec2(21.3, 14.9)) - 0.5;
-  // Delicate horizontal laid-paper wire watermark lines.
-  float laidRipple = valueNoise(vec2(fragCoord.x * 0.018, fragCoord.y * 0.008));
-  float laidLines = sin((fragCoord.y + laidRipple * 2.2) * 0.42) * 0.5;
-  // Occasional vertical chain lines spaced across the sheet.
-  float chainT = (fract(fragCoord.x / 68.0) - 0.5) * 22.0;
-  float chainLines = exp(-chainT * chainT) * 0.35;
+  // Light mode: luminous pastel aurora orbs over crisp snow alabaster.
+  vec3 primaryLightTint = liftPastel(uBloomPrimary.rgb, 0.36);
+  vec3 goldLightTint = liftPastel(uBloomGold.rgb, 0.38);
+  vec3 bridgeLightTint = mix(
+      mix(primaryLightTint, goldLightTint, 0.5),
+      vec3(0.91, 0.96, 1.0),
+      0.48
+  );
 
-  float combinedGrain = ragCloud * 0.55 + fineGrain * 0.45 + tooth * 0.32 +
-      laidLines * 0.16 + chainLines * 0.10;
-  float grainAmp = clamp(uGrainIntensity, 0.0, 0.25);
-  vec3 grainTint = mix(vec3(0.90, 0.86, 0.70), vec3(0.82, 0.74, 0.56), isLight);
-  color += (combinedGrain * grainAmp) * mix(vec3(1.0), grainTint, 0.55);
+  vec3 lightAurora = color;
+  lightAurora = mix(lightAurora, primaryLightTint, clamp(orbPrimary * pAlpha * 1.15, 0.0, 0.42));
+  lightAurora = mix(lightAurora, goldLightTint, clamp(orbGold * gAlpha * 1.08, 0.0, 0.40));
+  lightAurora = mix(
+      lightAurora,
+      bridgeLightTint,
+      clamp((orbMist * 0.45 + ribbon * 0.35) * (pAlpha + gAlpha) * 0.16, 0.0, 0.085)
+  );
+  // Subtle crisp sunlit silk highlight near upper-left center to keep canvas airy.
+  vec2 airOrigin = (uv - vec2(0.32, 0.20)) / vec2(0.85, 0.68);
+  float airGlow = exp(-dot(airOrigin, airOrigin) * 2.1);
+  lightAurora = mix(lightAurora, vec3(1.0), airGlow * 0.16);
 
-  // Faint botanical vine watermark luminance.
-  float wm = vineWatermark(uv);
-  vec3 wmLight = mix(color * 1.12, vec3(0.99, 0.97, 0.92), 0.35);
-  vec3 wmDark = mix(color, uBloomGold.rgb, 0.35);
-  color = mix(color, mix(wmDark, wmLight, isLight), wm * mix(0.055, 0.18, isLight));
+  // Dark mode: sleek midnight slate with cool soft bioluminescent aurora washes.
+  vec3 primaryDarkTint = mix(uBloomPrimary.rgb * 1.16, vec3(0.68, 0.82, 1.0), 0.16);
+  vec3 goldDarkTint = mix(uBloomGold.rgb * 1.12, vec3(0.76, 0.90, 0.98), 0.18);
+  vec3 bridgeDarkTint = mix(
+      mix(primaryDarkTint, goldDarkTint, 0.48),
+      vec3(0.56, 0.78, 0.96),
+      0.34
+  );
 
-  // Gentle edge warmth vignette.
+  vec3 darkGlow =
+      primaryDarkTint * (orbPrimary * pAlpha * 1.02) +
+      goldDarkTint * (orbGold * gAlpha * 0.94) +
+      bridgeDarkTint * ((orbMist * 0.35 + ribbon * 0.40) * (pAlpha + gAlpha) * 0.18);
+  // Soft screen blend prevents muddy/brownish banding on dark slate grounds.
+  vec3 darkAurora = color + clamp(darkGlow, 0.0, 0.55) * (vec3(1.0) - color * 0.85);
+
+  color = mix(darkAurora, lightAurora, isLight);
+
+  // Ultra-delicate silk shimmer (replaces heavy laid-paper wire & chain lines).
+  float silkFlow = softFbm(uv * 3.1 + vec2(3.7, 7.2)) - 0.5;
+  float satinFine = valueNoise(fragCoord * 0.62 + vec2(11.4, 5.8)) - 0.5;
+  float satinMicro = valueNoise(fragCoord * 1.38 + vec2(27.1, 19.3)) - 0.5;
+  float silkSheen = sin((uv.x * 1.12 - uv.y * 0.82) * 6.2831853 + silkFlow * 2.4) * 0.5;
+
+  float combinedSilk = silkFlow * 0.22 + satinFine * 0.38 + satinMicro * 0.26 + silkSheen * 0.14;
+  float silkAmp = clamp(uGrainIntensity, 0.0, 0.25) * 0.35;
+  vec3 silkTint = mix(vec3(0.84, 0.90, 1.0), vec3(0.95, 0.97, 1.0), isLight);
+  color += (combinedSilk * silkAmp) * silkTint;
+
+  // Ultra-gentle ambient edge depth:
+  //   Light mode scales vignette down to 0.13x so edges stay bright, clean, and fresh.
+  //   Dark mode keeps cool midnight depth with zero warm/brownish cast.
   vec2 centered = uv * 2.0 - 1.0;
-  float radial = dot(centered * vec2(0.96, 1.02), centered * vec2(0.96, 1.02));
-  float vigMask = smoothstep(0.32, 1.85, radial);
+  float radial = dot(centered * vec2(0.94, 1.0), centered * vec2(0.94, 1.0));
+  float vigMask = smoothstep(0.38, 1.95, radial);
   float vigAmp = clamp(uVignetteIntensity, 0.0, 0.65);
+  float vigScale = mix(0.42, 0.13, isLight);
 
-  vec3 warmSepiaEdge = uBaseColor.rgb * vec3(0.80, 0.73, 0.61);
-  vec3 darkConservatoryEdge = uBaseColor.rgb * vec3(0.45, 0.50, 0.46);
-  vec3 edgeColor = mix(darkConservatoryEdge, warmSepiaEdge, isLight);
-  color = mix(color, edgeColor, vigMask * vigAmp);
+  vec3 lightEdge = uBaseColor.rgb * vec3(0.92, 0.94, 0.97);
+  vec3 darkEdge = uBaseColor.rgb * vec3(0.72, 0.77, 0.86);
+  vec3 edgeColor = mix(darkEdge, lightEdge, isLight);
+  color = mix(color, edgeColor, clamp(vigMask * vigAmp * vigScale, 0.0, 0.28));
+
+  // Whisper-quiet anti-banding dither for silky 8-bit gradients.
+  float dither = (hash21(fragCoord + vec2(0.5)) - 0.5) * 0.0042;
+  color += vec3(dither);
 
   float alpha = clamp(uBaseColor.a, 0.0, 1.0);
   fragColor = vec4(clamp(color, 0.0, 1.0) * alpha, alpha);

@@ -70,7 +70,8 @@ class _ShioriVineProgressState extends State<ShioriVineProgress>
   void _syncAnimation() {
     final bool isIndeterminate = widget.value == null;
     final bool shouldRun =
-        isIndeterminate && ShioriMotion.shouldAnimate(context, widget.animating);
+        isIndeterminate &&
+        ShioriMotion.shouldAnimate(context, widget.animating);
 
     if (shouldRun) {
       if (!_controller.isAnimating) {
@@ -117,10 +118,15 @@ class _ShioriVineProgressState extends State<ShioriVineProgress>
       widget.animating,
     );
 
-    final Color effectiveStem = widget.stemColor ?? colors.leaf;
+    final Color effectiveStem = widget.stemColor ?? colors.primary;
     final Color effectiveTrack =
-        widget.trackColor ?? colors.borderVine.withValues(alpha: 0.45);
-    final Color effectiveBlossom = widget.blossomColor ?? colors.gold;
+        widget.trackColor ??
+        Color.lerp(
+          colors.surfaceAlcove,
+          colors.inkMuted,
+          colors.isDark ? 0.24 : 0.20,
+        )!;
+    final Color effectiveBlossom = widget.blossomColor ?? colors.primary;
     final double? rawValue = widget.value?.clamp(0.0, 1.0);
 
     final Widget header =
@@ -170,9 +176,8 @@ class _ShioriVineProgressState extends State<ShioriVineProgress>
             stemColor: effectiveStem,
             trackColor: effectiveTrack,
             blossomColor: effectiveBlossom,
-            petalFill: colors.isDark
-                ? colors.goldContainer
-                : colors.surfaceElevated,
+            stamenColor: colors.gold,
+            petalFill: colors.primaryContainer,
           ),
         ),
       );
@@ -216,6 +221,7 @@ class _VineProgressPainter extends CustomPainter {
     required this.stemColor,
     required this.trackColor,
     required this.blossomColor,
+    required this.stamenColor,
     required this.petalFill,
   });
 
@@ -224,6 +230,7 @@ class _VineProgressPainter extends CustomPainter {
   final Color stemColor;
   final Color trackColor;
   final Color blossomColor;
+  final Color stamenColor;
   final Color petalFill;
 
   @override
@@ -312,7 +319,11 @@ class _VineProgressPainter extends CustomPainter {
     const double leafSpacing = 26.0;
     final double leafLen = math.min(9.5, size.height * 0.46);
     int nodeIndex = 0;
-    for (double x = padX + 16.0; x < padX + trackWidth - 10.0; x += leafSpacing) {
+    for (
+      double x = padX + 16.0;
+      x < padX + trackWidth - 10.0;
+      x += leafSpacing
+    ) {
       if (x >= segStartX + 4.0 && x <= segEndX - 5.0) {
         final double distFromTip = (segEndX - x).clamp(0.0, 14.0);
         final double scale = (distFromTip / 14.0).clamp(0.25, 1.0);
@@ -381,7 +392,7 @@ class _VineProgressPainter extends CustomPainter {
       ..drawCircle(
         center,
         math.max(1.5, outerR * 0.28),
-        Paint()..color = blossomColor,
+        Paint()..color = stamenColor,
       );
   }
 
@@ -392,6 +403,7 @@ class _VineProgressPainter extends CustomPainter {
         oldDelegate.stemColor != stemColor ||
         oldDelegate.trackColor != trackColor ||
         oldDelegate.blossomColor != blossomColor ||
+        oldDelegate.stamenColor != stamenColor ||
         oldDelegate.petalFill != petalFill;
   }
 }
@@ -507,6 +519,7 @@ class _ShioriRosetteSpinnerState extends State<ShioriRosetteSpinner>
                 turn: _controller.value,
                 primaryColor: primaryPetal,
                 accentColor: secondaryPetal,
+                rimColor: colors.borderGold,
                 goldColor: colors.gold,
                 centerColor: colors.surfaceElevated,
               ),
@@ -523,6 +536,7 @@ class _RosetteSpinnerPainter extends CustomPainter {
     required this.turn,
     required this.primaryColor,
     required this.accentColor,
+    required this.rimColor,
     required this.goldColor,
     required this.centerColor,
   });
@@ -530,6 +544,7 @@ class _RosetteSpinnerPainter extends CustomPainter {
   final double turn;
   final Color primaryColor;
   final Color accentColor;
+  final Color rimColor;
   final Color goldColor;
   final Color centerColor;
 
@@ -545,23 +560,18 @@ class _RosetteSpinnerPainter extends CustomPainter {
     final double breath = 1.0 + 0.055 * math.sin(baseAngle * 2.0);
     final double outerRimR = radius * 0.94;
 
-    // Outer filigree lead-came ring.
+    // Subtle crystal outer filigree ring.
     canvas.drawCircle(
       center,
       outerRimR,
       Paint()
-        ..color = goldColor.withValues(alpha: 0.42)
+        ..color = rimColor
         ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(0.9, radius * 0.055),
+        ..strokeWidth = math.max(0.85, radius * 0.048),
     );
 
     const int petalCount = 6;
     const double sector = (math.pi * 2.0) / petalCount;
-    final Paint cameStroke = Paint()
-      ..color = goldColor.withValues(alpha: 0.88)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.85, radius * 0.052)
-      ..strokeJoin = StrokeJoin.round;
 
     for (int i = 0; i < petalCount; i++) {
       final double angle = baseAngle + i * sector - math.pi * 0.5;
@@ -575,12 +585,21 @@ class _RosetteSpinnerPainter extends CustomPainter {
       final double nx = -uy;
       final double ny = ux;
 
-      final Offset base = center + Offset(ux * radius * 0.16, uy * radius * 0.16);
+      final Offset base =
+          center + Offset(ux * radius * 0.16, uy * radius * 0.16);
       final Offset tip = center + Offset(ux * petalLen, uy * petalLen);
       final Offset leftCtrl =
-          center + Offset(ux * petalLen * 0.58 + nx * petalW, uy * petalLen * 0.58 + ny * petalW);
+          center +
+          Offset(
+            ux * petalLen * 0.58 + nx * petalW,
+            uy * petalLen * 0.58 + ny * petalW,
+          );
       final Offset rightCtrl =
-          center + Offset(ux * petalLen * 0.58 - nx * petalW, uy * petalLen * 0.58 - ny * petalW);
+          center +
+          Offset(
+            ux * petalLen * 0.58 - nx * petalW,
+            uy * petalLen * 0.58 - ny * petalW,
+          );
 
       final Path petal = Path()
         ..moveTo(base.dx, base.dy)
@@ -589,7 +608,7 @@ class _RosetteSpinnerPainter extends CustomPainter {
         ..close();
 
       final Color glassColor = i.isEven ? primaryColor : accentColor;
-      final double fillAlpha = 0.28 + 0.54 * wave;
+      final double fillAlpha = 0.28 + 0.56 * wave;
       canvas
         ..drawPath(
           petal,
@@ -597,43 +616,46 @@ class _RosetteSpinnerPainter extends CustomPainter {
             ..color = glassColor.withValues(alpha: fillAlpha)
             ..style = PaintingStyle.fill,
         )
-        ..drawPath(petal, cameStroke);
+        ..drawPath(
+          petal,
+          Paint()
+            ..color = glassColor.withValues(alpha: 0.45 + 0.30 * wave)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = math.max(0.75, radius * 0.044)
+            ..strokeJoin = StrokeJoin.round,
+        );
 
-      // Tiny leaded spine inside each petal.
+      // Luminous inner petal spine.
       canvas.drawLine(
         center + Offset(ux * radius * 0.24, uy * radius * 0.24),
         center + Offset(ux * petalLen * 0.72, uy * petalLen * 0.72),
         Paint()
-          ..color = goldColor.withValues(alpha: 0.45)
+          ..color = centerColor.withValues(alpha: 0.65)
           ..strokeWidth = math.max(0.55, radius * 0.032)
           ..strokeCap = StrokeCap.round,
       );
 
-      // Outer dewdrop bead aligned to each petal axis.
+      // Tiny outer dewdrop bead aligned to each petal axis.
       final Offset bead = center + Offset(ux * outerRimR, uy * outerRimR);
       canvas.drawCircle(
         bead,
-        math.max(1.1, radius * 0.055),
-        Paint()..color = goldColor.withValues(alpha: 0.45 + 0.45 * wave),
+        math.max(1.0, radius * 0.048),
+        Paint()..color = glassColor.withValues(alpha: 0.42 + 0.45 * wave),
       );
     }
 
-    // Center cameo medallion & gilded pearl.
+    // Center cameo medallion with crisp ring & tiny sunlit gold pearl.
     canvas
       ..drawCircle(center, radius * 0.21, Paint()..color = centerColor)
       ..drawCircle(
         center,
         radius * 0.21,
         Paint()
-          ..color = goldColor
+          ..color = rimColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(0.9, radius * 0.055),
+          ..strokeWidth = math.max(0.85, radius * 0.048),
       )
-      ..drawCircle(
-        center,
-        radius * 0.095,
-        Paint()..color = goldColor,
-      );
+      ..drawCircle(center, radius * 0.09, Paint()..color = goldColor);
   }
 
   @override
@@ -641,17 +663,18 @@ class _RosetteSpinnerPainter extends CustomPainter {
     return oldDelegate.turn != turn ||
         oldDelegate.primaryColor != primaryColor ||
         oldDelegate.accentColor != accentColor ||
+        oldDelegate.rimColor != rimColor ||
         oldDelegate.goldColor != goldColor ||
         oldDelegate.centerColor != centerColor;
   }
 }
 
-/// Organic rounded vellum placeholder with a warm gilded diagonal shimmer.
+/// Organic rounded placeholder with a silky neutral-mist diagonal shimmer.
 ///
-/// Renders a calm static warm vellum frame at the shimmer midpoint with zero
+/// Renders a calm static mist frame at the shimmer midpoint with zero
 /// active tickers when [animating] is `false` or when reduced motion is enabled.
 class ShioriSkeleton extends StatefulWidget {
-  /// Creates an illuminated parchment loading skeleton.
+  /// Creates a silky neutral-mist loading skeleton.
   const ShioriSkeleton({
     super.key,
     this.width,
@@ -667,10 +690,10 @@ class ShioriSkeleton extends StatefulWidget {
   /// Explicit height when not wrapping a [child].
   final double? height;
 
-  /// Corner radius applied to the organic vellum silhouette.
+  /// Corner radius applied to the organic placeholder silhouette.
   final double borderRadius;
 
-  /// Whether the gilded diagonal shimmer sweep animates.
+  /// Whether the neutral-mist diagonal shimmer sweep animates.
   final bool animating;
 
   /// Optional invisible sizing child whose bounds determine the placeholder.
@@ -741,19 +764,11 @@ class _ShioriSkeletonState extends State<ShioriSkeleton>
     final BorderRadius radius = BorderRadius.all(
       Radius.circular(widget.borderRadius),
     );
-    final Color baseColor = Color.lerp(
-      colors.surfaceAlcove,
-      colors.surface,
-      colors.isDark ? 0.35 : 0.25,
-    )!;
-    final Color shimmerColor = colors.gold.withValues(
-      alpha: colors.isDark ? 0.20 : 0.22,
-    );
-    final Color sheenPeak = Color.lerp(
-      colors.surfaceElevated,
-      colors.gold,
-      colors.isDark ? 0.36 : 0.28,
-    )!.withValues(alpha: colors.isDark ? 0.40 : 0.62);
+    final Color baseColor = colors.surfaceAlcove;
+    final Color mistHighlight = colors.isDark
+        ? Color.lerp(colors.surfaceElevated, colors.ink, 0.08)!
+        : colors.surfaceElevated;
+    final Color midMist = Color.lerp(baseColor, mistHighlight, 0.52)!;
 
     final Widget sizingChild = widget.child != null
         ? ExcludeSemantics(
@@ -774,20 +789,15 @@ class _ShioriSkeletonState extends State<ShioriSkeleton>
             decoration: BoxDecoration(
               color: baseColor,
               borderRadius: radius,
-              border: Border.all(
-                color: colors.borderGold.withValues(
-                  alpha: colors.isDark ? 0.28 : 0.36,
-                ),
-                width: 0.9,
-              ),
+              border: Border.all(color: colors.borderGold, width: 0.85),
               gradient: LinearGradient(
                 begin: Alignment(center - 0.9, -0.45),
                 end: Alignment(center + 0.9, 0.45),
                 colors: <Color>[
                   baseColor,
-                  Color.alphaBlend(shimmerColor, baseColor),
-                  Color.alphaBlend(sheenPeak, baseColor),
-                  Color.alphaBlend(shimmerColor, baseColor),
+                  midMist,
+                  mistHighlight,
+                  midMist,
                   baseColor,
                 ],
                 stops: const <double>[0.0, 0.28, 0.5, 0.72, 1.0],

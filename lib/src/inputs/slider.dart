@@ -261,7 +261,7 @@ class _ShioriSliderState extends State<ShioriSlider>
         Directionality.maybeOf(context) ?? TextDirection.ltr;
 
     final Color effectiveActive = widget.activeColor ?? colors.primary;
-    final Color effectiveThumb = widget.thumbColor ?? colors.gold;
+    final Color effectiveThumb = widget.thumbColor ?? colors.primary;
     final double clampedValue = widget.value.clamp(widget.min, widget.max);
     final String formattedValue = _formatValue(clampedValue);
     final String increasedValue =
@@ -374,7 +374,7 @@ class _ShioriSliderState extends State<ShioriSlider>
             width: 3.5,
             height: 3.5,
             decoration: BoxDecoration(
-              color: colors.gold.withValues(alpha: _isInteractive ? 0.85 : 0.45),
+              color: colors.primary.withValues(alpha: _isInteractive ? 0.72 : 0.35),
               shape: BoxShape.circle,
             ),
           ),
@@ -396,7 +396,13 @@ class _ShioriSliderState extends State<ShioriSlider>
           Text(
             formattedValue,
             style: text.bodySm.copyWith(
-              color: _isInteractive ? colors.gold : colors.inkSubtle,
+              color: _isInteractive
+                  ? shioriEnsureContrast(
+                      colors.primary,
+                      colors.background,
+                      minContrast: 4.5,
+                    )
+                  : colors.inkSubtle,
               fontWeight: FontWeight.w600,
               fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
@@ -586,21 +592,21 @@ class _ShioriSliderPainter extends CustomPainter {
             ? endX - trackLength * frac
             : startX + trackLength * frac;
         final bool passed = frac <= normalizedValue + 1e-6;
-        final double dropRadius = passed ? 2.6 : 2.1;
+        final double dropRadius = passed ? 2.5 : 2.0;
 
         canvas.drawCircle(
           Offset(dx, centerY),
           dropRadius,
           Paint()
             ..color = passed
-                ? thumbColor.withValues(alpha: 0.92)
-                : colors.borderGoldHover.withValues(alpha: 0.72),
+                ? activeColor.withValues(alpha: 0.90)
+                : colors.inkSubtle.withValues(alpha: 0.35),
         );
         if (passed) {
           canvas.drawCircle(
-            Offset(dx - 0.7, centerY - 0.7),
-            0.9,
-            Paint()..color = colors.surfaceElevated.withValues(alpha: 0.75),
+            Offset(dx - 0.65, centerY - 0.65),
+            0.85,
+            Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.80),
           );
         }
       }
@@ -637,17 +643,21 @@ class _ShioriSliderPainter extends CustomPainter {
               totalLen * f1,
             );
 
-            // Soft gilded edge highlight kissing the upper contour.
+            // Soft luminous upper highlight kissing the stem contour.
             canvas.save();
             canvas.translate(0.0, -0.75);
             canvas.drawPath(
               sub,
               Paint()
                 ..style = PaintingStyle.stroke
-                ..strokeWidth = thickness * 0.68
+                ..strokeWidth = thickness * 0.62
                 ..strokeCap = StrokeCap.round
-                ..color = colors.gold.withValues(
-                  alpha: lerpDouble(0.32, 0.85, tFromTail)!,
+                ..color = Color.lerp(
+                  activeColor,
+                  const Color(0xFFFFFFFF),
+                  0.36,
+                )!.withValues(
+                  alpha: lerpDouble(0.28, 0.62, tFromTail)!,
                 ),
             );
             canvas.restore();
@@ -659,11 +669,7 @@ class _ShioriSliderPainter extends CustomPainter {
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = thickness
                 ..strokeCap = StrokeCap.round
-                ..color = Color.lerp(
-                  activeColor,
-                  colors.leaf,
-                  isDark ? 0.15 : 0.25,
-                )!,
+                ..color = activeColor,
             );
           }
 
@@ -695,7 +701,11 @@ class _ShioriSliderPainter extends CustomPainter {
                 Paint()
                   ..style = PaintingStyle.stroke
                   ..strokeWidth = 0.65
-                  ..color = colors.gold.withValues(alpha: 0.72),
+                  ..color = Color.lerp(
+                    activeColor,
+                    const Color(0xFFFFFFFF),
+                    0.26,
+                  )!.withValues(alpha: 0.62),
               );
             }
           }
@@ -703,22 +713,22 @@ class _ShioriSliderPainter extends CustomPainter {
       }
     }
 
-    // Blooming 6-petal gilded rosette medallion thumb.
+    // Blooming 6-petal rosette medallion thumb framed in primary.
     final Offset thumbCenter = Offset(thumbX, centerY);
     final double scale = lerpDouble(1.0, 1.15, bloomProgress)!;
     final double outerRadius = thumbBaseRadius * scale;
 
-    // Warm 24px golden halo radiating while hovered, focused, or dragged.
+    // Fresh primary halo radiating while hovered, focused, or dragged.
     final double haloAlpha =
-        lerpDouble(0.24, 0.85, haloProgress)!.clamp(0.0, 1.0);
+        lerpDouble(0.18, 0.90, haloProgress)!.clamp(0.0, 1.0);
     final double haloRadius = lerpDouble(16.0, 24.0, haloProgress)!;
     final Paint haloPaint = Paint()
       ..shader = RadialGradient(
         colors: <Color>[
-          colors.auraGold.withValues(
-            alpha: (colors.auraGold.a * haloAlpha * 1.1).clamp(0.0, 1.0),
+          thumbColor.withValues(
+            alpha: ((isDark ? 0.34 : 0.26) * haloAlpha).clamp(0.0, 1.0),
           ),
-          colors.auraGold.withValues(alpha: 0.0),
+          thumbColor.withValues(alpha: 0.0),
         ],
       ).createShader(Rect.fromCircle(center: thumbCenter, radius: haloRadius));
     canvas.drawCircle(thumbCenter, haloRadius, haloPaint);
@@ -726,7 +736,7 @@ class _ShioriSliderPainter extends CustomPainter {
     // Subtle grounded contact shadow beneath the medallion.
     canvas.drawCircle(
       thumbCenter.translate(0.0, 1.4),
-      outerRadius * 0.82,
+      outerRadius * 0.84,
       Paint()
         ..color = colors.auraForest.withValues(alpha: isDark ? 0.45 : 0.25)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
@@ -740,7 +750,7 @@ class _ShioriSliderPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.4
-          ..color = colors.gold.withValues(alpha: 0.88),
+          ..color = thumbColor.withValues(alpha: 0.85),
       );
     }
 
@@ -753,41 +763,42 @@ class _ShioriSliderPainter extends CustomPainter {
       rotation: -math.pi * 0.5 + normalizedValue * (math.pi / 3.0),
     );
 
-    canvas.drawPath(rosettePath, Paint()..color = thumbColor);
+    final Color rosetteFill = isDark
+        ? colors.surfaceElevated
+        : const Color(0xFFFFFFFF);
+    canvas.drawPath(rosettePath, Paint()..color = rosetteFill);
     canvas.drawPath(
       rosettePath,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.05
+        ..strokeWidth = 1.5
         ..strokeJoin = StrokeJoin.round
-        ..color = isDark
-            ? colors.surfaceElevated.withValues(alpha: 0.48)
-            : activeColor.withValues(alpha: 0.65),
-    );
-
-    // Engraved inner brooch bezel and pearl/ivory cabochon core.
-    canvas.drawCircle(
-      thumbCenter,
-      outerRadius * 0.50,
-      Paint()..color = colors.surfaceElevated,
-    );
-    canvas.drawCircle(
-      thumbCenter,
-      outerRadius * 0.50,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.9
         ..color = thumbColor,
     );
+
+    // Crisp inner bezel and tiny sunlit gold pinpoint stamen center.
     canvas.drawCircle(
       thumbCenter,
-      outerRadius * 0.25,
-      Paint()..color = activeColor,
+      outerRadius * 0.48,
+      Paint()..color = isDark ? colors.surface : const Color(0xFFFFFFFF),
     );
     canvas.drawCircle(
-      thumbCenter.translate(-outerRadius * 0.08, -outerRadius * 0.08),
-      outerRadius * 0.09,
-      Paint()..color = colors.surfaceElevated.withValues(alpha: 0.8),
+      thumbCenter,
+      outerRadius * 0.48,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.85
+        ..color = thumbColor.withValues(alpha: 0.28),
+    );
+    canvas.drawCircle(
+      thumbCenter,
+      outerRadius * 0.22,
+      Paint()..color = colors.gold,
+    );
+    canvas.drawCircle(
+      thumbCenter.translate(-outerRadius * 0.07, -outerRadius * 0.07),
+      outerRadius * 0.08,
+      Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.82),
     );
   }
 

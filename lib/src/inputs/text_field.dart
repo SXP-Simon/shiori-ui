@@ -430,10 +430,10 @@ class _ShioriTextFieldState extends State<ShioriTextField>
           enableSuggestions: !widget.obscureText,
           autofocus: widget.autofocus && widget.enabled,
           style: effectiveTextStyle,
-          cursorColor: hasError ? colors.error : colors.gold,
+          cursorColor: hasError ? colors.error : colors.primary,
           backgroundCursorColor: colors.inkSubtle,
-          selectionColor: (hasError ? colors.error : colors.gold)
-              .withValues(alpha: isDark ? 0.34 : 0.24),
+          selectionColor: (hasError ? colors.error : colors.primary)
+              .withValues(alpha: isDark ? 0.30 : 0.20),
           cursorWidth: 1.8,
           cursorRadius: const Radius.circular(2.0),
           maxLines: widget.maxLines,
@@ -462,43 +462,44 @@ class _ShioriTextFieldState extends State<ShioriTextField>
         final Color activeFill = Color.lerp(
           idleFill,
           isDark ? colors.surface : colors.surfaceElevated,
-          isDark ? 0.28 : 0.34,
+          isDark ? 0.42 : 0.72,
         )!;
         final Color fillColor = Color.lerp(
-          Color.lerp(idleFill, activeFill, hoverT * 0.4)!,
+          Color.lerp(idleFill, activeFill, hoverT * 0.35)!,
           activeFill,
           focusT,
         )!;
 
         final Color idleBorder = hasError
-            ? colors.error.withValues(alpha: 0.78)
-            : Color.lerp(colors.borderGold, colors.borderGoldHover, hoverT)!;
-        final Color focusedBorder = hasError ? colors.error : colors.gold;
+            ? colors.error.withValues(alpha: 0.72)
+            : Color.lerp(
+                colors.borderGold,
+                colors.primary.withValues(alpha: 0.35),
+                hoverT,
+              )!;
+        final Color focusedBorder = hasError ? colors.error : colors.primary;
         final Color borderColor =
             Color.lerp(idleBorder, focusedBorder, focusT)!;
 
         final double borderWidth = lerpDouble(
-          hasError ? 1.25 : lerpDouble(1.0, 1.2, hoverT)!,
-          1.8,
+          hasError ? 1.2 : lerpDouble(1.0, 1.15, hoverT)!,
+          1.6,
           focusT,
         )!;
 
-        final Color auraBase = hasError ? colors.error : colors.auraGold;
+        final Color auraBase = hasError ? colors.error : colors.primary;
         final List<BoxShadow>? shadows = focusT > 0.001
             ? <BoxShadow>[
                 BoxShadow(
                   color: auraBase.withValues(
-                    alpha: (hasError
-                            ? (isDark ? 0.30 : 0.22)
-                            : colors.auraGold.a) *
-                        focusT,
+                    alpha: (hasError ? (isDark ? 0.24 : 0.18) : 0.16) * focusT,
                   ),
-                  blurRadius: 20.0 * focusT,
+                  blurRadius: 18.0 * focusT,
                   spreadRadius: 0.5 * focusT,
                 ),
                 BoxShadow(
                   color: auraBase.withValues(
-                    alpha: (hasError ? 0.14 : colors.auraGold.a * 0.42) * focusT,
+                    alpha: (hasError ? 0.12 : 0.08) * focusT,
                   ),
                   blurRadius: 6.0 * focusT,
                 ),
@@ -507,8 +508,7 @@ class _ShioriTextFieldState extends State<ShioriTextField>
                 ? <BoxShadow>[
                     BoxShadow(
                       color: auraBase.withValues(
-                        alpha: (hasError ? 0.12 : colors.auraGold.a * 0.28) *
-                            hoverT,
+                        alpha: (hasError ? 0.10 : 0.08) * hoverT,
                       ),
                       blurRadius: 10.0 * hoverT,
                     ),
@@ -518,8 +518,8 @@ class _ShioriTextFieldState extends State<ShioriTextField>
         final Color glyphColor = Color.lerp(
           hasError
               ? colors.error
-              : Color.lerp(colors.inkMuted, colors.gold, hoverT * 0.35)!,
-          hasError ? colors.error : colors.gold,
+              : Color.lerp(colors.inkMuted, colors.primary, hoverT * 0.45)!,
+          hasError ? colors.error : colors.primary,
           focusT,
         )!;
 
@@ -537,7 +537,9 @@ class _ShioriTextFieldState extends State<ShioriTextField>
                     widget.prefixGlyph!,
                     size: 18.0,
                     color: glyphColor,
-                    stamenColor: colors.gold,
+                    stamenColor: hasError
+                        ? colors.error
+                        : Color.lerp(colors.inkSubtle, colors.gold, focusT)!,
                   ),
                 ),
                 const SizedBox(width: ShioriSpacing.sm + 2.0),
@@ -559,7 +561,9 @@ class _ShioriTextFieldState extends State<ShioriTextField>
                     widget.suffixGlyph!,
                     size: 18.0,
                     color: glyphColor,
-                    stamenColor: colors.gold,
+                    stamenColor: hasError
+                        ? colors.error
+                        : Color.lerp(colors.inkSubtle, colors.gold, focusT)!,
                   ),
                 ),
               ],
@@ -579,8 +583,8 @@ class _ShioriTextFieldState extends State<ShioriTextField>
               borderColor: borderColor,
               borderWidth: borderWidth,
               focusProgress: focusT,
-              sproutColor: hasError ? colors.error : colors.leaf,
-              goldColor: hasError ? colors.error : colors.gold,
+              sproutColor: hasError ? colors.error : colors.primary,
+              goldColor: hasError ? colors.error : colors.primary,
               isDark: isDark,
               textDirection:
                   Directionality.maybeOf(context) ?? TextDirection.ltr,
@@ -695,17 +699,23 @@ class _ShioriFieldLabel extends StatelessWidget {
             ? colors.inkSubtle
             : Color.lerp(
                 hasError ? colors.error : colors.inkMuted,
-                hasError ? colors.error : colors.gold,
+                hasError
+                    ? colors.error
+                    : shioriEnsureContrast(
+                        colors.primary,
+                        colors.background,
+                        minContrast: 4.5,
+                      ),
                 t,
               )!;
         final Color dotColor = !enabled
             ? colors.borderGold
             : Color.lerp(
-                hasError ? colors.error : colors.gold.withValues(alpha: 0.72),
-                hasError ? colors.error : colors.gold,
+                hasError ? colors.error : colors.primary.withValues(alpha: 0.55),
+                hasError ? colors.error : colors.primary,
                 t,
               )!;
-        final double dotSize = lerpDouble(3.5, 4.5, t)!;
+        final double dotSize = lerpDouble(3.5, 4.2, t)!;
 
         return Align(
           alignment: AlignmentDirectional.centerStart,
@@ -878,9 +888,9 @@ class _ShioriFieldFramePainter extends CustomPainter {
     );
     final Paint innerSheenPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8
+      ..strokeWidth = 0.75
       ..color = goldColor.withValues(
-        alpha: (isDark ? 0.14 : 0.18) * (0.35 + 0.65 * focusProgress),
+        alpha: (isDark ? 0.08 : 0.10) * focusProgress,
       );
     canvas.drawRRect(innerRRect, innerSheenPaint);
 

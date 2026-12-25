@@ -59,7 +59,8 @@ class _ShioriBlossomMarkState extends State<ShioriBlossomMark> {
     final ShioriColorScheme colors = ShioriTheme.of(context).colorScheme;
     final Color effectiveColor = widget.color ?? colors.wisteria;
     final Color effectiveCenter = widget.centerColor ?? colors.gold;
-    final Color effectiveRing = widget.ringColor ?? colors.gold;
+    final Color effectiveRing =
+        widget.ringColor ?? colors.primary.withValues(alpha: 0.34);
     final Duration duration = ShioriMotion.resolveDuration(
       context,
       ShioriMotion.bloomDuration,
@@ -83,7 +84,7 @@ class _ShioriBlossomMarkState extends State<ShioriBlossomMark> {
               ringColor: effectiveRing,
               highlightColor: colors.isDark
                   ? colors.ink
-                  : ShioriGardenTokens.softIvory,
+                  : ShioriGardenTokens.pureWhite,
               hovered: _hovered,
             ),
           ),
@@ -143,25 +144,28 @@ class _BlossomMarkPainter extends CustomPainter {
         Paint()
           ..shader = RadialGradient(
             colors: <Color>[
-              ringColor.withValues(alpha: 0.26),
+              color.withValues(alpha: 0.22),
               ringColor.withValues(alpha: 0.0),
             ],
           ).createShader(Rect.fromCircle(center: center, radius: ringR * 1.06)),
       );
     }
 
-    // Outer gilded hairline ring + tiny interstitial dewdrop beads.
+    // Outer sleek hairline ring + tiny interstitial dewdrop beads.
+    final double ringStrokeAlpha = hovered
+        ? (ringColor.a * 1.6).clamp(0.0, 0.85)
+        : ringColor.a;
     canvas.drawCircle(
       center,
       ringR,
       Paint()
-        ..color = ringColor.withValues(alpha: hovered ? 0.85 : 0.52)
+        ..color = ringColor.withValues(alpha: ringStrokeAlpha)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = (dim * 0.028).clamp(0.75, 1.5),
+        ..strokeWidth = (dim * 0.022).clamp(0.75, 1.05),
     );
 
     final double sector = (2.0 * math.pi) / petals;
-    final double beadR = (dim * 0.026).clamp(0.8, 1.6);
+    final double beadR = (dim * 0.023).clamp(0.75, 1.4);
     for (int i = 0; i < petals; i++) {
       final double a = -math.pi * 0.5 + (i + 0.5) * sector;
       final Offset bead = Offset(
@@ -172,12 +176,12 @@ class _BlossomMarkPainter extends CustomPainter {
         bead,
         beadR,
         Paint()
-          ..color = ringColor.withValues(alpha: hovered ? 0.96 : 0.72)
+          ..color = centerColor.withValues(alpha: hovered ? 0.92 : 0.68)
           ..style = PaintingStyle.fill,
       );
     }
 
-    // Back petal layer (fuller silhouette with subtle watercolor wash).
+    // Back petal layer (fuller silhouette with luminous watercolor wash).
     final Path outerPath = buildBlossomPath(
       center: center,
       outerRadius: outerPetalR,
@@ -192,9 +196,9 @@ class _BlossomMarkPainter extends CustomPainter {
         Paint()
           ..shader = RadialGradient(
             colors: <Color>[
-              highlightColor.withValues(alpha: 0.90),
-              color.withValues(alpha: 0.78),
-              color.withValues(alpha: 0.94),
+              highlightColor.withValues(alpha: 0.92),
+              color.withValues(alpha: 0.72),
+              color.withValues(alpha: 0.88),
             ],
             stops: const <double>[0.0, 0.48, 1.0],
           ).createShader(Rect.fromCircle(center: center, radius: outerPetalR))
@@ -203,9 +207,9 @@ class _BlossomMarkPainter extends CustomPainter {
       ..drawPath(
         outerPath,
         Paint()
-          ..color = ringColor.withValues(alpha: 0.88)
+          ..color = ringColor.withValues(alpha: (ringColor.a * 1.3).clamp(0.0, 0.78))
           ..style = PaintingStyle.stroke
-          ..strokeWidth = (dim * 0.026).clamp(0.7, 1.4)
+          ..strokeWidth = (dim * 0.020).clamp(0.70, 0.95)
           ..strokeJoin = StrokeJoin.round,
       );
 
@@ -222,19 +226,19 @@ class _BlossomMarkPainter extends CustomPainter {
       ..drawPath(
         innerPath,
         Paint()
-          ..color = Color.lerp(color, highlightColor, 0.42)!.withValues(alpha: 0.88)
+          ..color = Color.lerp(color, highlightColor, 0.46)!.withValues(alpha: 0.86)
           ..style = PaintingStyle.fill,
       )
       ..drawPath(
         innerPath,
         Paint()
-          ..color = ringColor.withValues(alpha: 0.68)
+          ..color = ringColor.withValues(alpha: (ringColor.a * 1.1).clamp(0.0, 0.62))
           ..style = PaintingStyle.stroke
-          ..strokeWidth = (dim * 0.018).clamp(0.5, 1.0),
+          ..strokeWidth = (dim * 0.015).clamp(0.55, 0.85),
       );
 
-    // Central gilded stamen disc + delicate pollen ring.
-    final double coreR = dim * 0.115;
+    // Central sunlit stamen pearl + delicate pollen ring.
+    final double coreR = dim * 0.105;
     canvas
       ..drawCircle(
         center,
@@ -243,7 +247,7 @@ class _BlossomMarkPainter extends CustomPainter {
           ..shader = RadialGradient(
             center: const Alignment(-0.28, -0.28),
             colors: <Color>[
-              Color.lerp(centerColor, highlightColor, 0.45)!,
+              Color.lerp(centerColor, highlightColor, 0.48)!,
               centerColor,
             ],
           ).createShader(Rect.fromCircle(center: center, radius: coreR))
@@ -253,12 +257,12 @@ class _BlossomMarkPainter extends CustomPainter {
         center,
         coreR,
         Paint()
-          ..color = highlightColor.withValues(alpha: 0.55)
+          ..color = highlightColor.withValues(alpha: 0.60)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = (dim * 0.015).clamp(0.45, 0.9),
+          ..strokeWidth = (dim * 0.014).clamp(0.45, 0.8),
       );
 
-    final double pollenRingR = coreR * 1.42;
+    final double pollenRingR = coreR * 1.44;
     for (int i = 0; i < petals * 2; i++) {
       final double a = (i * math.pi) / petals;
       canvas.drawCircle(
@@ -266,9 +270,9 @@ class _BlossomMarkPainter extends CustomPainter {
           center.dx + pollenRingR * math.cos(a),
           center.dy + pollenRingR * math.sin(a),
         ),
-        (dim * 0.014).clamp(0.45, 0.9),
+        (dim * 0.013).clamp(0.45, 0.85),
         Paint()
-          ..color = centerColor.withValues(alpha: 0.85)
+          ..color = centerColor.withValues(alpha: 0.84)
           ..style = PaintingStyle.fill,
       );
     }
@@ -319,8 +323,8 @@ class ShioriIconSeal extends StatelessWidget {
   /// Override color for the hugging stems and flanking twin leaves.
   final Color? stemColor;
 
-  /// When `true`, renders the medallion with a gilded double-ring bezel and
-  /// luminous gold-washed leaves.
+  /// When `true`, renders the medallion with a subtle gilded double-ring bezel
+  /// and crisp pearl accents.
   final bool gilded;
 
   /// Optional accessibility label for screen readers.
@@ -329,15 +333,29 @@ class ShioriIconSeal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ShioriColorScheme colors = ShioriTheme.of(context).colorScheme;
-    final Color effectiveStem = stemColor ?? (gilded ? colors.gold : colors.leaf);
+    final Color effectiveStem =
+        stemColor ??
+        (gilded ? colors.primary.withValues(alpha: 0.56) : colors.leaf);
     final Color effectiveGold = colors.gold;
     final Color effectiveFill =
         fillColor ??
         (gilded
-            ? Color.lerp(colors.goldContainer, colors.surfaceElevated, 0.35)!
+            ? Color.lerp(
+                colors.surfaceElevated,
+                colors.primaryContainer,
+                colors.isDark ? 0.45 : 0.52,
+              )!
             : colors.surfaceElevated);
     final Color effectiveIcon =
-        iconColor ?? (gilded ? colors.gold : colors.primary);
+        iconColor ??
+        (gilded
+            ? shioriEnsureContrast(
+                colors.primary,
+                effectiveFill,
+                minContrast: 4.5,
+                preferLighter: colors.isDark,
+              )
+            : colors.primary);
 
     final Widget inner =
         child ??
@@ -365,11 +383,14 @@ class ShioriIconSeal extends StatelessWidget {
                 painter: _IconSealPainter(
                   fillColor: effectiveFill,
                   stemColor: effectiveStem,
+                  rimColor: gilded
+                      ? colors.primary.withValues(alpha: 0.42)
+                      : colors.primary.withValues(alpha: 0.30),
                   goldColor: effectiveGold,
                   gilded: gilded,
                   highlightColor: colors.isDark
-                      ? colors.ink.withValues(alpha: 0.25)
-                      : ShioriGardenTokens.softIvory.withValues(alpha: 0.85),
+                      ? colors.ink.withValues(alpha: 0.22)
+                      : ShioriGardenTokens.pureWhite.withValues(alpha: 0.90),
                 ),
               ),
             ),
@@ -388,6 +409,7 @@ class _IconSealPainter extends CustomPainter {
   const _IconSealPainter({
     required this.fillColor,
     required this.stemColor,
+    required this.rimColor,
     required this.goldColor,
     required this.gilded,
     required this.highlightColor,
@@ -395,6 +417,7 @@ class _IconSealPainter extends CustomPainter {
 
   final Color fillColor;
   final Color stemColor;
+  final Color rimColor;
   final Color goldColor;
   final bool gilded;
   final Color highlightColor;
@@ -413,9 +436,9 @@ class _IconSealPainter extends CustomPainter {
 
     // Sweeping cradle stems hugging the left and right lower flanks.
     final Paint cradlePaint = Paint()
-      ..color = stemColor.withValues(alpha: gilded ? 0.90 : 0.76)
+      ..color = stemColor.withValues(alpha: gilded ? 0.58 : 0.48)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.032).clamp(1.0, 1.8)
+      ..strokeWidth = (dim * 0.024).clamp(0.85, 1.1)
       ..strokeCap = StrokeCap.round;
 
     final Path leftStem = Path()
@@ -457,19 +480,19 @@ class _IconSealPainter extends CustomPainter {
     );
 
     final Paint leafFill = Paint()
-      ..color = stemColor.withValues(alpha: gilded ? 0.36 : 0.28)
+      ..color = stemColor.withValues(alpha: gilded ? 0.22 : 0.18)
       ..style = PaintingStyle.fill;
     final Paint leafStroke = Paint()
-      ..color = stemColor.withValues(alpha: gilded ? 0.90 : 0.72)
+      ..color = stemColor.withValues(alpha: gilded ? 0.56 : 0.46)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.022).clamp(0.7, 1.2);
+      ..strokeWidth = (dim * 0.018).clamp(0.65, 0.9);
     canvas
       ..drawPath(leftLeaf, leafFill)
       ..drawPath(leftLeaf, leafStroke)
       ..drawPath(rightLeaf, leafFill)
       ..drawPath(rightLeaf, leafStroke);
 
-    // Oval medallion body with subtle convex luminous gradient.
+    // Oval medallion body with crisp luminous gradient.
     canvas.drawOval(
       oval,
       Paint()
@@ -477,37 +500,36 @@ class _IconSealPainter extends CustomPainter {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: <Color>[
-            Color.lerp(fillColor, highlightColor, gilded ? 0.48 : 0.32)!,
+            Color.lerp(fillColor, highlightColor, gilded ? 0.42 : 0.34)!,
             fillColor,
           ],
         ).createShader(oval)
         ..style = PaintingStyle.fill,
     );
 
-    // Outer bezel stroke.
-    final Color rimColor = gilded ? goldColor : stemColor.withValues(alpha: 0.65);
+    // Outer sleek bezel stroke.
     canvas.drawOval(
       oval,
       Paint()
-        ..color = rimColor
+        ..color = gilded ? goldColor.withValues(alpha: 0.52) : rimColor
         ..style = PaintingStyle.stroke
-        ..strokeWidth = (dim * (gilded ? 0.042 : 0.032)).clamp(1.0, 2.0),
+        ..strokeWidth = (dim * (gilded ? 0.026 : 0.022)).clamp(0.85, 1.1),
     );
 
-    // Inner hairline bezel ring (stronger when gilded).
+    // Inner hairline bezel ring.
     final Rect innerOval = oval.deflate(dim * 0.07);
     canvas.drawOval(
       innerOval,
       Paint()
         ..color = (gilded ? goldColor : rimColor).withValues(
-          alpha: gilded ? 0.62 : 0.32,
+          alpha: gilded ? 0.32 : 0.22,
         )
         ..style = PaintingStyle.stroke
-        ..strokeWidth = (dim * 0.018).clamp(0.55, 1.0),
+        ..strokeWidth = (dim * 0.016).clamp(0.55, 0.85),
     );
 
-    // Delicate top apex and bottom knot dewdrop beads.
-    final double pearlR = (dim * 0.036).clamp(1.2, 2.1);
+    // Delicate top apex and bottom knot pinpoint pearls.
+    final double pearlR = (dim * 0.032).clamp(1.1, 1.9);
     canvas
       ..drawCircle(
         Offset(center.dx, oval.top),
@@ -516,8 +538,8 @@ class _IconSealPainter extends CustomPainter {
       )
       ..drawCircle(
         Offset(center.dx, oval.bottom + dim * 0.045),
-        pearlR * 0.9,
-        Paint()..color = goldColor.withValues(alpha: 0.92),
+        pearlR * 0.86,
+        Paint()..color = goldColor.withValues(alpha: 0.90),
       );
   }
 
@@ -525,6 +547,7 @@ class _IconSealPainter extends CustomPainter {
   bool shouldRepaint(covariant _IconSealPainter oldDelegate) {
     return oldDelegate.fillColor != fillColor ||
         oldDelegate.stemColor != stemColor ||
+        oldDelegate.rimColor != rimColor ||
         oldDelegate.goldColor != goldColor ||
         oldDelegate.gilded != gilded ||
         oldDelegate.highlightColor != highlightColor;

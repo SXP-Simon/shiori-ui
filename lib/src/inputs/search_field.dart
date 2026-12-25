@@ -61,6 +61,7 @@ class _ShioriSearchFieldState extends State<ShioriSearchField> {
   TextEditingController? _internalController;
   FocusNode? _internalFocusNode;
   bool _hasText = false;
+  bool _isFieldFocused = false;
 
   TextEditingController get _effectiveController =>
       widget.controller ?? _internalController!;
@@ -77,7 +78,9 @@ class _ShioriSearchFieldState extends State<ShioriSearchField> {
       _internalFocusNode = FocusNode(canRequestFocus: widget.enabled);
     }
     _hasText = _effectiveController.text.isNotEmpty;
+    _isFieldFocused = _effectiveFocusNode.hasFocus;
     _effectiveController.addListener(_handleTextChanged);
+    _effectiveFocusNode.addListener(_handleFocusChanged);
   }
 
   @override
@@ -101,12 +104,18 @@ class _ShioriSearchFieldState extends State<ShioriSearchField> {
     }
 
     if (widget.focusNode != oldWidget.focusNode) {
+      final FocusNode oldNode = oldWidget.focusNode ?? _internalFocusNode!;
+      oldNode.removeListener(_handleFocusChanged);
+
       if (oldWidget.focusNode == null && widget.focusNode != null) {
         _internalFocusNode?.dispose();
         _internalFocusNode = null;
       } else if (oldWidget.focusNode != null && widget.focusNode == null) {
         _internalFocusNode = FocusNode(canRequestFocus: widget.enabled);
       }
+
+      _effectiveFocusNode.addListener(_handleFocusChanged);
+      _isFieldFocused = _effectiveFocusNode.hasFocus;
     }
 
     if (widget.enabled != oldWidget.enabled && _internalFocusNode != null) {
@@ -117,6 +126,7 @@ class _ShioriSearchFieldState extends State<ShioriSearchField> {
   @override
   void dispose() {
     _effectiveController.removeListener(_handleTextChanged);
+    _effectiveFocusNode.removeListener(_handleFocusChanged);
     _internalController?.dispose();
     _internalFocusNode?.dispose();
     super.dispose();
@@ -127,6 +137,15 @@ class _ShioriSearchFieldState extends State<ShioriSearchField> {
     if (hasText != _hasText) {
       setState(() {
         _hasText = hasText;
+      });
+    }
+  }
+
+  void _handleFocusChanged() {
+    final bool hasFocus = _effectiveFocusNode.hasFocus;
+    if (hasFocus != _isFieldFocused) {
+      setState(() {
+        _isFieldFocused = hasFocus;
       });
     }
   }
@@ -180,6 +199,7 @@ class _ShioriSearchFieldState extends State<ShioriSearchField> {
                       glyph: ShioriGlyphs.crossedStemsClose,
                       semanticLabel: l10n.clear,
                       enabled: widget.enabled && _hasText,
+                      fieldFocused: _isFieldFocused && widget.enabled,
                       onTap: _handleClear,
                     ),
                   ),
@@ -209,6 +229,7 @@ class _ShioriSearchFieldState extends State<ShioriSearchField> {
             glyph: ShioriGlyphs.filterFunnel,
             semanticLabel: 'Filter',
             enabled: widget.enabled,
+            fieldFocused: _isFieldFocused && widget.enabled,
             onTap: widget.onFilterTap!,
           ),
         ],
@@ -236,12 +257,14 @@ class _SearchTrailingButton extends StatefulWidget {
     required this.glyph,
     required this.semanticLabel,
     required this.enabled,
+    required this.fieldFocused,
     required this.onTap,
   });
 
   final ShioriGlyph glyph;
   final String semanticLabel;
   final bool enabled;
+  final bool fieldFocused;
   final VoidCallback onTap;
 
   @override
@@ -256,6 +279,7 @@ class _SearchTrailingButtonState extends State<_SearchTrailingButton> {
   Widget build(BuildContext context) {
     final ShioriColorScheme colors = context.shioriColors;
     final bool active = widget.enabled && (_isHovered || _isFocused);
+    final bool tinted = active || (widget.enabled && widget.fieldFocused);
     final Duration duration = ShioriMotion.resolveDuration(
       context,
       const Duration(milliseconds: 220),
@@ -311,18 +335,18 @@ class _SearchTrailingButtonState extends State<_SearchTrailingButton> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: active
-                  ? colors.gold.withValues(alpha: 0.16)
-                  : colors.gold.withValues(alpha: 0.0),
+                  ? colors.primary.withValues(alpha: 0.12)
+                  : colors.primary.withValues(alpha: 0.0),
               border: _isFocused
-                  ? Border.all(color: colors.gold.withValues(alpha: 0.72))
+                  ? Border.all(color: colors.primary.withValues(alpha: 0.65))
                   : null,
             ),
             child: Center(
               child: ShioriGlyphIcon(
                 widget.glyph,
                 size: 16.0,
-                color: active ? colors.gold : colors.inkMuted,
-                stamenColor: colors.gold,
+                color: tinted ? colors.primary : colors.inkMuted,
+                stamenColor: tinted ? colors.gold : colors.inkSubtle,
               ),
             ),
           ),

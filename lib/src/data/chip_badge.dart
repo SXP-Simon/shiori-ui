@@ -31,86 +31,76 @@ enum ShioriBadgeVariant {
       final Color fill = colors.springBud;
       final Color ink = shioriOnSolidColor(fill);
       final Color border = colors.isDark
-          ? colors.springBud.withValues(alpha: 0.85)
-          : colors.primary.withValues(alpha: 0.35);
+          ? colors.springBud.withValues(alpha: 0.72)
+          : colors.primary.withValues(alpha: 0.28);
       return (fill: fill, border: border, ink: ink, dot: ink);
 
     case ShioriBadgeVariant.forest:
-      final Color fill = selected
-          ? colors.primary
-          : colors.primaryContainer;
-      final Color rawInk = selected ? colors.onPrimary : colors.onPrimaryContainer;
+      final Color fill = colors.primaryContainer;
       final Color ink = shioriEnsureContrast(
-        rawInk,
+        selected ? colors.primary : colors.onPrimaryContainer,
         fill,
         minContrast: 4.5,
-        preferLighter: colors.isDark && !selected,
+        preferLighter: colors.isDark,
       );
       return (
         fill: fill,
-        border: colors.primary.withValues(alpha: selected ? 0.9 : 0.40),
+        border: colors.primary.withValues(alpha: selected ? 0.56 : 0.30),
         ink: ink,
-        dot: selected ? ink : colors.leaf,
+        dot: colors.primary,
       );
 
     case ShioriBadgeVariant.gilded:
-      final Color fill = selected
-          ? colors.gold
-          : colors.goldContainer;
-      final Color rawInk = selected ? colors.onGold : colors.ink;
+      final Color fill = colors.goldContainer;
       final Color ink = shioriEnsureContrast(
-        rawInk,
+        colors.gold,
         fill,
         minContrast: 4.5,
-        preferLighter: colors.isDark && !selected,
+        preferLighter: colors.isDark,
       );
       return (
         fill: fill,
-        border: colors.gold.withValues(alpha: selected ? 0.95 : 0.56),
+        border: colors.gold.withValues(alpha: selected ? 0.58 : 0.38),
         ink: ink,
-        dot: selected ? ink : colors.gold,
+        dot: colors.gold,
       );
 
     case ShioriBadgeVariant.wisteria:
-      final Color fill = selected
-          ? colors.wisteria
-          : colors.wisteriaContainer;
-      final Color rawInk = selected ? colors.onWisteria : colors.ink;
+      final Color fill = colors.wisteriaContainer;
       final Color ink = shioriEnsureContrast(
-        rawInk,
+        colors.wisteria,
         fill,
         minContrast: 4.5,
-        preferLighter: colors.isDark && !selected,
+        preferLighter: colors.isDark,
       );
       return (
         fill: fill,
-        border: colors.wisteria.withValues(alpha: selected ? 0.95 : 0.50),
+        border: colors.wisteria.withValues(alpha: selected ? 0.56 : 0.34),
         ink: ink,
-        dot: selected ? ink : colors.wisteria,
+        dot: colors.wisteria,
       );
 
     case ShioriBadgeVariant.berry:
-      final Color fill = selected ? colors.error : colors.errorContainer;
-      final Color rawInk = selected ? colors.onError : colors.error;
+      final Color fill = colors.errorContainer;
       final Color ink = shioriEnsureContrast(
-        rawInk,
+        colors.error,
         fill,
         minContrast: 4.5,
-        preferLighter: colors.isDark && !selected,
+        preferLighter: colors.isDark,
       );
       return (
         fill: fill,
-        border: colors.error.withValues(alpha: selected ? 0.95 : 0.48),
+        border: colors.error.withValues(alpha: selected ? 0.56 : 0.34),
         ink: ink,
-        dot: selected ? ink : colors.error,
+        dot: colors.error,
       );
 
     case ShioriBadgeVariant.neutral:
       final Color fill = selected
-          ? Color.lerp(backdrop, colors.ink, 0.14) ?? colors.surfaceAlcove
+          ? Color.lerp(backdrop, colors.ink, 0.10) ?? colors.surfaceAlcove
           : colors.surfaceAlcove;
       final Color ink = shioriEnsureContrast(
-        colors.inkMuted,
+        selected ? colors.ink : colors.inkMuted,
         fill,
         minContrast: 4.5,
         preferLighter: colors.isDark,
@@ -125,7 +115,8 @@ enum ShioriBadgeVariant {
 }
 
 /// Selectable organic pill/petal chip with an animated sprouting checkmark,
-/// gilded hover bloom, and optional delete tendril.
+/// clean idle pill surface, crisp primary hover bloom, and optional delete
+/// tendril.
 class ShioriChip extends StatefulWidget {
   const ShioriChip({
     super.key,
@@ -134,7 +125,7 @@ class ShioriChip extends StatefulWidget {
     this.onSelected,
     this.leadingGlyph,
     this.onDeleted,
-    this.variant = ShioriBadgeVariant.gilded,
+    this.variant = ShioriBadgeVariant.forest,
     this.enabled = true,
     this.semanticLabel,
   });
@@ -261,10 +252,25 @@ class _ShioriChipState extends State<ShioriChip>
     final ShioriTypography text = context.shioriText;
     final ShioriLocalizations l10n = context.shioriL10n;
     final Color backdrop = ShioriSurfaceScope.of(context).resolveColor(colors);
-    final ({Color fill, Color border, Color ink, Color dot}) idlePalette =
-        _resolveVariantPalette(colors, widget.variant, backdrop, selected: false);
     final ({Color fill, Color border, Color ink, Color dot}) activePalette =
         _resolveVariantPalette(colors, widget.variant, backdrop, selected: true);
+    final Color idleFill = widget.variant == ShioriBadgeVariant.springBud
+        ? _resolveVariantPalette(colors, widget.variant, backdrop).fill
+        : (colors.isDark ? colors.surfaceElevated : colors.surfaceAlcove);
+    final Color idleInk = widget.variant == ShioriBadgeVariant.springBud
+        ? shioriOnSolidColor(idleFill)
+        : shioriEnsureContrast(
+            colors.ink,
+            idleFill,
+            minContrast: 4.5,
+            preferLighter: colors.isDark,
+          );
+    final ({Color fill, Color border, Color ink, Color dot}) idlePalette = (
+      fill: idleFill,
+      border: colors.borderGold,
+      ink: idleInk,
+      dot: activePalette.dot,
+    );
 
     Widget chip = AnimatedBuilder(
       animation: Listenable.merge(<Listenable>[_selectCurve, _hoverController]),
@@ -278,8 +284,8 @@ class _ShioriChipState extends State<ShioriChip>
             Color.lerp(
               Color.lerp(idlePalette.border, activePalette.border, st) ??
                   idlePalette.border,
-              colors.gold,
-              ht * 0.55,
+              colors.borderGoldHover,
+              ht * 0.72,
             ) ??
             idlePalette.border;
         final Color ink =
@@ -290,12 +296,12 @@ class _ShioriChipState extends State<ShioriChip>
             ? <BoxShadow>[
                 BoxShadow(
                   color: colors.auraGold.withValues(
-                    alpha: (colors.auraGold.a * (0.28 * st + 0.58 * ht)).clamp(
+                    alpha: (colors.auraGold.a * (0.24 * st + 0.50 * ht)).clamp(
                       0.0,
                       1.0,
                     ),
                   ),
-                  blurRadius: 10.0 + 8.0 * ht,
+                  blurRadius: 10.0 + 6.0 * ht,
                 ),
               ]
             : const <BoxShadow>[];
@@ -652,8 +658,9 @@ class ShioriAvatar extends StatelessWidget {
                 child: IgnorePointer(
                   child: CustomPaint(
                     painter: _LaurelWreathPainter(
+                      primaryColor: colors.primary,
+                      wisteriaColor: colors.wisteria,
                       goldColor: colors.gold,
-                      leafColor: colors.leaf,
                     ),
                   ),
                 ),
@@ -663,7 +670,7 @@ class ShioriAvatar extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: colors.borderGoldHover, width: 1.2),
+                    border: Border.all(color: colors.borderGoldHover, width: 1.1),
                   ),
                 ),
               ),
@@ -696,12 +703,14 @@ class ShioriAvatar extends StatelessWidget {
 
 class _LaurelWreathPainter extends CustomPainter {
   const _LaurelWreathPainter({
+    required this.primaryColor,
+    required this.wisteriaColor,
     required this.goldColor,
-    required this.leafColor,
   });
 
+  final Color primaryColor;
+  final Color wisteriaColor;
   final Color goldColor;
-  final Color leafColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -710,22 +719,22 @@ class _LaurelWreathPainter extends CustomPainter {
     final double innerR = outerR * 0.80;
 
     final Paint ringPaint = Paint()
-      ..color = goldColor.withValues(alpha: 0.82)
+      ..color = primaryColor.withValues(alpha: 0.45)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.85, size.width * 0.022);
+      ..strokeWidth = math.max(0.85, size.width * 0.019);
 
     final Paint stemPaint = Paint()
-      ..color = goldColor.withValues(alpha: 0.65)
+      ..color = primaryColor.withValues(alpha: 0.36)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.75, size.width * 0.018)
+      ..strokeWidth = math.max(0.75, size.width * 0.016)
       ..strokeCap = StrokeCap.round;
 
     final Paint leafFill = Paint()
-      ..color = goldColor.withValues(alpha: 0.72)
+      ..color = primaryColor.withValues(alpha: 0.42)
       ..style = PaintingStyle.fill;
 
-    final Paint sageAccent = Paint()
-      ..color = leafColor.withValues(alpha: 0.45)
+    final Paint wisteriaAccent = Paint()
+      ..color = wisteriaColor.withValues(alpha: 0.40)
       ..style = PaintingStyle.fill;
 
     // Inner portrait hairline ring.
@@ -762,31 +771,33 @@ class _LaurelWreathPainter extends CustomPainter {
           widthFactor: 0.48,
           curveOffset: side * (i.isEven ? 0.10 : -0.10),
         );
-        canvas.drawPath(blade, i % 3 == 1 ? sageAccent : leafFill);
+        canvas.drawPath(blade, i % 3 == 1 ? wisteriaAccent : leafFill);
       }
     }
 
-    // Bottom rosette knot pearl & crown starlight bead.
-    final double pearlR = math.max(1.4, size.width * 0.042);
-    final Paint pearlFill = Paint()
-      ..color = goldColor
-      ..style = PaintingStyle.fill;
+    // Tiny bottom gold knot pearl & delicate wisteria crown bud.
+    final double pearlR = math.max(1.3, size.width * 0.036);
     canvas
       ..drawCircle(
         Offset(center.dx, center.dy + outerR * 0.95),
         pearlR,
-        pearlFill,
+        Paint()
+          ..color = goldColor
+          ..style = PaintingStyle.fill,
       )
       ..drawCircle(
         Offset(center.dx, center.dy - outerR * 0.95),
-        pearlR * 0.72,
-        pearlFill,
+        pearlR * 0.78,
+        Paint()
+          ..color = wisteriaColor.withValues(alpha: 0.86)
+          ..style = PaintingStyle.fill,
       );
   }
 
   @override
   bool shouldRepaint(covariant _LaurelWreathPainter oldDelegate) {
-    return oldDelegate.goldColor != goldColor ||
-        oldDelegate.leafColor != leafColor;
+    return oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.wisteriaColor != wisteriaColor ||
+        oldDelegate.goldColor != goldColor;
   }
 }

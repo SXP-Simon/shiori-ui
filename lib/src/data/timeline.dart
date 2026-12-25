@@ -143,7 +143,7 @@ class _TimelineRow extends StatelessWidget {
     final bool isActive = entry.status == ShioriTimelineStatus.active;
     final double nodeY = showCard ? 28.0 : 14.0;
     final Color timestampColor = shioriEnsureContrast(
-      colors.gold,
+      colors.primary,
       showCard ? cardBg : colors.background,
       minContrast: 4.5,
       preferLighter: colors.isDark,
@@ -228,10 +228,10 @@ class _TimelineRow extends StatelessWidget {
           borderRadius: ShioriRadius.petalBorder,
           border: Border.all(
             color: isActive ? colors.borderGoldHover : colors.borderGold,
-            width: isActive ? 1.25 : 1.0,
+            width: isActive ? 1.2 : 1.0,
           ),
           boxShadow: isActive
-              ? ShioriShadows.goldBloom(colors, intensity: 0.45)
+              ? ShioriShadows.goldBloom(colors, intensity: 0.42)
               : ShioriShadows.softForest(colors),
         ),
         child: Padding(
@@ -338,10 +338,10 @@ class _TimelineStemSegmentPainter extends CustomPainter {
         );
       final Paint upperPaint = Paint()
         ..color = upperCompleted
-            ? colors.leaf.withValues(alpha: 0.78)
-            : colors.borderGoldHover.withValues(alpha: 0.70)
+            ? colors.primary.withValues(alpha: 0.72)
+            : colors.borderGold
         ..style = PaintingStyle.stroke
-        ..strokeWidth = upperCompleted ? 1.75 : 1.2
+        ..strokeWidth = upperCompleted ? 1.6 : 1.05
         ..strokeCap = StrokeCap.round;
       canvas.drawPath(upperPath, upperPaint);
     }
@@ -362,10 +362,10 @@ class _TimelineStemSegmentPainter extends CustomPainter {
         );
       final Paint lowerPaint = Paint()
         ..color = lowerCompleted
-            ? colors.leaf.withValues(alpha: 0.78)
-            : colors.borderGoldHover.withValues(alpha: 0.65)
+            ? colors.primary.withValues(alpha: 0.72)
+            : colors.borderGold
         ..style = PaintingStyle.stroke
-        ..strokeWidth = lowerCompleted ? 1.75 : 1.2
+        ..strokeWidth = lowerCompleted ? 1.6 : 1.05
         ..strokeCap = StrokeCap.round;
       canvas.drawPath(lowerPath, lowerPaint);
 
@@ -383,7 +383,7 @@ class _TimelineStemSegmentPainter extends CustomPainter {
         canvas.drawPath(
           bud,
           Paint()
-            ..color = colors.leaf.withValues(alpha: 0.62)
+            ..color = colors.primary.withValues(alpha: 0.56)
             ..style = PaintingStyle.fill,
         );
       }
@@ -405,14 +405,14 @@ class _TimelineStemSegmentPainter extends CustomPainter {
       center,
       10.5,
       Paint()
-        ..color = colors.leafContainer
+        ..color = colors.primaryContainer
         ..style = PaintingStyle.fill,
     );
     canvas.drawCircle(
       center,
       10.5,
       Paint()
-        ..color = colors.gold.withValues(alpha: 0.70)
+        ..color = colors.primary.withValues(alpha: 0.52)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0,
     );
@@ -426,12 +426,12 @@ class _TimelineStemSegmentPainter extends CustomPainter {
       ..drawPath(
         bud,
         Paint()
-          ..color = colors.leaf
+          ..color = colors.primary
           ..style = PaintingStyle.fill,
       )
       ..drawCircle(
         Offset(center.dx + 0.3, center.dy - 0.5),
-        1.4,
+        1.3,
         Paint()
           ..color = colors.gold
           ..style = PaintingStyle.fill,
@@ -439,18 +439,18 @@ class _TimelineStemSegmentPainter extends CustomPainter {
   }
 
   void _paintActiveBlossom(Canvas canvas, Offset center) {
-    // Soft golden radial aura halo.
+    // Soft luminous primary & wisteria radial aura halo.
     canvas.drawCircle(
       center,
       18.0,
       Paint()
         ..shader = RadialGradient(
           colors: <Color>[
-            colors.gold.withValues(alpha: colors.isDark ? 0.52 : 0.44),
-            colors.wisteria.withValues(alpha: 0.18),
-            colors.gold.withValues(alpha: 0.0),
+            colors.primary.withValues(alpha: colors.isDark ? 0.40 : 0.28),
+            colors.wisteria.withValues(alpha: 0.20),
+            colors.wisteria.withValues(alpha: 0.0),
           ],
-          stops: const <double>[0.0, 0.52, 1.0],
+          stops: const <double>[0.0, 0.54, 1.0],
         ).createShader(Rect.fromCircle(center: center, radius: 18.0)),
     );
 
@@ -466,20 +466,24 @@ class _TimelineStemSegmentPainter extends CustomPainter {
       ..drawPath(
         blossom,
         Paint()
-          ..color = colors.goldContainer
+          ..color = Color.lerp(
+            colors.primaryContainer,
+            colors.wisteriaContainer,
+            0.42,
+          )!
           ..style = PaintingStyle.fill,
       )
       ..drawPath(
         blossom,
         Paint()
-          ..color = colors.gold
+          ..color = colors.primary
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.25
+          ..strokeWidth = 1.1
           ..strokeJoin = StrokeJoin.round,
       )
       ..drawCircle(
         center,
-        3.2,
+        2.6,
         Paint()
           ..color = colors.gold
           ..style = PaintingStyle.fill,
@@ -499,15 +503,15 @@ class _TimelineStemSegmentPainter extends CustomPainter {
         center,
         7.5,
         Paint()
-          ..color = colors.borderGoldHover
+          ..color = colors.borderGold
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.3,
+          ..strokeWidth = 1.15,
       )
       ..drawCircle(
         center,
-        2.0,
+        1.8,
         Paint()
-          ..color = colors.gold.withValues(alpha: 0.62)
+          ..color = colors.primary.withValues(alpha: 0.38)
           ..style = PaintingStyle.fill,
       );
   }

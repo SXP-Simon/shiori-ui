@@ -532,7 +532,7 @@ class ShioriContextMenu<T> extends StatelessWidget {
           : null,
       onLongPressStart: enabled
           ? (LongPressStartDetails details) =>
-              _openAt(context, details.globalPosition)
+                _openAt(context, details.globalPosition)
           : null,
       child: child,
     );
@@ -598,15 +598,12 @@ class _ShioriMenuPanel<T> extends StatelessWidget {
           color: colors.surfaceElevated,
           shape: ShioriWhiplashBorder(
             borderRadius: ShioriRadius.alcoveBorder,
-            side: BorderSide(
-              color: colors.gold.withValues(alpha: colors.isDark ? 0.56 : 0.62),
-              width: 1.25,
-            ),
+            side: BorderSide(color: colors.borderGold, width: 1.0),
             doubleRule: true,
             ruleInset: 3.5,
             innerSide: BorderSide(
-              color: colors.gold.withValues(alpha: 0.25),
-              width: 0.7,
+              color: colors.primary.withValues(alpha: 0.12),
+              width: 0.65,
             ),
             cornerCurls: true,
           ),
@@ -614,7 +611,7 @@ class _ShioriMenuPanel<T> extends StatelessWidget {
             ...ShioriShadows.floatingConservatory(colors),
             ...ShioriShadows.goldBloom(
               colors,
-              intensity: colors.isDark ? 0.36 : 0.24,
+              intensity: colors.isDark ? 0.22 : 0.14,
             ),
           ],
         ),
@@ -665,7 +662,10 @@ class _ShioriMenuPanel<T> extends StatelessWidget {
     required bool reduceMotion,
   }) {
     final Widget entry = item.isDivider
-        ? _MenuDivider(color: colors.gold)
+        ? _MenuDivider(
+            lineColor: colors.borderGold,
+            gemColor: colors.primary.withValues(alpha: 0.48),
+          )
         : _MenuItemTile<T>(
             item: item,
             colors: colors,
@@ -703,9 +703,10 @@ class _ShioriMenuPanel<T> extends StatelessWidget {
 }
 
 class _MenuDivider extends StatelessWidget {
-  const _MenuDivider({required this.color});
+  const _MenuDivider({required this.lineColor, required this.gemColor});
 
-  final Color color;
+  final Color lineColor;
+  final Color gemColor;
 
   @override
   Widget build(BuildContext context) {
@@ -714,10 +715,7 @@ class _MenuDivider extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Expanded(
-            child: SizedBox(
-              height: 0.85,
-              child: ColoredBox(color: color.withValues(alpha: 0.34)),
-            ),
+            child: SizedBox(height: 0.85, child: ColoredBox(color: lineColor)),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6.0),
@@ -725,15 +723,12 @@ class _MenuDivider extends StatelessWidget {
               angle: math.pi * 0.25,
               child: SizedBox.square(
                 dimension: 4.0,
-                child: ColoredBox(color: color.withValues(alpha: 0.72)),
+                child: ColoredBox(color: gemColor),
               ),
             ),
           ),
           Expanded(
-            child: SizedBox(
-              height: 0.85,
-              child: ColoredBox(color: color.withValues(alpha: 0.34)),
-            ),
+            child: SizedBox(height: 0.85, child: ColoredBox(color: lineColor)),
           ),
         ],
       ),
@@ -773,13 +768,15 @@ class _MenuItemTileState<T> extends State<_MenuItemTile<T>> {
     final Color fg = !enabled
         ? colors.inkSubtle.withValues(alpha: 0.62)
         : item.destructive
-            ? colors.error
-            : colors.ink;
+        ? colors.error
+        : colors.ink;
     final Color wash = !active
         ? const Color(0x00000000)
         : item.destructive
-            ? colors.errorContainer.withValues(alpha: colors.isDark ? 0.82 : 0.78)
-            : colors.goldContainer.withValues(alpha: colors.isDark ? 0.72 : 0.66);
+        ? colors.errorContainer.withValues(alpha: colors.isDark ? 0.78 : 0.82)
+        : colors.primaryContainer.withValues(
+            alpha: colors.isDark ? 0.72 : 0.78,
+          );
 
     return Semantics(
       button: true,
@@ -821,7 +818,9 @@ class _MenuItemTileState<T> extends State<_MenuItemTile<T>> {
               borderRadius: const BorderRadius.all(Radius.circular(18.0)),
               border: Border.all(
                 color: _focused
-                    ? (item.destructive ? colors.error : colors.borderGoldHover)
+                    ? (item.destructive
+                          ? colors.error
+                          : colors.primary.withValues(alpha: 0.45))
                     : const Color(0x00000000),
                 width: 1.0,
               ),
@@ -835,9 +834,7 @@ class _MenuItemTileState<T> extends State<_MenuItemTile<T>> {
                     size: 18.0,
                     color: item.destructive
                         ? fg
-                        : enabled
-                            ? (active ? colors.gold : colors.primary)
-                            : fg,
+                        : (enabled ? colors.primary : fg),
                     stamenColor: colors.gold,
                   ),
                   const SizedBox(width: 12.0),
@@ -866,8 +863,8 @@ class _MenuItemTileState<T> extends State<_MenuItemTile<T>> {
                           style: typography.captionItalic.copyWith(
                             color: enabled
                                 ? (item.destructive
-                                    ? colors.error.withValues(alpha: 0.85)
-                                    : colors.inkMuted)
+                                      ? colors.error.withValues(alpha: 0.85)
+                                      : colors.inkMuted)
                                 : fg,
                             fontSize: 12.0,
                             fontStyle: FontStyle.normal,

@@ -14,8 +14,8 @@ class ShioriParchmentBackdrop extends StatefulWidget {
   const ShioriParchmentBackdrop({
     super.key,
     required this.child,
-    this.grainIntensity = 0.035,
-    this.vignetteIntensity = 0.14,
+    this.grainIntensity = 0.010,
+    this.vignetteIntensity = 0.03,
     this.showSubtleVines = true,
   });
 
@@ -95,11 +95,11 @@ class _ShioriParchmentBackdropState extends State<ShioriParchmentBackdrop> {
     final ShioriThemeData theme = ShioriTheme.of(context);
     final ShioriColorScheme colors = theme.colorScheme;
     final bool useShader = theme.enableShaders && _shader != null;
-    final Color bloomPrimary = colors.wisteria.withValues(
-      alpha: colors.isDark ? 0.16 : 0.12,
+    final Color bloomPrimary = colors.primary.withValues(
+      alpha: colors.isDark ? 0.11 : 0.08,
     );
-    final Color bloomGold = colors.gold.withValues(
-      alpha: colors.isDark ? 0.14 : 0.13,
+    final Color bloomWisteria = colors.wisteria.withValues(
+      alpha: colors.isDark ? 0.10 : 0.07,
     );
 
     return Stack(
@@ -114,9 +114,9 @@ class _ShioriParchmentBackdropState extends State<ShioriParchmentBackdrop> {
                     shader: useShader ? _shader : null,
                     baseColor: colors.background,
                     bloomPrimary: bloomPrimary,
-                    bloomGold: bloomGold,
-                    vineColor: colors.isDark ? colors.gold : colors.leaf,
-                    goldColor: colors.gold,
+                    bloomGold: bloomWisteria,
+                    vineColor: colors.primary,
+                    goldColor: colors.primary,
                     grainIntensity: widget.grainIntensity.clamp(0.0, 0.25),
                     vignetteIntensity: widget.vignetteIntensity.clamp(0.0, 0.65),
                     showSubtleVines: widget.showSubtleVines &&
@@ -197,14 +197,14 @@ class _ParchmentBackdropPainter extends CustomPainter {
   }
 
   void _paintProceduralParchment(Canvas canvas, Size size, Rect rect) {
-    // Base parchment or nocturnal conservatory ground.
+    // Crisp snow-alabaster or cool midnight slate base ground.
     canvas.drawRect(rect, Paint()..color = baseColor);
 
     final double maxDim = math.max(size.width, size.height);
 
-    // Dual StyleKit diagonal radial floral blooms (bottom-left wisteria, top-right gold).
-    final Offset blCenter = Offset(size.width * 0.06, size.height * 0.94);
-    final double blRadius = maxDim * 0.72;
+    // Soft modern aurora pastel radial washes (primary bottom-left & top-right).
+    final Offset blCenter = Offset(size.width * 0.08, size.height * 0.92);
+    final double blRadius = maxDim * 0.68;
     canvas.drawCircle(
       blCenter,
       blRadius,
@@ -215,68 +215,51 @@ class _ParchmentBackdropPainter extends CustomPainter {
             bloomPrimary.withValues(alpha: bloomPrimary.a * 0.35),
             bloomPrimary.withValues(alpha: 0.0),
           ],
-          stops: const <double>[0.0, 0.45, 1.0],
+          stops: const <double>[0.0, 0.48, 1.0],
         ).createShader(Rect.fromCircle(center: blCenter, radius: blRadius)),
     );
 
-    final Offset trCenter = Offset(size.width * 0.94, size.height * 0.06);
-    final double trRadius = maxDim * 0.74;
+    final Offset trCenter = Offset(size.width * 0.92, size.height * 0.08);
+    final double trRadius = maxDim * 0.66;
     canvas.drawCircle(
       trCenter,
       trRadius,
       Paint()
         ..shader = RadialGradient(
           colors: <Color>[
-            bloomGold,
-            bloomGold.withValues(alpha: bloomGold.a * 0.35),
-            bloomGold.withValues(alpha: 0.0),
+            bloomPrimary.withValues(alpha: bloomPrimary.a * 0.82),
+            bloomPrimary.withValues(alpha: bloomPrimary.a * 0.28),
+            bloomPrimary.withValues(alpha: 0.0),
           ],
-          stops: const <double>[0.0, 0.45, 1.0],
+          stops: const <double>[0.0, 0.50, 1.0],
         ).createShader(Rect.fromCircle(center: trCenter, radius: trRadius)),
     );
 
-    // Subtle laid-paper horizontal wire watermark lines and micro-stippling.
-    if (grainIntensity > 0.001) {
-      final Color fiberTint = isDark
-          ? const Color(0xFFE6DFC8)
-          : const Color(0xFF6B5A3B);
-      final Paint laidPaint = Paint()
-        ..color = fiberTint.withValues(alpha: (grainIntensity * 0.42).clamp(0.0, 0.06))
-        ..strokeWidth = 0.6;
-      for (double y = 18.0; y < size.height; y += 28.0) {
-        canvas.drawLine(Offset(0.0, y), Offset(size.width, y), laidPaint);
-      }
+    // Gentle diagonal wisteria aurora wash uniting the corners.
+    final Offset midCenter = Offset(size.width * 0.46, size.height * 0.38);
+    final double midRadius = maxDim * 0.62;
+    canvas.drawCircle(
+      midCenter,
+      midRadius,
+      Paint()
+        ..shader = RadialGradient(
+          colors: <Color>[
+            bloomGold.withValues(alpha: isDark ? 0.08 : 0.06),
+            bloomGold.withValues(alpha: (isDark ? 0.08 : 0.06) * 0.32),
+            bloomGold.withValues(alpha: 0.0),
+          ],
+          stops: const <double>[0.0, 0.52, 1.0],
+        ).createShader(Rect.fromCircle(center: midCenter, radius: midRadius)),
+    );
 
-      // Deterministic cotton-rag micro-stippling capped for snappy repaints.
-      final int areaUnits = (size.width * size.height / 3200.0).round();
-      final int dotCount = areaUnits.clamp(120, 900);
-      final math.Random rng = math.Random(1900);
-      final Paint warmSpeck = Paint()
-        ..color = fiberTint.withValues(alpha: (grainIntensity * 1.1).clamp(0.0, 0.14))
-        ..style = PaintingStyle.fill;
-      final Paint lightSpeck = Paint()
-        ..color = (isDark ? goldColor : const Color(0xFFFFFDF6))
-            .withValues(alpha: (grainIntensity * 0.95).clamp(0.0, 0.12))
-        ..style = PaintingStyle.fill;
-
-      for (int i = 0; i < dotCount; i++) {
-        final Offset pos = Offset(
-          rng.nextDouble() * size.width,
-          rng.nextDouble() * size.height,
-        );
-        final double r = 0.55 + rng.nextDouble() * 0.95;
-        canvas.drawCircle(pos, r, i.isEven ? warmSpeck : lightSpeck);
-      }
-    }
-
-    // Gentle radial edge warmth / deep conservatory vignette.
+    // Ultra-subtle airy radial edge depth (keeps light corners snow-bright).
     if (vignetteIntensity > 0.001) {
       final Color edgeColor = isDark
-          ? const Color(0xFF070A08)
-          : Color.lerp(baseColor, const Color(0xFF8C7350), 0.34)!;
+          ? const Color(0xFF020408)
+          : Color.lerp(baseColor, vineColor, 0.08)!;
       final double outerR = math.sqrt(
         size.width * size.width + size.height * size.height,
-      ) * 0.55;
+      ) * 0.56;
       final double shortSide = math.max(1.0, math.min(size.width, size.height));
       canvas.drawRect(
         rect,
@@ -288,7 +271,7 @@ class _ParchmentBackdropPainter extends CustomPainter {
               edgeColor.withValues(alpha: 0.0),
               edgeColor.withValues(alpha: vignetteIntensity),
             ],
-            stops: const <double>[0.0, 0.52, 1.0],
+            stops: const <double>[0.0, 0.58, 1.0],
           ).createShader(rect),
       );
     }
@@ -303,17 +286,17 @@ class _ParchmentBackdropPainter extends CustomPainter {
     final Path secondary = buildSecondaryCornerStemPath(size: arcSize, margin: 12.0);
 
     final Paint arcPaint = Paint()
-      ..color = goldColor.withValues(alpha: isDark ? 0.085 : 0.095)
+      ..color = goldColor.withValues(alpha: isDark ? 0.075 : 0.065)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
+      ..strokeWidth = 0.9
       ..strokeCap = StrokeCap.round;
     final Paint stemPaint = Paint()
-      ..color = vineColor.withValues(alpha: isDark ? 0.065 : 0.075)
+      ..color = vineColor.withValues(alpha: isDark ? 0.065 : 0.06)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85
+      ..strokeWidth = 0.75
       ..strokeCap = StrokeCap.round;
     final Paint leafPaint = Paint()
-      ..color = vineColor.withValues(alpha: isDark ? 0.045 : 0.055)
+      ..color = vineColor.withValues(alpha: isDark ? 0.055 : 0.045)
       ..style = PaintingStyle.fill;
     final Path leafA = buildNouveauLeafPath(
       base: Offset(arcSize * 0.36, arcSize * 0.19),
@@ -340,10 +323,10 @@ class _ParchmentBackdropPainter extends CustomPainter {
         ..drawCircle(
           Offset(arcSize * 0.12, arcSize * 0.12),
           arcSize * 0.09,
-          arcPaint..strokeWidth = 0.65,
+          arcPaint..strokeWidth = 0.6,
         )
         ..restore();
-      arcPaint.strokeWidth = 1.1;
+      arcPaint.strokeWidth = 0.9;
     }
 
     drawCorner(0.0, 0.0, 1.0, 1.0);

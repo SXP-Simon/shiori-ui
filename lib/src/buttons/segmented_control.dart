@@ -137,21 +137,46 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
         ? colors.inkSubtle.withValues(alpha: 0.24)
         : colors.borderGold;
 
-    // Thumb surface calibrated for both Daylight vellum-gold & Moonlight brass.
-    final Color thumbTop = isDisabled
-        ? Color.lerp(colors.surfaceAlcove, colors.inkMuted, 0.12)!
+    // Crisp iOS/Linear-inspired sliding thumb for light and dark surfaces.
+    final Color thumbColor = isDisabled
+        ? Color.lerp(colors.surfaceAlcove, colors.inkMuted, 0.10)!
         : (isDark
-              ? Color.lerp(colors.goldContainer, colors.gold, 0.22)!
-              : Color.lerp(colors.surfaceElevated, colors.goldContainer, 0.45)!);
-    final Color thumbBottom = isDisabled
-        ? Color.lerp(colors.surfaceAlcove, colors.inkMuted, 0.08)!
-        : (isDark
-              ? colors.goldContainer
-              : Color.lerp(colors.goldContainer, colors.gold, 0.18)!);
-    final Color thumbMid = Color.lerp(thumbTop, thumbBottom, 0.5)!;
+              ? Color.alphaBlend(
+                  colors.primary.withValues(alpha: 0.16),
+                  colors.surfaceElevated,
+                )
+              : colors.surfaceElevated);
     final Color thumbBorder = isDisabled
-        ? colors.inkSubtle.withValues(alpha: 0.28)
-        : colors.gold.withValues(alpha: isDark ? 0.85 : 0.92);
+        ? colors.inkSubtle.withValues(alpha: 0.24)
+        : (isDark
+              ? colors.primary.withValues(alpha: 0.40)
+              : colors.borderGold);
+    final List<BoxShadow> thumbShadows = isDisabled
+        ? const <BoxShadow>[]
+        : (isDark
+              ? <BoxShadow>[
+                  BoxShadow(
+                    color: colors.auraForest,
+                    blurRadius: 12.0,
+                    offset: const Offset(0.0, 3.0),
+                  ),
+                  BoxShadow(
+                    color: colors.primary.withValues(alpha: 0.12),
+                    blurRadius: 10.0,
+                  ),
+                ]
+              : <BoxShadow>[
+                  BoxShadow(
+                    color: colors.auraForest,
+                    blurRadius: 12.0,
+                    offset: const Offset(0.0, 3.0),
+                  ),
+                  BoxShadow(
+                    color: colors.auraForest.withValues(alpha: 0.5),
+                    blurRadius: 3.0,
+                    offset: const Offset(0.0, 1.0),
+                  ),
+                ]);
 
     final double alignmentX = count > 1 && hasSelection
         ? -1.0 + (2.0 * activeIndex / (count - 1))
@@ -160,7 +185,7 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
     final Widget trackInner = Stack(
       alignment: Alignment.center,
       children: <Widget>[
-        // Sliding gilded/vellum capsule thumb behind segment labels.
+        // Sliding elevated capsule thumb behind segment labels.
         Positioned.fill(
           child: AnimatedOpacity(
             duration: colorDuration,
@@ -176,27 +201,12 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: ShioriRadius.pillBorder,
-                    gradient: isDisabled
-                        ? null
-                        : LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: <Color>[thumbTop, thumbBottom],
-                          ),
-                    color: isDisabled ? thumbMid : null,
+                    color: thumbColor,
                     border: Border.all(
                       color: thumbBorder,
-                      width: 1.1,
+                      width: 1.0,
                     ),
-                    boxShadow: isDisabled
-                        ? const <BoxShadow>[]
-                        : <BoxShadow>[
-                            ...ShioriShadows.softForest(colors),
-                            ...ShioriShadows.goldBloom(
-                              colors,
-                              intensity: isDark ? 0.55 : 0.45,
-                            ),
-                          ],
+                    boxShadow: thumbShadows,
                   ),
                 ),
               ),
@@ -204,7 +214,7 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
           ),
         ),
 
-        // Delicate vertical vine notches separating segment alcoves.
+        // Whisper-subtle hairline divider notches separating segment alcoves.
         Positioned.fill(
           child: IgnorePointer(
             child: CustomPaint(
@@ -212,11 +222,11 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
                 count: count,
                 activeIndex: activeIndex,
                 color: isDisabled
-                    ? colors.inkSubtle.withValues(alpha: 0.22)
-                    : colors.borderGoldHover,
+                    ? colors.inkSubtle.withValues(alpha: 0.20)
+                    : colors.borderGold,
                 budColor: isDisabled
-                    ? colors.inkSubtle.withValues(alpha: 0.24)
-                    : colors.gold.withValues(alpha: 0.72),
+                    ? colors.inkSubtle.withValues(alpha: 0.18)
+                    : colors.borderGold,
                 textDirection:
                     Directionality.maybeOf(context) ?? TextDirection.ltr,
               ),
@@ -232,9 +242,14 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
             final ShioriSegment<T> segment = segments[index];
             final bool isSelected = index == activeIndex;
             final Color activeInk = shioriEnsureContrast(
-              isDark ? colors.ink : colors.primary,
-              thumbMid,
+              colors.ink,
+              thumbColor,
               minContrast: 4.5,
+            );
+            final Color activeGlyph = shioriEnsureContrast(
+              colors.primary,
+              thumbColor,
+              minContrast: 3.0,
             );
             final Color inactiveInk = isDisabled
                 ? colors.inkSubtle.withValues(alpha: 0.62)
@@ -257,8 +272,8 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
                 builder: (BuildContext context, ShioriPressableState state) {
                   final double hoverT =
                       isDisabled || isSelected ? 0.0 : state.hoverProgress;
-                  final Color hoverWash = colors.gold.withValues(
-                    alpha: (isDark ? 0.10 : 0.09) * hoverT,
+                  final Color hoverWash = colors.primary.withValues(
+                    alpha: (isDark ? 0.10 : 0.06) * hoverT,
                   );
                   final Color targetFg = isSelected
                       ? activeInk
@@ -267,6 +282,7 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
                           colors.ink,
                           hoverT,
                         )!;
+                  final Color targetGlyph = isSelected ? activeGlyph : targetFg;
 
                   return DecoratedBox(
                     decoration: BoxDecoration(
@@ -284,9 +300,9 @@ class ShioriSegmentedControl<T> extends StatelessWidget {
                             ShioriGlyphIcon(
                               segment.glyph!,
                               size: glyphSize,
-                              color: targetFg,
-                              accentColor: targetFg.withValues(alpha: 0.80),
-                              stamenColor: colors.gold,
+                              color: targetGlyph,
+                              accentColor: targetGlyph.withValues(alpha: 0.80),
+                              stamenColor: isSelected ? colors.gold : targetGlyph,
                             ),
                             const SizedBox(width: 6.5),
                           ],
@@ -384,7 +400,8 @@ class _VineNotchesPainter extends CustomPainter {
       final bool touchesActive =
           activeIndex >= 0 &&
           (logicalLeft == activeIndex || logicalRight == activeIndex);
-      final double alphaScale = touchesActive ? 0.14 : 0.72;
+      final double alphaScale = touchesActive ? 0.0 : 1.0;
+      if (alphaScale <= 0.0) continue;
       final double x = slotWidth * i;
 
       final Paint stemPaint = Paint()
@@ -393,7 +410,7 @@ class _VineNotchesPainter extends CustomPainter {
         ..strokeWidth = 1.0
         ..strokeCap = StrokeCap.round;
 
-      // Upper and lower tapered botanical tick lines.
+      // Upper and lower whisper-subtle divider tick lines.
       canvas
         ..drawLine(
           Offset(x, centerY - stemHalfHeight),
@@ -406,12 +423,12 @@ class _VineNotchesPainter extends CustomPainter {
           stemPaint,
         );
 
-      // Tiny central gilded diamond bud.
+      // Tiny central hairline diamond notch.
       final Path diamond = Path()
-        ..moveTo(x, centerY - 1.9)
-        ..lineTo(x + 1.5, centerY)
-        ..lineTo(x, centerY + 1.9)
-        ..lineTo(x - 1.5, centerY)
+        ..moveTo(x, centerY - 1.7)
+        ..lineTo(x + 1.3, centerY)
+        ..lineTo(x, centerY + 1.7)
+        ..lineTo(x - 1.3, centerY)
         ..close();
       final Paint budPaint = Paint()
         ..color = budColor.withValues(
@@ -530,25 +547,64 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
       ShioriButtonVariant.primary => colors.primary,
       ShioriButtonVariant.gilded => colors.gold,
       ShioriButtonVariant.wisteria => colors.wisteria,
-      ShioriButtonVariant.sage => colors.leafContainer,
-      ShioriButtonVariant.outline => colors.surfaceTranslucent,
-      ShioriButtonVariant.ghost => colors.surface.withValues(alpha: 0.45),
+      ShioriButtonVariant.sage => Color.lerp(
+        colors.leafContainer,
+        colors.primaryContainer,
+        0.35,
+      )!,
+      ShioriButtonVariant.outline => colors.surfaceElevated,
+      ShioriButtonVariant.ghost => colors.surfaceElevated.withValues(alpha: 0.65),
     };
     final Color frameColor = allDisabled
         ? colors.surfaceAlcove.withValues(alpha: 0.55)
         : frameBase;
     final Color outerBorder = allDisabled
-        ? colors.inkSubtle.withValues(alpha: 0.28)
-        : (variant == ShioriButtonVariant.sage
-              ? colors.borderVine
-              : colors.borderGoldHover);
-    final Color dividerColor = allDisabled
         ? colors.inkSubtle.withValues(alpha: 0.24)
         : switch (variant) {
-            ShioriButtonVariant.primary ||
-            ShioriButtonVariant.wisteria => colors.gold.withValues(alpha: 0.55),
-            ShioriButtonVariant.gilded => colors.onGold.withValues(alpha: 0.34),
-            _ => colors.borderGoldHover,
+            ShioriButtonVariant.primary => Color.lerp(
+              colors.primary,
+              const Color(0xFFFFFFFF),
+              0.16,
+            )!,
+            ShioriButtonVariant.gilded => Color.lerp(
+              colors.gold,
+              const Color(0xFFFFF8E5),
+              0.32,
+            )!,
+            ShioriButtonVariant.wisteria => Color.lerp(
+              colors.wisteria,
+              const Color(0xFFFFFFFF),
+              0.20,
+            )!,
+            ShioriButtonVariant.sage => colors.borderVine,
+            ShioriButtonVariant.outline ||
+            ShioriButtonVariant.ghost => colors.borderGold,
+          };
+    final Color dividerColor = allDisabled
+        ? colors.inkSubtle.withValues(alpha: 0.22)
+        : switch (variant) {
+            ShioriButtonVariant.primary => colors.onPrimary.withValues(
+              alpha: 0.24,
+            ),
+            ShioriButtonVariant.wisteria => colors.onWisteria.withValues(
+              alpha: 0.24,
+            ),
+            ShioriButtonVariant.gilded => colors.onGold.withValues(alpha: 0.24),
+            ShioriButtonVariant.sage => colors.borderVine,
+            _ => colors.borderGold,
+          };
+    final Color dividerPearl = allDisabled
+        ? colors.inkSubtle.withValues(alpha: 0.24)
+        : switch (variant) {
+            ShioriButtonVariant.primary => colors.onPrimary.withValues(
+              alpha: 0.40,
+            ),
+            ShioriButtonVariant.wisteria => colors.onWisteria.withValues(
+              alpha: 0.40,
+            ),
+            ShioriButtonVariant.gilded => colors.onGold.withValues(alpha: 0.36),
+            ShioriButtonVariant.sage => colors.leaf.withValues(alpha: 0.45),
+            _ => colors.borderGold,
           };
 
     final List<Widget> rowChildren = <Widget>[];
@@ -589,6 +645,12 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
             disabled: disabled,
             isDark: isDark,
           );
+          final Color shadowBase = switch (variant) {
+            ShioriButtonVariant.wisteria => colors.wisteria,
+            ShioriButtonVariant.gilded => colors.gold,
+            ShioriButtonVariant.sage => colors.leaf,
+            _ => colors.primary,
+          };
 
           return DecoratedBox(
             decoration: BoxDecoration(
@@ -597,14 +659,10 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
               boxShadow: activeT > 0.02 && !disabled
                   ? <BoxShadow>[
                       BoxShadow(
-                        color:
-                            (variant == ShioriButtonVariant.wisteria
-                                    ? colors.auraWisteria
-                                    : colors.auraGold)
-                                .withValues(
-                                  alpha: (0.28 * activeT).clamp(0.0, 1.0),
-                                ),
-                        blurRadius: 14.0 * activeT,
+                        color: shadowBase.withValues(
+                          alpha: (0.16 * activeT).clamp(0.0, 1.0),
+                        ),
+                        blurRadius: 12.0 * activeT,
                       ),
                     ]
                   : const <BoxShadow>[],
@@ -658,11 +716,7 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
               child: CustomPaint(
                 painter: _CurvedGroupDividerPainter(
                   color: dividerColor,
-                  pearlColor: allDisabled
-                      ? colors.inkSubtle.withValues(alpha: 0.28)
-                      : (variant == ShioriButtonVariant.gilded
-                            ? colors.onGold.withValues(alpha: 0.55)
-                            : colors.gold),
+                  pearlColor: dividerPearl,
                 ),
               ),
             ),
@@ -685,7 +739,7 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
           borderRadius: ShioriRadius.pillBorder,
           border: Border.all(
             color: outerBorder,
-            width: 1.2,
+            width: 1.0,
           ),
         ),
         child: ClipRRect(
@@ -727,32 +781,28 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
 
     switch (variant) {
       case ShioriButtonVariant.primary:
-        final Color bg = Color.lerp(frameColor, colors.gold, activeT)!;
-        final Color idleFg = shioriEnsureContrast(
+        final Color hoverBlend = Color.lerp(colors.primary, colors.leaf, 0.25)!;
+        final Color hoverBg = Color.lerp(
+          hoverBlend,
+          const Color(0xFFFFFFFF),
+          isDark ? 0.14 : 0.08,
+        )!;
+        final Color bg = Color.lerp(frameColor, hoverBg, activeT)!;
+        final Color fg = shioriEnsureContrast(
           colors.onPrimary,
           frameColor,
           minContrast: 4.5,
         );
-        final Color hoverFg = shioriEnsureContrast(
-          colors.onGold,
-          colors.gold,
-          minContrast: 4.5,
-        );
-        final bool flips = shioriContrastRatio(idleFg, colors.gold) < 3.0;
-        final double fgT = flips
-            ? ((activeT - 0.32) / 0.34).clamp(0.0, 1.0)
-            : activeT;
-        final Color fg = Color.lerp(idleFg, hoverFg, fgT)!;
         return (
           bg,
           fg,
-          Color.lerp(colors.gold, fg, fgT)!,
+          Color.lerp(fg, colors.gold, 0.35 * activeT)!,
         );
 
       case ShioriButtonVariant.gilded:
         final Color bg = Color.lerp(
           const Color(0x00000000),
-          const Color(0xFFFBF3D5).withValues(alpha: 0.30),
+          const Color(0xFFFFF8E5).withValues(alpha: 0.38),
           activeT,
         )!;
         final Color fg = shioriEnsureContrast(
@@ -765,13 +815,12 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
       case ShioriButtonVariant.wisteria:
         final Color bg = Color.lerp(
           const Color(0x00000000),
-          (isDark ? const Color(0xFFEBE4FF) : const Color(0xFF563B7E))
-              .withValues(alpha: 0.24),
+          const Color(0xFFFFFFFF).withValues(alpha: isDark ? 0.22 : 0.18),
           activeT,
         )!;
         final Color fg = shioriEnsureContrast(
           colors.onWisteria,
-          Color.alphaBlend(bg, colors.wisteria),
+          colors.wisteria,
           minContrast: 4.5,
         );
         return (bg, fg, colors.gold);
@@ -779,12 +828,12 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
       case ShioriButtonVariant.sage:
         final Color bg = Color.lerp(
           const Color(0x00000000),
-          colors.leaf.withValues(alpha: isDark ? 0.30 : 0.20),
+          colors.leaf.withValues(alpha: isDark ? 0.24 : 0.15),
           activeT,
         )!;
         final Color fg = shioriEnsureContrast(
           isDark ? colors.ink : colors.onPrimaryContainer,
-          Color.alphaBlend(bg, colors.leafContainer),
+          Color.alphaBlend(bg, frameColor),
           minContrast: 4.5,
         );
         return (bg, fg, colors.gold);
@@ -793,20 +842,24 @@ class ShioriConnectedButtonGroup extends StatelessWidget {
       case ShioriButtonVariant.ghost:
         final Color bg = Color.lerp(
           const Color(0x00000000),
-          (isDark ? colors.gold : colors.goldContainer).withValues(
-            alpha: isDark ? 0.22 : 0.72,
-          ),
+          colors.primary.withValues(alpha: isDark ? 0.14 : 0.08),
           activeT,
         )!;
         final Color effectiveSurface = Color.alphaBlend(
           bg,
           Color.alphaBlend(frameColor, colors.background),
         );
-        final Color fg = shioriEnsureContrast(
+        final Color idleFg = shioriEnsureContrast(
           colors.ink,
           effectiveSurface,
           minContrast: 4.5,
         );
+        final Color activeFg = shioriEnsureContrast(
+          colors.primary,
+          effectiveSurface,
+          minContrast: 4.5,
+        );
+        final Color fg = Color.lerp(idleFg, activeFg, activeT)!;
         return (bg, fg, colors.gold);
     }
   }

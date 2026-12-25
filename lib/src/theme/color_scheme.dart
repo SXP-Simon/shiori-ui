@@ -67,475 +67,459 @@ class ShioriColorScheme {
     'Autumn Sarah',
   ];
 
-  /// Classic Mucha ivory, forest green, antique gold, and wisteria garden.
+  /// Crisp snow-alabaster & emerald spring palette (清露新芽).
   factory ShioriColorScheme.muchaGarden({
     Brightness brightness = Brightness.light,
   }) {
     if (brightness == Brightness.dark) {
-      const Color gold = ShioriGardenTokens.gildedBrass;
-      const Color wisteria = ShioriGardenTokens.moonIris;
-      const Color sage = ShioriGardenTokens.nightSage;
       return ShioriColorScheme(
         brightness: Brightness.dark,
         name: 'Mucha Garden',
-        primary: sage,
-        onPrimary: ShioriGardenTokens.absintheNight,
-        primaryContainer: const Color(0xFF263327),
-        onPrimaryContainer: sage,
-        gold: gold,
-        onGold: ShioriGardenTokens.absintheNight,
-        goldContainer: const Color(0xFF342C17),
-        wisteria: wisteria,
-        onWisteria: const Color(0xFF1A142B),
-        wisteriaContainer: const Color(0xFF2C2640),
-        leaf: sage,
-        onLeaf: ShioriGardenTokens.absintheNight,
-        leafContainer: const Color(0xFF243025),
-        springBud: const Color(0xFF6DDD65),
-        error: const Color(0xFFE58A96),
-        onError: const Color(0xFF2B0E14),
-        errorContainer: const Color(0xFF3C1C22),
-        warning: const Color(0xFFE6B55E),
-        success: const Color(0xFF83D47E),
-        background: ShioriGardenTokens.absintheNight,
-        surface: ShioriGardenTokens.conservatoryMoss,
-        surfaceElevated: ShioriGardenTokens.pavilionNight,
-        surfaceAlcove: const Color(0xFF0C100D),
-        surfaceTranslucent:
-            ShioriGardenTokens.conservatoryMoss.withValues(alpha: 0.80),
-        ink: ShioriGardenTokens.ivory,
-        inkMuted: const Color(0xFFB5BFAB),
-        inkSubtle: const Color(0xFF8F9A86),
-        borderGold: gold.withValues(alpha: 0.34),
-        borderGoldHover: gold.withValues(alpha: 0.68),
-        borderVine: sage.withValues(alpha: 0.28),
-        auraForest: const Color(0xFF4F7A48).withValues(alpha: 0.24),
-        auraGold: gold.withValues(alpha: 0.32),
-        auraWisteria: wisteria.withValues(alpha: 0.24),
-        scrim: const Color(0xFF060907).withValues(alpha: 0.66),
+        primary: const Color(0xFF34D399),
+        onPrimary: const Color(0xFF032217),
+        primaryContainer: const Color(0xFF112F27),
+        onPrimaryContainer: const Color(0xFF6EE7B7),
+        gold: const Color(0xFFFBBF24),
+        onGold: const Color(0xFF1B1302),
+        goldContainer: const Color(0xFF232017),
+        wisteria: const Color(0xFFA78BFA),
+        onWisteria: const Color(0xFF120C29),
+        wisteriaContainer: const Color(0xFF211D3A),
+        leaf: const Color(0xFF2DD4BF),
+        onLeaf: const Color(0xFF04211E),
+        leafContainer: const Color(0xFF112D2B),
+        springBud: const Color(0xFF4ADE80),
+        error: const Color(0xFFFB7185),
+        onError: const Color(0xFF29060D),
+        errorContainer: const Color(0xFF361520),
+        warning: const Color(0xFFFBBF24),
+        success: const Color(0xFF34D399),
+        background: const Color(0xFF0A0E13),
+        surface: const Color(0xFF121820),
+        surfaceElevated: const Color(0xFF19222D),
+        surfaceAlcove: const Color(0xFF070A0E),
+        surfaceTranslucent: const Color(0xFF121820).withValues(alpha: 0.78),
+        ink: const Color(0xFFF2F7F5),
+        inkMuted: const Color(0xFF95A8A1),
+        inkSubtle: const Color(0xFF738780),
+        borderGold: const Color(0xFFE6F4EE).withValues(alpha: 0.09),
+        borderGoldHover: const Color(0xFF34D399).withValues(alpha: 0.48),
+        borderVine: const Color(0xFF34D399).withValues(alpha: 0.24),
+        auraForest: const Color(0xFF03070A).withValues(alpha: 0.36),
+        auraGold: const Color(0xFF34D399).withValues(alpha: 0.24),
+        auraWisteria: const Color(0xFFA78BFA).withValues(alpha: 0.24),
+        scrim: const Color(0xFF03060A).withValues(alpha: 0.60),
       );
     }
 
-    const Color gold = ShioriGardenTokens.gold;
-    const Color leaf = ShioriGardenTokens.leaf;
-    const Color wisteria = ShioriGardenTokens.wisteria;
-    const Color forest = ShioriGardenTokens.forest;
     return ShioriColorScheme(
       brightness: Brightness.light,
       name: 'Mucha Garden',
-      primary: forest,
-      onPrimary: ShioriGardenTokens.softIvory,
-      primaryContainer: const Color(0xFFE1E9D5),
-      onPrimaryContainer: forest,
-      gold: gold,
-      onGold: ShioriGardenTokens.absintheNight,
-      goldContainer: const Color(0xFFF3E9C6),
-      wisteria: wisteria,
-      onWisteria: const Color(0xFF0B0712),
-      wisteriaContainer: const Color(0xFFECE6F5),
-      leaf: leaf,
-      onLeaf: ShioriGardenTokens.softIvory,
-      leafContainer: const Color(0xFFDFEADF),
-      springBud: ShioriGardenTokens.springShoot,
-      error: ShioriGardenTokens.berryRose,
-      onError: ShioriGardenTokens.softIvory,
-      errorContainer: const Color(0xFFF5E1E4),
-      warning: ShioriGardenTokens.amberSap,
-      success: leaf,
-      background: ShioriGardenTokens.ivory,
-      surface: ShioriGardenTokens.softIvory,
-      surfaceElevated: const Color(0xFFFFFDF8),
-      surfaceAlcove: const Color(0xFFEDE6D3),
-      surfaceTranslucent:
-          ShioriGardenTokens.softIvory.withValues(alpha: 0.78),
-      ink: forest,
-      inkMuted: const Color(0xFF4D6439),
-      inkSubtle: const Color(0xFF5D704C),
-      borderGold: gold.withValues(alpha: 0.35),
-      borderGoldHover: gold.withValues(alpha: 0.68),
-      borderVine: leaf.withValues(alpha: 0.30),
-      auraForest: forest.withValues(alpha: 0.20),
-      auraGold: gold.withValues(alpha: 0.42),
-      auraWisteria: wisteria.withValues(alpha: 0.24),
-      scrim: ShioriGardenTokens.absintheNight.withValues(alpha: 0.45),
+      primary: const Color(0xFF10855D),
+      onPrimary: const Color(0xFFFFFFFF),
+      primaryContainer: const Color(0xFFDCF7EC),
+      onPrimaryContainer: const Color(0xFF08543A),
+      gold: const Color(0xFFE09119),
+      onGold: const Color(0xFF170F02),
+      goldContainer: const Color(0xFFFFF4E0),
+      wisteria: const Color(0xFF7C5CFA),
+      onWisteria: const Color(0xFF060312),
+      wisteriaContainer: const Color(0xFFEFEAFF),
+      leaf: const Color(0xFF18A572),
+      onLeaf: const Color(0xFF051710),
+      leafContainer: const Color(0xFFE2F8EF),
+      springBud: const Color(0xFF16C172),
+      error: const Color(0xFFE11D48),
+      onError: const Color(0xFFFFFFFF),
+      errorContainer: const Color(0xFFFFE4E9),
+      warning: const Color(0xFFD97706),
+      success: const Color(0xFF0F9D6B),
+      background: const Color(0xFFF6FAF8),
+      surface: const Color(0xFFFFFFFF),
+      surfaceElevated: const Color(0xFFFFFFFF),
+      surfaceAlcove: const Color(0xFFECF3EF),
+      surfaceTranslucent: const Color(0xFFFFFFFF).withValues(alpha: 0.80),
+      ink: const Color(0xFF101C17),
+      inkMuted: const Color(0xFF4A5E56),
+      inkSubtle: const Color(0xFF637870),
+      borderGold: const Color(0xFF0F2E22).withValues(alpha: 0.10),
+      borderGoldHover: const Color(0xFF10855D).withValues(alpha: 0.44),
+      borderVine: const Color(0xFF18A572).withValues(alpha: 0.24),
+      auraForest: const Color(0xFF0F241C).withValues(alpha: 0.06),
+      auraGold: const Color(0xFF10855D).withValues(alpha: 0.22),
+      auraWisteria: const Color(0xFF7C5CFA).withValues(alpha: 0.20),
+      scrim: const Color(0xFF0A1410).withValues(alpha: 0.34),
     );
   }
 
-  /// Dusk-lit wisteria pergola framed in night sage and antique brass.
+  /// Modern expressive alias for [ShioriColorScheme.muchaGarden] (清露新芽).
+  factory ShioriColorScheme.verdantSpring({
+    Brightness brightness = Brightness.light,
+  }) => ShioriColorScheme.muchaGarden(brightness: brightness);
+
+  /// Luminous iris, sakura pink, and starlight slate palette (星夜鸢尾).
   factory ShioriColorScheme.twilightWisteria({
     Brightness brightness = Brightness.light,
   }) {
     if (brightness == Brightness.dark) {
-      const Color bg = Color(0xFF14131D);
-      const Color surface = Color(0xFF1C1A28);
-      const Color elevated = Color(0xFF252236);
-      const Color iris = ShioriGardenTokens.moonIris;
-      const Color brass = ShioriGardenTokens.gildedBrass;
-      const Color sage = ShioriGardenTokens.nightSage;
       return ShioriColorScheme(
         brightness: Brightness.dark,
         name: 'Twilight Wisteria',
-        primary: iris,
-        onPrimary: const Color(0xFF1A142E),
-        primaryContainer: const Color(0xFF2F2848),
-        onPrimaryContainer: iris,
-        gold: brass,
-        onGold: ShioriGardenTokens.absintheNight,
-        goldContainer: const Color(0xFF342C19),
-        wisteria: const Color(0xFFA890E8),
-        onWisteria: const Color(0xFF161028),
-        wisteriaContainer: const Color(0xFF2B2342),
-        leaf: sage,
-        onLeaf: ShioriGardenTokens.absintheNight,
-        leafContainer: const Color(0xFF252D26),
-        springBud: const Color(0xFF79D888),
-        error: const Color(0xFFE78E9D),
-        onError: const Color(0xFF2B0E16),
-        errorContainer: const Color(0xFF3E1D26),
-        warning: const Color(0xFFE7B866),
-        success: const Color(0xFF8CD195),
-        background: bg,
-        surface: surface,
-        surfaceElevated: elevated,
-        surfaceAlcove: const Color(0xFF0E0D15),
-        surfaceTranslucent: surface.withValues(alpha: 0.80),
-        ink: const Color(0xFFF3EFFB),
-        inkMuted: const Color(0xFFBBB4CF),
-        inkSubtle: const Color(0xFF968EAD),
-        borderGold: brass.withValues(alpha: 0.30),
-        borderGoldHover: brass.withValues(alpha: 0.65),
-        borderVine: iris.withValues(alpha: 0.32),
-        auraForest: const Color(0xFF566B54).withValues(alpha: 0.22),
-        auraGold: brass.withValues(alpha: 0.26),
-        auraWisteria: iris.withValues(alpha: 0.34),
-        scrim: const Color(0xFF08070D).withValues(alpha: 0.68),
+        primary: const Color(0xFF9E86FF),
+        onPrimary: const Color(0xFF110A2B),
+        primaryContainer: const Color(0xFF231E42),
+        onPrimaryContainer: const Color(0xFFC9BCFF),
+        gold: const Color(0xFFFCD34D),
+        onGold: const Color(0xFF1C1403),
+        goldContainer: const Color(0xFF262217),
+        wisteria: const Color(0xFFF472B6),
+        onWisteria: const Color(0xFF260817),
+        wisteriaContainer: const Color(0xFF351A2E),
+        leaf: const Color(0xFF34D399),
+        onLeaf: const Color(0xFF032217),
+        leafContainer: const Color(0xFF112C24),
+        springBud: const Color(0xFF4ADE80),
+        error: const Color(0xFFFB7185),
+        onError: const Color(0xFF29060D),
+        errorContainer: const Color(0xFF361520),
+        warning: const Color(0xFFFBBF24),
+        success: const Color(0xFF34D399),
+        background: const Color(0xFF0B0C14),
+        surface: const Color(0xFF131522),
+        surfaceElevated: const Color(0xFF1B1E30),
+        surfaceAlcove: const Color(0xFF07080E),
+        surfaceTranslucent: const Color(0xFF131522).withValues(alpha: 0.78),
+        ink: const Color(0xFFF4F3FA),
+        inkMuted: const Color(0xFF9D9AB8),
+        inkSubtle: const Color(0xFF7C7999),
+        borderGold: const Color(0xFFEAE7FF).withValues(alpha: 0.09),
+        borderGoldHover: const Color(0xFF9E86FF).withValues(alpha: 0.48),
+        borderVine: const Color(0xFFF472B6).withValues(alpha: 0.24),
+        auraForest: const Color(0xFF04040A).withValues(alpha: 0.38),
+        auraGold: const Color(0xFF9E86FF).withValues(alpha: 0.24),
+        auraWisteria: const Color(0xFFF472B6).withValues(alpha: 0.22),
+        scrim: const Color(0xFF04040B).withValues(alpha: 0.62),
       );
     }
 
-    const Color primary = Color(0xFF563B7E);
-    const Color bg = Color(0xFFF4F1F8);
-    const Color surface = Color(0xFFFAF8FC);
-    const Color gold = ShioriGardenTokens.gold;
-    const Color leaf = ShioriGardenTokens.leaf;
-    const Color wisteria = ShioriGardenTokens.wisteria;
     return ShioriColorScheme(
       brightness: Brightness.light,
       name: 'Twilight Wisteria',
-      primary: primary,
-      onPrimary: surface,
-      primaryContainer: const Color(0xFFE6DDF3),
-      onPrimaryContainer: primary,
-      gold: gold,
-      onGold: ShioriGardenTokens.absintheNight,
-      goldContainer: const Color(0xFFF3E9C9),
-      wisteria: wisteria,
-      onWisteria: const Color(0xFF0B0712),
-      wisteriaContainer: const Color(0xFFEAE2F5),
-      leaf: leaf,
-      onLeaf: ShioriGardenTokens.softIvory,
-      leafContainer: const Color(0xFFDFEADF),
-      springBud: const Color(0xFF4FB864),
-      error: ShioriGardenTokens.berryRose,
-      onError: ShioriGardenTokens.softIvory,
-      errorContainer: const Color(0xFFF5E1E4),
-      warning: ShioriGardenTokens.amberSap,
-      success: leaf,
-      background: bg,
-      surface: surface,
+      primary: const Color(0xFF6344F5),
+      onPrimary: const Color(0xFFFFFFFF),
+      primaryContainer: const Color(0xFFEAE6FF),
+      onPrimaryContainer: const Color(0xFF3F24B8),
+      gold: const Color(0xFFE5921A),
+      onGold: const Color(0xFF1A1002),
+      goldContainer: const Color(0xFFFFF3E0),
+      wisteria: const Color(0xFFD9388A),
+      onWisteria: const Color(0xFF0A040E),
+      wisteriaContainer: const Color(0xFFFCE7F3),
+      leaf: const Color(0xFF0FA37F),
+      onLeaf: const Color(0xFF041712),
+      leafContainer: const Color(0xFFE0F7F1),
+      springBud: const Color(0xFF22C55E),
+      error: const Color(0xFFE11D48),
+      onError: const Color(0xFFFFFFFF),
+      errorContainer: const Color(0xFFFFE4E9),
+      warning: const Color(0xFFD97706),
+      success: const Color(0xFF0FA37F),
+      background: const Color(0xFFF7F7FC),
+      surface: const Color(0xFFFFFFFF),
       surfaceElevated: const Color(0xFFFFFFFF),
-      surfaceAlcove: const Color(0xFFEAE4F2),
-      surfaceTranslucent: surface.withValues(alpha: 0.78),
-      ink: const Color(0xFF2B2040),
-      inkMuted: const Color(0xFF5A4E70),
-      inkSubtle: const Color(0xFF6B5F82),
-      borderGold: gold.withValues(alpha: 0.33),
-      borderGoldHover: gold.withValues(alpha: 0.66),
-      borderVine: wisteria.withValues(alpha: 0.34),
-      auraForest: ShioriGardenTokens.forest.withValues(alpha: 0.16),
-      auraGold: gold.withValues(alpha: 0.34),
-      auraWisteria: wisteria.withValues(alpha: 0.32),
-      scrim: const Color(0xFF161122).withValues(alpha: 0.45),
+      surfaceAlcove: const Color(0xFFEFEFF9),
+      surfaceTranslucent: const Color(0xFFFFFFFF).withValues(alpha: 0.80),
+      ink: const Color(0xFF131124),
+      inkMuted: const Color(0xFF514D6B),
+      inkSubtle: const Color(0xFF6B6687),
+      borderGold: const Color(0xFF1A153B).withValues(alpha: 0.10),
+      borderGoldHover: const Color(0xFF6344F5).withValues(alpha: 0.44),
+      borderVine: const Color(0xFFD9388A).withValues(alpha: 0.22),
+      auraForest: const Color(0xFF16112E).withValues(alpha: 0.06),
+      auraGold: const Color(0xFF6344F5).withValues(alpha: 0.22),
+      auraWisteria: const Color(0xFFD9388A).withValues(alpha: 0.20),
+      scrim: const Color(0xFF0D0A1D).withValues(alpha: 0.34),
     );
   }
 
-  /// Tiffany Favrile glasswork: peacock teal, amber gold, opal vellum, violet.
+  /// Modern expressive alias for [ShioriColorScheme.twilightWisteria] (星夜鸢尾).
+  factory ShioriColorScheme.irisSakura({
+    Brightness brightness = Brightness.light,
+  }) => ShioriColorScheme.twilightWisteria(brightness: brightness);
+
+  /// Clear lagoon cyan, sky glow, periwinkle, and ice-mist glass palette (琉璃晴海).
   factory ShioriColorScheme.tiffanyPeacock({
     Brightness brightness = Brightness.light,
   }) {
     if (brightness == Brightness.dark) {
-      const Color bg = Color(0xFF0D1819);
-      const Color surface = Color(0xFF132224);
-      const Color elevated = Color(0xFF1A2E30);
-      const Color tealLight = Color(0xFF7FD0CE);
-      const Color amberGold = Color(0xFFE0B23A);
-      const Color violet = Color(0xFFBCA8E8);
       return ShioriColorScheme(
         brightness: Brightness.dark,
         name: 'Tiffany Peacock',
-        primary: tealLight,
-        onPrimary: const Color(0xFF0B1C1D),
-        primaryContainer: const Color(0xFF1B3A3D),
-        onPrimaryContainer: tealLight,
-        gold: amberGold,
-        onGold: const Color(0xFF1B1406),
-        goldContainer: const Color(0xFF35290F),
-        wisteria: violet,
-        onWisteria: const Color(0xFF1B1330),
-        wisteriaContainer: const Color(0xFF2B2340),
-        leaf: const Color(0xFF8CCFB0),
-        onLeaf: const Color(0xFF0D1E17),
-        leafContainer: const Color(0xFF1D342A),
-        springBud: const Color(0xFF5CD6A8),
-        error: const Color(0xFFE88A8E),
-        onError: const Color(0xFF2C0E10),
-        errorContainer: const Color(0xFF3D1C1E),
-        warning: const Color(0xFFE8B959),
-        success: const Color(0xFF6DD4AA),
-        background: bg,
-        surface: surface,
-        surfaceElevated: elevated,
-        surfaceAlcove: const Color(0xFF081112),
-        surfaceTranslucent: surface.withValues(alpha: 0.80),
-        ink: ShioriGardenTokens.opalVellum,
-        inkMuted: const Color(0xFFA9C3C2),
-        inkSubtle: const Color(0xFF81A1A0),
-        borderGold: amberGold.withValues(alpha: 0.34),
-        borderGoldHover: amberGold.withValues(alpha: 0.68),
-        borderVine: tealLight.withValues(alpha: 0.30),
-        auraForest: const Color(0xFF2B7A7C).withValues(alpha: 0.28),
-        auraGold: amberGold.withValues(alpha: 0.30),
-        auraWisteria: violet.withValues(alpha: 0.24),
-        scrim: const Color(0xFF040A0B).withValues(alpha: 0.68),
+        primary: const Color(0xFF38BDF8),
+        onPrimary: const Color(0xFF041D2B),
+        primaryContainer: const Color(0xFF102C3D),
+        onPrimaryContainer: const Color(0xFF7DD3FC),
+        gold: const Color(0xFFFBBF24),
+        onGold: const Color(0xFF1B1302),
+        goldContainer: const Color(0xFF242117),
+        wisteria: const Color(0xFF818CF8),
+        onWisteria: const Color(0xFF0C102B),
+        wisteriaContainer: const Color(0xFF1E2142),
+        leaf: const Color(0xFF2DD4BF),
+        onLeaf: const Color(0xFF04211E),
+        leafContainer: const Color(0xFF0F2B2B),
+        springBud: const Color(0xFF2DD4BF),
+        error: const Color(0xFFFB7185),
+        onError: const Color(0xFF29060D),
+        errorContainer: const Color(0xFF361520),
+        warning: const Color(0xFFFBBF24),
+        success: const Color(0xFF2DD4BF),
+        background: const Color(0xFF090F16),
+        surface: const Color(0xFF101924),
+        surfaceElevated: const Color(0xFF172433),
+        surfaceAlcove: const Color(0xFF060A0F),
+        surfaceTranslucent: const Color(0xFF101924).withValues(alpha: 0.78),
+        ink: const Color(0xFFF0F7FA),
+        inkMuted: const Color(0xFF93ACB8),
+        inkSubtle: const Color(0xFF708B99),
+        borderGold: const Color(0xFFE2F2FA).withValues(alpha: 0.09),
+        borderGoldHover: const Color(0xFF38BDF8).withValues(alpha: 0.48),
+        borderVine: const Color(0xFF2DD4BF).withValues(alpha: 0.24),
+        auraForest: const Color(0xFF02060B).withValues(alpha: 0.38),
+        auraGold: const Color(0xFF38BDF8).withValues(alpha: 0.24),
+        auraWisteria: const Color(0xFF818CF8).withValues(alpha: 0.22),
+        scrim: const Color(0xFF03070D).withValues(alpha: 0.62),
       );
     }
 
-    const Color teal = ShioriGardenTokens.peacockTeal;
-    const Color gold = ShioriGardenTokens.favrileGold;
-    const Color bg = ShioriGardenTokens.opalVellum;
-    const Color violet = ShioriGardenTokens.dragonflyViolet;
-    const Color surface = Color(0xFFFAF8F1);
     return ShioriColorScheme(
       brightness: Brightness.light,
       name: 'Tiffany Peacock',
-      primary: teal,
-      onPrimary: surface,
-      primaryContainer: const Color(0xFFD6E9E8),
-      onPrimaryContainer: teal,
-      gold: gold,
-      onGold: ShioriGardenTokens.absintheNight,
-      goldContainer: const Color(0xFFF6EAD0),
-      wisteria: violet,
-      onWisteria: surface,
-      wisteriaContainer: const Color(0xFFE9E4F4),
-      leaf: const Color(0xFF2F6F5B),
-      onLeaf: surface,
-      leafContainer: const Color(0xFFD9EAE3),
-      springBud: const Color(0xFF39B89A),
-      error: ShioriGardenTokens.berryRose,
-      onError: surface,
-      errorContainer: const Color(0xFFF5E1E4),
-      warning: ShioriGardenTokens.amberSap,
-      success: const Color(0xFF2F6F5B),
-      background: bg,
-      surface: surface,
-      surfaceElevated: const Color(0xFFFFFEFA),
-      surfaceAlcove: const Color(0xFFE9E4D4),
-      surfaceTranslucent: surface.withValues(alpha: 0.78),
-      ink: const Color(0xFF143C3F),
-      inkMuted: const Color(0xFF3B6164),
-      inkSubtle: const Color(0xFF4D7275),
-      borderGold: gold.withValues(alpha: 0.36),
-      borderGoldHover: gold.withValues(alpha: 0.70),
-      borderVine: teal.withValues(alpha: 0.28),
-      auraForest: teal.withValues(alpha: 0.22),
-      auraGold: gold.withValues(alpha: 0.40),
-      auraWisteria: violet.withValues(alpha: 0.24),
-      scrim: const Color(0xFF0A1D1F).withValues(alpha: 0.46),
+      primary: const Color(0xFF037B96),
+      onPrimary: const Color(0xFFFFFFFF),
+      primaryContainer: const Color(0xFFD9F3FA),
+      onPrimaryContainer: const Color(0xFF025468),
+      gold: const Color(0xFFE09119),
+      onGold: const Color(0xFF170F02),
+      goldContainer: const Color(0xFFFFF4E0),
+      wisteria: const Color(0xFF5B5BD6),
+      onWisteria: const Color(0xFFFFFFFF),
+      wisteriaContainer: const Color(0xFFE8E8FF),
+      leaf: const Color(0xFF0D9488),
+      onLeaf: const Color(0xFF041413),
+      leafContainer: const Color(0xFFDEF7F4),
+      springBud: const Color(0xFF14B8A6),
+      error: const Color(0xFFE11D48),
+      onError: const Color(0xFFFFFFFF),
+      errorContainer: const Color(0xFFFFE4E9),
+      warning: const Color(0xFFD97706),
+      success: const Color(0xFF0D9488),
+      background: const Color(0xFFF4F9FC),
+      surface: const Color(0xFFFFFFFF),
+      surfaceElevated: const Color(0xFFFFFFFF),
+      surfaceAlcove: const Color(0xFFE8F3F8),
+      surfaceTranslucent: const Color(0xFFFFFFFF).withValues(alpha: 0.80),
+      ink: const Color(0xFF0E1D26),
+      inkMuted: const Color(0xFF46606E),
+      inkSubtle: const Color(0xFF607B8A),
+      borderGold: const Color(0xFF0B2A38).withValues(alpha: 0.10),
+      borderGoldHover: const Color(0xFF037B96).withValues(alpha: 0.44),
+      borderVine: const Color(0xFF0D9488).withValues(alpha: 0.24),
+      auraForest: const Color(0xFF0B202C).withValues(alpha: 0.06),
+      auraGold: const Color(0xFF037B96).withValues(alpha: 0.22),
+      auraWisteria: const Color(0xFF5B5BD6).withValues(alpha: 0.20),
+      scrim: const Color(0xFF07141C).withValues(alpha: 0.34),
     );
   }
 
-  /// Theatrical Bernhardt velvet palette: burgundy, burnished copper, champagne.
+  /// Modern expressive alias for [ShioriColorScheme.tiffanyPeacock] (琉璃晴海).
+  factory ShioriColorScheme.lagoonCrystal({
+    Brightness brightness = Brightness.light,
+  }) => ShioriColorScheme.tiffanyPeacock(brightness: brightness);
+
+  /// Dew-fresh camellia rose, orchid violet, and petal-snow palette (朝露山茶).
   factory ShioriColorScheme.autumnSarah({
     Brightness brightness = Brightness.light,
   }) {
     if (brightness == Brightness.dark) {
-      const Color bg = Color(0xFF1A1113);
-      const Color surface = Color(0xFF24171A);
-      const Color elevated = Color(0xFF301F23);
-      const Color roseHighlight = Color(0xFFE6A1AD);
-      const Color copper = Color(0xFFE0A948);
-      const Color plum = Color(0xFFD2A4CE);
-      const Color sageOlive = Color(0xFFBCC99C);
       return ShioriColorScheme(
         brightness: Brightness.dark,
         name: 'Autumn Sarah',
-        primary: roseHighlight,
-        onPrimary: const Color(0xFF2B1016),
-        primaryContainer: const Color(0xFF44222A),
-        onPrimaryContainer: roseHighlight,
-        gold: copper,
-        onGold: const Color(0xFF211508),
-        goldContainer: const Color(0xFF3B2814),
-        wisteria: plum,
-        onWisteria: const Color(0xFF281529),
-        wisteriaContainer: const Color(0xFF392338),
-        leaf: sageOlive,
-        onLeaf: const Color(0xFF1A1F12),
-        leafContainer: const Color(0xFF2A3120),
-        springBud: const Color(0xFFA7CC66),
-        error: const Color(0xFFF28B8B),
-        onError: const Color(0xFF2E0D0E),
-        errorContainer: const Color(0xFF451D1F),
-        warning: const Color(0xFFEDB95E),
-        success: const Color(0xFFA0C97E),
-        background: bg,
-        surface: surface,
-        surfaceElevated: elevated,
-        surfaceAlcove: const Color(0xFF120B0D),
-        surfaceTranslucent: surface.withValues(alpha: 0.80),
-        ink: ShioriGardenTokens.champagneParchment,
-        inkMuted: const Color(0xFFCCB8B4),
-        inkSubtle: const Color(0xFFA68F8C),
-        borderGold: copper.withValues(alpha: 0.34),
-        borderGoldHover: copper.withValues(alpha: 0.68),
-        borderVine: sageOlive.withValues(alpha: 0.28),
-        auraForest: const Color(0xFF7D3342).withValues(alpha: 0.28),
-        auraGold: copper.withValues(alpha: 0.32),
-        auraWisteria: plum.withValues(alpha: 0.22),
-        scrim: const Color(0xFF0A0506).withValues(alpha: 0.68),
+        primary: const Color(0xFFFB7185),
+        onPrimary: const Color(0xFF29060E),
+        primaryContainer: const Color(0xFF381622),
+        onPrimaryContainer: const Color(0xFFFDA4AF),
+        gold: const Color(0xFFFBBF6B),
+        onGold: const Color(0xFF211303),
+        goldContainer: const Color(0xFF282018),
+        wisteria: const Color(0xFFC084FC),
+        onWisteria: const Color(0xFF1A0B2B),
+        wisteriaContainer: const Color(0xFF2B1D3D),
+        leaf: const Color(0xFF34D399),
+        onLeaf: const Color(0xFF032217),
+        leafContainer: const Color(0xFF112D26),
+        springBud: const Color(0xFF4ADE80),
+        error: const Color(0xFFFDA4AF),
+        onError: const Color(0xFF2D0610),
+        errorContainer: const Color(0xFF3D1622),
+        warning: const Color(0xFFFBBF24),
+        success: const Color(0xFF34D399),
+        background: const Color(0xFF0E0B12),
+        surface: const Color(0xFF17131E),
+        surfaceElevated: const Color(0xFF211B2B),
+        surfaceAlcove: const Color(0xFF09070C),
+        surfaceTranslucent: const Color(0xFF17131E).withValues(alpha: 0.78),
+        ink: const Color(0xFFF9F4F7),
+        inkMuted: const Color(0xFFB29EA8),
+        inkSubtle: const Color(0xFF907A85),
+        borderGold: const Color(0xFFF9EAF2).withValues(alpha: 0.09),
+        borderGoldHover: const Color(0xFFFB7185).withValues(alpha: 0.48),
+        borderVine: const Color(0xFFC084FC).withValues(alpha: 0.24),
+        auraForest: const Color(0xFF060309).withValues(alpha: 0.38),
+        auraGold: const Color(0xFFFB7185).withValues(alpha: 0.24),
+        auraWisteria: const Color(0xFFC084FC).withValues(alpha: 0.22),
+        scrim: const Color(0xFF06030A).withValues(alpha: 0.62),
       );
     }
 
-    const Color burgundy = ShioriGardenTokens.sarahBurgundy;
-    const Color copper = ShioriGardenTokens.burnishedCopper;
-    const Color bg = ShioriGardenTokens.champagneParchment;
-    const Color olive = ShioriGardenTokens.oliveVine;
-    const Color sepia = ShioriGardenTokens.sepiaInk;
-    const Color surface = Color(0xFFFCF7F0);
-    const Color mauve = Color(0xFF7E4F74);
     return ShioriColorScheme(
       brightness: Brightness.light,
       name: 'Autumn Sarah',
-      primary: burgundy,
-      onPrimary: surface,
-      primaryContainer: const Color(0xFFF0DCE0),
-      onPrimaryContainer: burgundy,
-      gold: copper,
-      onGold: ShioriGardenTokens.absintheNight,
-      goldContainer: const Color(0xFFF5E6C9),
-      wisteria: mauve,
-      onWisteria: surface,
-      wisteriaContainer: const Color(0xFFEFE3EC),
-      leaf: olive,
-      onLeaf: surface,
-      leafContainer: const Color(0xFFE5E9D6),
-      springBud: const Color(0xFF7BA442),
-      error: const Color(0xFFA3262F),
-      onError: surface,
-      errorContainer: const Color(0xFFF7DFE1),
-      warning: ShioriGardenTokens.amberSap,
-      success: olive,
-      background: bg,
-      surface: surface,
-      surfaceElevated: const Color(0xFFFFFCF7),
-      surfaceAlcove: const Color(0xFFEDE2D1),
-      surfaceTranslucent: surface.withValues(alpha: 0.78),
-      ink: sepia,
-      inkMuted: const Color(0xFF634F41),
-      inkSubtle: const Color(0xFF766153),
-      borderGold: copper.withValues(alpha: 0.36),
-      borderGoldHover: copper.withValues(alpha: 0.70),
-      borderVine: olive.withValues(alpha: 0.32),
-      auraForest: burgundy.withValues(alpha: 0.20),
-      auraGold: copper.withValues(alpha: 0.40),
-      auraWisteria: mauve.withValues(alpha: 0.24),
-      scrim: const Color(0xFF1E1214).withValues(alpha: 0.46),
+      primary: const Color(0xFFD92B5A),
+      onPrimary: const Color(0xFFFFFFFF),
+      primaryContainer: const Color(0xFFFFE4EC),
+      onPrimaryContainer: const Color(0xFF8F1537),
+      gold: const Color(0xFFE58E1A),
+      onGold: const Color(0xFF1A1002),
+      goldContainer: const Color(0xFFFFF3E0),
+      wisteria: const Color(0xFF8B5CF6),
+      onWisteria: const Color(0xFF0B0714),
+      wisteriaContainer: const Color(0xFFF0E8FF),
+      leaf: const Color(0xFF14966E),
+      onLeaf: const Color(0xFF041711),
+      leafContainer: const Color(0xFFE0F7EF),
+      springBud: const Color(0xFF22C55E),
+      error: const Color(0xFFBE123C),
+      onError: const Color(0xFFFFFFFF),
+      errorContainer: const Color(0xFFFFE4E9),
+      warning: const Color(0xFFD97706),
+      success: const Color(0xFF14966E),
+      background: const Color(0xFFFCF7F9),
+      surface: const Color(0xFFFFFFFF),
+      surfaceElevated: const Color(0xFFFFFFFF),
+      surfaceAlcove: const Color(0xFFF6ECF0),
+      surfaceTranslucent: const Color(0xFFFFFFFF).withValues(alpha: 0.80),
+      ink: const Color(0xFF1D1217),
+      inkMuted: const Color(0xFF5E4A53),
+      inkSubtle: const Color(0xFF7A636E),
+      borderGold: const Color(0xFF3B1224).withValues(alpha: 0.10),
+      borderGoldHover: const Color(0xFFD92B5A).withValues(alpha: 0.44),
+      borderVine: const Color(0xFF14966E).withValues(alpha: 0.22),
+      auraForest: const Color(0xFF2D0F1C).withValues(alpha: 0.06),
+      auraGold: const Color(0xFFD92B5A).withValues(alpha: 0.22),
+      auraWisteria: const Color(0xFF8B5CF6).withValues(alpha: 0.20),
+      scrim: const Color(0xFF1A0A11).withValues(alpha: 0.34),
     );
   }
 
-  /// Derives a complete, contrast-checked Art Nouveau scheme from [seedColor].
+  /// Modern expressive alias for [ShioriColorScheme.autumnSarah] (朝露山茶).
+  factory ShioriColorScheme.camelliaRose({
+    Brightness brightness = Brightness.light,
+  }) => ShioriColorScheme.autumnSarah(brightness: brightness);
+
+  /// Derives a complete, contrast-checked modern neo-nouveau scheme from [seedColor].
   factory ShioriColorScheme.fromSeed({
     required Color seedColor,
     Color? floralAccent,
     Brightness brightness = Brightness.light,
     ShioriPaletteStyle style = ShioriPaletteStyle.botanical,
   }) {
+    Color ensureOn(Color background) {
+      final Color candidate = shioriOnSolidColor(background);
+      return shioriEnsureContrast(
+        candidate,
+        background,
+        minContrast: 4.5,
+        preferLighter: candidate.computeLuminance() > 0.5,
+      );
+    }
+
     final bool isDark = brightness == Brightness.dark;
     final HSLColor seedHsl = HSLColor.fromColor(seedColor);
     final double baseHue = seedHsl.hue;
     final double floralHue = floralAccent != null
         ? HSLColor.fromColor(floralAccent).hue
-        : (baseHue + 190.0) % 360.0;
+        : (baseHue + 185.0) % 360.0;
 
     final double groundSaturation = switch (style) {
-      ShioriPaletteStyle.botanical => isDark ? 0.16 : 0.22,
-      ShioriPaletteStyle.illuminated => isDark ? 0.20 : 0.28,
-      ShioriPaletteStyle.tintedVellum => isDark ? 0.30 : 0.36,
-      ShioriPaletteStyle.monochromeInk => isDark ? 0.04 : 0.05,
+      ShioriPaletteStyle.botanical => isDark ? 0.06 : 0.035,
+      ShioriPaletteStyle.illuminated => isDark ? 0.06 : 0.04,
+      ShioriPaletteStyle.tintedVellum => isDark ? 0.16 : 0.12,
+      ShioriPaletteStyle.monochromeInk => isDark ? 0.03 : 0.02,
     };
 
     final double accentSaturation = switch (style) {
-      ShioriPaletteStyle.botanical =>
-        seedHsl.saturation.clamp(0.28, 0.62),
+      ShioriPaletteStyle.botanical => seedHsl.saturation.clamp(0.55, 0.78),
       ShioriPaletteStyle.illuminated =>
-        (seedHsl.saturation * 1.15).clamp(0.45, 0.78),
-      ShioriPaletteStyle.tintedVellum =>
-        seedHsl.saturation.clamp(0.26, 0.56),
+        (seedHsl.saturation * 1.2).clamp(0.68, 0.88),
+      ShioriPaletteStyle.tintedVellum => seedHsl.saturation.clamp(0.48, 0.72),
       ShioriPaletteStyle.monochromeInk =>
-        (seedHsl.saturation * 0.22).clamp(0.03, 0.16),
+        (seedHsl.saturation * 0.18).clamp(0.03, 0.14),
     };
 
     final double goldHue = style == ShioriPaletteStyle.monochromeInk
         ? baseHue
-        : 43.0;
+        : (isDark ? 43.0 : 36.0);
     final double goldSat = switch (style) {
-      ShioriPaletteStyle.botanical => isDark ? 0.62 : 0.66,
-      ShioriPaletteStyle.illuminated => isDark ? 0.74 : 0.78,
-      ShioriPaletteStyle.tintedVellum => isDark ? 0.55 : 0.60,
+      ShioriPaletteStyle.botanical => isDark ? 0.94 : 0.80,
+      ShioriPaletteStyle.illuminated => isDark ? 0.96 : 0.88,
+      ShioriPaletteStyle.tintedVellum => isDark ? 0.86 : 0.76,
       ShioriPaletteStyle.monochromeInk => 0.12,
     };
 
     final double floralSat = switch (style) {
-      ShioriPaletteStyle.botanical => 0.36,
-      ShioriPaletteStyle.illuminated => 0.54,
-      ShioriPaletteStyle.tintedVellum => 0.32,
+      ShioriPaletteStyle.botanical => 0.68,
+      ShioriPaletteStyle.illuminated => 0.78,
+      ShioriPaletteStyle.tintedVellum => 0.58,
       ShioriPaletteStyle.monochromeInk => 0.08,
     };
 
-    final double groundHue = style == ShioriPaletteStyle.tintedVellum
-        ? baseHue
-        : (style == ShioriPaletteStyle.monochromeInk ? baseHue : 46.0);
-
     final Color background = HSLColor.fromAHSL(
       1.0,
-      isDark ? (style == ShioriPaletteStyle.botanical ? baseHue : groundHue) : groundHue,
+      baseHue,
       groundSaturation,
-      isDark ? 0.08 : 0.93,
+      isDark ? 0.075 : 0.975,
     ).toColor();
-    final Color surface = HSLColor.fromAHSL(
-      1.0,
-      isDark ? (style == ShioriPaletteStyle.botanical ? baseHue : groundHue) : groundHue,
-      groundSaturation * 0.9,
-      isDark ? 0.12 : 0.97,
-    ).toColor();
-    final Color surfaceElevated = HSLColor.fromAHSL(
-      1.0,
-      isDark ? (style == ShioriPaletteStyle.botanical ? baseHue : groundHue) : groundHue,
-      groundSaturation * 0.85,
-      isDark ? 0.16 : 0.99,
-    ).toColor();
+    final Color surface = isDark
+        ? HSLColor.fromAHSL(
+            1.0,
+            baseHue,
+            groundSaturation * 0.95,
+            0.105,
+          ).toColor()
+        : ShioriGardenTokens.pureWhite;
+    final Color surfaceElevated = isDark
+        ? HSLColor.fromAHSL(
+            1.0,
+            baseHue,
+            groundSaturation * 0.9,
+            0.145,
+          ).toColor()
+        : ShioriGardenTokens.pureWhite;
     final Color surfaceAlcove = HSLColor.fromAHSL(
       1.0,
-      isDark ? (style == ShioriPaletteStyle.botanical ? baseHue : groundHue) : groundHue,
-      groundSaturation,
-      isDark ? 0.055 : 0.88,
+      baseHue,
+      isDark
+          ? groundSaturation
+          : (groundSaturation * 1.12).clamp(0.0, 0.16),
+      isDark ? 0.06 : 0.93,
     ).toColor();
 
     final Color rawPrimary = HSLColor.fromAHSL(
       1.0,
       baseHue,
       accentSaturation,
-      isDark ? 0.74 : 0.28,
+      isDark ? 0.68 : 0.36,
     ).toColor();
     final Color primary = shioriEnsureContrast(
       rawPrimary,
@@ -543,12 +527,12 @@ class ShioriColorScheme {
       minContrast: 4.5,
       preferLighter: isDark,
     );
-    final Color onPrimary = shioriOnSolidColor(primary);
+    final Color onPrimary = ensureOn(primary);
     final Color primaryContainer = HSLColor.fromAHSL(
       1.0,
       baseHue,
-      accentSaturation * 0.45,
-      isDark ? 0.19 : 0.87,
+      (accentSaturation * 0.78).clamp(0.0, 0.85),
+      isDark ? 0.15 : 0.93,
     ).toColor();
     final Color onPrimaryContainer = shioriEnsureContrast(
       primary,
@@ -561,14 +545,14 @@ class ShioriColorScheme {
       1.0,
       goldHue,
       goldSat,
-      isDark ? 0.60 : 0.47,
+      isDark ? 0.56 : 0.49,
     ).toColor();
-    final Color onGold = shioriOnSolidColor(gold);
+    final Color onGold = ensureOn(gold);
     final Color goldContainer = HSLColor.fromAHSL(
       1.0,
       goldHue,
-      goldSat * 0.52,
-      isDark ? 0.18 : 0.88,
+      isDark ? (goldSat * 0.28).clamp(0.0, 0.32) : 0.92,
+      isDark ? 0.13 : 0.94,
     ).toColor();
 
     final Color wisteria = floralAccent != null &&
@@ -576,69 +560,69 @@ class ShioriColorScheme {
         ? shioriEnsureContrast(
             floralAccent,
             surface,
-            minContrast: isDark ? 4.5 : 3.0,
+            minContrast: isDark ? 4.5 : 3.2,
             preferLighter: isDark,
           )
         : HSLColor.fromAHSL(
             1.0,
             floralHue,
             floralSat,
-            isDark ? 0.76 : 0.48,
+            isDark ? 0.72 : 0.48,
           ).toColor();
-    final Color onWisteria = shioriOnSolidColor(wisteria);
+    final Color onWisteria = ensureOn(wisteria);
     final Color wisteriaContainer = HSLColor.fromAHSL(
       1.0,
       floralHue,
-      floralSat * 0.65,
-      isDark ? 0.19 : 0.90,
+      isDark ? (floralSat * 0.46).clamp(0.0, 0.42) : 0.82,
+      isDark ? 0.16 : 0.94,
     ).toColor();
 
     final double leafHue = style == ShioriPaletteStyle.monochromeInk
         ? baseHue
-        : 108.0;
+        : 160.0;
     final double leafSat = style == ShioriPaletteStyle.monochromeInk
         ? 0.08
-        : (style == ShioriPaletteStyle.illuminated ? 0.44 : 0.32);
+        : (style == ShioriPaletteStyle.illuminated ? 0.76 : 0.64);
     final Color leaf = HSLColor.fromAHSL(
       1.0,
       leafHue,
       leafSat,
-      isDark ? 0.72 : 0.34,
+      isDark ? 0.64 : 0.34,
     ).toColor();
-    final Color onLeaf = shioriOnSolidColor(leaf);
+    final Color onLeaf = ensureOn(leaf);
     final Color leafContainer = HSLColor.fromAHSL(
       1.0,
       leafHue,
-      leafSat * 0.65,
-      isDark ? 0.18 : 0.88,
+      isDark ? (leafSat * 0.58).clamp(0.0, 0.48) : 0.68,
+      isDark ? 0.14 : 0.93,
     ).toColor();
 
     final Color springBud = HSLColor.fromAHSL(
       1.0,
-      style == ShioriPaletteStyle.monochromeInk ? baseHue : 116.0,
-      style == ShioriPaletteStyle.monochromeInk ? 0.14 : 0.54,
-      isDark ? 0.64 : 0.50,
+      style == ShioriPaletteStyle.monochromeInk ? baseHue : 146.0,
+      style == ShioriPaletteStyle.monochromeInk ? 0.12 : 0.74,
+      isDark ? 0.58 : 0.42,
     ).toColor();
 
     final Color error = isDark
-        ? const Color(0xFFE68A96)
-        : ShioriGardenTokens.berryRose;
-    final Color onError = shioriOnSolidColor(error);
+        ? ShioriGardenTokens.roseErrorGlow
+        : ShioriGardenTokens.crimsonError;
+    final Color onError = ensureOn(error);
     final Color errorContainer = isDark
-        ? const Color(0xFF3C1C22)
-        : const Color(0xFFF5E1E4);
+        ? const Color(0xFF361520)
+        : const Color(0xFFFFE4E9);
     final Color warning = isDark
-        ? const Color(0xFFE6B55E)
+        ? ShioriGardenTokens.champagneGold
         : ShioriGardenTokens.amberSap;
     final Color success = isDark
-        ? const Color(0xFF83D47E)
-        : ShioriGardenTokens.leaf;
+        ? ShioriGardenTokens.emeraldGlow
+        : const Color(0xFF0F9D6B);
 
     final Color rawInk = HSLColor.fromAHSL(
       1.0,
       baseHue,
-      style == ShioriPaletteStyle.monochromeInk ? 0.05 : 0.22,
-      isDark ? 0.92 : 0.16,
+      style == ShioriPaletteStyle.monochromeInk ? 0.04 : (isDark ? 0.14 : 0.18),
+      isDark ? 0.96 : 0.09,
     ).toColor();
     Color ink = shioriEnsureContrast(
       rawInk,
@@ -662,8 +646,8 @@ class ShioriColorScheme {
     final Color rawMuted = HSLColor.fromAHSL(
       1.0,
       baseHue,
-      style == ShioriPaletteStyle.monochromeInk ? 0.05 : 0.16,
-      isDark ? 0.72 : 0.34,
+      style == ShioriPaletteStyle.monochromeInk ? 0.04 : 0.10,
+      isDark ? 0.68 : 0.35,
     ).toColor();
     Color inkMuted = shioriEnsureContrast(
       rawMuted,
@@ -681,8 +665,8 @@ class ShioriColorScheme {
     final Color rawSubtle = HSLColor.fromAHSL(
       1.0,
       baseHue,
-      style == ShioriPaletteStyle.monochromeInk ? 0.04 : 0.12,
-      isDark ? 0.58 : 0.44,
+      style == ShioriPaletteStyle.monochromeInk ? 0.03 : 0.09,
+      isDark ? 0.56 : 0.44,
     ).toColor();
     Color inkSubtle = shioriEnsureContrast(
       rawSubtle,
@@ -730,19 +714,23 @@ class ShioriColorScheme {
       surface: surface,
       surfaceElevated: surfaceElevated,
       surfaceAlcove: surfaceAlcove,
-      surfaceTranslucent: surface.withValues(alpha: isDark ? 0.80 : 0.78),
+      surfaceTranslucent: surface.withValues(alpha: isDark ? 0.78 : 0.80),
       ink: ink,
       inkMuted: inkMuted,
       inkSubtle: inkSubtle,
-      borderGold: gold.withValues(alpha: isDark ? 0.34 : 0.35),
-      borderGoldHover: gold.withValues(alpha: 0.68),
-      borderVine: leaf.withValues(alpha: 0.30),
-      auraForest: primary.withValues(alpha: (0.20 * auraScale).clamp(0.0, 0.45)),
-      auraGold: gold.withValues(alpha: (0.36 * auraScale).clamp(0.0, 0.55)),
+      borderGold: (isDark ? const Color(0xFFE8EEF5) : ink)
+          .withValues(alpha: isDark ? 0.09 : 0.10),
+      borderGoldHover: primary.withValues(alpha: isDark ? 0.48 : 0.44),
+      borderVine: leaf.withValues(alpha: isDark ? 0.24 : 0.22),
+      auraForest: isDark
+          ? const Color(0xFF03070B).withValues(alpha: 0.38)
+          : ink.withValues(alpha: 0.06),
+      auraGold:
+          primary.withValues(alpha: ((isDark ? 0.24 : 0.22) * auraScale).clamp(0.0, 0.45)),
       auraWisteria:
-          wisteria.withValues(alpha: (0.24 * auraScale).clamp(0.0, 0.45)),
-      scrim: ShioriGardenTokens.absintheNight
-          .withValues(alpha: isDark ? 0.66 : 0.45),
+          wisteria.withValues(alpha: ((isDark ? 0.22 : 0.20) * auraScale).clamp(0.0, 0.45)),
+      scrim: (isDark ? const Color(0xFF03060A) : ink)
+          .withValues(alpha: isDark ? 0.60 : 0.34),
     );
   }
 

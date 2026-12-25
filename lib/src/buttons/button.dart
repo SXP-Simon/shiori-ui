@@ -330,9 +330,9 @@ class ShioriButton extends StatelessWidget {
                 borderRadius: ShioriRadius.pillBorder,
                 side: BorderSide(
                   color: visuals.borderColor,
-                  width: 1.2,
+                  width: 1.0,
                 ),
-                doubleRule: !isDisabled,
+                doubleRule: false,
                 ruleInset: 2.5,
                 innerSide: BorderSide(
                   color: visuals.innerBorderColor,
@@ -406,8 +406,8 @@ class ShioriButton extends StatelessWidget {
               child: CustomPaint(
                 painter: _SinusoidalUnderlinePainter(
                   progress: disabled ? 0.0 : hoverProgress,
-                  color: colors.gold,
-                  glowColor: colors.auraGold,
+                  color: colors.primary,
+                  glowColor: colors.primary.withValues(alpha: 0.28),
                 ),
               ),
             ),
@@ -455,40 +455,46 @@ class ShioriButton extends StatelessWidget {
 
     switch (variant) {
       case ShioriButtonVariant.primary:
-        final Color bg = Color.lerp(colors.primary, colors.gold, hoverProgress)!;
-        final Color idleFg = shioriEnsureContrast(
+        final Color hoverBlend = Color.lerp(colors.primary, colors.leaf, 0.25)!;
+        final Color hoverBg = Color.lerp(
+          hoverBlend,
+          const Color(0xFFFFFFFF),
+          isDark ? 0.12 : 0.04,
+        )!;
+        final Color bg = Color.lerp(colors.primary, hoverBg, hoverProgress)!;
+        final Color fg = shioriEnsureContrast(
           colors.onPrimary,
           colors.primary,
           minContrast: 4.5,
         );
-        final Color hoverFg = shioriEnsureContrast(
-          colors.onGold,
-          colors.gold,
-          minContrast: 4.5,
-        );
-        // Smooth crossover across the luminance midpoint prevents muddy text.
-        final bool flipsPolarity =
-            shioriContrastRatio(idleFg, colors.gold) < 3.0;
-        final double fgT = flipsPolarity
-            ? ((hoverProgress - 0.32) / 0.34).clamp(0.0, 1.0)
-            : hoverProgress;
-        final Color fg = Color.lerp(idleFg, hoverFg, fgT)!;
         final Color border = Color.lerp(
-          colors.gold,
-          Color.lerp(colors.gold, const Color(0xFFF6E6AF), 0.35)!,
-          hoverProgress,
+          bg,
+          const Color(0xFFFFFFFF),
+          lerpDouble(0.16, isDark ? 0.28 : 0.22, hoverProgress)!,
         )!;
-        final List<BoxShadow> shadows = ShioriShadows.lerpList(
-          ShioriShadows.softForest(colors),
-          ShioriShadows.goldBloom(colors, intensity: 1.0),
-          hoverProgress,
-        );
+        final List<BoxShadow> restShadows = ShioriShadows.softForest(colors);
+        final List<BoxShadow> hoverShadows = <BoxShadow>[
+          ...restShadows,
+          BoxShadow(
+            color: colors.primary.withValues(alpha: 0.30),
+            blurRadius: 22.0,
+            offset: const Offset(0.0, 4.0),
+          ),
+          BoxShadow(
+            color: colors.primary.withValues(alpha: 0.14),
+            blurRadius: 8.0,
+          ),
+        ];
         return _ResolvedButtonVisuals(
           foreground: fg,
-          stamenColor: Color.lerp(colors.gold, fg, fgT)!,
+          stamenColor: Color.lerp(fg, colors.gold, 0.35 * hoverProgress)!,
           borderColor: border,
-          innerBorderColor: border.withValues(alpha: 0.4),
-          shadows: shadows,
+          innerBorderColor: border.withValues(alpha: 0.35),
+          shadows: ShioriShadows.lerpList(
+            restShadows,
+            hoverShadows,
+            hoverProgress,
+          ),
           backgroundColor: bg,
           gradient: null,
         );
@@ -496,113 +502,87 @@ class ShioriButton extends StatelessWidget {
       case ShioriButtonVariant.gilded:
         final Color highlight = Color.lerp(
           colors.gold,
-          const Color(0xFFFBF3D5),
+          const Color(0xFFFFF8E5),
           isDark
-              ? lerpDouble(0.22, 0.36, hoverProgress)!
-              : lerpDouble(0.28, 0.42, hoverProgress)!,
+              ? lerpDouble(0.32, 0.48, hoverProgress)!
+              : lerpDouble(0.38, 0.54, hoverProgress)!,
         )!;
         final Color mid = Color.lerp(
           colors.gold,
-          highlight,
-          hoverProgress * 0.25,
+          const Color(0xFFFFF8E5),
+          lerpDouble(0.10, 0.22, hoverProgress)!,
         )!;
-        final Color burnished = Color.lerp(
+        final Color bottom = Color.lerp(
           colors.gold,
-          const Color(0xFF7D5D0F),
-          isDark
-              ? lerpDouble(0.18, 0.08, hoverProgress)!
-              : lerpDouble(0.22, 0.12, hoverProgress)!,
+          const Color(0xFFF5A623),
+          isDark ? 0.12 : 0.08,
         )!;
         final Color fg = shioriEnsureContrast(
           colors.onGold,
-          burnished,
+          colors.gold,
           minContrast: 4.5,
         );
         final Color border = Color.lerp(
-          burnished,
-          highlight,
-          0.35 + hoverProgress * 0.40,
+          colors.gold,
+          const Color(0xFFFFF8E5),
+          0.32 + hoverProgress * 0.28,
         )!;
         final List<BoxShadow> shadows = <BoxShadow>[
           ...ShioriShadows.softForest(colors),
-          ...ShioriShadows.goldBloom(
-            colors,
-            intensity: lerpDouble(0.55, 1.20, hoverProgress)!,
+          BoxShadow(
+            color: colors.gold.withValues(
+              alpha: lerpDouble(0.18, 0.34, hoverProgress)!,
+            ),
+            blurRadius: lerpDouble(16.0, 24.0, hoverProgress)!,
           ),
         ];
         return _ResolvedButtonVisuals(
           foreground: fg,
           stamenColor: fg,
           borderColor: border,
-          innerBorderColor: highlight.withValues(alpha: 0.65),
+          innerBorderColor: highlight.withValues(alpha: 0.60),
           shadows: shadows,
           backgroundColor: null,
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: <Color>[highlight, mid, burnished],
-            stops: const <double>[0.0, 0.48, 1.0],
+            colors: <Color>[highlight, mid, bottom],
+            stops: const <double>[0.0, 0.46, 1.0],
           ),
         );
 
       case ShioriButtonVariant.wisteria:
-        final Color hoverBase = Color.lerp(
+        final Color top = Color.lerp(
           colors.wisteria,
-          isDark ? const Color(0xFFEDE6FF) : const Color(0xFF6B4C9A),
-          isDark ? 0.16 : 0.14,
+          const Color(0xFFFFFFFF),
+          isDark
+              ? lerpDouble(0.14, 0.26, hoverProgress)!
+              : lerpDouble(0.12, 0.24, hoverProgress)!,
         )!;
-        final Color bg = Color.lerp(colors.wisteria, hoverBase, hoverProgress)!;
+        final Color bottom = Color.lerp(
+          colors.wisteria,
+          const Color(0xFFFFFFFF),
+          hoverProgress * 0.06,
+        )!;
+        final Color midBg = Color.lerp(top, bottom, 0.5)!;
         final Color fg = shioriEnsureContrast(
           colors.onWisteria,
-          bg,
+          colors.wisteria,
           minContrast: 4.5,
         );
         final Color border = Color.lerp(
-          colors.gold.withValues(alpha: isDark ? 0.42 : 0.55),
-          colors.gold.withValues(alpha: 0.92),
-          hoverProgress,
+          midBg,
+          const Color(0xFFFFFFFF),
+          lerpDouble(0.20, 0.34, hoverProgress)!,
         )!;
         final List<BoxShadow> shadows = ShioriShadows.lerpList(
           <BoxShadow>[
             ...ShioriShadows.softForest(colors),
-            ...ShioriShadows.wisteriaBloom(colors, intensity: 0.45),
+            ...ShioriShadows.wisteriaBloom(colors, intensity: 0.50),
           ],
-          ShioriShadows.wisteriaBloom(colors, intensity: 1.15),
-          hoverProgress,
-        );
-        return _ResolvedButtonVisuals(
-          foreground: fg,
-          stamenColor: colors.gold,
-          borderColor: border,
-          innerBorderColor: border.withValues(alpha: 0.4),
-          shadows: shadows,
-          backgroundColor: bg,
-          gradient: null,
-        );
-
-      case ShioriButtonVariant.sage:
-        final Color idleBg = colors.leafContainer;
-        final Color hoverBg = Color.lerp(
-          colors.leafContainer,
-          colors.leaf,
-          isDark ? 0.28 : 0.18,
-        )!;
-        final Color bg = Color.lerp(idleBg, hoverBg, hoverProgress)!;
-        final Color fg = shioriEnsureContrast(
-          isDark ? colors.ink : colors.onPrimaryContainer,
-          bg,
-          minContrast: 4.5,
-        );
-        final Color border = Color.lerp(
-          colors.borderVine,
-          colors.gold.withValues(alpha: 0.78),
-          hoverProgress,
-        )!;
-        final List<BoxShadow> shadows = ShioriShadows.lerpList(
-          ShioriShadows.softForest(colors),
           <BoxShadow>[
             ...ShioriShadows.softForest(colors),
-            ...ShioriShadows.goldBloom(colors, intensity: 0.55),
+            ...ShioriShadows.wisteriaBloom(colors, intensity: 1.15),
           ],
           hoverProgress,
         );
@@ -612,44 +592,94 @@ class ShioriButton extends StatelessWidget {
           borderColor: border,
           innerBorderColor: border.withValues(alpha: 0.35),
           shadows: shadows,
+          backgroundColor: null,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[top, bottom],
+          ),
+        );
+
+      case ShioriButtonVariant.sage:
+        final Color idleBg = Color.lerp(
+          colors.leafContainer,
+          colors.primaryContainer,
+          0.35,
+        )!;
+        final Color hoverBg = Color.lerp(
+          idleBg,
+          colors.leaf,
+          isDark ? 0.24 : 0.14,
+        )!;
+        final Color bg = Color.lerp(idleBg, hoverBg, hoverProgress)!;
+        final Color fg = shioriEnsureContrast(
+          isDark ? colors.ink : colors.onPrimaryContainer,
+          bg,
+          minContrast: 4.5,
+        );
+        final Color border = Color.lerp(
+          colors.borderVine,
+          colors.leaf.withValues(alpha: 0.55),
+          hoverProgress,
+        )!;
+        final List<BoxShadow> restShadows = ShioriShadows.softForest(colors);
+        final List<BoxShadow> hoverShadows = <BoxShadow>[
+          ...restShadows,
+          BoxShadow(
+            color: colors.leaf.withValues(alpha: isDark ? 0.22 : 0.16),
+            blurRadius: 18.0,
+          ),
+        ];
+        return _ResolvedButtonVisuals(
+          foreground: fg,
+          stamenColor: colors.gold,
+          borderColor: border,
+          innerBorderColor: border.withValues(alpha: 0.30),
+          shadows: ShioriShadows.lerpList(
+            restShadows,
+            hoverShadows,
+            hoverProgress,
+          ),
           backgroundColor: bg,
           gradient: null,
         );
 
       case ShioriButtonVariant.outline:
-        final Color goldWash = isDark
-            ? Color.lerp(colors.surfaceTranslucent, colors.gold, 0.18)!
-            : Color.lerp(colors.surfaceTranslucent, colors.goldContainer, 0.72)!;
-        final Color bg = Color.lerp(
-          colors.surfaceTranslucent,
-          goldWash,
-          hoverProgress,
-        )!;
-        final Color fg = shioriEnsureContrast(
-          colors.ink,
-          Color.alphaBlend(bg, colors.background),
+        final Color bg = Color.alphaBlend(
+          colors.primary.withValues(alpha: 0.08 * hoverProgress),
+          colors.surfaceElevated,
+        );
+        final Color activeFg = shioriEnsureContrast(
+          colors.primary,
+          bg,
           minContrast: 4.5,
         );
-        final Color outerBorder = Color.lerp(
-          colors.borderGoldHover,
-          colors.gold,
-          hoverProgress,
-        )!;
-        final Color innerBorder = Color.lerp(
-          colors.borderGold,
-          colors.gold.withValues(alpha: 0.72),
-          hoverProgress,
-        )!;
-        final List<BoxShadow> shadows = ShioriShadows.lerpList(
-          const <BoxShadow>[],
-          ShioriShadows.goldBloom(colors, intensity: 0.80),
-          hoverProgress,
+        final Color idleFg = shioriEnsureContrast(
+          colors.ink,
+          colors.surfaceElevated,
+          minContrast: 4.5,
         );
+        final Color fg = Color.lerp(idleFg, activeFg, hoverProgress)!;
+        final Color outerBorder = Color.lerp(
+          colors.borderGold,
+          colors.primary.withValues(alpha: 0.55),
+          hoverProgress,
+        )!;
+        final List<BoxShadow> shadows = hoverProgress > 0.01
+            ? <BoxShadow>[
+                BoxShadow(
+                  color: colors.primary.withValues(
+                    alpha: (isDark ? 0.18 : 0.12) * hoverProgress,
+                  ),
+                  blurRadius: 16.0 * hoverProgress,
+                ),
+              ]
+            : const <BoxShadow>[];
         return _ResolvedButtonVisuals(
           foreground: fg,
           stamenColor: colors.gold,
           borderColor: outerBorder,
-          innerBorderColor: innerBorder,
+          innerBorderColor: const Color(0x00000000),
           shadows: shadows,
           backgroundColor: bg,
           gradient: null,
@@ -657,7 +687,7 @@ class ShioriButton extends StatelessWidget {
 
       case ShioriButtonVariant.ghost:
         final Color hoverInk = shioriEnsureContrast(
-          Color.lerp(colors.ink, colors.gold, isDark ? 0.55 : 0.25)!,
+          Color.lerp(colors.ink, colors.primary, isDark ? 0.85 : 0.78)!,
           colors.background,
           minContrast: 4.5,
         );

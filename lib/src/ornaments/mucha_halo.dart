@@ -100,7 +100,10 @@ class _ShioriMuchaHaloState extends State<ShioriMuchaHalo>
   @override
   Widget build(BuildContext context) {
     final ShioriColorScheme colors = ShioriTheme.of(context).colorScheme;
-    final Color effectiveGold = widget.goldColor ?? colors.gold;
+    final Color effectiveLine =
+        widget.goldColor ??
+        colors.primary.withValues(alpha: colors.isDark ? 0.42 : 0.34);
+    final Color effectivePearl = widget.goldColor ?? colors.gold;
     final Color effectiveAccent = widget.accentColor ?? colors.wisteria;
     final Color effectiveLeaf = widget.leafColor ?? colors.leaf;
     final Color effectiveSurface = widget.surfaceColor ?? colors.surfaceElevated;
@@ -112,13 +115,14 @@ class _ShioriMuchaHaloState extends State<ShioriMuchaHalo>
         child: CustomPaint(
           painter: _MuchaHaloPainter(
             petals: safePetals,
-            goldColor: effectiveGold,
+            lineColor: effectiveLine,
+            pearlColor: effectivePearl,
             accentColor: effectiveAccent,
             leafColor: effectiveLeaf,
             surfaceColor: effectiveSurface,
             highlightColor: colors.isDark
                 ? colors.ink
-                : ShioriGardenTokens.softIvory,
+                : ShioriGardenTokens.pureWhite,
             isDark: colors.isDark,
           ),
         ),
@@ -151,7 +155,8 @@ class _ShioriMuchaHaloState extends State<ShioriMuchaHalo>
 class _MuchaHaloPainter extends CustomPainter {
   const _MuchaHaloPainter({
     required this.petals,
-    required this.goldColor,
+    required this.lineColor,
+    required this.pearlColor,
     required this.accentColor,
     required this.leafColor,
     required this.surfaceColor,
@@ -160,7 +165,8 @@ class _MuchaHaloPainter extends CustomPainter {
   });
 
   final int petals;
-  final Color goldColor;
+  final Color lineColor;
+  final Color pearlColor;
   final Color accentColor;
   final Color leafColor;
   final Color surfaceColor;
@@ -188,9 +194,9 @@ class _MuchaHaloPainter extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           colors: <Color>[
-            goldColor.withValues(alpha: isDark ? 0.24 : 0.20),
+            lineColor.withValues(alpha: isDark ? 0.16 : 0.12),
             accentColor.withValues(alpha: isDark ? 0.12 : 0.08),
-            goldColor.withValues(alpha: 0.0),
+            accentColor.withValues(alpha: 0.0),
           ],
           stops: const <double>[0.42, 0.78, 1.0],
         ).createShader(Rect.fromCircle(center: center, radius: outerR * 1.03)),
@@ -200,16 +206,16 @@ class _MuchaHaloPainter extends CustomPainter {
     final Rect mosaicOuterRect = Rect.fromCircle(center: center, radius: mosaicOuterR);
     final Rect mosaicInnerRect = Rect.fromCircle(center: center, radius: mosaicInnerR);
     final Paint dividerPaint = Paint()
-      ..color = goldColor.withValues(alpha: 0.76)
+      ..color = lineColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.0055).clamp(0.7, 1.5);
+      ..strokeWidth = (dim * 0.004).clamp(0.75, 1.0);
 
     for (int i = 0; i < petals; i++) {
       final double startAngle = -math.pi * 0.5 + i * sector;
       final Color tileColor = switch (i % 3) {
-        0 => goldColor.withValues(alpha: isDark ? 0.24 : 0.20),
-        1 => accentColor.withValues(alpha: isDark ? 0.26 : 0.18),
-        _ => leafColor.withValues(alpha: isDark ? 0.24 : 0.16),
+        0 => lineColor.withValues(alpha: isDark ? 0.16 : 0.11),
+        1 => accentColor.withValues(alpha: isDark ? 0.18 : 0.12),
+        _ => leafColor.withValues(alpha: isDark ? 0.16 : 0.11),
       };
 
       final Path sectorPath = Path()
@@ -233,9 +239,9 @@ class _MuchaHaloPainter extends CustomPainter {
     final double petalSpan = sector * 0.34;
 
     final Paint petalStroke = Paint()
-      ..color = goldColor.withValues(alpha: 0.88)
+      ..color = lineColor.withValues(alpha: (lineColor.a * 1.15).clamp(0.0, 1.0))
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.005).clamp(0.65, 1.35)
+      ..strokeWidth = (dim * 0.0042).clamp(0.75, 1.05)
       ..strokeJoin = StrokeJoin.round;
 
     for (int i = 0; i < petals; i++) {
@@ -285,16 +291,16 @@ class _MuchaHaloPainter extends CustomPainter {
         ..close();
 
       final Color petalTint = i.isEven
-          ? Color.lerp(highlightColor, goldColor, 0.25)!
-          : Color.lerp(highlightColor, accentColor, 0.32)!;
+          ? Color.lerp(highlightColor, leafColor, 0.22)!
+          : Color.lerp(highlightColor, accentColor, 0.28)!;
       canvas
         ..drawPath(
           petal,
           Paint()
             ..shader = RadialGradient(
               colors: <Color>[
-                petalTint.withValues(alpha: isDark ? 0.55 : 0.85),
-                petalTint.withValues(alpha: isDark ? 0.22 : 0.48),
+                petalTint.withValues(alpha: isDark ? 0.42 : 0.78),
+                petalTint.withValues(alpha: isDark ? 0.16 : 0.38),
               ],
             ).createShader(Rect.fromCircle(center: center, radius: petalTipR))
             ..style = PaintingStyle.fill,
@@ -304,30 +310,30 @@ class _MuchaHaloPainter extends CustomPainter {
           polar(petalBaseR + dim * 0.015, midAngle),
           polar(petalTipR - dim * 0.02, midAngle),
           Paint()
-            ..color = goldColor.withValues(alpha: 0.46)
-            ..strokeWidth = (dim * 0.003).clamp(0.45, 0.9),
+            ..color = lineColor.withValues(alpha: lineColor.a * 0.62)
+            ..strokeWidth = (dim * 0.0028).clamp(0.5, 0.8),
         );
 
       // Interstitial bud pearl aligned with the dividing spoke.
       final double spokeAngle = -math.pi * 0.5 + i * sector;
       canvas.drawCircle(
         polar((mosaicInnerR + mosaicOuterR) * 0.5, spokeAngle),
-        (dim * 0.011).clamp(1.2, 3.0),
+        (dim * 0.0095).clamp(1.1, 2.5),
         Paint()
-          ..color = highlightColor.withValues(alpha: 0.85)
+          ..color = highlightColor.withValues(alpha: 0.86)
           ..style = PaintingStyle.fill,
       );
     }
 
     // 4. Delicate concentric double arch filigree ring around the perimeter.
     final Paint archPaint = Paint()
-      ..color = goldColor.withValues(alpha: 0.72)
+      ..color = lineColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.0045).clamp(0.6, 1.3);
+      ..strokeWidth = (dim * 0.004).clamp(0.75, 1.0);
     final Paint innerArchPaint = Paint()
-      ..color = goldColor.withValues(alpha: 0.42)
+      ..color = lineColor.withValues(alpha: lineColor.a * 0.58)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (dim * 0.0032).clamp(0.45, 0.9);
+      ..strokeWidth = (dim * 0.003).clamp(0.55, 0.85);
 
     for (int i = 0; i < petals; i++) {
       final double a0 = -math.pi * 0.5 + i * sector;
@@ -370,23 +376,23 @@ class _MuchaHaloPainter extends CustomPainter {
       );
     }
 
-    // 5. Outer beaded pearl ring enclosed by delicate gold hairlines.
+    // 5. Outer beaded pearl ring enclosed by delicate hairlines.
     canvas
       ..drawCircle(
         center,
         outerR,
         Paint()
-          ..color = goldColor.withValues(alpha: 0.78)
+          ..color = lineColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = (dim * 0.007).clamp(0.9, 1.9),
+          ..strokeWidth = (dim * 0.0046).clamp(0.85, 1.1),
       )
       ..drawCircle(
         center,
         archOuterR + dim * 0.004,
         Paint()
-          ..color = goldColor.withValues(alpha: 0.45)
+          ..color = lineColor.withValues(alpha: lineColor.a * 0.6)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = (dim * 0.004).clamp(0.55, 1.1),
+          ..strokeWidth = (dim * 0.0034).clamp(0.6, 0.85),
       );
 
     final int pearlCount = petals * 3;
@@ -395,8 +401,8 @@ class _MuchaHaloPainter extends CustomPainter {
       final double a = -math.pi * 0.5 + i * pearlStep;
       final bool major = i % 3 == 0;
       final double r = major
-          ? (dim * 0.0135).clamp(1.6, 3.8)
-          : (dim * 0.0085).clamp(1.0, 2.3);
+          ? (dim * 0.011).clamp(1.4, 3.0)
+          : (dim * 0.0072).clamp(0.9, 1.9);
       final Offset pos = Offset(
         center.dx + pearlRingR * math.cos(a),
         center.dy + pearlRingR * math.sin(a),
@@ -407,7 +413,7 @@ class _MuchaHaloPainter extends CustomPainter {
           r,
           Paint()
             ..color = major
-                ? goldColor.withValues(alpha: 0.94)
+                ? pearlColor.withValues(alpha: 0.90)
                 : highlightColor.withValues(alpha: 0.84)
             ..style = PaintingStyle.fill,
         )
@@ -415,13 +421,13 @@ class _MuchaHaloPainter extends CustomPainter {
           pos,
           r,
           Paint()
-            ..color = goldColor.withValues(alpha: 0.55)
+            ..color = lineColor.withValues(alpha: lineColor.a * 0.72)
             ..style = PaintingStyle.stroke
             ..strokeWidth = 0.5,
         );
     }
 
-    // 6. Inner gilded bezel ring & central medallion ground.
+    // 6. Inner hairline bezel ring & central medallion ground.
     canvas
       ..drawCircle(
         center,
@@ -430,7 +436,7 @@ class _MuchaHaloPainter extends CustomPainter {
           ..shader = RadialGradient(
             center: const Alignment(-0.25, -0.25),
             colors: <Color>[
-              Color.lerp(surfaceColor, highlightColor, isDark ? 0.14 : 0.48)!,
+              Color.lerp(surfaceColor, highlightColor, isDark ? 0.10 : 0.42)!,
               surfaceColor,
             ],
           ).createShader(Rect.fromCircle(center: center, radius: innerBezelR))
@@ -440,24 +446,25 @@ class _MuchaHaloPainter extends CustomPainter {
         center,
         mosaicInnerR,
         Paint()
-          ..color = goldColor.withValues(alpha: 0.88)
+          ..color = lineColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = (dim * 0.008).clamp(1.0, 2.1),
+          ..strokeWidth = (dim * 0.005).clamp(0.85, 1.1),
       )
       ..drawCircle(
         center,
         innerBezelR,
         Paint()
-          ..color = goldColor.withValues(alpha: 0.62)
+          ..color = lineColor.withValues(alpha: lineColor.a * 0.65)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = (dim * 0.0045).clamp(0.6, 1.25),
+          ..strokeWidth = (dim * 0.0036).clamp(0.65, 0.9),
       );
   }
 
   @override
   bool shouldRepaint(covariant _MuchaHaloPainter oldDelegate) {
     return oldDelegate.petals != petals ||
-        oldDelegate.goldColor != goldColor ||
+        oldDelegate.lineColor != lineColor ||
+        oldDelegate.pearlColor != pearlColor ||
         oldDelegate.accentColor != accentColor ||
         oldDelegate.leafColor != leafColor ||
         oldDelegate.surfaceColor != surfaceColor ||
