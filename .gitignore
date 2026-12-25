@@ -1,0 +1,20 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+coverage/
+pubspec.lock
+*.iml
+.idea/
+.vscode/
+
+# Example build artifacts
+example/.dart_tool/
+example/build/
+example/pubspec.lock
+example/.flutter-plugins*
+
+# OS / temporary
+.DS_Store
+*.log
+*.tmp

@@ -1,0 +1,47 @@
+name: shiori_ui
+description: An expressive, botanical Art Nouveau UI component library for Flutter inspired by Alphonse Mucha, Tiffany stained glass, and illuminated manuscripts.
+version: 0.1.0
+repository: https://github.com/SXP-Simon/shiori-ui
+topics:
+  - ui
+  - art-nouveau
+  - design-system
+  - widgets
+  - botanical
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.40.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  collection: ^1.19.1
+  vector_math: ^2.1.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  shaders:
+    - shaders/tiffany_glass.frag
+    - shaders/gilded_parchment.frag
+  fonts:
+    - family: Playfair Display
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay-Regular.ttf
+        - asset: assets/fonts/PlayfairDisplay-Italic.ttf
+          style: italic
+    - family: Cormorant Garamond
+      fonts:
+        - asset: assets/fonts/CormorantGaramond-Regular.ttf
+        - asset: assets/fonts/CormorantGaramond-Italic.ttf
+          style: italic
+    - family: LXGW Neo ZhiSong
+      fonts:
+        - asset: assets/fonts/LXGWNeoZhiSong.ttf
+    - family: Zhuque Fangsong
+      fonts:
+        - asset: assets/fonts/ZhuqueFangsong-Regular.ttf

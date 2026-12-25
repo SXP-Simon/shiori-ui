@@ -1,0 +1,10 @@
+{
+  "name": "L'Atelier Shiori · 栞",
+  "short_name": "Shiori 栞",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F5F0E1",
+  "theme_color": "#2D5016",
+  "description": "Interactive Art Nouveau botanical UI conservatory built purely with shiori_ui.",
+  "orientation": "any"
+}
