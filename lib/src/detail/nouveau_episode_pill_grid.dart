@@ -12,19 +12,21 @@ class NouveauEpisodeItem {
     required this.number,
     this.title = '',
     this.label,
+    this.data,
   });
 
   final int number;
   final String title;
   final String? label;
+  final Object? data;
 
   String get displayLabel =>
       (label != null && label!.trim().isNotEmpty) ? label!.trim() : '$number';
 }
 
 /// Episode picker with watched badge, sort toggle, range chunking, filter field,
-/// and 3-state pills (current / watched / unwatched).
-/// Extracted verbatim from `AnimeDetailScreen._buildEpisodePicker`.
+/// responsive 4/6/12 pill grid, and 3-state pills (current / watched / unwatched).
+/// Extracted from `AnimeDetailScreen._buildEpisodePicker`.
 class NouveauEpisodePillGrid extends StatefulWidget {
   const NouveauEpisodePillGrid({
     super.key,
@@ -40,6 +42,8 @@ class NouveauEpisodePillGrid extends StatefulWidget {
     this.searchHint = '搜索集数或分集标题…',
     this.rangeChunkSize = 50,
     this.enableSearchThreshold = 24,
+    this.enableSearch = true,
+    this.maxColumns = 12,
     this.initialDescending = false,
   });
 
@@ -55,6 +59,8 @@ class NouveauEpisodePillGrid extends StatefulWidget {
   final String searchHint;
   final int rangeChunkSize;
   final int enableSearchThreshold;
+  final bool enableSearch;
+  final int maxColumns;
   final bool initialDescending;
 
   @override
@@ -71,6 +77,27 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
   void initState() {
     super.initState();
     _filterController.addListener(_onFilterChanged);
+    _syncRangeToCurrentEpisode();
+  }
+
+  @override
+  void didUpdateWidget(covariant NouveauEpisodePillGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.currentEpisodeNumber != oldWidget.currentEpisodeNumber ||
+        (oldWidget.episodes.isEmpty && widget.episodes.isNotEmpty)) {
+      _syncRangeToCurrentEpisode();
+    }
+  }
+
+  void _syncRangeToCurrentEpisode() {
+    final cur = widget.currentEpisodeNumber;
+    if (cur == null || widget.episodes.length <= widget.rangeChunkSize) return;
+    final ordered =
+        _descending ? widget.episodes.reversed.toList() : widget.episodes;
+    final idx = ordered.indexWhere((e) => e.number == cur);
+    if (idx >= 0) {
+      _selectedRangeIndex = idx ~/ widget.rangeChunkSize;
+    }
   }
 
   void _onFilterChanged() {
@@ -97,7 +124,8 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
     final orderedEpisodes =
         _descending ? widget.episodes.reversed.toList() : widget.episodes;
     final showRanges = orderedEpisodes.length > widget.rangeChunkSize;
-    final showFilter = orderedEpisodes.length > widget.enableSearchThreshold;
+    final showFilter = widget.enableSearch &&
+        orderedEpisodes.length > widget.enableSearchThreshold;
     final totalRanges = orderedEpisodes.isEmpty
         ? 1
         : (orderedEpisodes.length / widget.rangeChunkSize).ceil();
@@ -274,82 +302,95 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
           ),
           const SizedBox(height: 12),
         ],
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: visibleEpisodes.map((ep) {
-            final isCurrent = widget.currentEpisodeNumber == ep.number;
-            final isWatched = widget.watchedEpisodes.contains(ep.number);
-
-            final Color bg;
-            final Color fg;
-            final Color borderColor;
-            if (isCurrent) {
-              bg = scheme.primary;
-              fg = scheme.onPrimary;
-              borderColor = NouveauColors.gold.withValues(alpha: 0.72);
-            } else if (isWatched) {
-              bg = NouveauColors.gold.withValues(alpha: 0.14);
-              fg = scheme.onSurface;
-              borderColor = NouveauColors.gold.withValues(alpha: 0.68);
-            } else {
-              bg = scheme.surfaceContainerLow;
-              fg = scheme.onSurface;
-              borderColor = palette.goldStroke;
-            }
-
-            return PrismPress(
-              onTap: () => widget.onSelectEpisode(ep),
-              scaleDown: 0.94,
-              borderRadius: BorderRadius.circular(999),
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 52, minHeight: 38),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  color: bg,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: borderColor,
-                    width: isCurrent || isWatched ? 1.2 : 1.0,
-                  ),
-                  boxShadow: isCurrent
-                      ? [
-                          BoxShadow(
-                            color: scheme.primary.withValues(alpha: 0.32),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ]
-                      : const [],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (isCurrent) ...[
-                      const PlayingWaveBars(
-                        color: NouveauColors.gold,
-                        size: 12,
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    Text(
-                      ep.displayLabel,
-                      textAlign: TextAlign.center,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: fg,
-                        fontWeight:
-                            isCurrent ? FontWeight.w700 : FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final w = constraints.maxWidth;
+            final rawCols = w >= 860 ? 12 : (w >= 520 ? 6 : 4);
+            final cols =
+                rawCols > widget.maxColumns ? widget.maxColumns : rawCols;
+            const gap = 10.0;
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: visibleEpisodes.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: cols,
+                crossAxisSpacing: gap,
+                mainAxisSpacing: gap,
+                mainAxisExtent: 42,
               ),
+              itemBuilder: (context, idx) {
+                final ep = visibleEpisodes[idx];
+                final isCurrent = widget.currentEpisodeNumber == ep.number;
+                final isWatched = widget.watchedEpisodes.contains(ep.number);
+
+                final Color bg;
+                final Color fg;
+                final Color borderColor;
+                if (isCurrent) {
+                  bg = scheme.primary;
+                  fg = scheme.onPrimary;
+                  borderColor = NouveauColors.gold.withValues(alpha: 0.72);
+                } else if (isWatched) {
+                  bg = NouveauColors.gold.withValues(alpha: 0.14);
+                  fg = scheme.onSurface;
+                  borderColor = NouveauColors.gold.withValues(alpha: 0.68);
+                } else {
+                  bg = scheme.surfaceContainerLow;
+                  fg = scheme.onSurface;
+                  borderColor = palette.goldStroke;
+                }
+
+                return PrismPress(
+                  onTap: () => widget.onSelectEpisode(ep),
+                  scaleDown: 0.94,
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: bg,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: borderColor,
+                        width: isCurrent || isWatched ? 1.2 : 1.0,
+                      ),
+                      boxShadow: isCurrent
+                          ? [
+                              BoxShadow(
+                                color: scheme.primary.withValues(alpha: 0.32),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
+                              ),
+                            ]
+                          : const [],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (isCurrent) ...[
+                          const PlayingWaveBars(
+                            color: NouveauColors.gold,
+                            size: 11,
+                          ),
+                          const SizedBox(width: 5),
+                        ],
+                        Text(
+                          ep.displayLabel,
+                          textAlign: TextAlign.center,
+                          style: textTheme.labelMedium?.copyWith(
+                            color: fg,
+                            fontWeight:
+                                isCurrent ? FontWeight.w700 : FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             );
-          }).toList(),
+          },
         ),
       ],
     );

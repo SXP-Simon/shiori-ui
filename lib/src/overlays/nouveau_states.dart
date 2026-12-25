@@ -13,6 +13,8 @@ class NouveauCrestEmptyState extends StatelessWidget {
     this.actionLabel,
     this.actionIcon,
     this.onAction,
+    this.secondaryAction = false,
+    this.horizontalPadding = 28,
     this.bottomPadding = 96,
   });
 
@@ -22,6 +24,8 @@ class NouveauCrestEmptyState extends StatelessWidget {
   final String? actionLabel;
   final IconData? actionIcon;
   final VoidCallback? onAction;
+  final bool secondaryAction;
+  final double horizontalPadding;
   final double bottomPadding;
 
   @override
@@ -31,7 +35,12 @@ class NouveauCrestEmptyState extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(28, 0, 28, bottomPadding),
+        padding: EdgeInsets.fromLTRB(
+          horizontalPadding,
+          0,
+          horizontalPadding,
+          bottomPadding,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -66,6 +75,7 @@ class NouveauCrestEmptyState extends StatelessWidget {
                 onPressed: onAction,
                 icon: actionIcon,
                 label: actionLabel!,
+                secondary: secondaryAction,
               ),
             ],
           ],

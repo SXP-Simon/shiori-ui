@@ -96,10 +96,12 @@ Future<T?> showNouveauGlassBottomSheet<T>({
   Color? titleIconColor,
   bool showDragHandle = true,
   bool isScrollControlled = true,
+  bool useSafeArea = true,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: isScrollControlled,
+    useSafeArea: useSafeArea,
     backgroundColor: Colors.transparent,
     builder: (_) => NouveauGlassBottomSheet(
       title: title,

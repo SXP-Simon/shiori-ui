@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../primitives/nouveau_network_image.dart';
 import '../primitives/nouveau_pills.dart';
-import '../primitives/prism_glass_bar.dart';
 import '../theme/nouveau_ornaments.dart';
 import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 
-/// Detail page hero backdrop with floating glass top bar, overlapping
+/// Detail page hero backdrop with whisper-light corner controls, overlapping
 /// [NouveauArchFrame] poster, title, fact pills, and primary action button.
-/// Extracted verbatim from `AnimeDetailScreen._buildHeroAndHeader`.
+/// Extracted from `AnimeDetailScreen._buildHeroAndHeader`.
 class NouveauDetailHeroHeader extends StatelessWidget {
   const NouveauDetailHeroHeader({
     super.key,
@@ -23,6 +22,7 @@ class NouveauDetailHeroHeader extends StatelessWidget {
     this.primaryActionLabel,
     this.primaryActionIcon = Icons.play_arrow_rounded,
     this.onPrimaryAction,
+    this.actionTrailing,
     this.onBack,
     this.backTooltip = '返回',
     this.topCenterWidget,
@@ -45,6 +45,7 @@ class NouveauDetailHeroHeader extends StatelessWidget {
   final String? primaryActionLabel;
   final IconData primaryActionIcon;
   final VoidCallback? onPrimaryAction;
+  final Widget? actionTrailing;
   final VoidCallback? onBack;
   final String backTooltip;
   final Widget? topCenterWidget;
@@ -96,21 +97,27 @@ class NouveauDetailHeroHeader extends StatelessWidget {
           ),
         ),
 
-        // Floating frosted top controls
+        // Minimal whisper-light corner controls so backdrop artwork stays unobstructed
         SafeArea(
           bottom: false,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1100),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
                 child: Row(
                   children: [
                     if (onBack != null)
-                      NouveauGlassCircleButton(
+                      IconButton(
                         tooltip: backTooltip,
-                        icon: Icons.arrow_back_rounded,
-                        onTap: onBack!,
+                        icon: const Icon(
+                          Icons.arrow_back_rounded,
+                          color: Colors.white,
+                          shadows: [
+                            Shadow(blurRadius: 10, color: Colors.black87),
+                          ],
+                        ),
+                        onPressed: onBack,
                       ),
                     const Spacer(),
                     ?topCenterWidget,
@@ -120,15 +127,21 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                     if (topTrailingWidget != null)
                       topTrailingWidget!
                     else if (onToggleBookmark != null)
-                      NouveauGlassCircleButton(
+                      IconButton(
                         tooltip: isBookmarked
                             ? unbookmarkTooltip
                             : bookmarkTooltip,
-                        icon: isBookmarked
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_border_rounded,
-                        iconColor: isBookmarked ? NouveauColors.gold : null,
-                        onTap: onToggleBookmark!,
+                        icon: Icon(
+                          isBookmarked
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_border_rounded,
+                          color:
+                              isBookmarked ? NouveauColors.gold : Colors.white,
+                          shadows: const [
+                            Shadow(blurRadius: 10, color: Colors.black87),
+                          ],
+                        ),
+                        onPressed: onToggleBookmark,
                       ),
                   ],
                 ),
@@ -184,17 +197,28 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                             .toList(),
                       ),
                     ],
-                    if (primaryActionLabel != null &&
-                        primaryActionLabel!.isNotEmpty) ...[
+                    if ((primaryActionLabel != null &&
+                            primaryActionLabel!.isNotEmpty) ||
+                        actionTrailing != null) ...[
                       const SizedBox(height: 14),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: NouveauVineButton(
-                          icon: primaryActionIcon,
-                          label: primaryActionLabel!,
-                          onPressed: onPrimaryAction,
-                        ),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (primaryActionLabel != null &&
+                              primaryActionLabel!.isNotEmpty)
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: NouveauVineButton(
+                                icon: primaryActionIcon,
+                                label: primaryActionLabel!,
+                                onPressed: onPrimaryAction,
+                              ),
+                            ),
+                          ?actionTrailing,
+                        ],
                       ),
                     ],
                   ],
