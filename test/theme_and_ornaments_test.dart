@@ -71,6 +71,14 @@ void main() {
                     onPressed: () => pressed = true,
                   ),
                 ),
+                SizedBox(
+                  width: 150,
+                  child: NouveauVineButton(
+                    icon: Icons.science_rounded,
+                    label: '测试 XPath 超长按钮文案不溢出',
+                    onPressed: () {},
+                  ),
+                ),
                 const ShioriCrest(size: 72),
                 NouveauBotanicalOrb(
                   label: BotanicalPalette.azure.displayLabelZh,
