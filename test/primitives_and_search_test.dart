@@ -3,6 +3,45 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shiori_ui/shiori_ui.dart';
 
 void main() {
+  testWidgets('Compact rows keep navigation icons inline and stack controls', (
+    tester,
+  ) async {
+    for (final scale in [1.0, 1.5]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+              child: const SizedBox(
+                width: 280,
+                child: Column(
+                  children: [
+                    PrismListRow(
+                      title: 'Settings',
+                      trailing: Icon(Icons.chevron_right_rounded),
+                    ),
+                    PrismListRow(title: 'Language', trailing: Text('English')),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final arrow = tester.getCenter(find.byIcon(Icons.chevron_right_rounded));
+      expect(arrow.dy, closeTo(tester.getCenter(find.text('Settings')).dy, 1));
+      expect(
+        arrow.dx,
+        greaterThan(tester.getTopRight(find.text('Settings')).dx),
+      );
+      expect(
+        tester.getTopLeft(find.text('English')).dy,
+        greaterThan(tester.getBottomLeft(find.text('Language')).dy),
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets(
     'NouveauAdaptiveShell switches between bottom horizontal and left vertical dock',
     (WidgetTester tester) async {

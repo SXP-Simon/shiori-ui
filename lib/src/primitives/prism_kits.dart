@@ -265,8 +265,12 @@ class PrismListRow extends StatelessWidget {
     );
     Widget withAction(BuildContext context, BoxConstraints bounds) {
       // A settings pane can be much narrower than the window hosting it.
-      if (bounds.maxWidth < 280 ||
-          MediaQuery.textScalerOf(context).scale(15) > 18) {
+      // Keep a disclosure arrow beside its label, even on compact phones.
+      // Larger controls need their own line when the label would be squeezed.
+      final compactIcon = trailing is Icon && bounds.maxWidth >= 96;
+      if (!compactIcon &&
+          (bounds.maxWidth < 280 ||
+              MediaQuery.textScalerOf(context).scale(15) > 18)) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
