@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 import 'prism_press.dart';
 
@@ -24,7 +23,6 @@ class PrismGlassSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.nouveau;
-    final dark = palette.brightness == Brightness.dark;
     final radius = borderRadius ?? BorderRadius.circular(28);
 
     return Container(
@@ -33,8 +31,9 @@ class PrismGlassSurface extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: palette.shadowColor,
-            blurRadius: dark ? 28 : 24,
-            offset: const Offset(0, 10),
+            blurRadius: 18,
+            spreadRadius: -3,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -47,20 +46,7 @@ class PrismGlassSurface extends StatelessWidget {
             decoration: BoxDecoration(
               color: palette.glassFill,
               borderRadius: radius,
-              border: Border.all(
-                color: palette.glassBorder,
-                width: 1,
-              ),
-              gradient: dark
-                  ? null
-                  : LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Colors.white.withValues(alpha: 0.30),
-                        Colors.transparent,
-                      ],
-                    ),
+              border: Border.all(color: palette.hairline, width: 1),
             ),
             child: child,
           ),
@@ -70,9 +56,8 @@ class PrismGlassSurface extends StatelessWidget {
   }
 }
 
-/// prism_ui-inspired Liquid Glass Navigation Dock with icons + crisp functional labels
-/// and spring-sliding refractive lens indicator.
-class PrismGlassDock extends StatefulWidget {
+/// Floating mobile and tablet navigation, or a labelled rail inside a sidebar.
+class PrismGlassDock extends StatelessWidget {
   const PrismGlassDock({
     super.key,
     required this.selectedIndex,
@@ -80,6 +65,7 @@ class PrismGlassDock extends StatefulWidget {
     required this.icons,
     this.labels = const <String>[],
     this.vertical = false,
+    this.expanded = false,
   });
 
   final int selectedIndex;
@@ -87,169 +73,125 @@ class PrismGlassDock extends StatefulWidget {
   final List<IconData> icons;
   final List<String> labels;
   final bool vertical;
-
-  @override
-  State<PrismGlassDock> createState() => _PrismGlassDockState();
-}
-
-class _PrismGlassDockState extends State<PrismGlassDock> {
-  static const double _slotWidth = 72;
-  static const double _slotHeight = 52;
-  static const double _verticalSlotHeight = 58;
-  static const double _verticalSlotWidth = 62;
-
-  bool _stretching = false;
-
-  void _handleSelect(int index) {
-    if (index == widget.selectedIndex) return;
-    HapticFeedback.selectionClick();
-    setState(() => _stretching = true);
-    widget.onSelect(index);
-    Future<void>.delayed(const Duration(milliseconds: 200), () {
-      if (mounted) setState(() => _stretching = false);
-    });
-  }
+  final bool expanded;
 
   @override
   Widget build(BuildContext context) {
-    if (widget.icons.isEmpty) return const SizedBox.shrink();
+    if (icons.isEmpty) return const SizedBox.shrink();
+    final scheme = context.nouveau.scheme;
+    final count = icons.length;
+    final current = selectedIndex.clamp(0, count - 1);
+    final rail = vertical && expanded;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : NouveauMotion.quick;
 
-    final palette = context.nouveau;
-    final scheme = palette.scheme;
-    final dark = palette.brightness == Brightness.dark;
-    final disableMotion = MediaQuery.disableAnimationsOf(context);
-    final count = widget.icons.length;
-    final safeIndex = widget.selectedIndex.clamp(0, count - 1);
-    final alignScalar =
-        count == 1 ? 0.0 : -1.0 + (2.0 * safeIndex / (count - 1));
-    final alignment = widget.vertical
-        ? Alignment(0, alignScalar)
-        : Alignment(alignScalar, 0);
-
-    final children = List<Widget>.generate(count, (index) {
-      final active = index == safeIndex;
-      final label = index < widget.labels.length ? widget.labels[index] : '';
-      final hSlotWidth = count >= 5 ? 62.0 : _slotWidth;
-      return SizedBox(
-        width: widget.vertical ? _verticalSlotWidth : hSlotWidth,
-        height: widget.vertical ? _verticalSlotHeight : _slotHeight,
-        child: PrismPress(
-          onTap: () => _handleSelect(index),
-          scaleDown: 0.93,
-          borderRadius: BorderRadius.circular(999),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedScale(
-                  scale: active ? 1.08 : 0.95,
-                  duration: disableMotion
-                      ? Duration.zero
-                      : const Duration(milliseconds: 340),
-                  curve: NouveauMotion.curve,
-                  child: Icon(
-                    widget.icons[index],
-                    size: 21,
-                    color: active
-                        ? scheme.primary
-                        : scheme.onSurfaceVariant.withValues(alpha: 0.78),
-                  ),
-                ),
-                if (label.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  AnimatedDefaultTextStyle(
-                    duration: disableMotion
-                        ? Duration.zero
-                        : const Duration(milliseconds: 280),
-                    style: TextStyle(
-                      fontFamily: kNouveauCjkFont,
-                      fontFamilyFallback: kNouveauCjkFallback,
-                      fontSize: 10.5,
-                      height: 1.15,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                      color: active
-                          ? scheme.primary
-                          : scheme.onSurfaceVariant.withValues(alpha: 0.80),
-                    ),
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+    Widget item(int i) {
+      final active = i == current;
+      final label = i < labels.length ? labels[i] : '';
+      final color = active ? scheme.onPrimary : scheme.onSurfaceVariant;
+      final icon = Icon(icons[i], size: rail ? 21 : 22, color: color);
+      final text = Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: color,
+          fontSize: rail ? 16 : 11.5,
+          height: 1.15,
+          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
         ),
       );
-    });
+      return PrismPress(
+        onTap: () {
+          if (active) return;
+          HapticFeedback.selectionClick();
+          onSelect(i);
+        },
+        selected: active,
+        scaleDown: 0.95,
+        borderRadius: BorderRadius.circular(rail ? 15 : 24),
+        child: rail
+            ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Row(
+                  children: [
+                    icon,
+                    const SizedBox(width: 14),
+                    Expanded(child: text),
+                  ],
+                ),
+              )
+            : Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      icon,
+                      if (label.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        text,
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+      );
+    }
 
-    return PrismGlassSurface(
-      borderRadius: BorderRadius.circular(widget.vertical ? 32 : 999),
-      padding: const EdgeInsets.all(5),
-      blur: 26,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: AnimatedAlign(
-              alignment: alignment,
-              duration: disableMotion
-                  ? Duration.zero
-                  : const Duration(milliseconds: 480),
+    Widget strip(double width, double height) {
+      final position = count > 1 ? -1.0 + 2.0 * current / (count - 1) : 0.0;
+      return SizedBox(
+        width: width,
+        height: height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            AnimatedAlign(
+              alignment: vertical
+                  ? Alignment(0, position)
+                  : Alignment(position, 0),
+              duration: duration,
               curve: NouveauMotion.curve,
               child: FractionallySizedBox(
-                widthFactor: widget.vertical ? 1.0 : 1.0 / count,
-                heightFactor: widget.vertical ? 1.0 / count : 1.0,
-                child: AnimatedScale(
-                  scale: (!disableMotion && _stretching) ? 1.06 : 1.0,
-                  duration: const Duration(milliseconds: 190),
-                  curve: Curves.easeOutCubic,
+                widthFactor: vertical ? 1 : 1 / count,
+                heightFactor: vertical ? 1 / count : 1,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: rail ? 4 : 0),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius:
-                          BorderRadius.circular(widget.vertical ? 26 : 999),
-                      color: dark
-                          ? scheme.primary.withValues(alpha: 0.18)
-                          : null,
-                      gradient: dark
-                          ? null
-                          : LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.white.withValues(alpha: 0.65),
-                                NouveauColors.gold.withValues(alpha: 0.20),
-                                scheme.primary.withValues(alpha: 0.12),
-                              ],
-                            ),
-                      border: Border.all(
-                        color: dark
-                            ? scheme.primary.withValues(alpha: 0.42)
-                            : NouveauColors.gold.withValues(alpha: 0.55),
-                        width: 1,
-                      ),
-                      boxShadow: dark
-                          ? null
-                          : [
-                              BoxShadow(
-                                color:
-                                    NouveauColors.gold.withValues(alpha: 0.22),
-                                blurRadius: 14,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
+                      borderRadius: BorderRadius.circular(rail ? 15 : 24),
+                      color: scheme.primary,
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-          if (widget.vertical)
-            Column(mainAxisSize: MainAxisSize.min, children: children)
-          else
-            Row(mainAxisSize: MainAxisSize.min, children: children),
-        ],
+            Flex(
+              direction: vertical ? Axis.vertical : Axis.horizontal,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: List.generate(count, (i) => Expanded(child: item(i))),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (rail) return strip(160, count * 56);
+    return PrismGlassSurface(
+      borderRadius: BorderRadius.circular(32),
+      padding: const EdgeInsets.all(5),
+      blur: 20,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (vertical) {
+            final height = (count * 60.0).clamp(0.0, constraints.maxHeight);
+            return strip(60, height);
+          }
+          final width = (count * 72.0).clamp(0.0, constraints.maxWidth);
+          return strip(width, 54);
+        },
       ),
     );
   }
@@ -287,11 +229,7 @@ class NouveauGlassCircleButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           padding: padding,
           blur: 18,
-          child: Icon(
-            icon,
-            size: size,
-            color: iconColor ?? scheme.onSurface,
-          ),
+          child: Icon(icon, size: size, color: iconColor ?? scheme.onSurface),
         ),
       ),
     );

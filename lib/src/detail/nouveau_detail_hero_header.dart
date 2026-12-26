@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../primitives/nouveau_network_image.dart';
 import '../primitives/nouveau_pills.dart';
@@ -58,46 +59,73 @@ class NouveauDetailHeroHeader extends StatelessWidget {
   final double backdropHeight;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => _build(context, constraints.maxWidth),
+  );
+
+  Widget _build(BuildContext context, double width) {
     final scheme = context.nouveau.scheme;
     final textTheme = Theme.of(context).textTheme;
 
+    final available = width - horizontalPadding * 2;
+    final compact = available < 540;
+    final posterWidth = compact ? (available * .30).clamp(84.0, 110.0) : 136.0;
+    final hasActions =
+        (primaryActionLabel?.isNotEmpty ?? false) || actionTrailing != null;
+    final actions = Wrap(
+      spacing: 12,
+      runSpacing: 10,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (primaryActionLabel?.isNotEmpty ?? false)
+          NouveauVineButton(
+            icon: primaryActionIcon,
+            label: primaryActionLabel!,
+            onPressed: onPrimaryAction,
+          ),
+        ?actionTrailing,
+      ],
+    );
+
     return Stack(
       children: [
-        // 260px immersive backdrop fading into scheme.surface
-        SizedBox(
-          height: backdropHeight,
-          width: double.infinity,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              NouveauNetworkImage(
-                url: backdropUrl,
-                fallbackUrl: posterUrl,
-                headers: headers,
-                placeholder: backdropPlaceholder,
-                fit: BoxFit.cover,
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: const [0.0, 0.34, 0.72, 1.0],
-                    colors: [
-                      Colors.black.withValues(alpha: 0.42),
-                      Colors.transparent,
-                      scheme.surface.withValues(alpha: 0.76),
-                      scheme.surface,
-                    ],
+        AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light.copyWith(
+            statusBarColor: Colors.transparent,
+          ),
+          child: SizedBox(
+            height: backdropHeight,
+            width: double.infinity,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                NouveauNetworkImage(
+                  url: backdropUrl,
+                  fallbackUrl: posterUrl,
+                  alignment: const Alignment(.34, 0),
+                  headers: headers,
+                  placeholder: backdropPlaceholder,
+                  fit: BoxFit.cover,
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.33, 0.76, 1.0],
+                      colors: [
+                        Colors.black.withValues(alpha: 0.42),
+                        Colors.transparent,
+                        scheme.surface.withValues(alpha: .92),
+                        scheme.surface,
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-
-        // Minimal whisper-light corner controls so backdrop artwork stays unobstructed
         SafeArea(
           bottom: false,
           child: Center(
@@ -135,8 +163,9 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                           isBookmarked
                               ? Icons.bookmark_rounded
                               : Icons.bookmark_border_rounded,
-                          color:
-                              isBookmarked ? NouveauColors.gold : Colors.white,
+                          color: isBookmarked
+                              ? NouveauColors.gold
+                              : Colors.white,
                           shadows: const [
                             Shadow(blurRadius: 10, color: Colors.black87),
                           ],
@@ -150,80 +179,73 @@ class NouveauDetailHeroHeader extends StatelessWidget {
           ),
         ),
 
-        // Header Row positioned cleanly over the lower backdrop fade
+        // Only the arch overlaps the artwork. Start the title on the opaque
+        // end of the fade so very light backdrops still give readable text.
         Padding(
           padding: EdgeInsets.fromLTRB(
             horizontalPadding,
-            backdropHeight - 108,
+            (backdropHeight - 86).clamp(0, double.infinity),
             horizontalPadding,
             0,
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              NouveauArchFrame(
-                width: 118,
-                height: 174,
-                child: NouveauNetworkImage(
-                  url: posterUrl,
-                  fallbackUrl: backdropUrl,
-                  headers: headers,
-                  placeholder: posterPlaceholder,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.headlineMedium?.copyWith(
-                        fontSize: 24,
-                        height: 1.16,
-                      ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  NouveauArchFrame(
+                    width: posterWidth,
+                    height: posterWidth * 1.47,
+                    child: NouveauNetworkImage(
+                      url: posterUrl,
+                      fallbackUrl: backdropUrl,
+                      headers: headers,
+                      placeholder: posterPlaceholder,
                     ),
-                    if (factChips.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: factChips
-                            .map((label) => NouveauFactPill(label: label))
-                            .toList(),
-                      ),
-                    ],
-                    if ((primaryActionLabel != null &&
-                            primaryActionLabel!.isNotEmpty) ||
-                        actionTrailing != null) ...[
-                      const SizedBox(height: 14),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+                  ),
+                  SizedBox(width: compact ? 16 : 24),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 38),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (primaryActionLabel != null &&
-                              primaryActionLabel!.isNotEmpty)
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: NouveauVineButton(
-                                icon: primaryActionIcon,
-                                label: primaryActionLabel!,
-                                onPressed: onPrimaryAction,
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              style: textTheme.headlineMedium?.copyWith(
+                                fontSize: compact ? 22 : 32,
+                                height: 1.16,
                               ),
                             ),
-                          ?actionTrailing,
+                          ),
+                          if (factChips.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (final label in factChips)
+                                  NouveauFactPill(label: label),
+                              ],
+                            ),
+                          ],
+                          if (!compact && hasActions) ...[
+                            const SizedBox(height: 18),
+                            actions,
+                          ],
                         ],
                       ),
-                    ],
-                  ],
-                ),
+                    ),
+                  ),
+                ],
               ),
+              if (compact && hasActions) ...[
+                const SizedBox(height: 18),
+                actions,
+              ],
             ],
           ),
         ),

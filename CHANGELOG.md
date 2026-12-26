@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0-pre.1
+
+- Add the `ShioriWordmark` ribbon and `NouveauSprig` ornament. Set `NouveauAdaptiveShell.railHeader` to opt into a two-stage desktop rail, with an optional `railDecoration`.
+- Refresh the palettes, press and focus feedback, frosted navigation, segmented controls, search filters, empty states and settings rows.
+- Share spacing and type-aware grid metrics through `NouveauPosterLayout`. Improve motion and alignment for loading artwork, titles and resume progress.
+- Adapt spotlight and detail artwork to portrait and landscape layouts. Add keyboard paging and `NouveauDragScroll` for mouse-friendly horizontal lists.
+- Show dates and accessible labels on the day strip. Improve episode badges and the contrast of timeline states.
+
 ## 0.2.0
 
 - Synced `shiori` v0.0.2 visual and responsive improvements:

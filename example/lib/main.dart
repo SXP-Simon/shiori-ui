@@ -83,6 +83,8 @@ class _ShowcaseHomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return NouveauAdaptiveShell(
+      railHeader: const ShioriWordmark(),
+      railDecoration: const NouveauSprig(),
       selectedIndex: tabIndex,
       onSelect: onSelectTab,
       icons: const [

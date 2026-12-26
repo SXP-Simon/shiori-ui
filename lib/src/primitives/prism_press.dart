@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/nouveau_theme.dart';
 
+/// A single press target for touch, mouse, keyboard and assistive technology.
 class PrismPress extends StatefulWidget {
   const PrismPress({
     super.key,
@@ -10,6 +12,7 @@ class PrismPress extends StatefulWidget {
     this.onLongPress,
     this.scaleDown = 0.975,
     this.borderRadius,
+    this.selected,
   });
 
   final Widget child;
@@ -17,6 +20,7 @@ class PrismPress extends StatefulWidget {
   final VoidCallback? onLongPress;
   final double scaleDown;
   final BorderRadius? borderRadius;
+  final bool? selected;
 
   @override
   State<PrismPress> createState() => _PrismPressState();
@@ -24,43 +28,66 @@ class PrismPress extends StatefulWidget {
 
 class _PrismPressState extends State<PrismPress> {
   bool _pressed = false;
-
-  bool get _interactive => widget.onTap != null || widget.onLongPress != null;
+  bool _focused = false;
 
   void _setPressed(bool value) {
-    if (!_interactive || _pressed == value) return;
-    setState(() => _pressed = value);
+    if (_pressed != value) setState(() => _pressed = value);
   }
 
   @override
   Widget build(BuildContext context) {
     final disableMotion = MediaQuery.disableAnimationsOf(context);
-    final scale = (!disableMotion && _pressed) ? widget.scaleDown : 1.0;
-
-    Widget content = widget.child;
-    if (widget.borderRadius != null) {
-      content = ClipRRect(
-        borderRadius: widget.borderRadius!,
-        child: content,
-      );
-    }
+    final enabled = widget.onTap != null || widget.onLongPress != null;
+    final radius = widget.borderRadius;
 
     return Semantics(
-      button: _interactive,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        onLongPress: widget.onLongPress,
-        onTapDown: (_) => _setPressed(true),
-        onTapUp: (_) => _setPressed(false),
-        onTapCancel: () => _setPressed(false),
-        child: AnimatedScale(
-          scale: scale,
-          duration: disableMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 140),
-          curve: NouveauMotion.curve,
-          child: content,
+      button: enabled,
+      selected: widget.selected,
+      child: FocusableActionDetector(
+        enabled: enabled,
+        mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+        onShowFocusHighlight: (show) => setState(() => _focused = show),
+        shortcuts: const {
+          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+        },
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              (widget.onTap ?? widget.onLongPress)?.call();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          onLongPress: widget.onLongPress,
+          onTapDown: enabled ? (_) => _setPressed(true) : null,
+          onTapUp: enabled ? (_) => _setPressed(false) : null,
+          onTapCancel: enabled ? () => _setPressed(false) : null,
+          child: AnimatedScale(
+            scale: enabled && !disableMotion && _pressed ? widget.scaleDown : 1,
+            duration: disableMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 140),
+            curve: NouveauMotion.curve,
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: radius ?? BorderRadius.circular(14),
+                border: _focused && enabled
+                    ? Border.all(
+                        color: context.nouveau.scheme.primary,
+                        width: 2,
+                      )
+                    : null,
+              ),
+              child: radius == null
+                  ? widget.child
+                  : ClipRRect(borderRadius: radius, child: widget.child),
+            ),
+          ),
         ),
       ),
     );

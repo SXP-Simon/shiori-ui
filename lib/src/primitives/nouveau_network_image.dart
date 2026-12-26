@@ -8,6 +8,7 @@ class NouveauNetworkImage extends StatelessWidget {
     this.url = '',
     this.fallbackUrl = '',
     this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
     this.borderRadius,
     this.headers,
     this.placeholder,
@@ -17,6 +18,7 @@ class NouveauNetworkImage extends StatelessWidget {
   final String url;
   final String fallbackUrl;
   final BoxFit fit;
+  final AlignmentGeometry alignment;
   final BorderRadius? borderRadius;
   final Map<String, String>? headers;
   final Widget? placeholder;
@@ -53,10 +55,7 @@ class NouveauNetworkImage extends StatelessWidget {
     }
 
     if (borderRadius != null) {
-      return ClipRRect(
-        borderRadius: borderRadius!,
-        child: child,
-      );
+      return ClipRRect(borderRadius: borderRadius!, child: child);
     }
     return child;
   }
@@ -74,28 +73,17 @@ class NouveauNetworkImage extends StatelessWidget {
       sourceUrl,
       headers: headers,
       fit: fit,
-      gaplessPlayback: true,
+      alignment: alignment,
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (frame == null) return loadingWidget;
         if (wasSynchronouslyLoaded || disableMotion) return child;
-        if (frame != null) {
-          return AnimatedOpacity(
-            opacity: 1,
-            duration: const Duration(milliseconds: 260),
-            curve: NouveauMotion.ease,
-            child: child,
-          );
-        }
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            loadingWidget,
-            AnimatedOpacity(
-              opacity: 0,
-              duration: const Duration(milliseconds: 260),
-              curve: NouveauMotion.ease,
-              child: child,
-            ),
-          ],
+        return TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: NouveauMotion.quick,
+          curve: NouveauMotion.curve,
+          builder: (context, opacity, image) =>
+              Opacity(opacity: opacity, child: image),
+          child: child,
         );
       },
       errorBuilder: (context, error, stackTrace) {
@@ -153,8 +141,9 @@ class _NouveauStreamingShimmerState extends State<NouveauStreamingShimmer>
     final scheme = palette.scheme;
     final dark = palette.brightness == Brightness.dark;
     final base = dark ? const Color(0xFF141418) : scheme.surfaceContainer;
-    final highlight =
-        dark ? const Color(0xFF23232A) : scheme.surfaceContainerHigh;
+    final highlight = dark
+        ? const Color(0xFF23232A)
+        : scheme.surfaceContainerHigh;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -208,10 +197,7 @@ class NouveauBotanicalPlaceholder extends StatelessWidget {
             : LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  scheme.surfaceContainer,
-                  scheme.surfaceContainerHigh,
-                ],
+                colors: [scheme.surfaceContainer, scheme.surfaceContainerHigh],
               ),
       ),
       child: Center(

@@ -7,11 +7,7 @@ import 'nouveau_palette.dart';
 import 'nouveau_theme.dart';
 
 class NouveauWaveDivider extends StatelessWidget {
-  const NouveauWaveDivider({
-    super.key,
-    this.height = 22,
-    this.blossom = false,
-  });
+  const NouveauWaveDivider({super.key, this.height = 22, this.blossom = false});
 
   final double height;
   final bool blossom;
@@ -120,24 +116,13 @@ class _WaveDividerPainter extends CustomPainter {
             0,
             -petalRadius - 1.0,
           )
-          ..cubicTo(
-            2.0,
-            -petalRadius,
-            2.4,
-            -petalRadius * 0.45,
-            0,
-            0,
-          );
+          ..cubicTo(2.0, -petalRadius, 2.4, -petalRadius * 0.45, 0, 0);
         canvas.drawPath(petal, petalPaint);
         canvas.drawPath(petal, petalStroke);
         canvas.restore();
       }
 
-      canvas.drawCircle(
-        center,
-        1.8,
-        Paint()..color = goldColor,
-      );
+      canvas.drawCircle(center, 1.8, Paint()..color = goldColor);
     }
   }
 
@@ -162,9 +147,9 @@ class NouveauArchFrame extends StatelessWidget {
   final double? height;
   final double? aspectRatio;
 
-  static const BorderRadius _archRadius = BorderRadius.vertical(
-    top: Radius.circular(999),
-    bottom: Radius.circular(20),
+  BorderRadius get _archRadius => BorderRadius.vertical(
+    top: Radius.circular((width ?? 120) / 2),
+    bottom: const Radius.circular(14),
   );
 
   @override
@@ -174,10 +159,7 @@ class NouveauArchFrame extends StatelessWidget {
     Widget framed = Container(
       decoration: BoxDecoration(
         borderRadius: _archRadius,
-        border: Border.all(
-          color: palette.goldStroke,
-          width: 1,
-        ),
+        border: Border.all(color: palette.goldStroke, width: 1),
         boxShadow: [
           BoxShadow(
             color: palette.shadowColor,
@@ -189,10 +171,7 @@ class NouveauArchFrame extends StatelessWidget {
       child: Stack(
         fit: StackFit.passthrough,
         children: [
-          ClipRRect(
-            borderRadius: _archRadius,
-            child: child,
-          ),
+          ClipRRect(borderRadius: _archRadius, child: child),
           Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
@@ -220,10 +199,7 @@ class NouveauArchFrame extends StatelessWidget {
 }
 
 class _ArchVolutePainter extends CustomPainter {
-  const _ArchVolutePainter({
-    required this.goldColor,
-    required this.vineColor,
-  });
+  const _ArchVolutePainter({required this.goldColor, required this.vineColor});
 
   final Color goldColor;
   final Color vineColor;
@@ -245,7 +221,14 @@ class _ArchVolutePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     // Bottom-left and bottom-right corner curls
-    _drawCornerCurl(canvas, Offset(8, size.height - 8), 1, -1, paint, vinePaint);
+    _drawCornerCurl(
+      canvas,
+      Offset(8, size.height - 8),
+      1,
+      -1,
+      paint,
+      vinePaint,
+    );
     _drawCornerCurl(
       canvas,
       Offset(size.width - 8, size.height - 8),
@@ -326,15 +309,13 @@ class NouveauVineCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: fill,
         borderRadius: borderRadius,
-        border: Border.all(
-          color: palette.goldStroke,
-          width: 1,
-        ),
+        border: Border.all(color: palette.hairline, width: 1),
         boxShadow: [
           BoxShadow(
             color: palette.shadowColor,
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            blurRadius: 12,
+            spreadRadius: -4,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -351,16 +332,11 @@ class NouveauVineCard extends StatelessWidget {
                 height: 64,
                 child: IgnorePointer(
                   child: CustomPaint(
-                    painter: _TopLeftVinePainter(
-                      vineColor: palette.vineStroke,
-                    ),
+                    painter: _TopLeftVinePainter(vineColor: palette.vineStroke),
                   ),
                 ),
               ),
-            Padding(
-              padding: padding ?? const EdgeInsets.all(18),
-              child: child,
-            ),
+            Padding(padding: padding ?? const EdgeInsets.all(18), child: child),
           ],
         ),
       ),
@@ -410,10 +386,22 @@ class _TopLeftVinePainter extends CustomPainter {
     canvas.rotate(angle);
     final leaf = Path()
       ..moveTo(0, 0)
-      ..cubicTo(length * 0.32, -length * 0.34, length * 0.72, -length * 0.22,
-          length, 0)
-      ..cubicTo(length * 0.72, length * 0.22, length * 0.32, length * 0.34, 0,
-          0);
+      ..cubicTo(
+        length * 0.32,
+        -length * 0.34,
+        length * 0.72,
+        -length * 0.22,
+        length,
+        0,
+      )
+      ..cubicTo(
+        length * 0.72,
+        length * 0.22,
+        length * 0.32,
+        length * 0.34,
+        0,
+        0,
+      );
     canvas.drawPath(leaf, fill);
     canvas.drawPath(leaf, stroke);
     canvas.restore();
@@ -442,46 +430,32 @@ class NouveauVineButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.nouveau;
     final scheme = palette.scheme;
-    final dark = palette.brightness == Brightness.dark;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
     final enabled = onPressed != null;
-
-    final bgColor = secondary
-        ? scheme.surfaceContainerLow.withValues(alpha: enabled ? 0.92 : 0.45)
-        : dark
-            ? Color.alphaBlend(
-                scheme.primary.withValues(alpha: enabled ? 0.26 : 0.12),
-                const Color(0xE618181D),
-              )
-            : scheme.primary.withValues(alpha: enabled ? 1.0 : 0.42);
-    final fgColor = secondary
-        ? scheme.onSurface.withValues(alpha: enabled ? 1.0 : 0.45)
-        : dark
-            ? const Color(0xFFF5F5F8).withValues(alpha: enabled ? 1.0 : 0.5)
-            : scheme.onPrimary.withValues(alpha: enabled ? 1.0 : 0.6);
-    final borderColor = dark
-        ? (secondary
-            ? palette.goldStroke
-            : scheme.primary.withValues(alpha: enabled ? 0.55 : 0.22))
-        : NouveauColors.gold.withValues(alpha: enabled ? 0.52 : 0.2);
+    final bgColor = !enabled
+        ? scheme.surfaceContainerHigh
+        : secondary
+        ? scheme.surfaceContainerLow
+        : scheme.primary;
+    final fgColor = !enabled
+        ? scheme.onSurfaceVariant
+        : secondary
+        ? scheme.primary
+        : scheme.onPrimary;
+    final borderColor = secondary ? palette.hairline : Colors.transparent;
 
     return PrismPress(
       onTap: onPressed,
       scaleDown: 0.98,
       borderRadius: BorderRadius.circular(999),
       child: AnimatedContainer(
-        duration: disableMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 500),
+        duration: disableMotion ? Duration.zero : NouveauMotion.quick,
         curve: NouveauMotion.curve,
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: borderColor,
-            width: 1,
-          ),
+          border: Border.all(color: borderColor, width: 1),
           boxShadow: secondary || !enabled
               ? const []
               : [
@@ -505,10 +479,9 @@ class NouveauVineButton extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: fgColor,
-                      fontSize: 13,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium?.copyWith(color: fgColor, fontSize: 13),
               ),
             ),
           ],
@@ -519,10 +492,7 @@ class NouveauVineButton extends StatelessWidget {
 }
 
 class ShioriCrest extends StatelessWidget {
-  const ShioriCrest({
-    super.key,
-    this.size = 72,
-  });
+  const ShioriCrest({super.key, this.size = 72});
 
   final double size;
 
@@ -588,11 +558,7 @@ class ShioriCrestPainter extends CustomPainter {
     canvas.drawPath(ribbon, goldStroke);
 
     // Top eyelet ring
-    canvas.drawCircle(
-      Offset(cx, h * 0.16),
-      w * 0.045,
-      goldStroke,
-    );
+    canvas.drawCircle(Offset(cx, h * 0.16), w * 0.045, goldStroke);
 
     // Central stem & flanking leaves
     final stemPaint = Paint()
@@ -692,85 +658,53 @@ class NouveauBotanicalOrb extends StatelessWidget {
 
     return PrismPress(
       onTap: onTap,
-      scaleDown: 0.93,
-      borderRadius: BorderRadius.circular(18),
+      selected: selected,
+      scaleDown: .93,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              AnimatedContainer(
-                duration: duration,
-                curve: NouveauMotion.curve,
-                width: 56,
-                height: 56,
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: selected
-                        ? NouveauColors.gold
-                        : NouveauColors.gold.withValues(alpha: 0.25),
-                    width: selected ? 1.8 : 1.0,
-                  ),
-                  boxShadow: selected
-                      ? [
-                          BoxShadow(
-                            color: NouveauColors.gold.withValues(alpha: 0.36),
-                            blurRadius: 12,
-                          ),
-                        ]
-                      : const [],
-                ),
-                child: Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: selected
-                          ? NouveauColors.gold.withValues(alpha: 0.65)
-                          : Colors.transparent,
-                      width: 1.0,
-                    ),
-                  ),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: color,
-                    ),
-                  ),
+          AnimatedContainer(
+            duration: duration,
+            curve: NouveauMotion.curve,
+            width: 56,
+            height: 56,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: selected ? color : Colors.transparent,
+                width: 1.6,
+              ),
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.lerp(color, Colors.white, .22)!,
+                    color,
+                    Color.lerp(color, Colors.black, .12)!,
+                  ],
                 ),
               ),
-              if (selected)
-                Positioned(
-                  right: -2,
-                  bottom: -2,
-                  child: Container(
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: NouveauColors.gold,
-                      border: Border.all(
-                        color: scheme.surfaceContainerLow,
-                        width: 2,
-                      ),
-                    ),
-                    child: const Icon(
+              child: selected
+                  ? Icon(
                       Icons.check_rounded,
-                      size: 12,
-                      color: Color(0xFF0A0A0D),
-                    ),
-                  ),
-                ),
-            ],
+                      size: 24,
+                      color: color.computeLuminance() > .4
+                          ? Colors.black87
+                          : Colors.white,
+                    )
+                  : null,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 7),
           Text(
             label,
-            style: textTheme.labelSmall?.copyWith(
-              fontSize: 12,
+            textAlign: TextAlign.center,
+            style: textTheme.labelMedium?.copyWith(
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               color: selected ? scheme.primary : scheme.onSurfaceVariant,
             ),

@@ -28,10 +28,7 @@ abstract final class NouveauMotion {
 
 @immutable
 class NouveauThemeExtension extends ThemeExtension<NouveauThemeExtension> {
-  const NouveauThemeExtension({
-    required this.palette,
-    required this.kind,
-  });
+  const NouveauThemeExtension({required this.palette, required this.kind});
 
   final NouveauPalette palette;
   final BotanicalPalette kind;
@@ -84,10 +81,6 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
   const cjkFont = kNouveauCjkFont;
   const cjkFallback = kNouveauCjkFallback;
 
-  // Strictly 3 clean typographic tiers:
-  // 1. Display / Show Title: 26-30sp, w700, height 1.15 (PlayfairDisplay + LXGWWenKai)
-  // 2. Card / Item Title: 15.5-17sp, w600, height 1.28 (PlayfairDisplay + LXGWWenKai)
-  // 3. Compact Factual Token: 11.5-12.5sp, w600, letterSpacing 0.06
   final textTheme = TextTheme(
     displaySmall: TextStyle(
       fontFamily: displayFont,
@@ -157,7 +150,7 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
 
   final stadiumBorder = OutlineInputBorder(
     borderRadius: BorderRadius.circular(999),
-    borderSide: BorderSide(color: p.goldStroke, width: 1),
+    borderSide: BorderSide(color: p.hairline, width: 1),
   );
 
   return ThemeData(
@@ -168,9 +161,7 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     colorScheme: scheme,
     scaffoldBackgroundColor: scheme.surface,
     textTheme: textTheme,
-    extensions: [
-      NouveauThemeExtension(palette: p, kind: palette),
-    ],
+    extensions: [NouveauThemeExtension(palette: p, kind: palette)],
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
       foregroundColor: scheme.onSurface,
@@ -185,13 +176,13 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
       shadowColor: p.shadowColor,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(28),
-        side: BorderSide(color: p.goldStroke, width: 1),
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: p.hairline, width: 1),
       ),
     ),
     chipTheme: ChipThemeData(
       shape: const StadiumBorder(),
-      side: BorderSide(color: p.goldStroke, width: 1),
+      side: BorderSide(color: p.hairline, width: 1),
       backgroundColor: scheme.surfaceContainerLow,
       selectedColor: scheme.primaryContainer,
       labelStyle: textTheme.labelMedium,
@@ -214,15 +205,15 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     dialogTheme: DialogThemeData(
       backgroundColor: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(32),
-        side: BorderSide(color: p.goldStroke, width: 1),
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: p.hairline, width: 1),
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-        side: BorderSide(color: p.goldStroke, width: 1),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        side: BorderSide(color: p.hairline, width: 1),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -235,21 +226,15 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         shape: const StadiumBorder(),
-        side: BorderSide(color: p.goldStroke, width: 1),
+        side: BorderSide(color: p.hairline, width: 1),
         textStyle: textTheme.labelMedium,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(
-        shape: const StadiumBorder(),
-      ),
+      style: IconButton.styleFrom(shape: const StadiumBorder()),
     ),
-    dividerTheme: DividerThemeData(
-      color: p.goldStroke,
-      thickness: 1,
-      space: 1,
-    ),
+    dividerTheme: DividerThemeData(color: p.hairline, thickness: 1, space: 1),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: scheme.inverseSurface,

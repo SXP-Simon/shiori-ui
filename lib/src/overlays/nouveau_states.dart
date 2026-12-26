@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../cards/nouveau_poster_card.dart';
+import '../primitives/nouveau_network_image.dart';
 import '../theme/nouveau_ornaments.dart';
 import '../theme/nouveau_theme.dart';
 
@@ -34,7 +36,8 @@ class NouveauCrestEmptyState extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
+        primary: false,
         padding: EdgeInsets.fromLTRB(
           horizontalPadding,
           0,
@@ -85,139 +88,105 @@ class NouveauCrestEmptyState extends StatelessWidget {
   }
 }
 
-/// Home spotlight + divider + poster pair skeleton extracted from HomeScreen.
+/// A motion-aware placeholder. Its layout matches the loaded poster grid.
+class _ShimmerBlock extends StatelessWidget {
+  const _ShimmerBlock({this.radius = 16, this.height, this.width});
+
+  final double radius;
+  final double? height;
+  final double? width;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    height: height,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: const NouveauStreamingShimmer(),
+    ),
+  );
+}
+
 class NouveauHomeSkeleton extends StatelessWidget {
-  const NouveauHomeSkeleton({
-    super.key,
-    this.shrinkWrap = false,
-  });
+  const NouveauHomeSkeleton({super.key, this.shrinkWrap = false, this.header});
+
+  final bool shrinkWrap;
+  final Widget? header;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final inset = NouveauPosterLayout.inset(constraints.maxWidth);
+      final width = constraints.maxWidth - inset * 2;
+      return ListView(
+        primary: false,
+        shrinkWrap: shrinkWrap,
+        padding: EdgeInsets.only(bottom: shrinkWrap ? 24 : 112),
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          header ??
+              SizedBox(
+                height:
+                    (shrinkWrap ? 0 : MediaQuery.paddingOf(context).top) + 24,
+              ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: inset),
+            child: _ShimmerBlock(
+              height: shrinkWrap
+                  ? 180
+                  : NouveauPosterLayout.spotlightHeight(width),
+              radius: 22,
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(inset, 30, inset, 14),
+            child: const Align(
+              alignment: Alignment.centerLeft,
+              child: _ShimmerBlock(width: 140, height: 24),
+            ),
+          ),
+          const NouveauPosterGridSkeleton(shrinkWrap: true),
+        ],
+      );
+    },
+  );
+}
+
+class NouveauPosterGridSkeleton extends StatelessWidget {
+  const NouveauPosterGridSkeleton({super.key, this.shrinkWrap = false});
 
   final bool shrinkWrap;
 
   @override
-  Widget build(BuildContext context) {
-    final palette = context.nouveau;
-    final fill = palette.scheme.surfaceContainer;
-    final border = palette.goldStroke.withValues(alpha: 0.45);
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1208),
-        child: ListView(
-          shrinkWrap: shrinkWrap,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            16,
-            shrinkWrap ? 12 : MediaQuery.paddingOf(context).top + 12,
-            16,
-            shrinkWrap ? 24 : 112,
-          ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final layout = NouveauPosterLayout.of(context, constraints.maxWidth);
+      return GridView.builder(
+        primary: false,
+        shrinkWrap: shrinkWrap,
+        padding: EdgeInsets.fromLTRB(
+          layout.padding,
+          8,
+          layout.padding,
+          shrinkWrap ? 16 : 112,
+        ),
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: layout.grid.crossAxisCount * 2,
+        gridDelegate: layout.grid,
+        itemBuilder: (context, index) => const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: shrinkWrap ? 180 : 340,
-              decoration: BoxDecoration(
-                color: fill,
-                borderRadius: BorderRadius.circular(32),
-                border: Border.all(color: border, width: 1),
-              ),
-            ),
-            const SizedBox(height: 22),
-            const NouveauWaveDivider(blossom: true),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Expanded(
-                  child: AspectRatio(
-                    aspectRatio: 0.67,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: fill,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: border, width: 1),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: AspectRatio(
-                    aspectRatio: 0.67,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: fill,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: border, width: 1),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            AspectRatio(aspectRatio: .67, child: _ShimmerBlock()),
+            SizedBox(height: 12),
+            FractionallySizedBox(
+              widthFactor: .72,
+              child: _ShimmerBlock(height: 14),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Responsive poster grid skeleton extracted from DiscoverScreen.
-class NouveauPosterGridSkeleton extends StatelessWidget {
-  const NouveauPosterGridSkeleton({
-    super.key,
-    this.shrinkWrap = false,
-  });
-
-  final bool shrinkWrap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.nouveau;
-    final fill = palette.scheme.surfaceContainer;
-    final border = palette.goldStroke.withValues(alpha: 0.42);
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1180),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final hPad = width >= 820 ? 24.0 : 16.0;
-            final cols = width < 520
-                ? 2
-                : width < 820
-                    ? 3
-                    : width < 1120
-                        ? 4
-                        : 5;
-            return GridView.builder(
-              shrinkWrap: shrinkWrap,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(
-                hPad,
-                8,
-                hPad,
-                shrinkWrap ? 16 : 112,
-              ),
-              itemCount: cols * 2,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: cols,
-                crossAxisSpacing: 14,
-                mainAxisSpacing: 16,
-                childAspectRatio: 0.62,
-              ),
-              itemBuilder: (_, _) => Container(
-                decoration: BoxDecoration(
-                  color: fill,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: border, width: 1),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
+      );
+    },
+  );
 }
 
 /// Timeline skeleton list extracted from ScheduleScreen.
@@ -243,12 +212,7 @@ class NouveauTimelineSkeleton extends StatelessWidget {
         child: ListView.separated(
           shrinkWrap: shrinkWrap,
           physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            16,
-            16,
-            16,
-            shrinkWrap ? 16 : 112,
-          ),
+          padding: EdgeInsets.fromLTRB(16, 16, 16, shrinkWrap ? 16 : 112),
           itemCount: itemCount,
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, _) {

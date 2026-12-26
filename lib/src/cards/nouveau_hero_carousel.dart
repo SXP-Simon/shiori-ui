@@ -1,11 +1,9 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../primitives/nouveau_drag_scroll.dart';
 import '../primitives/nouveau_network_image.dart';
-import '../primitives/nouveau_pills.dart';
 import '../primitives/prism_press.dart';
-import '../theme/nouveau_ornaments.dart';
 import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 
@@ -17,6 +15,7 @@ class NouveauHeroSlide {
     this.backdropUrl = '',
     this.posterUrl = '',
     this.badgeText,
+    this.subtitle,
     this.metaTokens = const <String>[],
     this.placeholder,
   });
@@ -25,11 +24,12 @@ class NouveauHeroSlide {
   final String backdropUrl;
   final String posterUrl;
   final String? badgeText;
+  final String? subtitle;
   final List<String> metaTokens;
   final Widget? placeholder;
 }
 
-/// Spotlight carousel extracted verbatim from HomeScreen.
+/// Touch, mouse and keyboard carousel with an artwork-safe text area.
 class NouveauHeroSpotlightCarousel extends StatefulWidget {
   const NouveauHeroSpotlightCarousel({
     super.key,
@@ -72,20 +72,44 @@ class _NouveauHeroSpotlightCarouselState
   @override
   void initState() {
     super.initState();
+    _internalPage = widget.currentPage ?? widget.controller?.initialPage ?? 0;
     if (widget.controller == null) {
-      _internalController = PageController();
+      _internalController = PageController(initialPage: _internalPage);
     }
+    _restorePage();
   }
 
   @override
   void didUpdateWidget(covariant NouveauHeroSpotlightCarousel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller == null && widget.controller != null) {
+    if (oldWidget.controller != widget.controller) {
       _internalController?.dispose();
       _internalController = null;
-    } else if (oldWidget.controller != null && widget.controller == null) {
-      _internalController = PageController(initialPage: _internalPage);
+      _internalPage =
+          widget.currentPage ?? widget.controller?.initialPage ?? _internalPage;
+      if (widget.controller == null) {
+        _internalController = PageController(initialPage: _internalPage);
+      }
+      _restorePage();
+    } else if (oldWidget.slides.length != widget.slides.length ||
+        oldWidget.currentPage != widget.currentPage) {
+      _restorePage();
     }
+  }
+
+  // A rebuilt PageView can restore its position from PageStorage without
+  // sending onPageChanged. Align the indicator once the view is attached.
+  void _restorePage() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_controller.hasClients || widget.slides.isEmpty) return;
+      final page = _controller.page?.round() ?? _internalPage;
+      final index = (widget.currentPage ?? page).clamp(
+        0,
+        widget.slides.length - 1,
+      );
+      if (page != index) _controller.jumpToPage(index);
+      if (_internalPage != index) setState(() => _internalPage = index);
+    });
   }
 
   @override
@@ -94,252 +118,406 @@ class _NouveauHeroSpotlightCarouselState
     super.dispose();
   }
 
+  void _moveTo(int page) {
+    if (!_controller.hasClients || widget.slides.isEmpty) return;
+    final target = page % widget.slides.length;
+    if (MediaQuery.disableAnimationsOf(context) ||
+        (target - _activePage).abs() > 1) {
+      _controller.jumpToPage(target);
+    } else {
+      _controller.animateToPage(
+        target,
+        duration: const Duration(milliseconds: 380),
+        curve: NouveauMotion.curve,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.slides.isEmpty) return const SizedBox.shrink();
 
-    final palette = context.nouveau;
-    final dark = palette.brightness == Brightness.dark;
-    final textTheme = Theme.of(context).textTheme;
-    final disableMotion = MediaQuery.disableAnimationsOf(context);
-    final safePage = _activePage.clamp(0, widget.slides.length - 1);
-    const radius = BorderRadius.all(Radius.circular(32));
-
-    return Container(
+    final count = widget.slides.length;
+    final active = _activePage.clamp(0, count - 1);
+    return SizedBox(
       height: widget.height,
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        border: Border.all(
-          color: palette.goldStroke,
-          width: 1,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 620;
+          final inset = wide
+              ? (constraints.maxWidth * .045).clamp(28.0, 54.0)
+              : 20.0;
+          return CallbackShortcuts(
+            bindings: {
+              if (count > 1) ...{
+                const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+                    _moveTo(active - 1),
+                const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+                    _moveTo(active + 1),
+              },
+            },
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(wide ? 26 : 22),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  NouveauDragScroll(
+                    child: PageView.builder(
+                      controller: _controller,
+                      itemCount: count,
+                      onPageChanged: (index) {
+                        setState(() => _internalPage = index);
+                        widget.onPageChanged?.call(index);
+                      },
+                      itemBuilder: (context, index) => _Spotlight(
+                        slide: widget.slides[index],
+                        wide: wide,
+                        inset: inset,
+                        headers: widget.headers,
+                        primaryLabel: widget.primaryActionLabel,
+                        secondaryLabel: widget.secondaryActionLabel,
+                        onWatch: () => widget.onWatch(index),
+                        onDetail: () => widget.onDetail(index),
+                      ),
+                    ),
+                  ),
+                  if (count > 1)
+                    Positioned(
+                      right: wide ? 24 : 8,
+                      left: wide ? null : 8,
+                      bottom: wide ? 24 : 3,
+                      child: _PageControls(
+                        count: count,
+                        active: active,
+                        wide: wide,
+                        onSelect: _moveTo,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PageControls extends StatelessWidget {
+  const _PageControls({
+    required this.count,
+    required this.active,
+    required this.wide,
+    required this.onSelect,
+  });
+
+  final int count;
+  final int active;
+  final bool wide;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    Widget arrow(int delta) => IconButton(
+      tooltip: delta < 0 ? '上一张' : '下一张',
+      onPressed: () => onSelect(active + delta),
+      style: IconButton.styleFrom(
+        backgroundColor: const Color(0x6608090B),
+        foregroundColor: Colors.white,
+        side: const BorderSide(color: Colors.white38),
+        fixedSize: const Size.square(42),
+      ),
+      icon: Icon(
+        delta < 0 ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+      ),
+    );
+    final position = '${active + 1} / $count';
+    if (wide) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            position,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: Colors.white,
+              letterSpacing: 1.2,
+              fontSize: 14,
+              shadows: const [Shadow(blurRadius: 6, color: Colors.black)],
+            ),
+          ),
+          const SizedBox(width: 12),
+          arrow(-1),
+          const SizedBox(width: 4),
+          arrow(1),
+        ],
+      );
+    }
+    if (count > 9) {
+      return Center(
+        child: Text(
+          position,
+          style: const TextStyle(color: Colors.white, fontSize: 12),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: palette.shadowColor,
-            blurRadius: 26,
-            offset: const Offset(0, 12),
+      );
+    }
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(
+        count,
+        (i) => Flexible(
+          child: Semantics(
+            button: true,
+            label: '第 ${i + 1} 张',
+            selected: i == active,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onSelect(i),
+              child: SizedBox(
+                width: 32,
+                height: 34,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: reducedMotion
+                        ? Duration.zero
+                        : NouveauMotion.quick,
+                    curve: NouveauMotion.curve,
+                    width: i == active ? 22 : 6,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: i == active
+                          ? const Color(0xFFF3D797)
+                          : Colors.white54,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Spotlight extends StatelessWidget {
+  const _Spotlight({
+    required this.slide,
+    required this.wide,
+    required this.inset,
+    required this.headers,
+    required this.primaryLabel,
+    required this.secondaryLabel,
+    required this.onWatch,
+    required this.onDetail,
+  });
+
+  final NouveauHeroSlide slide;
+  final bool wide;
+  final double inset;
+  final Map<String, String>? headers;
+  final String primaryLabel;
+  final String secondaryLabel;
+  final VoidCallback onWatch;
+  final VoidCallback onDetail;
+
+  @override
+  Widget build(BuildContext context) {
+    return PrismPress(
+      onTap: onDetail,
+      scaleDown: 0.995,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const ColoredBox(color: Color(0xFF101617)),
+          FractionallySizedBox(
+            widthFactor: wide ? .83 : 1,
+            alignment: Alignment.centerRight,
+            child: NouveauNetworkImage(
+              url: wide ? slide.backdropUrl : slide.posterUrl,
+              fallbackUrl: wide ? slide.posterUrl : slide.backdropUrl,
+              alignment: wide
+                  ? const Alignment(.4, 0)
+                  : const Alignment(0, -.65),
+              headers: headers,
+              placeholder: slide.placeholder,
+            ),
+          ),
+          if (wide)
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Color(0xFF101617),
+                    Color(0xFF101617),
+                    Color(0xA3101617),
+                    Color(0x00101617),
+                  ],
+                  stops: [0, .17, .37, .72],
+                ),
+              ),
+            ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: wide
+                    ? const [
+                        Colors.transparent,
+                        Color(0x0A050708),
+                        Color(0x85050708),
+                      ]
+                    : const [
+                        Colors.transparent,
+                        Color(0x10050708),
+                        Color(0xC4080E11),
+                        Color(0xF5080E11),
+                      ],
+                stops: wide ? const [0, .54, 1] : const [0, .26, .66, 1],
+              ),
+            ),
+          ),
+          Positioned(
+            left: inset,
+            right: wide ? 192 : inset,
+            bottom: 38,
+            top: 14,
+            child: LayoutBuilder(
+              builder: (context, area) => Align(
+                alignment: Alignment.bottomLeft,
+                child: FittedBox(
+                  alignment: Alignment.bottomLeft,
+                  fit: BoxFit.scaleDown,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: area.maxWidth.clamp(0.0, 520.0),
+                    ),
+                    child: _content(context, area.maxWidth),
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            PageView.builder(
-              controller: _controller,
-              itemCount: widget.slides.length,
-              onPageChanged: (index) {
-                if (widget.currentPage == null) {
-                  setState(() => _internalPage = index);
-                }
-                widget.onPageChanged?.call(index);
-              },
-              itemBuilder: (context, index) {
-                final slide = widget.slides[index];
-                final badgeText = slide.badgeText?.trim();
+    );
+  }
 
-                return PrismPress(
-                  onTap: () => widget.onDetail(index),
-                  scaleDown: 0.99,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      NouveauNetworkImage(
-                        url: slide.backdropUrl,
-                        fallbackUrl: slide.posterUrl,
-                        headers: widget.headers,
-                        placeholder: slide.placeholder,
-                        fit: BoxFit.cover,
-                      ),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.black.withValues(alpha: 0.18),
-                              Colors.black.withValues(alpha: 0.20),
-                              Colors.black.withValues(alpha: 0.86),
-                            ],
-                            stops: const [0.0, 0.48, 1.0],
-                          ),
-                        ),
-                      ),
-                      if (badgeText != null && badgeText.isNotEmpty)
-                        Positioned(
-                          top: 16,
-                          left: 16,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(999),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 11,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.56),
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                    color: dark
-                                        ? Colors.white.withValues(alpha: 0.22)
-                                        : NouveauColors.gold.withValues(
-                                            alpha: 0.55,
-                                          ),
-                                    width: 0.9,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.auto_awesome_rounded,
-                                      size: 13,
-                                      color: NouveauColors.gold,
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Text(
-                                      badgeText,
-                                      maxLines: 1,
-                                      style: textTheme.labelSmall?.copyWith(
-                                        color: NouveauColors.softIvory,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      Positioned(
-                        left: 22,
-                        right: 22,
-                        bottom: 36,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (slide.metaTokens.isNotEmpty) ...[
-                              Wrap(
-                                spacing: 6,
-                                runSpacing: 6,
-                                children: slide.metaTokens
-                                    .map((t) => NouveauTokenPill(label: t))
-                                    .toList(),
-                              ),
-                              const SizedBox(height: 10),
-                            ],
-                            Text(
-                              slide.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.headlineMedium?.copyWith(
-                                color: NouveauColors.softIvory,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                NouveauVineButton(
-                                  onPressed: () => widget.onWatch(index),
-                                  icon: Icons.play_arrow_rounded,
-                                  label: widget.primaryActionLabel,
-                                ),
-                                const SizedBox(width: 10),
-                                PrismPress(
-                                  onTap: () => widget.onDetail(index),
-                                  scaleDown: 0.94,
-                                  borderRadius: BorderRadius.circular(999),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(999),
-                                    child: BackdropFilter(
-                                      filter: ImageFilter.blur(
-                                        sigmaX: 10,
-                                        sigmaY: 10,
-                                      ),
-                                      child: Container(
-                                        height: 44,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: NouveauColors.softIvory
-                                              .withValues(alpha: 0.16),
-                                          borderRadius:
-                                              BorderRadius.circular(999),
-                                          border: Border.all(
-                                            color: NouveauColors.softIvory
-                                                .withValues(alpha: 0.34),
-                                            width: 1,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(
-                                              Icons.info_outline_rounded,
-                                              size: 16,
-                                              color: NouveauColors.softIvory,
-                                            ),
-                                            const SizedBox(width: 6),
-                                            Text(
-                                              widget.secondaryActionLabel,
-                                              style: textTheme.labelMedium
-                                                  ?.copyWith(
-                                                color: NouveauColors.softIvory,
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            if (widget.slides.length > 1)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 14,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List<Widget>.generate(widget.slides.length, (index) {
-                    final active = index == safePage;
-                    return AnimatedContainer(
-                      duration: disableMotion
-                          ? Duration.zero
-                          : const Duration(milliseconds: 340),
-                      curve: NouveauMotion.curve,
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: active ? 20 : 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        color: active
-                            ? NouveauColors.gold
-                            : NouveauColors.softIvory.withValues(alpha: 0.42),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-          ],
+  Widget _content(BuildContext context, double availableWidth) {
+    final type = Theme.of(context).textTheme;
+    final eyebrow = [
+      if (slide.badgeText?.trim().isNotEmpty ?? false) slide.badgeText!.trim(),
+      ...slide.metaTokens.where((s) => s.trim().isNotEmpty),
+    ].join('   ·   ');
+    final subtitle = slide.subtitle?.trim() ?? '';
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (eyebrow.isNotEmpty) ...[
+          _badge(type, eyebrow),
+          SizedBox(height: wide ? 12 : 8),
+        ],
+        Text(
+          slide.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: type.displaySmall?.copyWith(
+            fontSize: wide
+                ? 44
+                : availableWidth < 300
+                ? 27
+                : 30,
+            color: NouveauColors.softIvory,
+            height: 1.1,
+            letterSpacing: -.5,
+            shadows: const [Shadow(blurRadius: 12, color: Colors.black54)],
+          ),
         ),
+        if (subtitle.isNotEmpty) ...[
+          const SizedBox(height: 7),
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.bodyMedium?.copyWith(
+              color: Colors.white.withValues(alpha: .84),
+              fontSize: wide ? 16 : 14,
+              letterSpacing: .3,
+            ),
+          ),
+        ],
+        SizedBox(height: wide ? 24 : 18),
+        _actions(context),
+      ],
+    );
+  }
+
+  Widget _badge(TextTheme type, String eyebrow) {
+    const accent = Color(0xFFF3D797);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.auto_awesome_rounded, size: 17, color: accent),
+        const SizedBox(width: 7),
+        Flexible(
+          child: Text(
+            eyebrow,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.labelMedium?.copyWith(
+              color: accent,
+              fontSize: wide ? 15 : 14,
+              letterSpacing: 1.15,
+              fontWeight: FontWeight.w700,
+              shadows: const [Shadow(blurRadius: 7, color: Colors.black87)],
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        const SizedBox(width: 35, child: Divider(color: Color(0xAAF3D797))),
+      ],
+    );
+  }
+
+  Widget _actions(BuildContext context) {
+    final type = Theme.of(context).textTheme;
+    final scheme = context.nouveau.scheme;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FilledButton.icon(
+            onPressed: onWatch,
+            style: FilledButton.styleFrom(
+              backgroundColor: NouveauColors.softIvory,
+              foregroundColor: const Color(0xFF172625),
+              textStyle: type.bodyLarge?.copyWith(fontSize: 14.5),
+              minimumSize: const Size(120, 46),
+              padding: const EdgeInsets.symmetric(horizontal: 19),
+            ),
+            icon: const Icon(Icons.play_arrow_rounded, size: 23),
+            label: Text(primaryLabel),
+          ),
+          const SizedBox(width: 10),
+          OutlinedButton.icon(
+            onPressed: onDetail,
+            style: OutlinedButton.styleFrom(
+              backgroundColor: scheme.scrim.withValues(alpha: .32),
+              foregroundColor: Colors.white,
+              side: const BorderSide(color: Colors.white54),
+              minimumSize: const Size(90, 46),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              textStyle: type.bodyLarge?.copyWith(fontSize: 14),
+            ),
+            icon: const Icon(Icons.info_outline_rounded, size: 18),
+            label: Text(secondaryLabel),
+          ),
+        ],
       ),
     );
   }

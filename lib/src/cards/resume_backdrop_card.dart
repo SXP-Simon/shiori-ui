@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../primitives/nouveau_network_image.dart';
-import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
 import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
@@ -51,12 +50,9 @@ class _ResumeBackdropCardState extends State<ResumeBackdropCard> {
     final palette = context.nouveau;
     final textTheme = Theme.of(context).textTheme;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
-    const cardRadius = BorderRadius.all(Radius.circular(24));
-    final artworkUrl = widget.backdropUrl.isNotEmpty
-        ? widget.backdropUrl
-        : widget.posterUrl;
-    final clampedProgress = widget.progressRatio.clamp(0.0, 1.0);
-
+    const radius = BorderRadius.all(Radius.circular(16));
+    final progress = widget.progressRatio.clamp(0.0, 1.0);
+    final duration = disableMotion ? Duration.zero : NouveauMotion.quick;
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -65,199 +61,126 @@ class _ResumeBackdropCardState extends State<ResumeBackdropCard> {
         child: PrismPress(
           onTap: widget.onTap,
           onLongPress: widget.onDismiss,
-          scaleDown: 0.975,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               AspectRatio(
                 aspectRatio: 16 / 9,
-                child: AnimatedContainer(
-                  duration: disableMotion
-                      ? Duration.zero
-                      : const Duration(milliseconds: 220),
-                  curve: NouveauMotion.curve,
-                  decoration: BoxDecoration(
-                    borderRadius: cardRadius,
-                    border: Border.all(
-                      color: _hovered
-                          ? NouveauColors.gold.withValues(alpha: 0.68)
-                          : palette.goldStroke,
-                      width: _hovered ? 1.25 : 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: palette.shadowColor.withValues(
-                          alpha: _hovered ? 0.34 : 0.22,
-                        ),
-                        blurRadius: _hovered ? 22 : 18,
-                        offset: Offset(0, _hovered ? 9 : 7),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: cardRadius,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        NouveauNetworkImage(
-                          url: artworkUrl,
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      AnimatedScale(
+                        scale: _hovered && !disableMotion ? 1.04 : 1,
+                        curve: NouveauMotion.curve,
+                        duration: duration,
+                        child: NouveauNetworkImage(
+                          url: widget.backdropUrl,
                           fallbackUrl: widget.posterUrl,
+                          alignment: widget.backdropUrl.isNotEmpty
+                              ? const Alignment(.32, 0)
+                              : const Alignment(0, -.55),
                           headers: widget.headers,
                           placeholder: widget.placeholder,
-                          fit: BoxFit.cover,
                         ),
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.transparent,
-                                Colors.black.withValues(alpha: 0.20),
-                                Colors.black.withValues(alpha: 0.78),
-                              ],
-                              stops: const [0.0, 0.50, 1.0],
-                            ),
+                      ),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Color(0x1F080C0F),
+                              Color(0xED080C0F),
+                            ],
+                            stops: [0, .3, 1],
                           ),
                         ),
-                        Center(
-                          child: AnimatedScale(
-                            scale: _hovered ? 1.08 : 1.0,
-                            duration: disableMotion
-                                ? Duration.zero
-                                : const Duration(milliseconds: 220),
-                            curve: NouveauMotion.curve,
-                            child: Container(
-                              width: 42,
-                              height: 42,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.black.withValues(alpha: 0.58),
-                                border: Border.all(
-                                  color: NouveauColors.gold.withValues(
-                                    alpha: 0.78,
-                                  ),
-                                  width: 1.1,
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.play_arrow_rounded,
-                                color: NouveauColors.softIvory,
-                                size: 24,
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (widget.onDismiss != null)
-                          Positioned(
-                            top: 8,
-                            right: 8,
-                            child: Tooltip(
-                              message: widget.dismissTooltip,
-                              child: PrismPress(
-                                onTap: widget.onDismiss,
-                                scaleDown: 0.88,
-                                borderRadius: BorderRadius.circular(999),
-                                child: Container(
-                                  width: 28,
-                                  height: 28,
+                      ),
+                      Positioned(
+                        left: 13,
+                        right: 13,
+                        bottom: 11,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              children: [
+                                AnimatedContainer(
+                                  duration: duration,
+                                  width: 30,
+                                  height: 30,
                                   decoration: BoxDecoration(
+                                    color: _hovered
+                                        ? palette.scheme.primary
+                                        : NouveauColors.softIvory,
                                     shape: BoxShape.circle,
-                                    color: const Color(0xAD08080B),
-                                    border: Border.all(
-                                      color: NouveauColors.gold.withValues(
-                                        alpha: 0.42,
-                                      ),
-                                      width: 0.8,
-                                    ),
                                   ),
-                                  child: const Icon(
-                                    Icons.close_rounded,
-                                    size: 14,
-                                    color: NouveauColors.softIvory,
+                                  child: Icon(
+                                    Icons.play_arrow_rounded,
+                                    color: _hovered
+                                        ? palette.scheme.onPrimary
+                                        : const Color(0xFF13221F),
+                                    size: 21,
                                   ),
                                 ),
-                              ),
-                            ),
-                          ),
-                        if (widget.statusLabel.isNotEmpty)
-                          Positioned(
-                            left: 10,
-                            right: 10,
-                            bottom: 10,
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 9,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xAD08080B),
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                    color: NouveauColors.gold.withValues(
-                                      alpha: 0.46,
-                                    ),
-                                    width: 0.8,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const PlayingWaveBars(
-                                      color: NouveauColors.gold,
-                                      size: 10,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Flexible(
-                                      child: Text(
-                                        widget.statusLabel,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: textTheme.labelSmall?.copyWith(
-                                          color: NouveauColors.softIvory,
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.w600,
-                                          height: 1.0,
+                                const SizedBox(width: 9),
+                                Expanded(
+                                  child: Text(
+                                    widget.statusLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: textTheme.labelMedium?.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      shadows: const [
+                                        Shadow(
+                                          blurRadius: 6,
+                                          color: Colors.black,
                                         ),
-                                      ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: Container(
-                            height: 3.5,
-                            color: NouveauColors.softIvory.withValues(
-                              alpha: 0.22,
-                            ),
-                            alignment: Alignment.centerLeft,
-                            child: FractionallySizedBox(
-                              widthFactor: clampedProgress,
-                              child: Container(
-                                decoration: const BoxDecoration(
-                                  color: NouveauColors.gold,
-                                  borderRadius: BorderRadius.horizontal(
-                                    right: Radius.circular(999),
                                   ),
                                 ),
-                              ),
+                              ],
                             ),
+                            const SizedBox(height: 9),
+                            LinearProgressIndicator(
+                              value: progress,
+                              minHeight: 3.5,
+                              borderRadius: BorderRadius.circular(4),
+                              backgroundColor: Colors.white30,
+                              color: const Color(0xFFF1CF89),
+                              stopIndicatorRadius: 0,
+                              trackGap: 0,
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (widget.onDismiss != null)
+                        Positioned(
+                          top: 2,
+                          right: 2,
+                          child: IconButton(
+                            tooltip: widget.dismissTooltip,
+                            onPressed: widget.onDismiss,
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.black54,
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size.square(32),
+                            ),
+                            icon: const Icon(Icons.close_rounded, size: 16),
                           ),
                         ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 7),
+              const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: Text(
@@ -265,8 +188,8 @@ class _ResumeBackdropCardState extends State<ResumeBackdropCard> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleMedium?.copyWith(
-                    fontSize: 14.5,
-                    height: 1.24,
+                    fontSize: 15,
+                    height: 1.28,
                   ),
                 ),
               ),

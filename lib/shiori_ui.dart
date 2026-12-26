@@ -1,14 +1,15 @@
-/// Shiori (栞) UI component library extracted verbatim from `SXP-Simon/shiori`.
+/// Shiori (栞) UI component library for `SXP-Simon/shiori`.
 ///
 /// Includes:
 /// - **Theme & Palettes**: [BotanicalPalette], [NouveauColors], [NouveauPalette],
 ///   [NouveauMotion], [NouveauThemeExtension], [NouveauContextX], [buildNouveauTheme]
 /// - **Ornaments**: [NouveauWaveDivider], [NouveauArchFrame], [NouveauVineCard],
-///   [NouveauVineButton], [ShioriCrest], [ShioriCrestPainter], [NouveauBotanicalOrb]
+///   [NouveauVineButton], [ShioriCrest], [ShioriCrestPainter], [NouveauBotanicalOrb],
+///   [ShioriWordmark], [NouveauSprig]
 /// - **Prism Primitives**: [PrismPress], [PrismGlassSurface], [PrismGlassDock],
 ///   [NouveauGlassCircleButton], [PillOption], [PrismSegmentedPill],
 ///   [PrismGlyphBadge], [PrismSectionHeader], [PrismGroupedCard], [PrismListRow],
-///   [PlayingWaveBars], [NouveauNetworkImage], [NouveauStreamingShimmer],
+///   [PlayingWaveBars], [NouveauDragScroll], [NouveauNetworkImage], [NouveauStreamingShimmer],
 ///   [NouveauEmptyImageFrame], [NouveauBotanicalPlaceholder]
 /// - **Pills**: [NouveauTokenPill], [NouveauFactPill], [NouveauSectionLinkPill],
 ///   [NouveauSelectablePill], [NouveauDayPillItem], [NouveauDayPillStrip]
@@ -16,7 +17,7 @@
 ///   [NouveauCapsuleIconButton], [NouveauFilterCapsuleButton],
 ///   [NouveauGoldSpinActionButton], [NouveauFilterOption],
 ///   [NouveauFilterGroupData], [NouveauLabeledFilterRow], [NouveauFilterPanel]
-/// - **Cards & Timeline**: [NouveauPosterCard], [AnimePosterCard],
+/// - **Cards & Timeline**: [NouveauPosterLayout], [NouveauPosterCard], [AnimePosterCard],
 ///   [NouveauAudioDualBadge], [ResumeBackdropCard], [NouveauResumeCard],
 ///   [NouveauHeroSlide], [NouveauHeroSpotlightCarousel], [RankMedallion],
 ///   [NouveauRankingRowCard], [NouveauVineTimelineRow]
@@ -51,6 +52,7 @@ export 'src/detail/nouveau_season_strip.dart';
 export 'src/navigation/nouveau_adaptive_shell.dart';
 export 'src/overlays/nouveau_sheets.dart';
 export 'src/overlays/nouveau_states.dart';
+export 'src/primitives/nouveau_drag_scroll.dart';
 export 'src/primitives/nouveau_network_image.dart';
 export 'src/primitives/nouveau_pills.dart';
 export 'src/primitives/prism_glass_bar.dart';
@@ -62,4 +64,5 @@ export 'src/search/nouveau_search_bar.dart';
 export 'src/theater/nouveau_theater_chrome.dart';
 export 'src/theme/nouveau_ornaments.dart';
 export 'src/theme/nouveau_palette.dart';
+export 'src/theme/nouveau_signature.dart';
 export 'src/theme/nouveau_theme.dart';

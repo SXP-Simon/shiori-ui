@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../primitives/nouveau_network_image.dart';
@@ -5,9 +7,54 @@ import '../primitives/prism_press.dart';
 import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 
-/// Vertical poster card with hover elevation and dual SUB/DUB audio badge.
-/// Extracted from `shiori/lib/ui/widgets/anime_poster_card.dart` and decoupled
-/// from domain models.
+/// Shared spacing and two-line title height for the feed, library and skeletons.
+@immutable
+class NouveauPosterLayout {
+  const NouveauPosterLayout._(this.padding, this.grid);
+
+  static const double maxContentWidth = 1200;
+  final double padding;
+  final SliverGridDelegateWithFixedCrossAxisCount grid;
+
+  static double inset(double width) =>
+      math.max(width >= 820 ? 28.0 : 16.0, (width - maxContentWidth) / 2);
+
+  static double spotlightHeight(double width) =>
+      width < 620 ? 334 : (width * .34).clamp(300.0, 376.0);
+
+  static double captionHeight(BuildContext context) =>
+      (MediaQuery.textScalerOf(context).scale(15) * 1.28 * 2).ceilToDouble() +
+      12;
+
+  factory NouveauPosterLayout.of(BuildContext context, double width) {
+    final padding = inset(width);
+    final available = math.max(0.0, width - padding * 2);
+    final gap = width < 520 ? 14.0 : 18.0;
+    final columns = available < 244
+        ? 1
+        : available < 480
+        ? 2
+        : available < 690
+        ? 3
+        : available < 900
+        ? 4
+        : available < 1110
+        ? 5
+        : 6;
+    final tile = (available - gap * (columns - 1)) / columns;
+    return NouveauPosterLayout._(
+      padding,
+      SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
+        crossAxisSpacing: gap,
+        mainAxisSpacing: 16,
+        mainAxisExtent: tile / .67 + captionHeight(context),
+      ),
+    );
+  }
+}
+
+/// Vertical poster with a two-line caption and optional track counts.
 class NouveauPosterCard extends StatefulWidget {
   const NouveauPosterCard({
     super.key,
@@ -53,9 +100,9 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
     final hasDub = widget.dubCount > 0;
     final epFallback =
         !hasSub && !hasDub && (widget.badgeFallback?.trim().isNotEmpty ?? false)
-            ? widget.badgeFallback!.trim()
-            : null;
-    const cardRadius = BorderRadius.all(Radius.circular(24));
+        ? widget.badgeFallback!.trim()
+        : null;
+    const cardRadius = BorderRadius.all(Radius.circular(16));
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
@@ -77,18 +124,15 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
                 decoration: BoxDecoration(
                   borderRadius: cardRadius,
                   border: Border.all(
-                    color: NouveauColors.gold.withValues(
-                      alpha: _hovered ? 0.65 : 0.32,
-                    ),
-                    width: _hovered ? 1.25 : 1,
+                    color: _hovered ? palette.scheme.primary : palette.hairline,
+                    width: 1,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: palette.shadowColor.withValues(
-                        alpha: _hovered ? 0.32 : 0.20,
-                      ),
-                      blurRadius: _hovered ? 22 : 16,
-                      offset: Offset(0, _hovered ? 9 : 6),
+                      color: palette.shadowColor,
+                      blurRadius: _hovered ? 18 : 10,
+                      spreadRadius: _hovered ? 0 : -2,
+                      offset: Offset(0, _hovered ? 5 : 3),
                     ),
                   ],
                 ),
@@ -97,39 +141,35 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      NouveauNetworkImage(
-                        url: widget.posterUrl,
-                        fallbackUrl: widget.fallbackUrl,
-                        headers: widget.headers,
-                        placeholder: widget.placeholder,
-                        fit: BoxFit.cover,
-                      ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: 44,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.transparent,
-                                Colors.black.withValues(alpha: 0.36),
-                              ],
-                            ),
-                          ),
+                      AnimatedScale(
+                        scale: _hovered && !disableMotion ? 1.045 : 1.0,
+                        duration: disableMotion
+                            ? Duration.zero
+                            : NouveauMotion.quick,
+                        curve: NouveauMotion.curve,
+                        child: NouveauNetworkImage(
+                          url: widget.posterUrl,
+                          fallbackUrl: widget.fallbackUrl,
+                          headers: widget.headers,
+                          placeholder: widget.placeholder,
+                          fit: BoxFit.cover,
                         ),
                       ),
                       if (hasSub || hasDub || epFallback != null)
                         Positioned(
-                          top: 8,
+                          left: 8,
                           right: 8,
-                          child: NouveauAudioDualBadge(
-                            subCount: widget.subCount,
-                            dubCount: widget.dubCount,
-                            fallback: epFallback,
+                          bottom: 8,
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: NouveauAudioDualBadge(
+                                subCount: widget.subCount,
+                                dubCount: widget.dubCount,
+                                fallback: epFallback,
+                              ),
+                            ),
                           ),
                         ),
                     ],
@@ -145,8 +185,8 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.titleMedium?.copyWith(
-                  fontSize: 14.5,
-                  height: 1.24,
+                  fontSize: 15,
+                  height: 1.28,
                 ),
               ),
             ),
@@ -172,13 +212,12 @@ class NouveauAudioDualBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final textTheme = Theme.of(context).textTheme;
     final hasSub = subCount > 0;
     final hasDub = dubCount > 0;
 
     final baseStyle = textTheme.labelSmall?.copyWith(
-      fontSize: 10,
+      fontSize: 11,
       fontWeight: FontWeight.w700,
       height: 1.0,
       letterSpacing: 0.2,
@@ -187,14 +226,9 @@ class NouveauAudioDualBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xA608080B),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: dark
-              ? Colors.white.withValues(alpha: 0.16)
-              : NouveauColors.gold.withValues(alpha: 0.48),
-          width: 0.8,
-        ),
+        color: const Color(0xDB0B1115),
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: Colors.white24, width: 0.8),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.24),
@@ -217,13 +251,13 @@ class NouveauAudioDualBadge extends StatelessWidget {
               width: 1,
               height: 9,
               margin: const EdgeInsets.symmetric(horizontal: 5),
-              color: NouveauColors.gold.withValues(alpha: 0.52),
+              color: Colors.white38,
             ),
           if (hasDub)
             Text(
               'DUB $dubCount',
               maxLines: 1,
-              style: baseStyle?.copyWith(color: NouveauColors.gold),
+              style: baseStyle?.copyWith(color: const Color(0xFFFFDA91)),
             ),
           if (!hasSub && !hasDub && fallback != null)
             Text(

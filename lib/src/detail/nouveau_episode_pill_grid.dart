@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../primitives/nouveau_drag_scroll.dart';
 import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
 import '../theme/nouveau_palette.dart';
@@ -92,8 +93,9 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
   void _syncRangeToCurrentEpisode() {
     final cur = widget.currentEpisodeNumber;
     if (cur == null || widget.episodes.length <= widget.rangeChunkSize) return;
-    final ordered =
-        _descending ? widget.episodes.reversed.toList() : widget.episodes;
+    final ordered = _descending
+        ? widget.episodes.reversed.toList()
+        : widget.episodes;
     final idx = ordered.indexWhere((e) => e.number == cur);
     if (idx >= 0) {
       _selectedRangeIndex = idx ~/ widget.rangeChunkSize;
@@ -120,11 +122,14 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
     final scheme = palette.scheme;
     final textTheme = Theme.of(context).textTheme;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
+    final scaler = MediaQuery.textScalerOf(context);
 
-    final orderedEpisodes =
-        _descending ? widget.episodes.reversed.toList() : widget.episodes;
+    final orderedEpisodes = _descending
+        ? widget.episodes.reversed.toList()
+        : widget.episodes;
     final showRanges = orderedEpisodes.length > widget.rangeChunkSize;
-    final showFilter = widget.enableSearch &&
+    final showFilter =
+        widget.enableSearch &&
         orderedEpisodes.length > widget.enableSearchThreshold;
     final totalRanges = orderedEpisodes.isEmpty
         ? 1
@@ -141,16 +146,18 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
       }).toList();
     } else if (showRanges) {
       final start = safeRange * widget.rangeChunkSize;
-      final end = (start + widget.rangeChunkSize)
-          .clamp(0, orderedEpisodes.length);
+      final end = (start + widget.rangeChunkSize).clamp(
+        0,
+        orderedEpisodes.length,
+      );
       visibleEpisodes = orderedEpisodes.sublist(start, end);
     } else {
       visibleEpisodes = orderedEpisodes;
     }
 
     final watchedCount = widget.watchedEpisodes.length;
-    final resolvedBadge = widget.badgeText ??
-        '已看 $watchedCount / ${widget.episodes.length} 集';
+    final resolvedBadge =
+        widget.badgeText ?? '已看 $watchedCount / ${widget.episodes.length} 集';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,14 +173,11 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
             }),
             borderRadius: BorderRadius.circular(999),
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 11,
-                vertical: 5,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
               decoration: BoxDecoration(
                 color: scheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: palette.goldStroke, width: 1),
+                border: Border.all(color: palette.hairline, width: 1),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -187,7 +191,9 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    _descending ? widget.descendingLabel : widget.ascendingLabel,
+                    _descending
+                        ? widget.descendingLabel
+                        : widget.ascendingLabel,
                     style: textTheme.labelSmall?.copyWith(
                       color: scheme.onSurface,
                       fontWeight: FontWeight.w600,
@@ -201,67 +207,71 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
         const SizedBox(height: 12),
         if (showRanges) ...[
           SizedBox(
-            height: 36,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              itemCount: totalRanges,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final startEp =
-                    orderedEpisodes[index * widget.rangeChunkSize].number;
-                final endIdx = ((index + 1) * widget.rangeChunkSize - 1)
-                    .clamp(0, orderedEpisodes.length - 1);
-                final endEp = orderedEpisodes[endIdx].number;
-                final selected = index == safeRange && _filter.isEmpty;
-                return PrismPress(
-                  onTap: () {
-                    if (_filter.isNotEmpty) {
-                      _filterController.clear();
-                    }
-                    setState(() => _selectedRangeIndex = index);
-                  },
-                  borderRadius: BorderRadius.circular(999),
-                  child: AnimatedContainer(
-                    duration:
-                        disableMotion ? Duration.zero : NouveauMotion.quick,
-                    curve: NouveauMotion.curve,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? scheme.primary
-                          : scheme.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: selected
-                            ? NouveauColors.gold.withValues(alpha: 0.65)
-                            : palette.goldStroke,
-                        width: 1,
+            height: (scaler.scale(12) * 1.4 + 18).clamp(36.0, double.infinity),
+            child: NouveauDragScroll(
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                itemCount: totalRanges,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final startEp =
+                      orderedEpisodes[index * widget.rangeChunkSize].number;
+                  final endIdx = ((index + 1) * widget.rangeChunkSize - 1)
+                      .clamp(0, orderedEpisodes.length - 1);
+                  final endEp = orderedEpisodes[endIdx].number;
+                  final selected = index == safeRange && _filter.isEmpty;
+                  return PrismPress(
+                    selected: selected,
+                    onTap: () {
+                      if (_filter.isNotEmpty) {
+                        _filterController.clear();
+                      }
+                      setState(() => _selectedRangeIndex = index);
+                    },
+                    borderRadius: BorderRadius.circular(999),
+                    child: AnimatedContainer(
+                      duration: disableMotion
+                          ? Duration.zero
+                          : NouveauMotion.quick,
+                      curve: NouveauMotion.curve,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 7,
                       ),
-                    ),
-                    child: Center(
-                      child: Text(
-                        '$startEp–$endEp',
-                        style: textTheme.labelSmall?.copyWith(
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? scheme.primary
+                            : scheme.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
                           color: selected
-                              ? scheme.onPrimary
-                              : scheme.onSurfaceVariant,
+                              ? NouveauColors.gold.withValues(alpha: 0.65)
+                              : palette.hairline,
+                          width: 1,
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          '$startEp–$endEp',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: selected
+                                ? scheme.onPrimary
+                                : scheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
           const SizedBox(height: 12),
         ],
         if (showFilter) ...[
           SizedBox(
-            height: 42,
+            height: (scaler.scale(14) * 1.45 + 20).clamp(42.0, double.infinity),
             width: 240,
             child: TextField(
               controller: _filterController,
@@ -306,8 +316,9 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
           builder: (context, constraints) {
             final w = constraints.maxWidth;
             final rawCols = w >= 860 ? 12 : (w >= 520 ? 6 : 4);
-            final cols =
-                rawCols > widget.maxColumns ? widget.maxColumns : rawCols;
+            final cols = rawCols > widget.maxColumns
+                ? widget.maxColumns
+                : rawCols;
             const gap = 10.0;
             return GridView.builder(
               shrinkWrap: true,
@@ -317,7 +328,10 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
                 crossAxisCount: cols,
                 crossAxisSpacing: gap,
                 mainAxisSpacing: gap,
-                mainAxisExtent: 42,
+                mainAxisExtent: (scaler.scale(14) * 1.4 + 18).clamp(
+                  42.0,
+                  double.infinity,
+                ),
               ),
               itemBuilder: (context, idx) {
                 final ep = visibleEpisodes[idx];
@@ -330,26 +344,27 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
                 if (isCurrent) {
                   bg = scheme.primary;
                   fg = scheme.onPrimary;
-                  borderColor = NouveauColors.gold.withValues(alpha: 0.72);
+                  borderColor = scheme.primary;
                 } else if (isWatched) {
-                  bg = NouveauColors.gold.withValues(alpha: 0.14);
-                  fg = scheme.onSurface;
-                  borderColor = NouveauColors.gold.withValues(alpha: 0.68);
+                  bg = scheme.primaryContainer;
+                  fg = scheme.primary;
+                  borderColor = scheme.primary.withValues(alpha: .25);
                 } else {
                   bg = scheme.surfaceContainerLow;
                   fg = scheme.onSurface;
-                  borderColor = palette.goldStroke;
+                  borderColor = palette.hairline;
                 }
 
                 return PrismPress(
                   onTap: () => widget.onSelectEpisode(ep),
+                  selected: isCurrent,
                   scaleDown: 0.94,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(14),
                   child: Container(
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: bg,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: borderColor,
                         width: isCurrent || isWatched ? 1.2 : 1.0,
@@ -364,27 +379,28 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
                             ]
                           : const [],
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (isCurrent) ...[
-                          const PlayingWaveBars(
-                            color: NouveauColors.gold,
-                            size: 11,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (isCurrent) ...[
+                            PlayingWaveBars(color: fg, size: 11),
+                            const SizedBox(width: 5),
+                          ],
+                          Text(
+                            ep.displayLabel,
+                            textAlign: TextAlign.center,
+                            style: textTheme.labelMedium?.copyWith(
+                              color: fg,
+                              fontWeight: isCurrent
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
+                            ),
                           ),
-                          const SizedBox(width: 5),
                         ],
-                        Text(
-                          ep.displayLabel,
-                          textAlign: TextAlign.center,
-                          style: textTheme.labelMedium?.copyWith(
-                            color: fg,
-                            fontWeight:
-                                isCurrent ? FontWeight.w700 : FontWeight.w600,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 );

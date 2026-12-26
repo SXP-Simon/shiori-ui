@@ -31,10 +31,10 @@ class PrismGlyphBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: tint.withValues(alpha: dark ? 0.22 : 0.13),
+        color: tint.withValues(alpha: dark ? 0.20 : 0.10),
         borderRadius: BorderRadius.circular(size * 0.31),
         border: Border.all(
-          color: tint.withValues(alpha: dark ? 0.36 : 0.24),
+          color: tint.withValues(alpha: dark ? 0.22 : 0.08),
           width: 0.9,
         ),
       ),
@@ -45,7 +45,8 @@ class PrismGlyphBadge extends StatelessWidget {
   }
 }
 
-/// Editorial Art Nouveau × prism_ui section header with clear functional title.
+/// Section heading with the action aligned to the far edge. The controls move
+/// to a new line when they cannot fit alongside the full heading.
 class PrismSectionHeader extends StatelessWidget {
   const PrismSectionHeader({
     super.key,
@@ -54,6 +55,7 @@ class PrismSectionHeader extends StatelessWidget {
     this.iconColor,
     this.badge,
     this.trailing,
+    this.large = false,
   });
 
   final String title;
@@ -61,69 +63,79 @@ class PrismSectionHeader extends StatelessWidget {
   final Color? iconColor;
   final String? badge;
   final Widget? trailing;
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.nouveau;
     final scheme = palette.scheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Row(
-      children: [
-        if (icon != null) ...[
-          PrismGlyphBadge(
-            icon: icon!,
-            color: iconColor ?? scheme.primary,
-            size: 30,
-            iconSize: 16,
-          ),
-          const SizedBox(width: 10),
-        ],
-        Flexible(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+    final type = Theme.of(context).textTheme;
+    final tint = iconColor == NouveauColors.gold
+        ? palette.brassInk
+        : iconColor ?? scheme.primary;
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 10,
+        children: [
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 9,
+            runSpacing: 6,
             children: [
-              Flexible(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurface,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, color: tint, size: large ? 26 : 22),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: type.titleMedium?.copyWith(
+                          fontSize: large ? 25 : 20,
+                          fontWeight: FontWeight.w700,
+                          height: 1.25,
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-              if (badge != null && badge!.isNotEmpty) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
+              if (badge?.isNotEmpty ?? false) ...[
+                DecoratedBox(
                   decoration: BoxDecoration(
-                    color: scheme.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: palette.goldStroke, width: 0.8),
+                    color: scheme.primary.withValues(alpha: 0.09),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(
-                    badge!,
-                    style: textTheme.labelSmall?.copyWith(
-                      fontSize: 11,
-                      color: scheme.onSurfaceVariant,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
+                    ),
+                    child: Text(
+                      badge!,
+                      style: type.labelMedium?.copyWith(
+                        color: scheme.primary,
+                        fontSize: 12,
+                        height: 1.15,
+                      ),
                     ),
                   ),
                 ),
               ],
             ],
           ),
-        ),
-        if (trailing != null) ...[
-          const SizedBox(width: 10),
-          trailing!,
+          ?trailing,
         ],
-      ],
+      ),
     );
   }
 }
@@ -134,7 +146,7 @@ class PrismGroupedCard extends StatelessWidget {
     super.key,
     required this.children,
     this.header,
-    this.radius = 24,
+    this.radius = 20,
   });
 
   final List<Widget> children;
@@ -160,12 +172,13 @@ class PrismGroupedCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: scheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: palette.goldStroke, width: 1),
+            border: Border.all(color: palette.hairline, width: 1),
             boxShadow: [
               BoxShadow(
                 color: palette.shadowColor,
-                blurRadius: 18,
-                offset: const Offset(0, 6),
+                blurRadius: 14,
+                spreadRadius: -4,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -180,7 +193,7 @@ class PrismGroupedCard extends StatelessWidget {
                     thickness: 0.8,
                     indent: 58,
                     endIndent: 16,
-                    color: scheme.outlineVariant.withValues(alpha: 0.55),
+                    color: palette.hairline,
                   ),
                 children[i],
               ],
@@ -216,14 +229,14 @@ class PrismListRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
+    final tight =
+        MediaQuery.sizeOf(context).width < 360 ||
+        MediaQuery.textScalerOf(context).scale(15) > 18;
     final content = Padding(
       padding: padding,
       child: Row(
         children: [
-          if (leading != null) ...[
-            leading!,
-            const SizedBox(width: 12),
-          ],
+          if (leading != null) ...[leading!, const SizedBox(width: 12)],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,10 +266,14 @@ class PrismListRow extends StatelessWidget {
                     ),
                   ),
                 ],
+                if (tight && trailing != null) ...[
+                  const SizedBox(height: 8),
+                  trailing!,
+                ],
               ],
             ),
           ),
-          if (trailing != null) ...[
+          if (!tight && trailing != null) ...[
             const SizedBox(width: 10),
             trailing!,
           ],
@@ -265,11 +282,7 @@ class PrismListRow extends StatelessWidget {
     );
 
     if (onTap == null) return content;
-    return PrismPress(
-      onTap: onTap,
-      scaleDown: 0.985,
-      child: content,
-    );
+    return PrismPress(onTap: onTap, scaleDown: 0.985, child: content);
   }
 }
 
@@ -340,11 +353,11 @@ class _PlayingWaveBarsState extends State<PlayingWaveBars>
   }
 
   Widget _bar(double w, double h) => Container(
-        width: w,
-        height: h,
-        decoration: BoxDecoration(
-          color: widget.color,
-          borderRadius: BorderRadius.circular(999),
-        ),
-      );
+    width: w,
+    height: h,
+    decoration: BoxDecoration(
+      color: widget.color,
+      borderRadius: BorderRadius.circular(999),
+    ),
+  );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../primitives/nouveau_drag_scroll.dart';
 import '../primitives/nouveau_pills.dart';
 import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
@@ -52,13 +53,14 @@ class NouveauLabeledFilterRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final size = MediaQuery.textScalerOf(context).scale(12);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
         children: [
           SizedBox(
-            width: 56,
+            width: (20 + size * 3).clamp(56.0, 112.0),
             child: Padding(
               padding: const EdgeInsets.only(left: 14),
               child: Text(
@@ -74,14 +76,16 @@ class NouveauLabeledFilterRow extends StatelessWidget {
           ),
           Expanded(
             child: SizedBox(
-              height: 32,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.only(right: 14),
-                itemCount: children.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (_, index) => children[index],
+              height: (size * 1.25 + 16).clamp(32.0, double.infinity),
+              child: NouveauDragScroll(
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.only(right: 14),
+                  itemCount: children.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (_, index) => children[index],
+                ),
               ),
             ),
           ),
@@ -168,8 +172,9 @@ class NouveauFilterPanel extends StatelessWidget {
                                 color: scheme.surfaceContainer,
                                 borderRadius: BorderRadius.circular(999),
                                 border: Border.all(
-                                  color: scheme.outlineVariant
-                                      .withValues(alpha: 0.7),
+                                  color: scheme.outlineVariant.withValues(
+                                    alpha: 0.7,
+                                  ),
                                   width: 0.9,
                                 ),
                               ),
