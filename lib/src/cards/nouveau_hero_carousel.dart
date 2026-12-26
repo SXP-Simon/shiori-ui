@@ -222,47 +222,65 @@ class _PageControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    // The controls stay fixed as different backdrops slide past them.
+    // Give just the counter and arrows a small, high-contrast surface.
+    final surface = scheme.surface.withValues(alpha: .94);
     Widget arrow(int delta) => IconButton(
       tooltip: delta < 0
           ? context.nouveauText('上一张', 'Previous slide')
           : context.nouveauText('下一张', 'Next slide'),
       onPressed: () => onSelect(active + delta),
       style: IconButton.styleFrom(
-        backgroundColor: const Color(0x6608090B),
-        foregroundColor: Colors.white,
-        side: const BorderSide(color: Colors.white38),
+        backgroundColor: surface,
+        foregroundColor: scheme.onSurface,
+        side: BorderSide(color: palette.accentStroke),
         fixedSize: const Size.square(42),
       ),
       icon: Icon(
         delta < 0 ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
       ),
     );
-    final position = '${active + 1} / $count';
-    if (wide) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            position,
+    if (wide || count > 9) {
+      final counter = DecoratedBox(
+        decoration: ShapeDecoration(
+          color: surface,
+          shape: StadiumBorder(side: BorderSide(color: palette.accentStroke)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          child: Text(
+            '${active + 1} / $count',
+            maxLines: 1,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: Colors.white,
-              letterSpacing: 1.2,
-              fontSize: 14,
-              shadows: const [Shadow(blurRadius: 6, color: Colors.black)],
+              color: scheme.onSurface,
+              fontSize: wide ? 14 : 12,
             ),
           ),
-          const SizedBox(width: 12),
-          arrow(-1),
-          const SizedBox(width: 4),
-          arrow(1),
-        ],
+        ),
       );
-    }
-    if (count > 9) {
-      return Center(
-        child: Text(
-          position,
-          style: const TextStyle(color: Colors.white, fontSize: 12),
+      if (!wide) {
+        return Center(
+          child: SizedBox(
+            height: 34,
+            child: FittedBox(fit: BoxFit.scaleDown, child: counter),
+          ),
+        );
+      }
+      return SizedBox(
+        width: 166,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Flexible(
+              child: FittedBox(fit: BoxFit.scaleDown, child: counter),
+            ),
+            const SizedBox(width: 8),
+            arrow(-1),
+            const SizedBox(width: 4),
+            arrow(1),
+          ],
         ),
       );
     }
@@ -290,13 +308,9 @@ class _PageControls extends StatelessWidget {
                     width: i == active ? 22 : 6,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: i == active
-                          ? const Color(0xFFF3D797)
-                          : Colors.white54,
+                      color: i == active ? scheme.primary : scheme.outline,
                       borderRadius: BorderRadius.circular(4),
-                      boxShadow: const [
-                        BoxShadow(blurRadius: 2, color: Colors.black38),
-                      ],
+                      boxShadow: [BoxShadow(spreadRadius: 1, color: surface)],
                     ),
                   ),
                 ),
@@ -332,14 +346,6 @@ class _Spotlight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget frame(Widget artwork, {required bool photo}) => _SpotlightFrame(
-      wide: wide,
-      inset: inset,
-      artwork: artwork,
-      photo: photo,
-      content: (context, width) => _content(context, width, photo: photo),
-    );
-
     return PrismPress(
       onTap: onDetail,
       scaleDown: 0.995,
@@ -348,15 +354,20 @@ class _Spotlight extends StatelessWidget {
         fallbackUrl: wide ? slide.posterUrl : slide.backdropUrl,
         alignment: wide ? const Alignment(.4, 0) : const Alignment(0, -.65),
         headers: headers,
-        loadingPlaceholder: frame(
-          const _SpotlightPaper(loading: true),
-          photo: false,
-        ),
-        placeholder: frame(
-          slide.placeholder ?? const _SpotlightPaper(),
-          photo: slide.placeholder != null,
-        ),
-        imageBuilder: (_, image) => frame(image, photo: true),
+        loadingPlaceholder: const _SpotlightPaper(loading: true),
+        placeholder: slide.placeholder ?? const _SpotlightPaper(),
+        // Fade the wallpaper alone. The actions must keep keyboard focus
+        // and appear only once in the tree throughout the transition.
+        frameBuilder: (context, artwork, decoded) {
+          final photo = decoded || identical(artwork, slide.placeholder);
+          return _SpotlightFrame(
+            wide: wide,
+            inset: inset,
+            artwork: artwork,
+            photo: photo,
+            content: (context, width) => _content(context, width, photo: photo),
+          );
+        },
       ),
     );
   }

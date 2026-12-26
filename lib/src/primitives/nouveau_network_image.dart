@@ -228,7 +228,10 @@ class _FirstFrameState extends State<_FirstFrame> {
                 builder: (_, opacity, child) =>
                     Opacity(opacity: opacity, child: child),
                 child: ExcludeFocus(
-                  child: RepaintBoundary(child: widget.loading),
+                  child: TickerMode(
+                    enabled: false,
+                    child: RepaintBoundary(child: widget.loading),
+                  ),
                 ),
               ),
             ),

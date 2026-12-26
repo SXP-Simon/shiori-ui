@@ -71,12 +71,20 @@ void main() {
       expect(titleColor().computeLuminance(), lessThan(.25));
       await tester.tap(find.text('Watch now'));
       expect(watched, 1);
+      final watch = find.text('Watch now');
+      final focus = Focus.of(tester.element(watch));
+      focus.requestFocus();
+      await tester.pump();
+      expect(focus.hasPrimaryFocus, isTrue);
       pending.complete();
       await _pumpUntil(tester, () => _pixels(tester) != null);
+      expect(watch, findsOneWidget);
+      expect(focus.hasPrimaryFocus, isTrue);
       await tester.pumpAndSettle();
+      expect(focus.hasPrimaryFocus, isTrue);
       expect(titleColor().computeLuminance(), greaterThan(.70));
       expect(find.byType(NouveauSprig), findsNothing);
-      await tester.tap(find.text('Watch now'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(watched, 2);
       await tester.pumpWidget(page(_bad));
       await _pumpUntil(
@@ -89,6 +97,38 @@ void main() {
       expect(tester.binding.hasScheduledFrame, isFalse);
     },
   );
+
+  testWidgets('page counters keep contrasting ink with missing artwork', (
+    tester,
+  ) async {
+    for (final brightness in Brightness.values) {
+      for (final width in [300.0, 660.0]) {
+        final theme = buildNouveauTheme(BotanicalPalette.celadon, brightness);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Scaffold(
+              body: SizedBox(
+                width: width,
+                child: NouveauHeroSpotlightCarousel(
+                  slides: List.generate(
+                    11,
+                    (i) => NouveauHeroSlide(title: 'Episode $i'),
+                  ),
+                  onWatch: (_) {},
+                  onDetail: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final indicator = tester.widget<Text>(find.text('1 / 11'));
+        expect(indicator.style!.color, theme.colorScheme.onSurface);
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
 
   imageTest(
     'detail chrome follows decoded art, including failures and theme switches',
