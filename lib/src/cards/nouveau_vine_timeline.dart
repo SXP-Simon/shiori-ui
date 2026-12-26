@@ -142,6 +142,7 @@ class NouveauVineTimelineRow extends StatelessWidget {
                           ),
                         ),
                         child: NouveauNetworkImage(
+                          decodeToDisplaySize: true,
                           url: posterUrl,
                           headers: headers,
                           placeholder: placeholder,

@@ -167,6 +167,7 @@ class NouveauRankingRowCard extends StatelessWidget {
                 border: Border.all(color: palette.goldStroke, width: 0.9),
               ),
               child: NouveauNetworkImage(
+                decodeToDisplaySize: true,
                 url: posterUrl,
                 fallbackUrl: fallbackUrl,
                 headers: headers,

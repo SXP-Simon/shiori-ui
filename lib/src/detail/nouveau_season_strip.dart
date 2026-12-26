@@ -89,6 +89,7 @@ class NouveauSeasonStrip extends StatelessWidget {
                             fit: StackFit.expand,
                             children: [
                               NouveauNetworkImage(
+                                decodeToDisplaySize: true,
                                 url: season.posterUrl,
                                 headers: headers,
                                 placeholder: season.placeholder,

@@ -148,6 +148,7 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
                             : NouveauMotion.quick,
                         curve: NouveauMotion.curve,
                         child: NouveauNetworkImage(
+                          decodeToDisplaySize: true,
                           url: widget.posterUrl,
                           fallbackUrl: widget.fallbackUrl,
                           headers: widget.headers,

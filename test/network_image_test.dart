@@ -1,0 +1,340 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shiori_ui/shiori_ui.dart';
+
+const _wide = 'https://example.invalid/wide';
+const _tall = 'https://example.invalid/tall';
+const _small = 'https://example.invalid/small';
+const _gif = 'https://example.invalid/animation';
+const _bad = 'https://example.invalid/missing';
+const _loading = ValueKey('loading');
+const _error = ValueKey('error');
+
+void main() {
+  late Map<String, Uint8List> fixtures;
+  setUpAll(() async {
+    fixtures = {
+      _wide: await _png(1200, 600),
+      _tall: await _png(600, 1200),
+      _small: await _png(32, 16),
+      _gif: _twoFrameGif(),
+    };
+  });
+
+  void imageTest(
+    String name,
+    Future<void> Function(WidgetTester, _Client) run,
+  ) {
+    testWidgets(name, (tester) async {
+      final client = _Client({...fixtures});
+      debugNetworkImageHttpClientProvider = () => client;
+      try {
+        await run(tester, client);
+      } finally {
+        debugNetworkImageHttpClientProvider = null;
+        imageCache.clear();
+        imageCache.clearLiveImages();
+      }
+    });
+  }
+
+  imageTest(
+    'cover fills both axes and contain preserves the source aspect ratio',
+    (tester, client) async {
+      // 72 x 96 logical at 2x needs 144 x 192 physical pixels plus hover room.
+      for (final (url, fit, width, height) in [
+        (_wide, BoxFit.cover, 448, 224),
+        (_wide, BoxFit.contain, 160, 80),
+        (_tall, BoxFit.cover, 160, 320),
+        (_tall, BoxFit.contain, 112, 224),
+        (_small, BoxFit.cover, 32, 16),
+        (_small, BoxFit.contain, 32, 16),
+      ]) {
+        await tester.pumpWidget(_box(url: url, fit: fit));
+        await _pumpUntil(tester, () => _pixels(tester) == (width, height));
+        expect(tester.getSize(find.byType(RawImage)), const Size(72, 96));
+        expect(tester.widget<RawImage>(find.byType(RawImage)).fit, fit);
+      }
+    },
+  );
+
+  imageTest(
+    'default, loose constraints, other fits and Hero keep native resolution',
+    (tester, client) async {
+      for (final widget in [
+        _box(decode: false),
+        _box(size: null),
+        _box(fit: BoxFit.fill),
+        _box(fit: BoxFit.none),
+        _box(hero: true),
+      ]) {
+        await tester.pumpWidget(widget);
+        expect(
+          tester.widget<Image>(find.byType(Image)).image,
+          isA<NetworkImage>(),
+        );
+        await _pumpUntil(tester, () => _pixels(tester) == (1200, 600));
+      }
+      expect(client.requests, hasLength(1));
+    },
+  );
+
+  imageTest(
+    'nearby sizes share a key and a burst of resizes requests one new size',
+    (tester, client) async {
+      await tester.pumpWidget(_box());
+      await _pumpUntil(tester, () => _pixels(tester) == (448, 224));
+      await tester.pumpWidget(_box(size: const Size(73, 97)));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(client.requests, hasLength(1));
+      for (final height in [125.0, 150.0, 180.0]) {
+        await tester.pumpWidget(_box(size: Size(105, height)));
+        await tester.pump(const Duration(milliseconds: 90));
+        expect(client.requests, hasLength(1));
+        expect(_pixels(tester), (448, 224));
+      }
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(client.requests, hasLength(2));
+      expect(find.byKey(_loading), findsNothing);
+      await _pumpUntil(tester, () => _pixels(tester) == (768, 384));
+
+      // A different URL must cancel a pending resize and drop stale pixels.
+      await tester.pumpWidget(_box());
+      await tester.pumpWidget(_box(url: _tall));
+      expect(find.byKey(_loading), findsOneWidget);
+      expect(find.byType(RawImage), findsNothing);
+      await _pumpUntil(tester, () => _pixels(tester) == (160, 320));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(client.requests.map((r) => r.url), [_wide, _wide, _tall]);
+    },
+  );
+
+  imageTest('fallback uses the same headers and size, failed keys can retry', (
+    tester,
+    client,
+  ) async {
+    await tester.pumpWidget(_box(url: _bad, fallback: _wide));
+    await _pumpUntil(tester, () => _pixels(tester) == (448, 224));
+    expect(client.requests.map((r) => r.url), [_bad, _wide]);
+    for (final request in client.requests) {
+      expect(request.headers.values, {'X-Fixture': 'poster'});
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(_box(url: _bad, fallback: _bad));
+    await _pumpUntil(tester, () => find.byKey(_error).evaluate().isNotEmpty);
+    expect(client.requests, hasLength(3));
+    await tester.pumpWidget(const SizedBox.shrink());
+    client.responses[_bad] = client.responses[_tall]!;
+    await tester.pumpWidget(_box(url: _bad));
+    await _pumpUntil(tester, () => _pixels(tester) == (160, 320));
+    expect(client.requests, hasLength(4));
+  });
+
+  imageTest('an animated GIF continues to advance frames', (
+    tester,
+    client,
+  ) async {
+    await tester.pumpWidget(
+      _box(
+        url: _gif,
+        size: const Size(20, 12),
+        ratio: 1,
+        disableAnimations: false,
+      ),
+    );
+    await _pumpUntil(tester, () => _pixels(tester) != null);
+    final first = tester.widget<RawImage>(find.byType(RawImage)).image!;
+    await _pumpUntil(tester, () {
+      final current = tester.widget<RawImage>(find.byType(RawImage)).image;
+      return current != null && !identical(current, first);
+    });
+    expect(client.requests, hasLength(1));
+  });
+}
+
+Widget _box({
+  String url = _wide,
+  String fallback = '',
+  BoxFit fit = BoxFit.cover,
+  Size? size = const Size(72, 96),
+  double ratio = 2,
+  bool decode = true,
+  bool hero = false,
+  bool disableAnimations = true,
+}) {
+  final content = SizedBox.fromSize(
+    size: size,
+    child: NouveauNetworkImage(
+      url: url,
+      fallbackUrl: fallback,
+      headers: const {'X-Fixture': 'poster'},
+      decodeToDisplaySize: decode,
+      fit: fit,
+      loadingPlaceholder: const SizedBox(key: _loading),
+      placeholder: const SizedBox(key: _error),
+    ),
+  );
+  return MediaQuery(
+    data: MediaQueryData(
+      devicePixelRatio: ratio,
+      disableAnimations: disableAnimations,
+    ),
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(
+        child: hero ? Hero(tag: 'art', child: content) : content,
+      ),
+    ),
+  );
+}
+
+(int, int)? _pixels(WidgetTester tester) {
+  final image = tester
+      .widgetList<RawImage>(find.byType(RawImage))
+      .firstOrNull
+      ?.image;
+  return image == null ? null : (image.width, image.height);
+}
+
+Future<void> _pumpUntil(WidgetTester tester, bool Function() ready) async {
+  // The engine's real codec completes outside the widget test's fake clock.
+  for (var i = 0; i < 150 && !ready(); i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  expect(ready(), isTrue, reason: 'Last decoded dimensions ${_pixels(tester)}');
+}
+
+Future<Uint8List> _png(int width, int height) async {
+  final recorder = ui.PictureRecorder();
+  ui.Canvas(recorder).drawColor(Colors.red, ui.BlendMode.src);
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(width, height);
+  picture.dispose();
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  return data!.buffer.asUint8List();
+}
+
+// Two 128 x 64 frames, red then green. Each group of four GIF pixels uses
+// three bytes of alternating clear and palette codes at three bits per code.
+Uint8List _twoFrameGif() => Uint8List.fromList([
+  ...'GIF89a'.codeUnits,
+  128,
+  0,
+  64,
+  0,
+  128,
+  0,
+  0,
+  255,
+  0,
+  0,
+  0,
+  255,
+  0,
+  for (final pixel in [4, 12]) ...[
+    0x21,
+    0xf9,
+    4,
+    0,
+    10,
+    0,
+    0,
+    0,
+    0x2c,
+    0,
+    0,
+    0,
+    0,
+    128,
+    0,
+    64,
+    0,
+    0,
+    2,
+    for (var row = 0; row < 64; row++) ...[
+      96,
+      for (var x = 0; x < 128; x += 4) ...[
+        pixel | (pixel << 6),
+        (pixel >> 2) | (pixel << 4),
+        pixel << 2,
+      ],
+    ],
+    1,
+    5,
+    0,
+  ],
+  0x3b,
+]);
+
+class _Client extends Fake implements HttpClient {
+  _Client(this.responses);
+
+  final Map<String, Uint8List> responses;
+  final requests = <_Request>[];
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async {
+    final request = _Request(url.toString(), responses[url.toString()]);
+    requests.add(request);
+    return request;
+  }
+}
+
+class _Headers extends Fake implements HttpHeaders {
+  final values = <String, Object>{};
+
+  @override
+  void add(String name, Object value, {bool preserveHeaderCase = false}) {
+    values[name] = value;
+  }
+}
+
+class _Request extends Fake implements HttpClientRequest {
+  _Request(this.url, this.bytes);
+
+  final String url;
+  final Uint8List? bytes;
+  @override
+  final _Headers headers = _Headers();
+
+  @override
+  Future<HttpClientResponse> close() async {
+    if (bytes == null) throw const HttpException('missing fixture');
+    return _Response(bytes!);
+  }
+}
+
+class _Response extends Fake implements HttpClientResponse {
+  _Response(this.bytes);
+
+  final Uint8List bytes;
+  @override
+  int get statusCode => HttpStatus.ok;
+  @override
+  int get contentLength => bytes.length;
+  @override
+  HttpClientResponseCompressionState get compressionState =>
+      HttpClientResponseCompressionState.notCompressed;
+
+  @override
+  StreamSubscription<List<int>> listen(
+    void Function(List<int>)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) => Stream<List<int>>.value(bytes).listen(
+    onData,
+    onError: onError,
+    onDone: onDone,
+    cancelOnError: cancelOnError,
+  );
+}
