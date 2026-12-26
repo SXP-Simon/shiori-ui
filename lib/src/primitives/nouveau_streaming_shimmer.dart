@@ -17,12 +17,14 @@ class NouveauStreamingShimmer extends LeafRenderObjectWidget {
     this.height,
     this.radius = 0,
     this.onDark = false,
+    this.emphasized = false,
   }) : assert(radius >= 0);
 
   final double? width;
   final double? height;
   final double radius;
   final bool onDark;
+  final bool emphasized;
 
   @override
   RenderBox createRenderObject(BuildContext context) =>
@@ -52,19 +54,20 @@ class NouveauStreamingShimmer extends LeafRenderObjectWidget {
     final backdrop = onDark ? const Color(0xFF101617) : scheme.surfaceContainer;
     // Keep a visible silhouette even with reduced motion. A neutral night
     // surface and a hint of the palette accent match the loaded cards.
+    // Keep lines and badges distinct from a moving background.
+    final weight = switch ((dark, emphasized)) {
+      (true, true) => .20,
+      (true, false) => .115,
+      (false, true) => .30,
+      (false, false) => .16,
+    };
     final base = Color.alphaBlend(
-      tint.withValues(
-        alpha: contrast
-            ? .24
-            : dark
-            ? .115
-            : .16,
-      ),
+      tint.withValues(alpha: weight + (contrast ? .09 : 0)),
       backdrop,
     );
     final sheen = Color.alphaBlend(
       (dark ? tint : Colors.white).withValues(
-        alpha: dark ? (contrast ? .39 : .29) : .84,
+        alpha: dark ? (contrast ? .39 : .29) : (emphasized ? .57 : .84),
       ),
       base,
     );
@@ -221,12 +224,14 @@ class NouveauSkeletonLine extends StatelessWidget {
     this.height = 12,
     this.lineHeight,
     this.onDark = false,
+    this.emphasized = false,
   }) : assert(fraction > 0 && fraction <= 1);
 
   final double fraction;
   final double height;
   final double? lineHeight;
   final bool onDark;
+  final bool emphasized;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -239,6 +244,7 @@ class NouveauSkeletonLine extends StatelessWidget {
           height: height,
           radius: height * .4,
           onDark: onDark,
+          emphasized: emphasized,
         ),
       ),
     ),

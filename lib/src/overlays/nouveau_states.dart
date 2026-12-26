@@ -185,14 +185,11 @@ class NouveauPosterSkeleton extends StatelessWidget {
                 const PositionedDirectional(
                   start: 9,
                   bottom: 9,
-                  child: Opacity(
-                    opacity: .36,
-                    child: NouveauStreamingShimmer(
-                      width: 64,
-                      height: 20,
-                      radius: 7,
-                      onDark: true,
-                    ),
+                  child: NouveauStreamingShimmer(
+                    width: 64,
+                    height: 20,
+                    radius: 7,
+                    emphasized: true,
                   ),
                 ),
             ],

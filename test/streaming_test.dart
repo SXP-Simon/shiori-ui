@@ -72,6 +72,51 @@ void main() {
     },
   );
 
+  testWidgets('spotlight loading art follows every light and dark palette', (
+    tester,
+  ) async {
+    final key = GlobalKey();
+    for (final palette in BotanicalPalette.values) {
+      for (final brightness in Brightness.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildNouveauTheme(palette, brightness),
+            themeAnimationDuration: Duration.zero,
+            home: Center(
+              child: SizedBox(
+                width: 268,
+                height: 282,
+                child: RepaintBoundary(
+                  key: key,
+                  child: const NouveauSpotlightSkeleton(),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        final render =
+            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final average = await tester.runAsync(() async {
+          final frame = await render.toImage();
+          final data = (await frame.toByteData())!.buffer.asUint8List();
+          frame.dispose();
+          var total = 0;
+          for (var i = 0; i < data.length; i += 4) {
+            total += data[i] + data[i + 1] + data[i + 2];
+          }
+          return total * 4 / (3 * data.length);
+        });
+        expect(
+          average,
+          brightness == Brightness.light ? greaterThan(195) : lessThan(115),
+          reason: '$palette $brightness',
+        );
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets(
       'a loose $brightness loading frame has a moving, visible highlight',

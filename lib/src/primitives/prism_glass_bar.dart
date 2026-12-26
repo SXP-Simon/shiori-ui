@@ -142,7 +142,12 @@ class PrismGlassDock extends StatelessWidget {
                     icon,
                     if (label.isNotEmpty) ...[
                       const SizedBox(height: 3),
-                      Flexible(child: text),
+                      Flexible(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: FittedBox(fit: BoxFit.scaleDown, child: text),
+                        ),
+                      ),
                     ],
                   ],
                 ),

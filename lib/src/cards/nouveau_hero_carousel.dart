@@ -6,6 +6,7 @@ import '../primitives/nouveau_drag_scroll.dart';
 import '../primitives/nouveau_network_image.dart';
 import '../primitives/prism_press.dart';
 import '../theme/nouveau_palette.dart';
+import '../theme/nouveau_signature.dart';
 import '../theme/nouveau_theme.dart';
 
 /// Data model for a slide in [NouveauHeroSpotlightCarousel].
@@ -293,6 +294,9 @@ class _PageControls extends StatelessWidget {
                           ? const Color(0xFFF3D797)
                           : Colors.white54,
                       borderRadius: BorderRadius.circular(4),
+                      boxShadow: const [
+                        BoxShadow(blurRadius: 2, color: Colors.black38),
+                      ],
                     ),
                   ),
                 ),
@@ -328,28 +332,42 @@ class _Spotlight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget frame(Widget artwork, {required bool photo}) => _SpotlightFrame(
+      wide: wide,
+      inset: inset,
+      artwork: artwork,
+      photo: photo,
+      content: (context, width) => _content(context, width, photo: photo),
+    );
+
     return PrismPress(
       onTap: onDetail,
       scaleDown: 0.995,
-      child: _SpotlightFrame(
-        wide: wide,
-        inset: inset,
-        content: _content,
-        artwork: NouveauNetworkImage(
-          url: wide ? slide.backdropUrl : slide.posterUrl,
-          fallbackUrl: wide ? slide.posterUrl : slide.backdropUrl,
-          alignment: wide ? const Alignment(.4, 0) : const Alignment(0, -.65),
-          headers: headers,
-          // Let the dark backing show through while artwork is unavailable.
-          placeholder: slide.placeholder ?? const SizedBox.expand(),
-          loadingPlaceholder: const NouveauStreamingShimmer(onDark: true),
+      child: NouveauNetworkImage(
+        url: wide ? slide.backdropUrl : slide.posterUrl,
+        fallbackUrl: wide ? slide.posterUrl : slide.backdropUrl,
+        alignment: wide ? const Alignment(.4, 0) : const Alignment(0, -.65),
+        headers: headers,
+        loadingPlaceholder: frame(
+          const _SpotlightPaper(loading: true),
+          photo: false,
         ),
+        placeholder: frame(
+          slide.placeholder ?? const _SpotlightPaper(),
+          photo: slide.placeholder != null,
+        ),
+        imageBuilder: (_, image) => frame(image, photo: true),
       ),
     );
   }
 
-  Widget _content(BuildContext context, double availableWidth) {
+  Widget _content(
+    BuildContext context,
+    double availableWidth, {
+    required bool photo,
+  }) {
     final type = Theme.of(context).textTheme;
+    final scheme = context.nouveau.scheme;
     final eyebrow = [
       if (slide.badgeText?.trim().isNotEmpty ?? false) slide.badgeText!.trim(),
       ...slide.metaTokens.where((s) => s.trim().isNotEmpty),
@@ -361,7 +379,7 @@ class _Spotlight extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (eyebrow.isNotEmpty) ...[
-          _badge(type, eyebrow),
+          _badge(context, type, eyebrow, photo),
           SizedBox(height: wide ? 12 : 8),
         ],
         Text(
@@ -374,13 +392,15 @@ class _Spotlight extends StatelessWidget {
                 : availableWidth < 300
                 ? 27
                 : 30,
-            color: NouveauColors.softIvory,
+            color: photo ? NouveauColors.softIvory : scheme.onSurface,
             height: 1.1,
             letterSpacing: -.5,
-            shadows: const [
-              Shadow(blurRadius: 4, color: Colors.black54),
-              Shadow(blurRadius: 12, color: Colors.black54),
-            ],
+            shadows: !photo
+                ? null
+                : const [
+                    Shadow(blurRadius: 4, color: Colors.black54),
+                    Shadow(blurRadius: 12, color: Colors.black54),
+                  ],
           ),
         ),
         if (subtitle.isNotEmpty) ...[
@@ -390,29 +410,40 @@ class _Spotlight extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: type.bodyMedium?.copyWith(
-              color: Colors.white.withValues(alpha: .84),
+              color: photo
+                  ? Colors.white.withValues(alpha: .84)
+                  : scheme.onSurfaceVariant,
               fontSize: wide ? 16 : 14,
               letterSpacing: .3,
-              shadows: const [Shadow(blurRadius: 4, color: Colors.black87)],
+              shadows: !photo
+                  ? null
+                  : const [Shadow(blurRadius: 4, color: Colors.black87)],
             ),
           ),
         ],
         SizedBox(height: wide ? 24 : 18),
-        _actions(context),
+        _actions(context, photo),
       ],
     );
   }
 
-  Widget _badge(TextTheme type, String eyebrow) {
-    const accent = Color(0xFFF3D797);
-    const shadows = [
-      Shadow(blurRadius: 3, color: Colors.black87),
-      Shadow(blurRadius: 7, color: Colors.black87),
-    ];
+  Widget _badge(
+    BuildContext context,
+    TextTheme type,
+    String eyebrow,
+    bool photo,
+  ) {
+    final accent = photo ? const Color(0xFFF3D797) : context.nouveau.accentInk;
+    final shadows = !photo
+        ? null
+        : const [
+            Shadow(blurRadius: 3, color: Colors.black87),
+            Shadow(blurRadius: 7, color: Colors.black87),
+          ];
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(
+        Icon(
           Icons.auto_awesome_rounded,
           size: 17,
           color: accent,
@@ -434,12 +465,15 @@ class _Spotlight extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        const SizedBox(width: 35, child: Divider(color: Color(0xAAF3D797))),
+        SizedBox(
+          width: 35,
+          child: Divider(color: accent.withValues(alpha: .66)),
+        ),
       ],
     );
   }
 
-  Widget _actions(BuildContext context) {
+  Widget _actions(BuildContext context, bool photo) {
     final type = Theme.of(context).textTheme;
     final palette = context.nouveau;
     final scheme = palette.scheme;
@@ -466,9 +500,13 @@ class _Spotlight extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onDetail,
             style: OutlinedButton.styleFrom(
-              backgroundColor: scheme.scrim.withValues(alpha: .32),
-              foregroundColor: Colors.white,
-              side: const BorderSide(color: Colors.white54),
+              backgroundColor: photo
+                  ? scheme.scrim.withValues(alpha: .32)
+                  : scheme.surface,
+              foregroundColor: photo ? Colors.white : scheme.onSurface,
+              side: BorderSide(
+                color: photo ? Colors.white54 : palette.accentStroke,
+              ),
               minimumSize: const Size(90, 46),
               padding: const EdgeInsets.symmetric(horizontal: 16),
               textStyle: type.bodyLarge?.copyWith(fontSize: 14),
@@ -487,18 +525,63 @@ class _Spotlight extends StatelessWidget {
   return (wide, wide ? (width * .045).clamp(28.0, 54.0) : 20.0);
 }
 
-/// Shares the gradient, typography bounds and button clearance with a slide.
+/// A quiet theme-colored surface while the feed or its artwork is pending.
+/// The corner sprig is the same linework as the desktop rail.
+class _SpotlightPaper extends StatelessWidget {
+  const _SpotlightPaper({this.loading = false});
+
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.nouveau.scheme;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (loading)
+          const NouveauStreamingShimmer()
+        else
+          ColoredBox(color: scheme.surfaceContainer),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [
+                scheme.surface.withValues(alpha: .12),
+                scheme.surface.withValues(alpha: .78),
+                scheme.surfaceContainerLow,
+              ],
+              stops: const [0, .60, 1],
+            ),
+          ),
+        ),
+        const FractionallySizedBox(
+          heightFactor: .36,
+          widthFactor: .40,
+          alignment: Alignment.topRight,
+          child: RotatedBox(quarterTurns: 2, child: NouveauSprig()),
+        ),
+      ],
+    );
+  }
+}
+
+/// Shares the typography bounds and button clearance with a slide. Only
+/// decoded artwork needs the dark contrast gradient for light lettering.
 class _SpotlightFrame extends StatelessWidget {
   const _SpotlightFrame({
     required this.wide,
     required this.inset,
     required this.artwork,
     required this.content,
+    this.photo = false,
   });
 
   final bool wide;
   final double inset;
   final Widget artwork;
+  final bool photo;
   final Widget Function(BuildContext, double) content;
 
   @override
@@ -506,47 +589,51 @@ class _SpotlightFrame extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        const ColoredBox(color: Color(0xFF101617)),
-        FractionallySizedBox(
-          widthFactor: wide ? .83 : 1,
-          alignment: Alignment.centerRight,
-          child: artwork,
-        ),
-        if (wide)
-          const DecoratedBox(
+        if (!photo)
+          artwork
+        else ...[
+          const ColoredBox(color: Color(0xFF101617)),
+          FractionallySizedBox(
+            widthFactor: wide ? .83 : 1,
+            alignment: Alignment.centerRight,
+            child: artwork,
+          ),
+          if (wide)
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Color(0xFF101617),
+                    Color(0xFF101617),
+                    Color(0xA3101617),
+                    Color(0x00101617),
+                  ],
+                  stops: [0, .17, .37, .72],
+                ),
+              ),
+            ),
+          DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  Color(0xFF101617),
-                  Color(0xFF101617),
-                  Color(0xA3101617),
-                  Color(0x00101617),
-                ],
-                stops: [0, .17, .37, .72],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: wide
+                    ? const [
+                        Colors.transparent,
+                        Color(0x0A050708),
+                        Color(0x85050708),
+                      ]
+                    : const [
+                        Colors.transparent,
+                        Color(0x10050708),
+                        Color(0xC4080E11),
+                        Color(0xF5080E11),
+                      ],
+                stops: wide ? const [0, .54, 1] : const [0, .26, .66, 1],
               ),
             ),
           ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: wide
-                  ? const [
-                      Colors.transparent,
-                      Color(0x0A050708),
-                      Color(0x85050708),
-                    ]
-                  : const [
-                      Colors.transparent,
-                      Color(0x10050708),
-                      Color(0xC4080E11),
-                      Color(0xF5080E11),
-                    ],
-              stops: wide ? const [0, .54, 1] : const [0, .26, .66, 1],
-            ),
-          ),
-        ),
+        ],
         Positioned(
           left: inset,
           right: wide ? 192 : inset,
@@ -590,52 +677,52 @@ class NouveauSpotlightSkeleton extends StatelessWidget {
             _SpotlightFrame(
               wide: wide,
               inset: inset,
-              artwork: const NouveauStreamingShimmer(onDark: true),
+              artwork: const _SpotlightPaper(loading: true),
               content: (context, width) => Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const NouveauSkeletonLine(
+                    emphasized: true,
                     fraction: .41,
                     height: 12,
-                    onDark: true,
                   ),
                   SizedBox(height: wide ? 20 : 14),
                   NouveauSkeletonLine(
+                    emphasized: true,
                     fraction: .87,
                     height: titleHeight,
-                    onDark: true,
                   ),
                   SizedBox(height: wide ? 12 : 9),
                   NouveauSkeletonLine(
+                    emphasized: true,
                     fraction: .56,
                     height: titleHeight,
-                    onDark: true,
                   ),
                   const SizedBox(height: 14),
                   const NouveauSkeletonLine(
+                    emphasized: true,
                     fraction: .65,
                     height: 12,
-                    onDark: true,
                   ),
                   SizedBox(height: wide ? 26 : 20),
                   const Row(
                     children: [
                       Flexible(
                         child: NouveauStreamingShimmer(
+                          emphasized: true,
                           width: 108,
                           height: 44,
                           radius: 22,
-                          onDark: true,
                         ),
                       ),
                       SizedBox(width: 10),
                       Flexible(
                         child: NouveauStreamingShimmer(
+                          emphasized: true,
                           width: 90,
                           height: 44,
                           radius: 22,
-                          onDark: true,
                         ),
                       ),
                     ],
@@ -655,10 +742,10 @@ class NouveauSpotlightSkeleton extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: NouveauStreamingShimmer(
+                        emphasized: true,
                         width: i == 0 ? 22 : 6,
                         height: 5,
                         radius: 3,
-                        onDark: true,
                       ),
                     ),
                 ],

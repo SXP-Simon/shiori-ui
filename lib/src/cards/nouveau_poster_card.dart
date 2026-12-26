@@ -19,8 +19,9 @@ class NouveauPosterLayout {
   static double inset(double width) =>
       math.max(width >= 820 ? 28.0 : 16.0, (width - maxContentWidth) / 2);
 
-  static double spotlightHeight(double width) =>
-      width < 620 ? 334 : (width * .34).clamp(300.0, 376.0);
+  static double spotlightHeight(double width) => width < 620
+      ? (width + 14).clamp(260.0, 334.0)
+      : (width * .34).clamp(300.0, 376.0);
 
   static double captionHeight(BuildContext context) =>
       (MediaQuery.textScalerOf(context).scale(15) * 1.28 * 2).ceilToDouble() +

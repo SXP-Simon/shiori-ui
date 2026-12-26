@@ -20,6 +20,7 @@ class NouveauNetworkImage extends StatelessWidget {
     this.headers,
     this.placeholder,
     this.loadingPlaceholder,
+    this.imageBuilder,
     this.decodeToDisplaySize = false,
   });
 
@@ -36,6 +37,10 @@ class NouveauNetworkImage extends StatelessWidget {
   /// Shown only while waiting for a frame. Defaults to a streaming surface,
   /// independently of any empty or failure artwork in [placeholder].
   final Widget? loadingPlaceholder;
+
+  /// Optional presentation for decoded artwork only. A white-on-photo caption
+  /// or a scrim can then appear with the image, never over a loading surface.
+  final Widget Function(BuildContext context, Widget image)? imageBuilder;
 
   /// Decode fixed-size thumbnails close to their physical display size.
   ///
@@ -96,7 +101,7 @@ class NouveauNetworkImage extends StatelessWidget {
     ) {
       return NouveauImageReveal.frame(
         context,
-        child,
+        frame == null ? child : imageBuilder?.call(context, child) ?? child,
         frame,
         sync,
         loadingWidget,
@@ -212,7 +217,9 @@ class _FirstFrameState extends State<_FirstFrame> {
                 onEnd: () => setState(() => _revealed = true),
                 builder: (_, opacity, child) =>
                     Opacity(opacity: opacity, child: child),
-                child: RepaintBoundary(child: widget.loading),
+                child: ExcludeFocus(
+                  child: RepaintBoundary(child: widget.loading),
+                ),
               ),
             ),
           ),

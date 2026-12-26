@@ -43,6 +43,53 @@ void main() {
     });
   }
 
+  imageTest(
+    'a pending or missing spotlight stays on paper until a real frame arrives',
+    (tester, client) async {
+      final pending = Completer<void>();
+      client.hold = pending.future;
+      var watched = 0;
+      Widget page(String url) => MaterialApp(
+        theme: buildNouveauTheme(BotanicalPalette.celadon, Brightness.light),
+        home: Scaffold(
+          body: SizedBox(
+            width: 300,
+            child: NouveauHeroSpotlightCarousel(
+              slides: [NouveauHeroSlide(title: 'Known title', posterUrl: url)],
+              onWatch: (_) => watched++,
+              onDetail: (_) {},
+            ),
+          ),
+        ),
+      );
+      Color titleColor() =>
+          tester.widget<Text>(find.text('Known title')).style!.color!;
+      await tester.pumpWidget(page(_wide));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(NouveauSprig), findsOneWidget);
+      expect(find.byType(NouveauStreamingShimmer), findsOneWidget);
+      expect(titleColor().computeLuminance(), lessThan(.25));
+      await tester.tap(find.text('Watch now'));
+      expect(watched, 1);
+      pending.complete();
+      await _pumpUntil(tester, () => _pixels(tester) != null);
+      await tester.pumpAndSettle();
+      expect(titleColor().computeLuminance(), greaterThan(.70));
+      expect(find.byType(NouveauSprig), findsNothing);
+      await tester.tap(find.text('Watch now'));
+      expect(watched, 2);
+      await tester.pumpWidget(page(_bad));
+      await _pumpUntil(
+        tester,
+        () => find.byType(NouveauStreamingShimmer).evaluate().isEmpty,
+      );
+      await tester.pumpAndSettle();
+      expect(titleColor().computeLuminance(), lessThan(.25));
+      expect(find.byType(NouveauSprig), findsOneWidget);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    },
+  );
+
   imageTest('failure artwork is never mistaken for an in-flight image', (
     tester,
     client,
