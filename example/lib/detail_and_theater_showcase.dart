@@ -27,13 +27,14 @@ class _ShowcaseDetailScreenState extends State<ShowcaseDetailScreen> {
   int _currentEpisode = 4;
   final Set<int> _watched = <int>{1, 2, 3, 4};
 
-  late final List<NouveauEpisodeItem> _episodes = List<NouveauEpisodeItem>.generate(
-    64,
-    (index) => NouveauEpisodeItem(
-      number: index + 1,
-      title: 'Chapter ${index + 1}',
-    ),
-  );
+  late final List<NouveauEpisodeItem> _episodes =
+      List<NouveauEpisodeItem>.generate(
+        64,
+        (index) => NouveauEpisodeItem(
+          number: index + 1,
+          title: 'Chapter ${index + 1}',
+        ),
+      );
 
   void _openTheater(int episodeNumber) {
     setState(() {
@@ -131,8 +132,9 @@ class _ShowcaseDetailScreenState extends State<ShowcaseDetailScreen> {
                               title: '${show.enTitle} S2',
                               caption: '2026',
                               placeholder: BotanicalPosterArt(
-                                show: kSampleShows[
-                                    (kSampleShows.indexOf(show) + 1) %
+                                show:
+                                    kSampleShows[(kSampleShows.indexOf(show) +
+                                            1) %
                                         kSampleShows.length],
                               ),
                             ),
@@ -141,8 +143,9 @@ class _ShowcaseDetailScreenState extends State<ShowcaseDetailScreen> {
                               title: 'OVA Special',
                               caption: 'OVA',
                               placeholder: BotanicalPosterArt(
-                                show: kSampleShows[
-                                    (kSampleShows.indexOf(show) + 2) %
+                                show:
+                                    kSampleShows[(kSampleShows.indexOf(show) +
+                                            2) %
                                         kSampleShows.length],
                               ),
                             ),
@@ -326,9 +329,7 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
         if (_loading)
           const NouveauCinemaLoadingOverlay()
         else if (_error)
-          NouveauCinemaRetryPill(
-            onTap: () => setState(() => _error = false),
-          ),
+          NouveauCinemaRetryPill(onTap: () => setState(() => _error = false)),
         Positioned(
           left: 12,
           right: 12,
@@ -494,10 +495,7 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
                 ],
               ),
             ),
-            NouveauTheaterPrimaryPill(
-              label: '下一集',
-              onTap: _nextEpisode,
-            ),
+            NouveauTheaterPrimaryPill(label: '下一集', onTap: _nextEpisode),
           ],
         ),
       ),

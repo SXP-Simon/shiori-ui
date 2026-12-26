@@ -13,37 +13,46 @@ double _contrastRatio(Color a, Color b) {
 }
 
 void main() {
-  test('All 4 BotanicalPalettes meet WCAG >= 4.5:1 onPrimary & obsidian dark mode', () {
-    for (final kind in BotanicalPalette.values) {
-      final light = NouveauPalette.of(kind, Brightness.light);
-      final dark = NouveauPalette.of(kind, Brightness.dark);
+  test(
+    'All 4 BotanicalPalettes meet WCAG >= 4.5:1 onPrimary & obsidian dark mode',
+    () {
+      for (final kind in BotanicalPalette.values) {
+        final light = NouveauPalette.of(kind, Brightness.light);
+        final dark = NouveauPalette.of(kind, Brightness.dark);
 
-      expect(
-        _contrastRatio(light.scheme.primary, light.scheme.onPrimary),
-        greaterThanOrEqualTo(4.5),
-      );
-      expect(
-        _contrastRatio(dark.scheme.primary, dark.scheme.onPrimary),
-        greaterThanOrEqualTo(4.5),
-      );
-      expect(dark.scheme.surface, NouveauColors.obsidian);
-      expect(dark.glassFill, NouveauColors.smokedGlass);
+        expect(
+          _contrastRatio(light.scheme.primary, light.scheme.onPrimary),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          _contrastRatio(dark.scheme.primary, dark.scheme.onPrimary),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(dark.scheme.surface, NouveauColors.obsidian);
+        expect(dark.glassFill, NouveauColors.smokedGlass);
 
-      final themeLight = buildNouveauTheme(kind, Brightness.light);
-      final themeDark = buildNouveauTheme(kind, Brightness.dark);
-      expect(themeDark.scaffoldBackgroundColor, NouveauColors.obsidian);
-      expect(themeLight.textTheme.titleLarge?.fontFamily, kNouveauDisplayFont);
-      expect(themeLight.textTheme.bodyMedium?.fontFamily, kNouveauCjkFont);
-      expect(
-        themeLight.textTheme.titleLarge?.fontFamilyFallback,
-        contains('LXGWWenKai'),
-      );
+        final themeLight = buildNouveauTheme(kind, Brightness.light);
+        final themeDark = buildNouveauTheme(kind, Brightness.dark);
+        expect(themeDark.scaffoldBackgroundColor, NouveauColors.obsidian);
+        expect(
+          themeLight.textTheme.titleLarge?.fontFamily,
+          kNouveauDisplayFont,
+        );
+        expect(themeLight.textTheme.bodyMedium?.fontFamily, kNouveauCjkFont);
+        expect(
+          themeLight.textTheme.titleLarge?.fontFamilyFallback,
+          contains('LXGWWenKai'),
+        );
 
-      final mid = light.lerp(dark, 0.5);
-      expect(mid.kind, dark.kind);
-      expect(mid.copyWith(swatchColor: NouveauColors.gold).swatchColor, NouveauColors.gold);
-    }
-  });
+        final mid = light.lerp(dark, 0.5);
+        expect(mid.kind, dark.kind);
+        expect(
+          mid.copyWith(swatchColor: NouveauColors.gold).swatchColor,
+          NouveauColors.gold,
+        );
+      }
+    },
+  );
 
   testWidgets('Ornaments and NouveauBotanicalOrb render & respond to taps', (
     WidgetTester tester,

@@ -36,23 +36,23 @@ class RankMedallion extends StatelessWidget {
 
     final (Color top, Color bottom, Color rim, Color fg) = switch (rank) {
       1 => (
-          const Color(0xFFF3DC9B),
-          const Color(0xFFC5993E),
-          const Color(0xFFE7C772),
-          const Color(0xFF3E2B07),
-        ),
+        const Color(0xFFF3DC9B),
+        const Color(0xFFC5993E),
+        const Color(0xFFE7C772),
+        const Color(0xFF3E2B07),
+      ),
       2 => (
-          const Color(0xFFE8ECEF),
-          const Color(0xFF9AA5B1),
-          const Color(0xFFD2DAE2),
-          const Color(0xFF252D35),
-        ),
+        const Color(0xFFE8ECEF),
+        const Color(0xFF9AA5B1),
+        const Color(0xFFD2DAE2),
+        const Color(0xFF252D35),
+      ),
       _ => (
-          const Color(0xFFE6B995),
-          const Color(0xFFA96E44),
-          const Color(0xFFD69A6F),
-          const Color(0xFF3A1E0C),
-        ),
+        const Color(0xFFE6B995),
+        const Color(0xFFA96E44),
+        const Color(0xFFD69A6F),
+        const Color(0xFF3A1E0C),
+      ),
     };
 
     return SizedBox(
@@ -164,10 +164,7 @@ class NouveauRankingRowCard extends StatelessWidget {
               height: 74,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: palette.goldStroke,
-                  width: 0.9,
-                ),
+                border: Border.all(color: palette.goldStroke, width: 0.9),
               ),
               child: NouveauNetworkImage(
                 url: posterUrl,

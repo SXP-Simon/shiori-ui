@@ -172,10 +172,10 @@ class _HomeShowcaseTabState extends State<_HomeShowcaseTab> {
         final cols = gridWidth < 520
             ? 2
             : gridWidth < 820
-                ? 3
-                : gridWidth < 1120
-                    ? 4
-                    : 5;
+            ? 3
+            : gridWidth < 1120
+            ? 4
+            : 5;
         const spacing = 14.0;
         final tileWidth = (gridWidth - (cols - 1) * spacing) / cols;
         final tileHeight = (tileWidth / 0.67) + 52.0;
@@ -244,9 +244,8 @@ class _HomeShowcaseTabState extends State<_HomeShowcaseTab> {
                           landscape: true,
                         ),
                         onTap: () => widget.onOpenDetail(show),
-                        onDismiss: () => setState(
-                          () => _resumeShows.removeAt(index),
-                        ),
+                        onDismiss: () =>
+                            setState(() => _resumeShows.removeAt(index)),
                       );
                     },
                   ),
@@ -281,19 +280,16 @@ class _HomeShowcaseTabState extends State<_HomeShowcaseTab> {
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: hPad),
               sliver: SliverGrid(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final show = filteredFresh[index];
-                    return NouveauPosterCard(
-                      title: show.titleFor(widget.useJapanese),
-                      subCount: show.subCount,
-                      dubCount: show.dubCount,
-                      placeholder: BotanicalPosterArt(show: show),
-                      onTap: () => widget.onOpenDetail(show),
-                    );
-                  },
-                  childCount: filteredFresh.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final show = filteredFresh[index];
+                  return NouveauPosterCard(
+                    title: show.titleFor(widget.useJapanese),
+                    subCount: show.subCount,
+                    dubCount: show.dubCount,
+                    placeholder: BotanicalPosterArt(show: show),
+                    onTap: () => widget.onOpenDetail(show),
+                  );
+                }, childCount: filteredFresh.length),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: cols,
                   crossAxisSpacing: spacing,
@@ -417,9 +413,12 @@ class _ScheduleShowcaseTabState extends State<_ScheduleShowcaseTab> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
                 itemCount: kSampleShows.length,
                 itemBuilder: (context, index) {
-                  final show = kSampleShows[(index + _selectedDay) % kSampleShows.length];
+                  final show =
+                      kSampleShows[(index + _selectedDay) %
+                          kSampleShows.length];
                   final baseHour = (_useJst ? 20 : 19) + index;
-                  final time = '${(baseHour % 24).toString().padLeft(2, '0')}:30';
+                  final time =
+                      '${(baseHour % 24).toString().padLeft(2, '0')}:30';
                   return NouveauVineTimelineRow(
                     timeLabel: time,
                     title: show.titleFor(widget.useJapanese),
@@ -482,7 +481,8 @@ class _DiscoverShowcaseTabState extends State<_DiscoverShowcaseTab>
 
     final matches = kSampleShows.where((show) {
       if (query.isNotEmpty) {
-        final hit = show.enTitle.toLowerCase().contains(query) ||
+        final hit =
+            show.enTitle.toLowerCase().contains(query) ||
             show.jpTitle.toLowerCase().contains(query) ||
             show.genres.any((g) => g.toLowerCase().contains(query));
         if (!hit) return false;
@@ -501,10 +501,10 @@ class _DiscoverShowcaseTabState extends State<_DiscoverShowcaseTab>
         final cols = constraints.maxWidth < 520
             ? 2
             : constraints.maxWidth < 820
-                ? 3
-                : constraints.maxWidth < 1120
-                    ? 4
-                    : 5;
+            ? 3
+            : constraints.maxWidth < 1120
+            ? 4
+            : 5;
 
         return Column(
           children: [
@@ -575,9 +575,9 @@ class _DiscoverShowcaseTabState extends State<_DiscoverShowcaseTab>
                   ],
                   onReset: _activeCount > 0
                       ? () => setState(() {
-                            _selectedAudio.clear();
-                            _selectedGenres.clear();
-                          })
+                          _selectedAudio.clear();
+                          _selectedGenres.clear();
+                        })
                       : null,
                 ),
               ),
@@ -604,11 +604,11 @@ class _DiscoverShowcaseTabState extends State<_DiscoverShowcaseTab>
                           itemCount: matches.length,
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: cols,
-                            crossAxisSpacing: 14,
-                            mainAxisSpacing: 16,
-                            childAspectRatio: 0.56,
-                          ),
+                                crossAxisCount: cols,
+                                crossAxisSpacing: 14,
+                                mainAxisSpacing: 16,
+                                childAspectRatio: 0.56,
+                              ),
                           itemBuilder: (context, index) {
                             final show = matches[index];
                             return NouveauPosterCard(
@@ -683,9 +683,9 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
               maxLines: null,
               expands: true,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontFamily: 'monospace',
-                    fontSize: 12,
-                  ),
+                fontFamily: 'monospace',
+                fontSize: 12,
+              ),
               decoration: const InputDecoration(
                 isDense: true,
                 filled: false,
@@ -819,14 +819,16 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
                                 children: [
                                   Text(
                                     'Shiori UI 组件库',
-                                    style:
-                                        Theme.of(context).textTheme.titleLarge,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleLarge,
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
                                     '完整提取自 SXP-Simon/shiori，零视觉改动。',
-                                    style:
-                                        Theme.of(context).textTheme.bodyMedium,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
                                   ),
                                   const SizedBox(height: 12),
                                   Wrap(
@@ -929,7 +931,8 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
                                         Theme.of(context).brightness,
                                       ).swatchColor,
                                       selected: widget.palette == kind,
-                                      onTap: () => widget.onPaletteChanged(kind),
+                                      onTap: () =>
+                                          widget.onPaletteChanged(kind),
                                     ),
                                   ),
                               ],
@@ -945,7 +948,10 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
                               selected: widget.themeMode,
                               onChanged: widget.onThemeModeChanged,
                               options: const [
-                                PillOption(value: ThemeMode.system, label: '跟随'),
+                                PillOption(
+                                  value: ThemeMode.system,
+                                  label: '跟随',
+                                ),
                                 PillOption(value: ThemeMode.light, label: '浅色'),
                                 PillOption(value: ThemeMode.dark, label: '深色'),
                               ],
@@ -982,7 +988,8 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
                               color: NouveauColors.gold,
                             ),
                             title: '玻璃底部编辑弹层',
-                            subtitle: 'NouveauGlassBottomSheet + NouveauEditorSurface',
+                            subtitle:
+                                'NouveauGlassBottomSheet + NouveauEditorSurface',
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: _openEditorSheet,
                           ),
@@ -1002,7 +1009,8 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
                             title: '详情与剧场工作台',
                             subtitle: '慕夏拱门详情头、选集网格与响应式剧场壳层',
                             trailing: const Icon(Icons.chevron_right_rounded),
-                            onTap: () => widget.onOpenDetail(kSampleShows.first),
+                            onTap: () =>
+                                widget.onOpenDetail(kSampleShows.first),
                           ),
                         ],
                       ),

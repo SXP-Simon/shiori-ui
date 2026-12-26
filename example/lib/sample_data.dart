@@ -203,7 +203,8 @@ class _BotanicalArtPainter extends CustomPainter {
     final haloCenter = landscape
         ? Offset(size.width * 0.72, size.height * 0.38)
         : Offset(size.width * 0.5, size.height * 0.34);
-    final haloRadius = math.min(size.width, size.height) * (landscape ? 0.36 : 0.38);
+    final haloRadius =
+        math.min(size.width, size.height) * (landscape ? 0.36 : 0.38);
 
     // Soft Mucha-inspired sun halo
     canvas.drawCircle(
