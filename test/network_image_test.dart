@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shiori_ui/shiori_ui.dart';
 
@@ -87,6 +88,76 @@ void main() {
       expect(titleColor().computeLuminance(), lessThan(.25));
       expect(find.byType(NouveauSprig), findsOneWidget);
       expect(tester.binding.hasScheduledFrame, isFalse);
+    },
+  );
+
+  imageTest(
+    'detail chrome follows decoded art, including failures and theme switches',
+    (tester, client) async {
+      var taps = 0;
+      final pending = Completer<void>();
+      client.hold = pending.future;
+      final trailing = GlobalKey();
+      Widget detail(String url, {Brightness theme = Brightness.light}) =>
+          MaterialApp(
+            theme: buildNouveauTheme(BotanicalPalette.celadon, theme),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: NouveauDetailHeroHeader(
+                  title: 'Detail',
+                  backdropUrl: url,
+                  loading: url.isEmpty,
+                  onBack: () => taps++,
+                  topTrailingWidget: IconButton(
+                    key: trailing,
+                    onPressed: () => taps++,
+                    icon: const Icon(Icons.fullscreen_rounded),
+                  ),
+                ),
+              ),
+            ),
+          );
+      final back = find.byIcon(Icons.arrow_back_rounded);
+      Color ink() => tester.widget<Icon>(back).color!;
+      Brightness? icons() => tester
+          .widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+            find.descendant(
+              of: find.byType(NouveauDetailHeroHeader),
+              matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+            ),
+          )
+          .value
+          .statusBarIconBrightness;
+      await tester.pumpWidget(detail(''));
+      expect(icons(), Brightness.dark);
+      expect(ink().computeLuminance(), lessThan(.25));
+      await tester.pumpWidget(detail(_wide));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(ink().computeLuminance(), lessThan(.25));
+      expect(find.byType(NouveauSprig), findsOneWidget);
+      await tester.tap(back);
+      pending.complete();
+      await _pumpUntil(tester, () => _pixels(tester) != null);
+      expect(find.byKey(trailing), findsOneWidget);
+      await tester.tap(find.byKey(trailing));
+      await tester.pumpAndSettle();
+      expect(icons(), Brightness.light);
+      expect(ink(), Colors.white);
+      expect(find.byType(NouveauSprig), findsNothing);
+      await tester.pumpWidget(detail(_bad));
+      await _pumpUntil(
+        tester,
+        () => find.byType(NouveauStreamingShimmer).evaluate().isEmpty,
+      );
+      await tester.pumpAndSettle();
+      expect(icons(), Brightness.dark);
+      expect(ink().computeLuminance(), lessThan(.25));
+      await tester.pumpWidget(detail('', theme: Brightness.dark));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(icons(), Brightness.light);
+      expect(ink().computeLuminance(), greaterThan(.55));
+      expect(taps, 2);
+      expect(tester.takeException(), isNull);
     },
   );
 

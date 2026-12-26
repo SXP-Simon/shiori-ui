@@ -21,6 +21,7 @@ class NouveauNetworkImage extends StatelessWidget {
     this.placeholder,
     this.loadingPlaceholder,
     this.imageBuilder,
+    this.frameBuilder,
     this.decodeToDisplaySize = false,
   });
 
@@ -42,6 +43,14 @@ class NouveauNetworkImage extends StatelessWidget {
   /// or a scrim can then appear with the image, never over a loading surface.
   final Widget Function(BuildContext context, Widget image)? imageBuilder;
 
+  /// Wraps the whole reveal once, including empty and failed states.
+  /// Useful for interactive controls that must stay mounted through a fade.
+  final Widget Function(BuildContext context, Widget child, bool decoded)?
+  frameBuilder;
+
+  Widget _present(BuildContext context, Widget child, bool decoded) =>
+      frameBuilder?.call(context, child, decoded) ?? child;
+
   /// Decode fixed-size thumbnails close to their physical display size.
   ///
   /// Only applies to tight, finite boxes using [BoxFit.cover] or [BoxFit.contain].
@@ -58,7 +67,7 @@ class NouveauNetworkImage extends StatelessWidget {
 
     Widget child;
     if (primary.isEmpty && fallback.isEmpty) {
-      child = emptyOrErrorWidget;
+      child = _present(context, emptyOrErrorWidget, false);
     } else if (primary.isEmpty) {
       child = _buildImage(
         context,
@@ -93,19 +102,20 @@ class NouveauNetworkImage extends StatelessWidget {
     String fallback = '',
   }) {
     final source = NetworkImage(sourceUrl, headers: headers);
-    Widget frameBuilder(
+    Widget onFrameDecoded(
       BuildContext context,
       Widget child,
       int? frame,
       bool sync,
     ) {
-      return NouveauImageReveal.frame(
+      final reveal = NouveauImageReveal.frame(
         context,
         frame == null ? child : imageBuilder?.call(context, child) ?? child,
         frame,
         sync,
         loadingWidget,
       );
+      return _present(context, reveal, frame != null);
     }
 
     Widget image(ImageProvider provider, ImageFrameBuilder onFrame) => Image(
@@ -124,7 +134,7 @@ class NouveauNetworkImage extends StatelessWidget {
             loadingWidget: loadingWidget,
           );
         }
-        return emptyOrErrorWidget;
+        return _present(context, emptyOrErrorWidget, false);
       },
     );
 
@@ -136,24 +146,24 @@ class NouveauNetworkImage extends StatelessWidget {
         // both its Hero and its ModalRoute.
         (Navigator.maybeOf(context) != null &&
             ModalRoute.settingsOf(context) == null)) {
-      return image(source, frameBuilder);
+      return image(source, onFrameDecoded);
     }
     final ratio = MediaQuery.maybeDevicePixelRatioOf(context);
     if (ratio == null || !ratio.isFinite || ratio <= 0) {
-      return image(source, frameBuilder);
+      return image(source, onFrameDecoded);
     }
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest * ratio;
         if (!constraints.isTight || !size.isFinite || size.isEmpty) {
-          return image(source, frameBuilder);
+          return image(source, onFrameDecoded);
         }
         return _StableThumbnail(
           key: ValueKey(source),
           pixels: size,
           provider: _ThumbnailProvider(source, fit, size),
           builder: image,
-          frameBuilder: frameBuilder,
+          frameBuilder: onFrameDecoded,
         );
       },
     );

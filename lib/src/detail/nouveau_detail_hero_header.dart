@@ -6,6 +6,7 @@ import '../primitives/nouveau_network_image.dart';
 import '../primitives/nouveau_pills.dart';
 import '../theme/nouveau_ornaments.dart';
 import '../theme/nouveau_palette.dart';
+import '../theme/nouveau_signature.dart';
 import '../theme/nouveau_theme.dart';
 
 /// Detail page hero backdrop with whisper-light corner controls, overlapping
@@ -67,6 +68,116 @@ class NouveauDetailHeroHeader extends StatelessWidget {
     builder: (context, constraints) => _build(context, constraints.maxWidth),
   );
 
+  Widget _backdrop(BuildContext context, Widget art, bool photo) {
+    final scheme = context.nouveau.scheme;
+    final lightIcons = photo || scheme.brightness == Brightness.dark;
+    final bars = lightIcons
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: bars.copyWith(statusBarColor: Colors.transparent),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          art,
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0, .33, .76, 1],
+                colors: [
+                  if (photo)
+                    Colors.black.withValues(alpha: .42)
+                  else
+                    scheme.surface.withValues(alpha: .42),
+                  scheme.surface.withValues(alpha: photo ? 0 : .10),
+                  scheme.surface.withValues(alpha: .92),
+                  scheme.surface,
+                ],
+              ),
+            ),
+          ),
+          if (!photo && backdropPlaceholder == null)
+            const FractionallySizedBox(
+              alignment: Alignment(.64, -1),
+              heightFactor: .58,
+              widthFactor: .38,
+              child: RotatedBox(quarterTurns: 2, child: NouveauSprig()),
+            ),
+          Align(
+            alignment: Alignment.topCenter,
+            child: _controls(context, photo),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _controls(BuildContext context, bool photo) {
+    final scheme = context.nouveau.scheme;
+    final ink = photo ? Colors.white : scheme.onSurface;
+    final shadows = photo
+        ? const [Shadow(blurRadius: 10, color: Colors.black87)]
+        : null;
+    return SafeArea(
+      bottom: false,
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1100),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+            child: Row(
+              children: [
+                if (onBack != null)
+                  IconButton(
+                    tooltip: backTooltip ?? context.nouveauText('返回', 'Back'),
+                    icon: Icon(
+                      Icons.arrow_back_rounded,
+                      color: ink,
+                      shadows: shadows,
+                    ),
+                    onPressed: onBack,
+                  ),
+                const Spacer(),
+                ?topCenterWidget,
+                if (topCenterWidget != null &&
+                    (topTrailingWidget != null || onToggleBookmark != null))
+                  const SizedBox(width: 8),
+                if (topTrailingWidget != null)
+                  IconButtonTheme(
+                    data: IconButtonThemeData(
+                      style: IconButton.styleFrom(foregroundColor: ink),
+                    ),
+                    child: topTrailingWidget!,
+                  )
+                else if (onToggleBookmark != null)
+                  IconButton(
+                    tooltip: isBookmarked
+                        ? unbookmarkTooltip ??
+                              context.nouveauText('取消收藏', 'Remove bookmark')
+                        : bookmarkTooltip ??
+                              context.nouveauText('收藏番剧', 'Bookmark'),
+                    icon: Icon(
+                      isBookmarked
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      color: isBookmarked
+                          ? (photo ? NouveauColors.gold : scheme.primary)
+                          : ink,
+                      shadows: shadows,
+                    ),
+                    onPressed: onToggleBookmark,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _build(BuildContext context, double width) {
     final scheme = context.nouveau.scheme;
     final textTheme = Theme.of(context).textTheme;
@@ -99,101 +210,21 @@ class NouveauDetailHeroHeader extends StatelessWidget {
 
     return Stack(
       children: [
-        AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.light.copyWith(
-            statusBarColor: Colors.transparent,
-          ),
-          child: SizedBox(
-            height: backdropHeight,
-            width: double.infinity,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                NouveauNetworkImage(
-                  url: backdropUrl,
-                  fallbackUrl: posterUrl,
-                  alignment: const Alignment(.34, 0),
-                  headers: headers,
-                  placeholder: awaitingArt
-                      ? const NouveauStreamingShimmer()
-                      : backdropPlaceholder,
-                  fit: BoxFit.cover,
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: const [0.0, 0.33, 0.76, 1.0],
-                      colors: [
-                        Colors.black.withValues(alpha: 0.42),
-                        Colors.transparent,
-                        scheme.surface.withValues(alpha: .92),
-                        scheme.surface,
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+        SizedBox(
+          height: backdropHeight,
+          width: double.infinity,
+          child: NouveauNetworkImage(
+            url: backdropUrl,
+            fallbackUrl: posterUrl,
+            alignment: const Alignment(.34, 0),
+            headers: headers,
+            placeholder: awaitingArt
+                ? const NouveauStreamingShimmer()
+                : backdropPlaceholder ??
+                      ColoredBox(color: scheme.surfaceContainer),
+            frameBuilder: _backdrop,
           ),
         ),
-        SafeArea(
-          bottom: false,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1100),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-                child: Row(
-                  children: [
-                    if (onBack != null)
-                      IconButton(
-                        tooltip:
-                            backTooltip ?? context.nouveauText('返回', 'Back'),
-                        icon: const Icon(
-                          Icons.arrow_back_rounded,
-                          color: Colors.white,
-                          shadows: [
-                            Shadow(blurRadius: 10, color: Colors.black87),
-                          ],
-                        ),
-                        onPressed: onBack,
-                      ),
-                    const Spacer(),
-                    ?topCenterWidget,
-                    if (topCenterWidget != null &&
-                        (topTrailingWidget != null || onToggleBookmark != null))
-                      const SizedBox(width: 8),
-                    if (topTrailingWidget != null)
-                      topTrailingWidget!
-                    else if (onToggleBookmark != null)
-                      IconButton(
-                        tooltip: isBookmarked
-                            ? unbookmarkTooltip ??
-                                  context.nouveauText('取消收藏', 'Remove bookmark')
-                            : bookmarkTooltip ??
-                                  context.nouveauText('收藏番剧', 'Bookmark'),
-                        icon: Icon(
-                          isBookmarked
-                              ? Icons.bookmark_rounded
-                              : Icons.bookmark_border_rounded,
-                          color: isBookmarked
-                              ? NouveauColors.gold
-                              : Colors.white,
-                          shadows: const [
-                            Shadow(blurRadius: 10, color: Colors.black87),
-                          ],
-                        ),
-                        onPressed: onToggleBookmark,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-
         // Only the arch overlaps the artwork. Start the title on the opaque
         // end of the fade so very light backdrops still give readable text.
         Padding(
