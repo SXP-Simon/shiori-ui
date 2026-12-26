@@ -112,7 +112,10 @@ class NouveauHomeSkeleton extends StatelessWidget {
           : NouveauPosterLayout.inset(constraints.maxWidth);
       final width = constraints.maxWidth - inset * 2;
       final spotlight = SizedBox(
-        height: NouveauPosterLayout.spotlightHeight(width),
+        height: NouveauPosterLayout.spotlightHeight(
+          width,
+          textScaler: MediaQuery.textScalerOf(context),
+        ),
         child: const RepaintBoundary(child: NouveauSpotlightSkeleton()),
       );
       if (_spotlightOnly) return spotlight;

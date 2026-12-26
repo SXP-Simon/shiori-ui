@@ -8,6 +8,7 @@ import '../primitives/prism_press.dart';
 import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_signature.dart';
 import '../theme/nouveau_theme.dart';
+import 'nouveau_poster_card.dart';
 
 /// Data model for a slide in [NouveauHeroSpotlightCarousel].
 @immutable
@@ -433,7 +434,7 @@ class _Spotlight extends StatelessWidget {
           ),
         ],
         SizedBox(height: wide ? 24 : 18),
-        _actions(context, photo),
+        _actions(context, photo, availableWidth),
       ],
     );
   }
@@ -484,48 +485,55 @@ class _Spotlight extends StatelessWidget {
     );
   }
 
-  Widget _actions(BuildContext context, bool photo) {
+  Widget _actions(BuildContext context, bool photo, double width) {
     final type = Theme.of(context).textTheme;
     final palette = context.nouveau;
     final scheme = palette.scheme;
+    final watch = FilledButton.icon(
+      onPressed: onWatch,
+      style: FilledButton.styleFrom(
+        // Keep the theme tint opaque over changing artwork.
+        backgroundColor: scheme.primaryContainer,
+        foregroundColor: scheme.onPrimaryContainer,
+        side: BorderSide(color: palette.accentStroke),
+        textStyle: type.bodyLarge?.copyWith(fontSize: 14.5),
+        minimumSize: const Size(120, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 19),
+      ),
+      icon: const Icon(Icons.play_arrow_rounded, size: 23),
+      label: Text(primaryLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
+    );
+    final details = OutlinedButton.icon(
+      onPressed: onDetail,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: photo
+            ? scheme.scrim.withValues(alpha: .32)
+            : scheme.surface,
+        foregroundColor: photo ? Colors.white : scheme.onSurface,
+        side: BorderSide(color: photo ? Colors.white54 : palette.accentStroke),
+        minimumSize: const Size(90, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        textStyle: type.bodyLarge?.copyWith(fontSize: 14),
+      ),
+      icon: const Icon(Icons.info_outline_rounded, size: 18),
+      label: Text(secondaryLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
+    );
+    if (!wide &&
+        NouveauPosterLayout.stackSpotlightActions(
+          width,
+          MediaQuery.textScalerOf(context),
+        )) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [watch, const SizedBox(height: 8), details],
+      );
+    }
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [
-          FilledButton.icon(
-            onPressed: onWatch,
-            style: FilledButton.styleFrom(
-              // Keep the theme tint opaque over changing artwork.
-              backgroundColor: scheme.primaryContainer,
-              foregroundColor: scheme.onPrimaryContainer,
-              side: BorderSide(color: palette.accentStroke),
-              textStyle: type.bodyLarge?.copyWith(fontSize: 14.5),
-              minimumSize: const Size(120, 46),
-              padding: const EdgeInsets.symmetric(horizontal: 19),
-            ),
-            icon: const Icon(Icons.play_arrow_rounded, size: 23),
-            label: Text(primaryLabel),
-          ),
-          const SizedBox(width: 10),
-          OutlinedButton.icon(
-            onPressed: onDetail,
-            style: OutlinedButton.styleFrom(
-              backgroundColor: photo
-                  ? scheme.scrim.withValues(alpha: .32)
-                  : scheme.surface,
-              foregroundColor: photo ? Colors.white : scheme.onSurface,
-              side: BorderSide(
-                color: photo ? Colors.white54 : palette.accentStroke,
-              ),
-              minimumSize: const Size(90, 46),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              textStyle: type.bodyLarge?.copyWith(fontSize: 14),
-            ),
-            icon: const Icon(Icons.info_outline_rounded, size: 18),
-            label: Text(secondaryLabel),
-          ),
-        ],
+        children: [watch, const SizedBox(width: 10), details],
       ),
     );
   }
@@ -717,27 +725,44 @@ class NouveauSpotlightSkeleton extends StatelessWidget {
                     height: 12,
                   ),
                   SizedBox(height: wide ? 26 : 20),
-                  const Row(
-                    children: [
-                      Flexible(
-                        child: NouveauStreamingShimmer(
-                          emphasized: true,
-                          width: 108,
-                          height: 44,
-                          radius: 22,
+                  if (!wide &&
+                      NouveauPosterLayout.stackSpotlightActions(
+                        width,
+                        MediaQuery.textScalerOf(context),
+                      )) ...[
+                    const NouveauStreamingShimmer(
+                      emphasized: true,
+                      height: 48,
+                      radius: 24,
+                    ),
+                    const SizedBox(height: 8),
+                    const NouveauStreamingShimmer(
+                      emphasized: true,
+                      height: 48,
+                      radius: 24,
+                    ),
+                  ] else
+                    const Row(
+                      children: [
+                        Flexible(
+                          child: NouveauStreamingShimmer(
+                            emphasized: true,
+                            width: 108,
+                            height: 44,
+                            radius: 22,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 10),
-                      Flexible(
-                        child: NouveauStreamingShimmer(
-                          emphasized: true,
-                          width: 90,
-                          height: 44,
-                          radius: 22,
+                        SizedBox(width: 10),
+                        Flexible(
+                          child: NouveauStreamingShimmer(
+                            emphasized: true,
+                            width: 90,
+                            height: 44,
+                            radius: 22,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
                 ],
               ),
             ),

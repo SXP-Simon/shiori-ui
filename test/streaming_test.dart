@@ -179,6 +179,73 @@ void main() {
     );
   }
 
+  testWidgets(
+    'large type on a narrow hero keeps both actions above the pager',
+    (tester) async {
+      const width = 268.0;
+      const scale = TextScaler.linear(2.0);
+      final height = NouveauPosterLayout.spotlightHeight(
+        width,
+        textScaler: scale,
+      );
+      Widget page(Widget content) => MaterialApp(
+        theme: buildNouveauTheme(BotanicalPalette.celadon, Brightness.light),
+        home: MediaQuery(
+          data: const MediaQueryData(
+            textScaler: scale,
+            disableAnimations: true,
+          ),
+          child: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(width: width, child: content),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(page(const NouveauHomeSkeleton.spotlight()));
+      await tester.pumpAndSettle();
+      final loadingSize = tester.getSize(find.byType(NouveauSpotlightSkeleton));
+      final opened = <int>[];
+      await tester.pumpWidget(
+        page(
+          NouveauHeroSpotlightCarousel(
+            height: height,
+            slides: List.generate(
+              11,
+              (i) => const NouveauHeroSlide(
+                title: 'A tale of sunshine and rain',
+                subtitle: '海からの風',
+                badgeText: 'Featured · SUB 8',
+              ),
+            ),
+            onWatch: (i) => opened.add(i),
+            onDetail: (i) => opened.add(i + 1),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSize(find.byType(NouveauHeroSpotlightCarousel)),
+        loadingSize,
+      );
+      final watch = find.byIcon(Icons.play_arrow_rounded);
+      final details = find.byIcon(Icons.info_outline_rounded);
+      expect(
+        tester.getCenter(details).dy - tester.getCenter(watch).dy,
+        greaterThanOrEqualTo(48),
+      );
+      expect(
+        tester.getBottomLeft(details).dy,
+        lessThan(tester.getTopLeft(find.text('1 / 11')).dy),
+      );
+      await tester.tap(watch);
+      await tester.tap(details);
+      expect(opened, [0, 1]);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final width in [280.0, 390.0, 650.0, 960.0, 1330.0]) {
     testWidgets('poster, spotlight and episode geometry at $width', (
       tester,
@@ -231,7 +298,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(
         tester.getSize(find.byType(NouveauSpotlightSkeleton)).height,
-        NouveauPosterLayout.spotlightHeight(width),
+        NouveauPosterLayout.spotlightHeight(width, textScaler: scale),
       );
       final loading = find.descendant(
         of: find.byType(NouveauPosterSkeleton),

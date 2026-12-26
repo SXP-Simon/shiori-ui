@@ -19,9 +19,22 @@ class NouveauPosterLayout {
   static double inset(double width) =>
       math.max(width >= 820 ? 28.0 : 16.0, (width - maxContentWidth) / 2);
 
-  static double spotlightHeight(double width) => width < 620
-      ? (width + 14).clamp(260.0, 334.0)
-      : (width * .34).clamp(300.0, 376.0);
+  /// The compact slide has 20 logical pixels of inset on each side.
+  /// Keep a second action row when scaling would shrink both touch targets.
+  static bool stackSpotlightActions(double contentWidth, TextScaler scaler) =>
+      scaler.scale(14) > 22 && contentWidth < scaler.scale(14) * 11.5;
+
+  static double spotlightHeight(
+    double width, {
+    TextScaler textScaler = TextScaler.noScaling,
+  }) {
+    if (width >= 620) return (width * .34).clamp(300.0, 376.0);
+    final regular = (width + 14).clamp(260.0, 334.0);
+    if (!stackSpotlightActions(width - 40, textScaler)) return regular;
+    // Two title lines, one badge, one subtitle, two actions and their gaps.
+    final title = textScaler.scale(width < 340 ? 27 : 30);
+    return math.max(regular, 200 + 2.2 * title + 2.8 * textScaler.scale(14));
+  }
 
   static double captionHeight(BuildContext context) =>
       (MediaQuery.textScalerOf(context).scale(15) * 1.28 * 2).ceilToDouble() +
