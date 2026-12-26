@@ -44,7 +44,12 @@ class NouveauCaptionStyle {
       math.sqrt(frame.width * frame.height) / 32,
       frame.width / 22,
     );
-    final base = export ? reference : reference.clamp(15.0, 54.0);
+    // A 162p source would otherwise rasterize CJK at less than 7 px.
+    // Bound the floor by the short side for very small videos and thumbnails.
+    final floor = math.min(13.0, frame.shortestSide * .08);
+    final base = export
+        ? math.max(reference, floor)
+        : reference.clamp(15.0, 54.0);
     final font = base * size.factor;
     final edge = math.max(.7, font / 20);
     return TextStyle(
@@ -56,7 +61,6 @@ class NouveauCaptionStyle {
       fontFamily: systemFont ? null : kNouveauCjkFont,
       fontFamilyFallback: systemFont ? null : kNouveauCjkFallback,
       color: Colors.white,
-      backgroundColor: backdrop ? const Color(0xB5000000) : null,
       shadows: [
         Shadow(
           blurRadius: edge * 2,
@@ -75,6 +79,20 @@ class NouveauCaptionStyle {
     );
   }
 
+  // A single inset behind the whole cue keeps mixed fonts and bilingual
+  // lines together. TextStyle.backgroundColor would paint each glyph run
+  // separately, leaving seams between fallback fonts and no edge padding.
+  EdgeInsets _insets(double font) => backdrop
+      ? EdgeInsets.symmetric(horizontal: font * .48, vertical: font * .16)
+      : EdgeInsets.zero;
+
+  BoxDecoration? _plate(double font) => backdrop
+      ? BoxDecoration(
+          color: const Color(0xA60C0E10),
+          borderRadius: BorderRadius.circular(font * .28),
+        )
+      : null;
+
   /// Render onto a clean video frame. No controls, letterboxing or screen
   /// safe-area offsets enter the exported image.
   void paint(
@@ -85,25 +103,36 @@ class NouveauCaptionStyle {
     Locale locale,
   ) {
     if (frame.isEmpty || cue.trim().isEmpty) return;
+    final style = textStyle(frame, export: true);
+    final font = style.fontSize!;
+    final insets = _insets(font);
     final text = TextPainter(
-      text: TextSpan(text: cue, style: textStyle(frame, export: true)),
+      text: TextSpan(text: cue, style: style),
+      textWidthBasis: TextWidthBasis.longestLine,
       textAlign: TextAlign.center,
       textDirection: direction,
       locale: locale,
     );
-    final width = frame.width * .92;
+    final maxWidth = frame.width * .92;
     final bottom = frame.height * .055;
     try {
-      text.layout(minWidth: width, maxWidth: width);
-      final scale = math.min(1.0, frame.height * .82 / text.height);
+      text.layout(maxWidth: maxWidth - insets.horizontal);
+      final size = insets.inflateSize(text.size);
+      final scale = math.min(1.0, frame.height * .82 / size.height);
       canvas.save();
       canvas.translate(
-        (frame.width - width * scale) / 2,
-        frame.height - bottom - text.height * scale,
+        (frame.width - size.width * scale) / 2,
+        frame.height - bottom - size.height * scale,
       );
       canvas.scale(scale);
-      text.paint(canvas, Offset.zero);
-      canvas.restore();
+      final plate = _plate(font)?.createBoxPainter();
+      try {
+        plate?.paint(canvas, Offset.zero, ImageConfiguration(size: size));
+        text.paint(canvas, insets.topLeft);
+      } finally {
+        plate?.dispose();
+        canvas.restore();
+      }
     } finally {
       text.dispose();
     }
@@ -135,6 +164,8 @@ class NouveauCinemaCaption extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           final frame = box.biggest;
+          final typography = style.textStyle(frame);
+          final font = typography.fontSize!;
           final bottom = math.min(
             frame.height * .48,
             math.max(
@@ -156,11 +187,14 @@ class NouveauCinemaCaption extends StatelessWidget {
               alignment: Alignment.bottomCenter,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: ConstrainedBox(
+                child: Container(
                   constraints: BoxConstraints(maxWidth: frame.width * .92),
+                  padding: style._insets(font),
+                  decoration: style._plate(font),
                   child: Text(
                     cue,
-                    style: style.textStyle(frame),
+                    style: typography,
+                    textWidthBasis: TextWidthBasis.longestLine,
                     textAlign: TextAlign.center,
                     textScaler: TextScaler.noScaling,
                   ),
