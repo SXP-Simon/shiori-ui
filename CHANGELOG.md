@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Package both WenKai Lite weights as Shiori Text with all outlines and layout tables intact. The existing Flutter family key stays available.
 - Add `NouveauNetworkImage.decodeToDisplaySize` for fixed-size thumbnails. Poster, ranking, timeline and season cards decode close to their physical size while preserving aspect ratio and animation. Previews and Hero transitions keep their original resolution.
 - Register each WenKai font once to avoid loading the same file three times at startup. Both Regular and Medium are still bundled.
 - Add theme-aware `accentFill`, `accentInk`, `accentStroke` and `accentHighlight` colors. Navigation, buttons, episode selection, filters and Material controls use the same palette in light and dark modes.

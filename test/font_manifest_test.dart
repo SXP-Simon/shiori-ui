@@ -15,8 +15,8 @@ void main() {
     final faces = family['fonts'] as List;
     expect(faces.map((face) => face['weight']), [400, 500]);
     expect(faces.map((face) => face['asset']).toSet(), {
-      'assets/fonts/LXGWWenKaiLite-Regular.ttf',
-      'assets/fonts/LXGWWenKaiLite-Medium.ttf',
+      'assets/fonts/ShioriText-Regular.ttf',
+      'assets/fonts/ShioriText-Medium.ttf',
     });
   });
 }

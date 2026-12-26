@@ -26,9 +26,9 @@ flutter:
           style: italic
     - family: LXGWWenKai
       fonts:
-        - asset: assets/fonts/LXGWWenKaiLite-Regular.ttf
+        - asset: assets/fonts/ShioriText-Regular.ttf
           weight: 400
         # Native Flutter matches heavier styles to the closest face.
         # Repeating a file here makes it load once per registration.
-        - asset: assets/fonts/LXGWWenKaiLite-Medium.ttf
+        - asset: assets/fonts/ShioriText-Medium.ttf
           weight: 500

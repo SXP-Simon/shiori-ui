@@ -12,7 +12,7 @@ Shiori UI pairs a hand-lettered wordmark with botanical line art, translucent se
 - `NouveauPosterLayout` keeps grids and loading placeholders aligned. The spotlight switches between portrait and landscape art.
 - Keyboard focus, mouse dragging and reduced motion work across controls and carousels.
 - Built-in labels and tooltips follow the host’s Flutter locale. Chinese locales use Simplified Chinese, with English as the default. Pass a label explicitly to keep it unchanged when the locale switches.
-- The library bundles Playfair Display and LXGW WenKai. Its only runtime dependency is the Flutter SDK.
+- The library bundles Playfair Display and [Shiori Text](assets/fonts/README.md), derived from LXGW WenKai Lite. Its only runtime dependency is the Flutter SDK.
 
 ## Installation
 

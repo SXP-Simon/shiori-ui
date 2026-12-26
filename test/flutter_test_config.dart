@@ -50,8 +50,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     'PlayfairDisplay-Italic-Variable.ttf',
   ]);
   await _loadFamily(root, 'LXGWWenKai', <String>[
-    'LXGWWenKaiLite-Regular.ttf',
-    'LXGWWenKaiLite-Medium.ttf',
+    'ShioriText-Regular.ttf',
+    'ShioriText-Medium.ttf',
   ]);
 
   await testMain();

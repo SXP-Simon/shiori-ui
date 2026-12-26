@@ -12,7 +12,7 @@
 - `NouveauPosterLayout` 让海报网格和加载占位保持对齐，推荐区根据布局选择竖图或横图。
 - 组件支持键盘聚焦、鼠标拖动和系统减少动态效果设置。
 - 控件的默认标签和提示跟随宿主的 Flutter 语言设置。中文环境使用简体中文，其他环境默认使用英文。调用方传入的文字会原样保留。
-- 组件库内置 Playfair Display 和霞鹜文楷，运行时只依赖 Flutter SDK。
+- 组件库内置 Playfair Display 和基于霞鹜文楷轻便版制作的 [Shiori Text](assets/fonts/README.md)，运行时只依赖 Flutter SDK。
 
 ## 安装
 
