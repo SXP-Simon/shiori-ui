@@ -164,6 +164,63 @@ void main() {
     },
   );
 
+  imageTest(
+    'continue watching keeps progress legible before and after a photo',
+    (tester, client) async {
+      final pending = Completer<void>();
+      client.hold = pending.future;
+      var resumed = 0;
+      var dismissed = 0;
+      Widget page(String url) => MaterialApp(
+        theme: buildNouveauTheme(BotanicalPalette.celadon, Brightness.light),
+        home: Scaffold(
+          body: Center(
+            child: ResumeBackdropCard(
+              title: 'History',
+              backdropUrl: url,
+              progressRatio: .25,
+              statusLabel: 'EP 1 · 03:48',
+              onTap: () => resumed++,
+              onDismiss: () => dismissed++,
+            ),
+          ),
+        ),
+      );
+      final status = find.text('EP 1 · 03:48');
+      Color ink() => tester.widget<Text>(status).style!.color!;
+      await tester.pumpWidget(page(''));
+      expect(ink().computeLuminance(), lessThan(.25));
+      expect(find.byType(NouveauSprig), findsOneWidget);
+      expect(
+        tester
+            .widget<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .value,
+        .25,
+      );
+      await tester.tap(status);
+      await tester.pumpWidget(page(_wide));
+      expect(ink().computeLuminance(), lessThan(.25));
+      expect(find.byType(NouveauStreamingShimmer), findsOneWidget);
+      pending.complete();
+      await _pumpUntil(tester, () => _pixels(tester) != null);
+      await tester.pumpAndSettle();
+      expect(ink(), Colors.white);
+      expect(find.byType(NouveauSprig), findsNothing);
+      await tester.pumpWidget(page(_bad));
+      await _pumpUntil(
+        tester,
+        () => find.byType(NouveauStreamingShimmer).evaluate().isEmpty,
+      );
+      await tester.pumpAndSettle();
+      expect(ink().computeLuminance(), lessThan(.25));
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      expect(resumed, 1);
+      expect(dismissed, 1);
+    },
+  );
+
   imageTest('failure artwork is never mistaken for an in-flight image', (
     tester,
     client,

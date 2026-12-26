@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/nouveau_labels.dart';
 import '../primitives/nouveau_network_image.dart';
 import '../primitives/prism_press.dart';
+import '../theme/nouveau_signature.dart';
 import '../theme/nouveau_theme.dart';
 
 /// 16:9 continue-watching backdrop card extracted from `resume_backdrop_card.dart`
@@ -70,124 +71,154 @@ class _ResumeBackdropCardState extends State<ResumeBackdropCard> {
                 aspectRatio: 16 / 9,
                 child: ClipRRect(
                   borderRadius: radius,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      AnimatedScale(
-                        scale: _hovered && !disableMotion ? 1.04 : 1,
-                        curve: NouveauMotion.curve,
-                        duration: duration,
-                        child: NouveauNetworkImage(
-                          url: widget.backdropUrl,
-                          fallbackUrl: widget.posterUrl,
-                          alignment: widget.backdropUrl.isNotEmpty
-                              ? const Alignment(.32, 0)
-                              : const Alignment(0, -.55),
-                          headers: widget.headers,
-                          placeholder: widget.placeholder,
-                        ),
-                      ),
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Color(0x1F080C0F),
-                              Color(0xED080C0F),
-                            ],
-                            stops: [0, .3, 1],
+                  child: NouveauNetworkImage(
+                    url: widget.backdropUrl,
+                    fallbackUrl: widget.posterUrl,
+                    alignment: widget.backdropUrl.isNotEmpty
+                        ? const Alignment(.32, 0)
+                        : const Alignment(0, -.55),
+                    headers: widget.headers,
+                    placeholder: widget.placeholder,
+                    imageBuilder: (_, image) => AnimatedScale(
+                      scale: _hovered && !disableMotion ? 1.04 : 1,
+                      curve: NouveauMotion.curve,
+                      duration: duration,
+                      child: image,
+                    ),
+                    frameBuilder: (context, art, photo) => Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        art,
+                        if (!photo && widget.placeholder == null)
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              end: widget.onDismiss == null ? 0 : 42,
+                            ),
+                            child: const FractionallySizedBox(
+                              alignment: AlignmentDirectional.topEnd,
+                              heightFactor: .52,
+                              widthFactor: .40,
+                              child: RotatedBox(
+                                quarterTurns: 2,
+                                child: NouveauSprig(),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 13,
-                        right: 13,
-                        bottom: 11,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Row(
-                              children: [
-                                AnimatedContainer(
-                                  duration: duration,
-                                  width: 30,
-                                  height: 30,
-                                  decoration: BoxDecoration(
-                                    color: _hovered
-                                        ? scheme.primaryContainer
-                                        : scheme.surface,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: _hovered
-                                          ? palette.accentStroke
-                                          : palette.glassBorder,
-                                    ),
-                                  ),
-                                  child: Icon(
-                                    Icons.play_arrow_rounded,
-                                    color: _hovered
-                                        ? scheme.onPrimaryContainer
-                                        : scheme.onSurface,
-                                    size: 21,
-                                  ),
-                                ),
-                                const SizedBox(width: 9),
-                                Expanded(
-                                  child: Text(
-                                    widget.statusLabel,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: textTheme.labelMedium?.copyWith(
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      shadows: const [
-                                        Shadow(
-                                          blurRadius: 6,
-                                          color: Colors.black,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
+                        if (photo)
+                          const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.transparent,
+                                  Color(0x1F080C0F),
+                                  Color(0xED080C0F),
+                                ],
+                                stops: [0, .3, 1],
+                              ),
                             ),
-                            const SizedBox(height: 9),
-                            LinearProgressIndicator(
-                              value: progress,
-                              minHeight: 3.5,
-                              borderRadius: BorderRadius.circular(4),
-                              backgroundColor: Colors.white30,
-                              color: const Color(0xFFF1CF89),
-                              stopIndicatorRadius: 0,
-                              trackGap: 0,
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (widget.onDismiss != null)
+                          ),
                         Positioned(
-                          top: 2,
-                          right: 2,
-                          child: IconButton(
-                            tooltip:
-                                widget.dismissTooltip ??
-                                context.nouveauText(
-                                  '移除记录',
-                                  'Remove from history',
-                                ),
-                            onPressed: widget.onDismiss,
-                            style: IconButton.styleFrom(
-                              backgroundColor: Colors.black54,
-                              foregroundColor: Colors.white,
-                              minimumSize: const Size.square(32),
-                            ),
-                            icon: const Icon(Icons.close_rounded, size: 16),
+                          left: 13,
+                          right: 13,
+                          bottom: 11,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                children: [
+                                  AnimatedContainer(
+                                    duration: duration,
+                                    width: 30,
+                                    height: 30,
+                                    decoration: BoxDecoration(
+                                      color: _hovered
+                                          ? scheme.primaryContainer
+                                          : scheme.surface,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: _hovered
+                                            ? palette.accentStroke
+                                            : palette.glassBorder,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      Icons.play_arrow_rounded,
+                                      color: _hovered
+                                          ? scheme.onPrimaryContainer
+                                          : scheme.onSurface,
+                                      size: 21,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 9),
+                                  Expanded(
+                                    child: Text(
+                                      widget.statusLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: textTheme.labelMedium?.copyWith(
+                                        color: photo
+                                            ? Colors.white
+                                            : scheme.onSurface,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        shadows: photo
+                                            ? const [
+                                                Shadow(
+                                                  blurRadius: 6,
+                                                  color: Colors.black,
+                                                ),
+                                              ]
+                                            : null,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 9),
+                              LinearProgressIndicator(
+                                value: progress,
+                                minHeight: 3.5,
+                                borderRadius: BorderRadius.circular(4),
+                                backgroundColor: photo
+                                    ? Colors.white30
+                                    : scheme.outlineVariant,
+                                color: photo
+                                    ? const Color(0xFFF1CF89)
+                                    : scheme.primary,
+                                stopIndicatorRadius: 0,
+                                trackGap: 0,
+                              ),
+                            ],
                           ),
                         ),
-                    ],
+                        if (widget.onDismiss != null)
+                          Positioned(
+                            top: 2,
+                            right: 2,
+                            child: IconButton(
+                              tooltip:
+                                  widget.dismissTooltip ??
+                                  context.nouveauText(
+                                    '移除记录',
+                                    'Remove from history',
+                                  ),
+                              onPressed: widget.onDismiss,
+                              style: IconButton.styleFrom(
+                                backgroundColor: photo
+                                    ? Colors.black54
+                                    : scheme.surface,
+                                foregroundColor: photo
+                                    ? Colors.white
+                                    : scheme.onSurface,
+                                minimumSize: const Size.square(32),
+                              ),
+                              icon: const Icon(Icons.close_rounded, size: 16),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
