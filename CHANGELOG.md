@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Match loading layouts to the spotlight, posters, timeline, detail header and episode grid. Visible skeletons share a paint-only sweep and respect reduced motion.
+- Show a streaming placeholder while images decode, then reveal the first frame. Cache hits appear immediately and failed artwork keeps its own fallback.
+- Add responsive caption typography, an export painter and a subtitle style action. Keep the cinema toolbar usable on narrow screens and with large text.
+
 - Package both WenKai Lite weights as Shiori Text with all outlines and layout tables intact. The existing Flutter family key stays available.
 - Add `NouveauNetworkImage.decodeToDisplaySize` for fixed-size thumbnails. Poster, ranking, timeline and season cards decode close to their physical size while preserving aspect ratio and animation. Previews and Hero transitions keep their original resolution.
 - Register each WenKai font once to avoid loading the same file three times at startup. Both Regular and Medium are still bundled.

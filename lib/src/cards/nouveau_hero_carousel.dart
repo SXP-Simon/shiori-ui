@@ -144,10 +144,7 @@ class _NouveauHeroSpotlightCarouselState
       height: widget.height,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 620;
-          final inset = wide
-              ? (constraints.maxWidth * .045).clamp(28.0, 54.0)
-              : 20.0;
+          final (wide, inset) = _spotlightInsets(constraints.maxWidth);
           return CallbackShortcuts(
             bindings: {
               if (count > 1) ...{
@@ -334,81 +331,19 @@ class _Spotlight extends StatelessWidget {
     return PrismPress(
       onTap: onDetail,
       scaleDown: 0.995,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          const ColoredBox(color: Color(0xFF101617)),
-          FractionallySizedBox(
-            widthFactor: wide ? .83 : 1,
-            alignment: Alignment.centerRight,
-            child: NouveauNetworkImage(
-              url: wide ? slide.backdropUrl : slide.posterUrl,
-              fallbackUrl: wide ? slide.posterUrl : slide.backdropUrl,
-              alignment: wide
-                  ? const Alignment(.4, 0)
-                  : const Alignment(0, -.65),
-              headers: headers,
-              // Let the dark backing show through while artwork is unavailable.
-              placeholder: slide.placeholder ?? const SizedBox.expand(),
-            ),
-          ),
-          if (wide)
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Color(0xFF101617),
-                    Color(0xFF101617),
-                    Color(0xA3101617),
-                    Color(0x00101617),
-                  ],
-                  stops: [0, .17, .37, .72],
-                ),
-              ),
-            ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: wide
-                    ? const [
-                        Colors.transparent,
-                        Color(0x0A050708),
-                        Color(0x85050708),
-                      ]
-                    : const [
-                        Colors.transparent,
-                        Color(0x10050708),
-                        Color(0xC4080E11),
-                        Color(0xF5080E11),
-                      ],
-                stops: wide ? const [0, .54, 1] : const [0, .26, .66, 1],
-              ),
-            ),
-          ),
-          Positioned(
-            left: inset,
-            right: wide ? 192 : inset,
-            bottom: 38,
-            top: 14,
-            child: LayoutBuilder(
-              builder: (context, area) => Align(
-                alignment: Alignment.bottomLeft,
-                child: FittedBox(
-                  alignment: Alignment.bottomLeft,
-                  fit: BoxFit.scaleDown,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: area.maxWidth.clamp(0.0, 520.0),
-                    ),
-                    child: _content(context, area.maxWidth),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+      child: _SpotlightFrame(
+        wide: wide,
+        inset: inset,
+        content: _content,
+        artwork: NouveauNetworkImage(
+          url: wide ? slide.backdropUrl : slide.posterUrl,
+          fallbackUrl: wide ? slide.posterUrl : slide.backdropUrl,
+          alignment: wide ? const Alignment(.4, 0) : const Alignment(0, -.65),
+          headers: headers,
+          // Let the dark backing show through while artwork is unavailable.
+          placeholder: slide.placeholder ?? const SizedBox.expand(),
+          loadingPlaceholder: const NouveauStreamingShimmer(onDark: true),
+        ),
       ),
     );
   }
@@ -545,4 +480,193 @@ class _Spotlight extends StatelessWidget {
       ),
     );
   }
+}
+
+(bool, double) _spotlightInsets(double width) {
+  final wide = width >= 620;
+  return (wide, wide ? (width * .045).clamp(28.0, 54.0) : 20.0);
+}
+
+/// Shares the gradient, typography bounds and button clearance with a slide.
+class _SpotlightFrame extends StatelessWidget {
+  const _SpotlightFrame({
+    required this.wide,
+    required this.inset,
+    required this.artwork,
+    required this.content,
+  });
+
+  final bool wide;
+  final double inset;
+  final Widget artwork;
+  final Widget Function(BuildContext, double) content;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Color(0xFF101617)),
+        FractionallySizedBox(
+          widthFactor: wide ? .83 : 1,
+          alignment: Alignment.centerRight,
+          child: artwork,
+        ),
+        if (wide)
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xFF101617),
+                  Color(0xFF101617),
+                  Color(0xA3101617),
+                  Color(0x00101617),
+                ],
+                stops: [0, .17, .37, .72],
+              ),
+            ),
+          ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: wide
+                  ? const [
+                      Colors.transparent,
+                      Color(0x0A050708),
+                      Color(0x85050708),
+                    ]
+                  : const [
+                      Colors.transparent,
+                      Color(0x10050708),
+                      Color(0xC4080E11),
+                      Color(0xF5080E11),
+                    ],
+              stops: wide ? const [0, .54, 1] : const [0, .26, .66, 1],
+            ),
+          ),
+        ),
+        Positioned(
+          left: inset,
+          right: wide ? 192 : inset,
+          bottom: 38,
+          top: 14,
+          child: LayoutBuilder(
+            builder: (context, area) => Align(
+              alignment: Alignment.bottomLeft,
+              child: FittedBox(
+                alignment: Alignment.bottomLeft,
+                fit: BoxFit.scaleDown,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: area.maxWidth.clamp(0.0, 520.0),
+                  ),
+                  child: content(context, area.maxWidth),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Placeholder for one slide, with the same responsive frame as the carousel.
+class NouveauSpotlightSkeleton extends StatelessWidget {
+  const NouveauSpotlightSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final (wide, inset) = _spotlightInsets(box.maxWidth);
+      final titleHeight = wide ? 33.0 : 23.0;
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(wide ? 26 : 22),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _SpotlightFrame(
+              wide: wide,
+              inset: inset,
+              artwork: const NouveauStreamingShimmer(onDark: true),
+              content: (context, width) => Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const NouveauSkeletonLine(
+                    fraction: .41,
+                    height: 12,
+                    onDark: true,
+                  ),
+                  SizedBox(height: wide ? 20 : 14),
+                  NouveauSkeletonLine(
+                    fraction: .87,
+                    height: titleHeight,
+                    onDark: true,
+                  ),
+                  SizedBox(height: wide ? 12 : 9),
+                  NouveauSkeletonLine(
+                    fraction: .56,
+                    height: titleHeight,
+                    onDark: true,
+                  ),
+                  const SizedBox(height: 14),
+                  const NouveauSkeletonLine(
+                    fraction: .65,
+                    height: 12,
+                    onDark: true,
+                  ),
+                  SizedBox(height: wide ? 26 : 20),
+                  const Row(
+                    children: [
+                      Flexible(
+                        child: NouveauStreamingShimmer(
+                          width: 108,
+                          height: 44,
+                          radius: 22,
+                          onDark: true,
+                        ),
+                      ),
+                      SizedBox(width: 10),
+                      Flexible(
+                        child: NouveauStreamingShimmer(
+                          width: 90,
+                          height: 44,
+                          radius: 22,
+                          onDark: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Positioned(
+              right: wide ? 24 : 8,
+              left: wide ? null : 8,
+              bottom: wide ? 24 : 16,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < 4; i++)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: NouveauStreamingShimmer(
+                        width: i == 0 ? 22 : 6,
+                        height: 5,
+                        radius: 3,
+                        onDark: true,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }

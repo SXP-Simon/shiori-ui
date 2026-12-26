@@ -5,6 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/nouveau_theme.dart';
+import 'nouveau_streaming_shimmer.dart';
+
+export 'nouveau_streaming_shimmer.dart';
 
 class NouveauNetworkImage extends StatelessWidget {
   const NouveauNetworkImage({
@@ -26,7 +29,12 @@ class NouveauNetworkImage extends StatelessWidget {
   final AlignmentGeometry alignment;
   final BorderRadius? borderRadius;
   final Map<String, String>? headers;
+
+  /// Shown once the available URLs are exhausted, or if none was supplied.
   final Widget? placeholder;
+
+  /// Shown only while waiting for a frame. Defaults to a streaming surface,
+  /// independently of any empty or failure artwork in [placeholder].
   final Widget? loadingPlaceholder;
 
   /// Decode fixed-size thumbnails close to their physical display size.
@@ -41,8 +49,7 @@ class NouveauNetworkImage extends StatelessWidget {
     final primary = url.trim();
     final fallback = fallbackUrl.trim();
     final emptyOrErrorWidget = placeholder ?? const NouveauEmptyImageFrame();
-    final loadingWidget =
-        loadingPlaceholder ?? placeholder ?? const NouveauStreamingShimmer();
+    final loadingWidget = loadingPlaceholder ?? const NouveauStreamingShimmer();
 
     Widget child;
     if (primary.isEmpty && fallback.isEmpty) {
@@ -80,7 +87,6 @@ class NouveauNetworkImage extends StatelessWidget {
     required Widget loadingWidget,
     String fallback = '',
   }) {
-    final disableMotion = MediaQuery.disableAnimationsOf(context);
     final source = NetworkImage(sourceUrl, headers: headers);
     Widget frameBuilder(
       BuildContext context,
@@ -88,15 +94,12 @@ class NouveauNetworkImage extends StatelessWidget {
       int? frame,
       bool sync,
     ) {
-      if (frame == null) return loadingWidget;
-      if (sync || disableMotion) return child;
-      return TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: NouveauMotion.quick,
-        curve: NouveauMotion.curve,
-        builder: (context, opacity, image) =>
-            Opacity(opacity: opacity, child: image),
-        child: child,
+      return NouveauImageReveal.frame(
+        context,
+        child,
+        frame,
+        sync,
+        loadingWidget,
       );
     }
 
@@ -148,6 +151,73 @@ class NouveauNetworkImage extends StatelessWidget {
           frameBuilder: frameBuilder,
         );
       },
+    );
+  }
+}
+
+/// A single transition from a placeholder to the first decoded frame.
+/// Cached frames appear directly. Animated images keep the same Image state.
+abstract final class NouveauImageReveal {
+  static Widget frame(
+    BuildContext context,
+    Widget child,
+    int? frame,
+    bool synchronous,
+    Widget loading,
+  ) {
+    if (frame == null) return RepaintBoundary(child: loading);
+    if (synchronous) return child;
+    return _FirstFrame(loading: loading, child: child);
+  }
+}
+
+class _FirstFrame extends StatefulWidget {
+  const _FirstFrame({required this.loading, required this.child});
+
+  final Widget loading;
+  final Widget child;
+
+  @override
+  State<_FirstFrame> createState() => _FirstFrameState();
+}
+
+class _FirstFrameState extends State<_FirstFrame> {
+  bool _revealed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A tab can receive the first frame while its clock is stopped. Do not
+    // replay the transition on every tab switch or motion-setting change.
+    if (!TickerMode.of(context) ||
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      _revealed = true;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_revealed) return widget.child;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        widget.child,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 1, end: 0),
+                duration: NouveauMotion.quick,
+                curve: NouveauMotion.curve,
+                onEnd: () => setState(() => _revealed = true),
+                builder: (_, opacity, child) =>
+                    Opacity(opacity: opacity, child: child),
+                child: RepaintBoundary(child: widget.loading),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -283,68 +353,6 @@ class _ThumbnailProvider extends ImageProvider<_ThumbnailProvider> {
 
   @override
   int get hashCode => Object.hash(source, fit, width, height);
-}
-
-/// Smooth streaming shimmer skeleton box shown while images are loading.
-class NouveauStreamingShimmer extends StatefulWidget {
-  const NouveauStreamingShimmer({super.key});
-
-  @override
-  State<NouveauStreamingShimmer> createState() =>
-      _NouveauStreamingShimmerState();
-}
-
-class _NouveauStreamingShimmerState extends State<NouveauStreamingShimmer>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1350),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.stop();
-      _controller.value = 0.5;
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.nouveau;
-    final scheme = palette.scheme;
-    final dark = palette.brightness == Brightness.dark;
-    final base = dark ? const Color(0xFF141418) : scheme.surfaceContainer;
-    final highlight = dark
-        ? const Color(0xFF23232A)
-        : scheme.surfaceContainerHigh;
-
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final shift = (_controller.value * 2.4) - 1.2;
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment(shift - 0.85, -0.35),
-              end: Alignment(shift + 0.85, 0.35),
-              colors: [base, highlight, base],
-              stops: const [0.1, 0.5, 0.9],
-            ),
-          ),
-        );
-      },
-    );
-  }
 }
 
 /// Clean tonal surface used when no image URL exists or loading fails—zero cheap placeholder icon.

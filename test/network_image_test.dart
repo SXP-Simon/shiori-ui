@@ -43,6 +43,65 @@ void main() {
     });
   }
 
+  imageTest('failure artwork is never mistaken for an in-flight image', (
+    tester,
+    client,
+  ) async {
+    final pending = Completer<void>();
+    client.hold = pending.future;
+    await tester.pumpWidget(
+      _box(url: _bad, fallback: _wide, stream: true, disableAnimations: false),
+    );
+    await tester.pump(const Duration(milliseconds: 320));
+    expect(find.byType(NouveauStreamingShimmer), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(NouveauStreamingShimmer)),
+      const Size(72, 96),
+    );
+    expect(find.byKey(_error), findsNothing);
+    pending.complete();
+    await _pumpUntil(tester, () => _pixels(tester) != null);
+    expect(find.byType(NouveauStreamingShimmer), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(NouveauStreamingShimmer), findsNothing);
+    expect(find.byKey(_error), findsNothing);
+    expect(client.requests.map((r) => r.url), [_bad, _wide]);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      _box(url: _wide, stream: true, disableAnimations: false),
+    );
+    expect(_pixels(tester), isNotNull);
+    expect(find.byType(NouveauStreamingShimmer), findsNothing);
+    expect(client.requests, hasLength(2));
+    await tester.pumpWidget(_box(url: '', stream: true));
+    expect(find.byKey(_error), findsOneWidget);
+    expect(find.byType(NouveauStreamingShimmer), findsNothing);
+    await tester.pumpWidget(
+      _box(url: _bad, stream: true, disableAnimations: false),
+    );
+    await _pumpUntil(tester, () => find.byKey(_error).evaluate().isNotEmpty);
+    await tester.pumpAndSettle();
+    expect(find.byType(NouveauStreamingShimmer), findsNothing);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  imageTest('revealing a cached background tab does not restart loading', (
+    tester,
+    client,
+  ) async {
+    Widget tab(bool active) => TickerMode(
+      enabled: active,
+      child: _box(stream: true, disableAnimations: false),
+    );
+    await tester.pumpWidget(tab(false));
+    await _pumpUntil(tester, () => _pixels(tester) != null);
+    expect(find.byType(NouveauStreamingShimmer), findsNothing);
+    await tester.pumpWidget(tab(true));
+    expect(find.byType(NouveauStreamingShimmer), findsNothing);
+    expect(client.requests, hasLength(1));
+  });
+
   imageTest(
     'cover fills both axes and contain preserves the source aspect ratio',
     (tester, client) async {
@@ -165,6 +224,7 @@ Widget _box({
   double ratio = 2,
   bool decode = true,
   bool hero = false,
+  bool stream = false,
   bool disableAnimations = true,
 }) {
   final content = SizedBox.fromSize(
@@ -175,7 +235,7 @@ Widget _box({
       headers: const {'X-Fixture': 'poster'},
       decodeToDisplaySize: decode,
       fit: fit,
-      loadingPlaceholder: const SizedBox(key: _loading),
+      loadingPlaceholder: stream ? null : const SizedBox(key: _loading),
       placeholder: const SizedBox(key: _error),
     ),
   );
@@ -280,9 +340,11 @@ class _Client extends Fake implements HttpClient {
 
   final Map<String, Uint8List> responses;
   final requests = <_Request>[];
+  Future<void>? hold;
 
   @override
   Future<HttpClientRequest> getUrl(Uri url) async {
+    if (hold != null) await hold;
     final request = _Request(url.toString(), responses[url.toString()]);
     requests.add(request);
     return request;

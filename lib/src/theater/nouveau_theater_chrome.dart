@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/nouveau_labels.dart';
 import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
+import '../primitives/nouveau_streaming_shimmer.dart';
 import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 
@@ -317,36 +318,50 @@ class NouveauCinemaTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        IconButton(
-          tooltip: backTooltip ?? context.nouveauText('返回', 'Back'),
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-          onPressed: onBack,
-        ),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              fontFamilyFallback: kNouveauCjkFallback,
-              shadows: [
-                Shadow(
-                  blurRadius: 6,
-                  color: Colors.black87,
-                  offset: Offset(0, 1),
-                ),
-              ],
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          IconButton(
+            tooltip: backTooltip ?? context.nouveauText('返回', 'Back'),
+            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+            onPressed: onBack,
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                fontFamilyFallback: kNouveauCjkFallback,
+                shadows: [
+                  Shadow(
+                    blurRadius: 6,
+                    color: Colors.black87,
+                    offset: Offset(0, 1),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        ...trailing,
-      ],
+          if (trailing.isNotEmpty)
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: (constraints.maxWidth - 64).clamp(
+                  0.0,
+                  double.infinity,
+                ),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(mainAxisSize: MainAxisSize.min, children: trailing),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -371,17 +386,24 @@ class NouveauCinemaSkipButton extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.2,
-              fontFamilyFallback: kNouveauCjkFallback,
-              shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
+        child: SizedBox(
+          width: 54,
+          height: 44,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.2,
+                  fontFamilyFallback: kNouveauCjkFallback,
+                  shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
+                ),
+              ),
             ),
           ),
         ),
@@ -423,7 +445,6 @@ class NouveauCinemaSpeedPopupButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         side: const BorderSide(color: Color(0x33FFFFFF), width: 0.8),
       ),
-      onSelected: onSelected,
       itemBuilder: (_) => steps.map((step) {
         final active = (step - currentRate).abs() < 0.001;
         final label = step == 1.0
@@ -431,7 +452,10 @@ class NouveauCinemaSpeedPopupButton extends StatelessWidget {
             : '${_formatRate(step)}×';
         return PopupMenuItem<double>(
           value: step,
-          height: 38,
+          // The player can hide its controls while this menu is open.
+          // Complete the action from the menu route even if its button is gone.
+          onTap: () => onSelected(step),
+          height: 44,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -445,29 +469,38 @@ class NouveauCinemaSpeedPopupButton extends StatelessWidget {
                       )
                     : null,
               ),
-              Text(
-                label,
-                style: TextStyle(
-                  color: active ? NouveauColors.cinemaGold : Colors.white,
-                  fontSize: 13,
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                  fontFamilyFallback: kNouveauCjkFallback,
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: active ? NouveauColors.cinemaGold : Colors.white,
+                    fontSize: 13,
+                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    fontFamilyFallback: kNouveauCjkFallback,
+                  ),
                 ),
               ),
             ],
           ),
         );
       }).toList(),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        child: Text(
-          '${_formatRate(currentRate)}×',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-            fontFamilyFallback: kNouveauCjkFallback,
-            shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
+      child: SizedBox(
+        width: 56,
+        height: 44,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            child: Text(
+              '${_formatRate(currentRate)}×',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                fontFamilyFallback: kNouveauCjkFallback,
+                shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
+              ),
+            ),
           ),
         ),
       ),
@@ -493,6 +526,7 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
     required this.onSelected,
     this.tooltip,
     this.offLabel,
+    this.onStyle,
   });
 
   final List<NouveauCinemaSubtitleTrack> tracks;
@@ -500,6 +534,7 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final String? tooltip;
   final String? offLabel;
+  final VoidCallback? onStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -514,12 +549,36 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         side: const BorderSide(color: Color(0x33FFFFFF), width: 0.8),
       ),
-      onSelected: onSelected,
       itemBuilder: (_) {
         final items = <PopupMenuEntry<int>>[
+          if (onStyle != null) ...[
+            PopupMenuItem<int>(
+              value: -2,
+              onTap: onStyle,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.text_fields_rounded,
+                    color: NouveauColors.cinemaGold,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      context.nouveauText('字幕样式', 'Caption style'),
+                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const PopupMenuDivider(),
+          ],
           PopupMenuItem<int>(
             value: -1,
-            height: 38,
+            onTap: () => onSelected(-1),
+            height: 44,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -533,13 +592,15 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
                         )
                       : null,
                 ),
-                Text(
-                  offLabel ?? context.nouveauText('关闭字幕', 'Subtitles off'),
-                  style: TextStyle(
-                    color: !enabled ? NouveauColors.cinemaGold : Colors.white,
-                    fontSize: 13,
-                    fontWeight: !enabled ? FontWeight.w700 : FontWeight.w500,
-                    fontFamilyFallback: kNouveauCjkFallback,
+                Flexible(
+                  child: Text(
+                    offLabel ?? context.nouveauText('关闭字幕', 'Subtitles off'),
+                    style: TextStyle(
+                      color: !enabled ? NouveauColors.cinemaGold : Colors.white,
+                      fontSize: 13,
+                      fontWeight: !enabled ? FontWeight.w700 : FontWeight.w500,
+                      fontFamilyFallback: kNouveauCjkFallback,
+                    ),
                   ),
                 ),
               ],
@@ -558,7 +619,8 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
           items.add(
             PopupMenuItem<int>(
               value: i,
-              height: 38,
+              onTap: () => onSelected(i),
+              height: 44,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -593,8 +655,9 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
 
         return items;
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+      child: SizedBox(
+        width: 44,
+        height: 44,
         child: Icon(
           enabled
               ? Icons.closed_caption_rounded
@@ -624,28 +687,58 @@ class NouveauCinemaNextButton extends StatelessWidget {
     return IconButton(
       tooltip: tooltip ?? context.nouveauText('下一集', 'Next episode'),
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
       icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 22),
       onPressed: onPressed,
     );
   }
 }
 
-/// Golden stream resolution loading spinner extracted from TheaterScreen.
+/// Compact stage feedback that stays legible on a dark or bright frame.
 class NouveauCinemaLoadingOverlay extends StatelessWidget {
-  const NouveauCinemaLoadingOverlay({super.key, this.size = 34});
+  const NouveauCinemaLoadingOverlay({super.key, this.size = 34, this.label});
 
   final double size;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: const CircularProgressIndicator(
-          strokeWidth: 2.6,
-          color: NouveauColors.cinemaGold,
+    final text = label ?? context.nouveauText('正在连接片源', 'Connecting to source');
+    return IgnorePointer(
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0xCA101617),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: const Color(0x35F3D797)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    text,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: NouveauColors.cinemaGold,
+                      fontFamily: kNouveauCjkFont,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  NouveauStreamingShimmer(
+                    width: size * 2.5,
+                    height: 4,
+                    radius: 2,
+                    onDark: true,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

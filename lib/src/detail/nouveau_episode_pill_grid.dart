@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nouveau_labels.dart';
 import '../primitives/nouveau_drag_scroll.dart';
+import '../primitives/nouveau_streaming_shimmer.dart';
 import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
 import '../theme/nouveau_theme.dart';
@@ -326,24 +327,14 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
         ],
         LayoutBuilder(
           builder: (context, constraints) {
-            final w = constraints.maxWidth;
-            final rawCols = w >= 860 ? 12 : (w >= 520 ? 6 : 4);
-            final cols = rawCols > widget.maxColumns
-                ? widget.maxColumns
-                : rawCols;
-            const gap = 10.0;
             return GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: visibleEpisodes.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: cols,
-                crossAxisSpacing: gap,
-                mainAxisSpacing: gap,
-                mainAxisExtent: (scaler.scale(14) * 1.4 + 18).clamp(
-                  42.0,
-                  double.infinity,
-                ),
+              gridDelegate: _episodeGrid(
+                context,
+                constraints.maxWidth,
+                widget.maxColumns,
               ),
               itemBuilder: (context, idx) {
                 final ep = visibleEpisodes[idx];
@@ -414,4 +405,56 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
       ],
     );
   }
+}
+
+SliverGridDelegateWithFixedCrossAxisCount _episodeGrid(
+  BuildContext context,
+  double width,
+  int maxColumns,
+) {
+  final columns = width >= 860 ? 12 : (width >= 520 ? 6 : 4);
+  return SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: columns > maxColumns ? maxColumns : columns,
+    crossAxisSpacing: 10,
+    mainAxisSpacing: 10,
+    mainAxisExtent: (MediaQuery.textScalerOf(context).scale(14) * 1.4 + 18)
+        .clamp(42.0, double.infinity),
+  );
+}
+
+class NouveauEpisodeGridSkeleton extends StatelessWidget {
+  const NouveauEpisodeGridSkeleton({super.key, this.maxColumns = 12});
+
+  final int maxColumns;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final grid = _episodeGrid(context, constraints.maxWidth, maxColumns);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PrismSectionHeader(
+            title: context.nouveauText('选集列表', 'Episodes'),
+            icon: Icons.view_module_rounded,
+            trailing: const NouveauStreamingShimmer(
+              width: 72,
+              height: 32,
+              radius: 16,
+            ),
+          ),
+          const SizedBox(height: 12),
+          GridView.builder(
+            shrinkWrap: true,
+            primary: false,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: grid,
+            itemCount: grid.crossAxisCount * 2,
+            itemBuilder: (_, _) => const NouveauStreamingShimmer(radius: 14),
+          ),
+        ],
+      );
+    },
+  );
 }

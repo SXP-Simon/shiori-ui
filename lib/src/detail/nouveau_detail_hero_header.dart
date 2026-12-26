@@ -35,8 +35,11 @@ class NouveauDetailHeroHeader extends StatelessWidget {
     this.unbookmarkTooltip,
     this.horizontalPadding = 16,
     this.backdropHeight = 260,
+    this.loading = false,
   });
 
+  /// Keep any known artwork, title and controls visible while metadata arrives.
+  final bool loading;
   final String title;
   final String backdropUrl;
   final String posterUrl;
@@ -72,7 +75,11 @@ class NouveauDetailHeroHeader extends StatelessWidget {
     final compact = available < 540;
     final posterWidth = compact ? (available * .30).clamp(84.0, 110.0) : 136.0;
     final hasActions =
-        (primaryActionLabel?.isNotEmpty ?? false) || actionTrailing != null;
+        loading ||
+        (primaryActionLabel?.isNotEmpty ?? false) ||
+        actionTrailing != null;
+    final awaitingArt =
+        loading && posterUrl.trim().isEmpty && backdropUrl.trim().isEmpty;
     final actions = Wrap(
       spacing: 12,
       runSpacing: 10,
@@ -83,7 +90,9 @@ class NouveauDetailHeroHeader extends StatelessWidget {
             icon: primaryActionIcon,
             label: primaryActionLabel!,
             onPressed: onPrimaryAction,
-          ),
+          )
+        else if (loading)
+          const NouveauStreamingShimmer(width: 124, height: 44, radius: 22),
         ?actionTrailing,
       ],
     );
@@ -105,7 +114,9 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                   fallbackUrl: posterUrl,
                   alignment: const Alignment(.34, 0),
                   headers: headers,
-                  placeholder: backdropPlaceholder,
+                  placeholder: awaitingArt
+                      ? const NouveauStreamingShimmer()
+                      : backdropPlaceholder,
                   fit: BoxFit.cover,
                 ),
                 DecoratedBox(
@@ -205,7 +216,9 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                       url: posterUrl,
                       fallbackUrl: backdropUrl,
                       headers: headers,
-                      placeholder: posterPlaceholder,
+                      placeholder: awaitingArt
+                          ? const NouveauStreamingShimmer()
+                          : posterPlaceholder,
                     ),
                   ),
                   SizedBox(width: compact ? 16 : 24),
@@ -215,16 +228,27 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              title,
-                              style: textTheme.headlineMedium?.copyWith(
-                                fontSize: compact ? 22 : 32,
-                                height: 1.16,
+                          if (loading && title.trim().isEmpty) ...[
+                            NouveauSkeletonLine(
+                              fraction: .9,
+                              height: compact ? 19 : 26,
+                            ),
+                            const SizedBox(height: 8),
+                            NouveauSkeletonLine(
+                              fraction: .62,
+                              height: compact ? 19 : 26,
+                            ),
+                          ] else
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                title,
+                                style: textTheme.headlineMedium?.copyWith(
+                                  fontSize: compact ? 22 : 32,
+                                  height: 1.16,
+                                ),
                               ),
                             ),
-                          ),
                           if (factChips.isNotEmpty) ...[
                             const SizedBox(height: 12),
                             Wrap(
@@ -233,6 +257,30 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                               children: [
                                 for (final label in factChips)
                                   NouveauFactPill(label: label),
+                              ],
+                            ),
+                          ],
+                          if (loading && factChips.isEmpty) ...[
+                            const SizedBox(height: 12),
+                            const Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                NouveauStreamingShimmer(
+                                  width: 52,
+                                  height: 26,
+                                  radius: 13,
+                                ),
+                                NouveauStreamingShimmer(
+                                  width: 66,
+                                  height: 26,
+                                  radius: 13,
+                                ),
+                                NouveauStreamingShimmer(
+                                  width: 48,
+                                  height: 26,
+                                  radius: 13,
+                                ),
                               ],
                             ),
                           ],

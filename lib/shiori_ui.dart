@@ -10,7 +10,7 @@
 ///   [NouveauGlassCircleButton], [PillOption], [PrismSegmentedPill],
 ///   [PrismGlyphBadge], [PrismSectionHeader], [PrismGroupedCard], [PrismListRow],
 ///   [PlayingWaveBars], [NouveauDragScroll], [NouveauNetworkImage], [NouveauStreamingShimmer],
-///   [NouveauEmptyImageFrame], [NouveauBotanicalPlaceholder]
+///   [NouveauSkeletonLine], [NouveauImageReveal], [NouveauEmptyImageFrame], [NouveauBotanicalPlaceholder]
 /// - **Pills**: [NouveauTokenPill], [NouveauFactPill], [NouveauSectionLinkPill],
 ///   [NouveauSelectablePill], [NouveauDayPillItem], [NouveauDayPillStrip]
 /// - **Navigation & Search**: [NouveauAdaptiveShell], [NouveauSearchBar],
@@ -29,10 +29,12 @@
 ///   [NouveauPillFieldSurface], [NouveauSelectOption],
 ///   [NouveauSelectOptionTile], [showNouveauSelectOptionSheet],
 ///   [NouveauCrestEmptyState], [NouveauHomeSkeleton],
-///   [NouveauPosterGridSkeleton], [NouveauTimelineSkeleton]
+///   [NouveauSpotlightSkeleton], [NouveauPosterSkeleton], [NouveauParagraphSkeleton],
+///   [NouveauEpisodeGridSkeleton], [NouveauPosterGridSkeleton], [NouveauTimelineSkeleton]
 /// - **Theater Chrome**: [NouveauTheaterWorkbench], [NouveauTheaterConsoleCard],
 ///   [NouveauTheaterConsoleRow], [NouveauTheaterRoutePill],
 ///   [NouveauTheaterPrimaryPill], [NouveauCinemaTopBar],
+///   [NouveauCaptionStyle], [NouveauCaptionSize], [NouveauCinemaCaption],
 ///   [NouveauCinemaSkipButton], [NouveauCinemaSpeedPopupButton],
 ///   [NouveauCinemaSubtitleTrack], [NouveauCinemaSubtitlePopupButton],
 ///   [NouveauCinemaNextButton], [NouveauCinemaLoadingOverlay],
@@ -61,6 +63,7 @@ export 'src/primitives/prism_press.dart';
 export 'src/primitives/prism_segmented_pill.dart';
 export 'src/search/nouveau_filter_panel.dart';
 export 'src/search/nouveau_search_bar.dart';
+export 'src/theater/nouveau_captions.dart';
 export 'src/theater/nouveau_theater_chrome.dart';
 export 'src/theme/nouveau_ornaments.dart';
 export 'src/theme/nouveau_palette.dart';

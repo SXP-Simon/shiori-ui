@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../cards/nouveau_hero_carousel.dart';
 import '../cards/nouveau_poster_card.dart';
+import '../cards/nouveau_vine_timeline.dart';
 import '../primitives/nouveau_network_image.dart';
 import '../theme/nouveau_ornaments.dart';
-import '../theme/nouveau_theme.dart';
 
 /// Crest-crowned empty / error state extracted from HomeScreen & ShelfScreen.
 class NouveauCrestEmptyState extends StatelessWidget {
@@ -88,36 +89,33 @@ class NouveauCrestEmptyState extends StatelessWidget {
   }
 }
 
-/// A motion-aware placeholder. Its layout matches the loaded poster grid.
-class _ShimmerBlock extends StatelessWidget {
-  const _ShimmerBlock({this.radius = 16, this.height, this.width});
-
-  final double radius;
-  final double? height;
-  final double? width;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: width,
-    height: height,
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: const NouveauStreamingShimmer(),
-    ),
-  );
-}
-
+/// Use [NouveauHomeSkeleton.spotlight] when other sections are available
+/// independently and can stay interactive while the feed is loading.
 class NouveauHomeSkeleton extends StatelessWidget {
-  const NouveauHomeSkeleton({super.key, this.shrinkWrap = false, this.header});
+  const NouveauHomeSkeleton({super.key, this.shrinkWrap = false, this.header})
+    : _spotlightOnly = false;
+
+  const NouveauHomeSkeleton.spotlight({super.key})
+    : _spotlightOnly = true,
+      shrinkWrap = false,
+      header = null;
 
   final bool shrinkWrap;
+  final bool _spotlightOnly;
   final Widget? header;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final inset = NouveauPosterLayout.inset(constraints.maxWidth);
+      final inset = _spotlightOnly
+          ? 0.0
+          : NouveauPosterLayout.inset(constraints.maxWidth);
       final width = constraints.maxWidth - inset * 2;
+      final spotlight = SizedBox(
+        height: NouveauPosterLayout.spotlightHeight(width),
+        child: const RepaintBoundary(child: NouveauSpotlightSkeleton()),
+      );
+      if (_spotlightOnly) return spotlight;
       return ListView(
         primary: false,
         shrinkWrap: shrinkWrap,
@@ -131,18 +129,28 @@ class NouveauHomeSkeleton extends StatelessWidget {
               ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: inset),
-            child: _ShimmerBlock(
-              height: shrinkWrap
-                  ? 180
-                  : NouveauPosterLayout.spotlightHeight(width),
-              radius: 22,
-            ),
+            child: spotlight,
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(inset, 30, inset, 14),
-            child: const Align(
-              alignment: Alignment.centerLeft,
-              child: _ShimmerBlock(width: 140, height: 24),
+            padding: EdgeInsets.fromLTRB(inset, 24, inset, 6),
+            child: const Row(
+              children: [
+                Flexible(
+                  child: NouveauStreamingShimmer(
+                    width: 140,
+                    height: 22,
+                    radius: 7,
+                  ),
+                ),
+                Spacer(),
+                Flexible(
+                  child: NouveauStreamingShimmer(
+                    width: 154,
+                    height: 36,
+                    radius: 18,
+                  ),
+                ),
+              ],
             ),
           ),
           const NouveauPosterGridSkeleton(shrinkWrap: true),
@@ -150,6 +158,68 @@ class NouveauHomeSkeleton extends StatelessWidget {
       );
     },
   );
+}
+
+/// A grid cell matching [NouveauPosterCard], including its two-line caption.
+class NouveauPosterSkeleton extends StatelessWidget {
+  const NouveauPosterSkeleton({super.key, this.index = 0, this.badge = true});
+
+  final int index;
+  final bool badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final font = MediaQuery.textScalerOf(context).scale(15);
+    final line = font * 1.28;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AspectRatio(
+          aspectRatio: .67,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const NouveauStreamingShimmer(radius: 16),
+              if (badge)
+                const PositionedDirectional(
+                  start: 9,
+                  bottom: 9,
+                  child: Opacity(
+                    opacity: .36,
+                    child: NouveauStreamingShimmer(
+                      width: 64,
+                      height: 20,
+                      radius: 7,
+                      onDark: true,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Column(
+            children: [
+              NouveauSkeletonLine(
+                fraction: [1.0, .78, .92][index % 3],
+                height: font * .8,
+                lineHeight: line,
+              ),
+              if (index % 3 != 1)
+                NouveauSkeletonLine(
+                  fraction: index.isEven ? .58 : .39,
+                  height: font * .8,
+                  lineHeight: line,
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class NouveauPosterGridSkeleton extends StatelessWidget {
@@ -173,23 +243,13 @@ class NouveauPosterGridSkeleton extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         itemCount: layout.grid.crossAxisCount * 2,
         gridDelegate: layout.grid,
-        itemBuilder: (context, index) => const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(aspectRatio: .67, child: _ShimmerBlock()),
-            SizedBox(height: 12),
-            FractionallySizedBox(
-              widthFactor: .72,
-              child: _ShimmerBlock(height: 14),
-            ),
-          ],
-        ),
+        itemBuilder: (context, index) => NouveauPosterSkeleton(index: index),
       );
     },
   );
 }
 
-/// Timeline skeleton list extracted from ScheduleScreen.
+/// The same vine, time column, card and artwork slots as a schedule entry.
 class NouveauTimelineSkeleton extends StatelessWidget {
   const NouveauTimelineSkeleton({
     super.key,
@@ -201,47 +261,46 @@ class NouveauTimelineSkeleton extends StatelessWidget {
   final bool shrinkWrap;
 
   @override
-  Widget build(BuildContext context) {
-    final palette = context.nouveau;
-    final fill = palette.scheme.surfaceContainer;
-    final border = palette.goldStroke.withValues(alpha: 0.4);
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 880),
-        child: ListView.separated(
-          shrinkWrap: shrinkWrap,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(16, 16, 16, shrinkWrap ? 16 : 112),
-          itemCount: itemCount,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
-          itemBuilder: (context, _) {
-            return Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    color: fill,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-                const SizedBox(width: 24),
-                Expanded(
-                  child: Container(
-                    height: 86,
-                    decoration: BoxDecoration(
-                      color: fill,
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: border, width: 1),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 880),
+      child: ListView.builder(
+        primary: false,
+        shrinkWrap: shrinkWrap,
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(16, 12, 16, shrinkWrap ? 16 : 112),
+        itemCount: itemCount,
+        itemBuilder: (context, index) => NouveauVineTimelineRow.loading(
+          isFirst: index == 0,
+          isLast: index == itemCount - 1,
         ),
       ),
+    ),
+  );
+}
+
+/// A short text block, respecting the reader's configured text scale.
+class NouveauParagraphSkeleton extends StatelessWidget {
+  const NouveauParagraphSkeleton({super.key, this.lines = 3});
+
+  final int lines;
+
+  @override
+  Widget build(BuildContext context) {
+    final font = MediaQuery.textScalerOf(context).scale(14);
+    return Column(
+      children: [
+        for (var i = 0; i < lines; i++)
+          NouveauSkeletonLine(
+            fraction: i == lines - 1
+                ? .59
+                : i.isEven
+                ? 1
+                : .93,
+            height: font * .76,
+            lineHeight: font * 1.6,
+          ),
+      ],
     );
   }
 }
