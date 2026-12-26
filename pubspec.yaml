@@ -28,9 +28,7 @@ flutter:
       fonts:
         - asset: assets/fonts/LXGWWenKaiLite-Regular.ttf
           weight: 400
+        # Native Flutter matches heavier styles to the closest face.
+        # Repeating a file here makes it load once per registration.
         - asset: assets/fonts/LXGWWenKaiLite-Medium.ttf
           weight: 500
-        - asset: assets/fonts/LXGWWenKaiLite-Medium.ttf
-          weight: 600
-        - asset: assets/fonts/LXGWWenKaiLite-Medium.ttf
-          weight: 700
