@@ -99,11 +99,19 @@ class NouveauDetailHeroHeader extends StatelessWidget {
             ),
           ),
           if (!photo && backdropPlaceholder == null)
-            const FractionallySizedBox(
-              alignment: Alignment(.64, -1),
-              heightFactor: .58,
-              widthFactor: .38,
-              child: RotatedBox(quarterTurns: 2, child: NouveauSprig()),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1100),
+                child: const Padding(
+                  padding: EdgeInsetsDirectional.only(end: 64),
+                  child: FractionallySizedBox(
+                    alignment: AlignmentDirectional.topEnd,
+                    heightFactor: .58,
+                    widthFactor: .42,
+                    child: RotatedBox(quarterTurns: 2, child: NouveauSprig()),
+                  ),
+                ),
+              ),
             ),
           Align(
             alignment: Alignment.topCenter,
