@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add theme-aware `accentFill`, `accentInk`, `accentStroke` and `accentHighlight` colors. Navigation, buttons, episode selection, filters and Material controls use the same palette in light and dark modes.
+- Redraw the Shiori bookmark and theme swatches. Keep controls legible on posters and on the player.
+- Fix wrapping on narrow panels and long playback route labels. Cover large text, reduced motion, keyboard navigation and contrast across all eight theme combinations.
+
 ## 0.3.0-pre.1
 
 - Add the `ShioriWordmark` ribbon and `NouveauSprig` ornament. Set `NouveauAdaptiveShell.railHeader` to opt into a two-stage desktop rail, with an optional `railDecoration`.

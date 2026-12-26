@@ -341,7 +341,8 @@ class _Spotlight extends StatelessWidget {
                   ? const Alignment(.4, 0)
                   : const Alignment(0, -.65),
               headers: headers,
-              placeholder: slide.placeholder,
+              // Let the dark backing show through while artwork is unavailable.
+              placeholder: slide.placeholder ?? const SizedBox.expand(),
             ),
           ),
           if (wide)
@@ -434,7 +435,10 @@ class _Spotlight extends StatelessWidget {
             color: NouveauColors.softIvory,
             height: 1.1,
             letterSpacing: -.5,
-            shadows: const [Shadow(blurRadius: 12, color: Colors.black54)],
+            shadows: const [
+              Shadow(blurRadius: 4, color: Colors.black54),
+              Shadow(blurRadius: 12, color: Colors.black54),
+            ],
           ),
         ),
         if (subtitle.isNotEmpty) ...[
@@ -447,6 +451,7 @@ class _Spotlight extends StatelessWidget {
               color: Colors.white.withValues(alpha: .84),
               fontSize: wide ? 16 : 14,
               letterSpacing: .3,
+              shadows: const [Shadow(blurRadius: 4, color: Colors.black87)],
             ),
           ),
         ],
@@ -458,10 +463,19 @@ class _Spotlight extends StatelessWidget {
 
   Widget _badge(TextTheme type, String eyebrow) {
     const accent = Color(0xFFF3D797);
+    const shadows = [
+      Shadow(blurRadius: 3, color: Colors.black87),
+      Shadow(blurRadius: 7, color: Colors.black87),
+    ];
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.auto_awesome_rounded, size: 17, color: accent),
+        const Icon(
+          Icons.auto_awesome_rounded,
+          size: 17,
+          color: accent,
+          shadows: shadows,
+        ),
         const SizedBox(width: 7),
         Flexible(
           child: Text(
@@ -473,7 +487,7 @@ class _Spotlight extends StatelessWidget {
               fontSize: wide ? 15 : 14,
               letterSpacing: 1.15,
               fontWeight: FontWeight.w700,
-              shadows: const [Shadow(blurRadius: 7, color: Colors.black87)],
+              shadows: shadows,
             ),
           ),
         ),
@@ -485,7 +499,8 @@ class _Spotlight extends StatelessWidget {
 
   Widget _actions(BuildContext context) {
     final type = Theme.of(context).textTheme;
-    final scheme = context.nouveau.scheme;
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Row(
@@ -494,8 +509,10 @@ class _Spotlight extends StatelessWidget {
           FilledButton.icon(
             onPressed: onWatch,
             style: FilledButton.styleFrom(
-              backgroundColor: NouveauColors.softIvory,
-              foregroundColor: const Color(0xFF172625),
+              // Keep the theme tint opaque over changing artwork.
+              backgroundColor: scheme.primaryContainer,
+              foregroundColor: scheme.onPrimaryContainer,
+              side: BorderSide(color: palette.accentStroke),
               textStyle: type.bodyLarge?.copyWith(fontSize: 14.5),
               minimumSize: const Size(120, 46),
               padding: const EdgeInsets.symmetric(horizontal: 19),

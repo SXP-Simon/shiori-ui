@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../primitives/nouveau_drag_scroll.dart';
 import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
-import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 
 /// Data model for a single episode pill inside [NouveauEpisodePillGrid].
@@ -187,7 +186,7 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
                         ? Icons.arrow_downward_rounded
                         : Icons.arrow_upward_rounded,
                     size: 14,
-                    color: scheme.primary,
+                    color: palette.accentInk,
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -241,12 +240,12 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
                       ),
                       decoration: BoxDecoration(
                         color: selected
-                            ? scheme.primary
+                            ? palette.accentFill
                             : scheme.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
                           color: selected
-                              ? NouveauColors.gold.withValues(alpha: 0.65)
+                              ? palette.accentStroke
                               : palette.hairline,
                           width: 1,
                         ),
@@ -256,8 +255,9 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
                           '$startEp–$endEp',
                           style: textTheme.labelSmall?.copyWith(
                             color: selected
-                                ? scheme.onPrimary
+                                ? palette.accentInk
                                 : scheme.onSurfaceVariant,
+                            fontWeight: selected ? FontWeight.w700 : null,
                           ),
                         ),
                       ),
@@ -342,13 +342,13 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
                 final Color fg;
                 final Color borderColor;
                 if (isCurrent) {
-                  bg = scheme.primary;
-                  fg = scheme.onPrimary;
-                  borderColor = scheme.primary;
+                  bg = palette.accentHighlight;
+                  fg = palette.accentInk;
+                  borderColor = palette.accentStroke;
                 } else if (isWatched) {
-                  bg = scheme.primaryContainer;
-                  fg = scheme.primary;
-                  borderColor = scheme.primary.withValues(alpha: .25);
+                  bg = palette.accentFill;
+                  fg = palette.accentInk;
+                  borderColor = palette.hairline;
                 } else {
                   bg = scheme.surfaceContainerLow;
                   fg = scheme.onSurface;
@@ -367,17 +367,8 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: borderColor,
-                        width: isCurrent || isWatched ? 1.2 : 1.0,
+                        width: isCurrent ? 1.2 : 1.0,
                       ),
-                      boxShadow: isCurrent
-                          ? [
-                              BoxShadow(
-                                color: scheme.primary.withValues(alpha: 0.32),
-                                blurRadius: 10,
-                                offset: const Offset(0, 3),
-                              ),
-                            ]
-                          : const [],
                     ),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,

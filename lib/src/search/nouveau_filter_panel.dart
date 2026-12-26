@@ -53,10 +53,10 @@ class NouveauLabeledFilterRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final size = MediaQuery.textScalerOf(context).scale(12);
+    final size = MediaQuery.textScalerOf(context).scale(12.5);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
           SizedBox(
@@ -66,6 +66,7 @@ class NouveauLabeledFilterRow extends StatelessWidget {
               child: Text(
                 label,
                 maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: textTheme.labelSmall?.copyWith(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -76,7 +77,7 @@ class NouveauLabeledFilterRow extends StatelessWidget {
           ),
           Expanded(
             child: SizedBox(
-              height: (size * 1.25 + 16).clamp(32.0, double.infinity),
+              height: (size * 1.35 + 16).clamp(38.0, double.infinity),
               child: NouveauDragScroll(
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
@@ -114,98 +115,96 @@ class NouveauFilterPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = context.nouveau;
     final textTheme = Theme.of(context).textTheme;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
 
-    return AnimatedSize(
-      duration: disableMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 360),
-      curve: NouveauMotion.curve,
-      alignment: Alignment.topCenter,
-      child: isOpen
-          ? Padding(
-              padding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                0,
-                horizontalPadding,
-                10,
-              ),
-              child: PrismGroupedCard(
-                radius: 24,
-                children: [
-                  for (final group in groups)
-                    NouveauLabeledFilterRow(
-                      label: group.label,
-                      children: [
-                        for (final option in group.options)
-                          NouveauSelectablePill(
-                            label: option.label,
-                            icon: option.icon ?? group.optionIcon,
-                            selected: group.selectedValues.contains(
-                              option.value,
-                            ),
-                            onTap: () => group.onToggle(option.value),
-                          ),
-                      ],
+    final panel = isOpen
+        ? Padding(
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              0,
+              horizontalPadding,
+              10,
+            ),
+            child: PrismGroupedCard(
+              radius: 24,
+              children: [
+                for (final group in groups)
+                  NouveauLabeledFilterRow(
+                    label: group.label,
+                    children: [
+                      for (final option in group.options)
+                        NouveauSelectablePill(
+                          label: option.label,
+                          icon: option.icon ?? group.optionIcon,
+                          selected: group.selectedValues.contains(option.value),
+                          onTap: () => group.onToggle(option.value),
+                        ),
+                    ],
+                  ),
+                if (onReset != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
                     ),
-                  if (onReset != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          PrismPress(
-                            onTap: onReset,
-                            scaleDown: 0.94,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: PrismPress(
+                        onTap: onReset,
+                        scaleDown: 0.94,
+                        borderRadius: BorderRadius.circular(999),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: palette.scheme.surfaceContainer,
                             borderRadius: BorderRadius.circular(999),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
+                            border: Border.all(
+                              color: palette.hairline,
+                              width: 0.9,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.restart_alt_rounded,
+                                size: 14,
+                                color: palette.accentInk,
                               ),
-                              decoration: BoxDecoration(
-                                color: scheme.surfaceContainer,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color: scheme.outlineVariant.withValues(
-                                    alpha: 0.7,
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  resetLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: palette.accentInk,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                  width: 0.9,
                                 ),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.restart_alt_rounded,
-                                    size: 14,
-                                    color: scheme.primary,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    resetLabel,
-                                    style: textTheme.labelSmall?.copyWith(
-                                      color: scheme.primary,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                ],
-              ),
-            )
-          : const SizedBox.shrink(),
+                  ),
+              ],
+            ),
+          )
+        : const SizedBox.shrink();
+    if (disableMotion) return panel;
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 360),
+      curve: NouveauMotion.curve,
+      alignment: Alignment.topCenter,
+      child: panel,
     );
   }
 }

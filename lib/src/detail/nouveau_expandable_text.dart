@@ -29,7 +29,7 @@ class _NouveauExpandableTextState extends State<NouveauExpandableText> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.nouveau.scheme;
+    final palette = context.nouveau;
     final textTheme = Theme.of(context).textTheme;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
 
@@ -47,7 +47,7 @@ class _NouveauExpandableTextState extends State<NouveauExpandableText> {
             style: textTheme.bodyMedium?.copyWith(
               fontSize: 14.5,
               height: 1.48,
-              color: scheme.onSurfaceVariant,
+              color: palette.scheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -63,20 +63,19 @@ class _NouveauExpandableTextState extends State<NouveauExpandableText> {
                 Text(
                   _expanded ? widget.collapseLabel : widget.expandLabel,
                   style: textTheme.labelMedium?.copyWith(
-                    color: scheme.primary,
+                    color: palette.accentInk,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(width: 2),
                 AnimatedRotation(
                   turns: _expanded ? 0.5 : 0.0,
-                  duration:
-                      disableMotion ? Duration.zero : NouveauMotion.quick,
+                  duration: disableMotion ? Duration.zero : NouveauMotion.quick,
                   curve: NouveauMotion.curve,
                   child: Icon(
                     Icons.keyboard_arrow_down_rounded,
                     size: 18,
-                    color: scheme.primary,
+                    color: palette.accentInk,
                   ),
                 ),
               ],

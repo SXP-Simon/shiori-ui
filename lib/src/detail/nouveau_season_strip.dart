@@ -64,6 +64,7 @@ class NouveauSeasonStrip extends StatelessWidget {
             return SizedBox(
               width: 82,
               child: PrismPress(
+                selected: season.isCurrent,
                 onTap: season.isCurrent || onSelect == null
                     ? null
                     : () => onSelect!(index),
@@ -77,20 +78,10 @@ class NouveauSeasonStrip extends StatelessWidget {
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
                             color: season.isCurrent
-                                ? NouveauColors.gold
-                                : palette.goldStroke,
+                                ? palette.accentStroke
+                                : palette.hairline,
                             width: season.isCurrent ? 2.0 : 1.0,
                           ),
-                          boxShadow: season.isCurrent
-                              ? [
-                                  BoxShadow(
-                                    color: NouveauColors.gold.withValues(
-                                      alpha: 0.28,
-                                    ),
-                                    blurRadius: 12,
-                                  ),
-                                ]
-                              : const [],
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(17),
@@ -113,16 +104,21 @@ class NouveauSeasonStrip extends StatelessWidget {
                                   ),
                                   decoration: BoxDecoration(
                                     color: season.isCurrent
-                                        ? NouveauColors.gold
-                                        : const Color(0xAD08080B),
+                                        ? palette.scheme.primaryContainer
+                                        : NouveauColors.cinemaPopup,
                                     borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: season.isCurrent
+                                          ? palette.accentStroke
+                                          : palette.glassBorder,
+                                    ),
                                   ),
                                   child: Text(
                                     '${season.order}',
                                     style: textTheme.labelSmall?.copyWith(
                                       fontSize: 10.5,
                                       color: season.isCurrent
-                                          ? const Color(0xFF0A0A0D)
+                                          ? palette.scheme.onPrimaryContainer
                                           : NouveauColors.softIvory,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -142,8 +138,9 @@ class NouveauSeasonStrip extends StatelessWidget {
                       style: textTheme.labelSmall?.copyWith(
                         fontSize: 10.5,
                         color: season.isCurrent
-                            ? palette.scheme.primary
+                            ? palette.accentInk
                             : palette.scheme.onSurfaceVariant,
+                        fontWeight: season.isCurrent ? FontWeight.w700 : null,
                       ),
                     ),
                   ],

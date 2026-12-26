@@ -67,7 +67,7 @@ class NouveauVineTimelineRow extends StatelessWidget {
                         ? FontWeight.w700
                         : FontWeight.w500,
                     color: isCurrentSlot
-                        ? scheme.primary
+                        ? palette.accentInk
                         : scheme.onSurfaceVariant,
                   ),
                 ),
@@ -90,14 +90,14 @@ class NouveauVineTimelineRow extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: isCurrentSlot
-                        ? scheme.primary
+                        ? palette.accentInk
                         : isAired
-                        ? scheme.primary.withValues(alpha: .42)
+                        ? palette.accentStroke
                         : scheme.surface,
                     border: Border.all(
                       color: isCurrentSlot
                           ? scheme.primaryContainer
-                          : scheme.primary.withValues(alpha: .42),
+                          : palette.accentStroke,
                       width: isCurrentSlot ? 3 : 1,
                     ),
                   ),
@@ -122,7 +122,7 @@ class NouveauVineTimelineRow extends StatelessWidget {
                   showVine: false,
                   color: isCurrentSlot
                       ? Color.alphaBlend(
-                          scheme.primary.withValues(alpha: .08),
+                          palette.accentFill,
                           scheme.surfaceContainerLow,
                         )
                       : null,
@@ -181,7 +181,7 @@ class NouveauVineTimelineRow extends StatelessWidget {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       PlayingWaveBars(
-                                        color: scheme.primary,
+                                        color: palette.accentInk,
                                         size: 11,
                                       ),
                                       const SizedBox(width: 6),
@@ -192,7 +192,7 @@ class NouveauVineTimelineRow extends StatelessWidget {
                                           overflow: TextOverflow.ellipsis,
                                           style: textTheme.labelMedium
                                               ?.copyWith(
-                                                color: scheme.primary,
+                                                color: palette.accentInk,
                                                 fontWeight: FontWeight.w700,
                                               ),
                                         ),
@@ -203,7 +203,7 @@ class NouveauVineTimelineRow extends StatelessWidget {
                                   Text(
                                     airedSlotLabel,
                                     style: textTheme.labelSmall?.copyWith(
-                                      color: scheme.primary,
+                                      color: palette.accentInk,
                                     ),
                                   ),
                               ],

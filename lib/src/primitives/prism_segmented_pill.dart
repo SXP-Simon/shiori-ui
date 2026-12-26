@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/nouveau_theme.dart';
 import 'prism_press.dart';
+import 'prism_selection.dart';
 
 @immutable
 class PillOption<T> {
@@ -37,14 +38,9 @@ class PrismSegmentedPill<T> extends StatelessWidget {
 
     final palette = context.nouveau;
     final scheme = palette.scheme;
-    final disableMotion = MediaQuery.disableAnimationsOf(context);
     final count = options.length;
-    final selectedIndex = options
-        .indexWhere((o) => o.value == selected)
-        .clamp(0, count - 1);
-    final alignX = count == 1
-        ? 0.0
-        : -1.0 + (2.0 * selectedIndex / (count - 1));
+    final selectedIndex = options.indexWhere((o) => o.value == selected);
+    final radius = BorderRadius.circular(999);
 
     final fontSize = compact ? 12.5 : 14.0;
     final labelStyle = Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -59,7 +55,10 @@ class PrismSegmentedPill<T> extends StatelessWidget {
       textScaler: scaler,
       maxLines: 1,
     );
-    var width = minSlotWidth ?? (compact ? 48.0 : 62.0);
+    var width = math.max(
+      kMinInteractiveDimension,
+      minSlotWidth ?? (compact ? 48.0 : 62.0),
+    );
     for (final option in options) {
       final label = option.label ?? '';
       painter.text = TextSpan(text: label, style: labelStyle);
@@ -76,7 +75,7 @@ class PrismSegmentedPill<T> extends StatelessWidget {
     }
     painter.dispose();
     final slotHeight = math.max(
-      compact ? 32.0 : 38.0,
+      compact ? 36.0 : 40.0,
       scaler.scale(fontSize) * 1.2 + 12,
     );
 
@@ -84,84 +83,72 @@ class PrismSegmentedPill<T> extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: radius,
         border: Border.all(color: palette.hairline, width: 1),
       ),
       child: SizedBox(
         width: width * count,
         height: slotHeight,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: AnimatedAlign(
-                alignment: Alignment(alignX, 0),
-                duration: disableMotion ? Duration.zero : NouveauMotion.quick,
-                curve: NouveauMotion.curve,
-                child: FractionallySizedBox(
-                  widthFactor: 1.0 / count,
-                  heightFactor: 1.0,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: scheme.primary,
-                      borderRadius: BorderRadius.circular(999),
+        child: PrismSelectionStrip(
+          index: selectedIndex,
+          radius: radius,
+          children: options.map((option) {
+            final isSelected = option.value == selected;
+            final fgColor = isSelected
+                ? palette.accentInk
+                : scheme.onSurfaceVariant;
+            final hasLabel = option.label?.isNotEmpty ?? false;
+            final tooltip = hasLabel ? option.label! : '${option.value}';
+
+            return Tooltip(
+              message: tooltip,
+              excludeFromSemantics: hasLabel,
+              child: PrismPress(
+                selected: isSelected,
+                onTap: () {
+                  if (option.value != selected) {
+                    HapticFeedback.selectionClick();
+                    onChanged(option.value);
+                  }
+                },
+                scaleDown: 0.95,
+                borderRadius: radius,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (option.icon != null)
+                          Icon(
+                            option.icon,
+                            size: compact ? 15 : 16,
+                            color: fgColor,
+                          ),
+                        if (option.icon != null && hasLabel)
+                          const SizedBox(width: 4),
+                        if (hasLabel)
+                          Flexible(
+                            child: Text(
+                              option.label!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: labelStyle?.copyWith(
+                                color: fgColor,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: options.map((option) {
-                final isSelected = option.value == selected;
-                final fgColor = isSelected
-                    ? scheme.onPrimary
-                    : scheme.onSurfaceVariant;
-
-                return Expanded(
-                  child: PrismPress(
-                    selected: isSelected,
-                    onTap: () {
-                      if (option.value != selected) {
-                        HapticFeedback.selectionClick();
-                        onChanged(option.value);
-                      }
-                    },
-                    scaleDown: 0.95,
-                    borderRadius: BorderRadius.circular(999),
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (option.icon != null)
-                              Icon(
-                                option.icon,
-                                size: compact ? 15 : 16,
-                                color: fgColor,
-                              ),
-                            if (option.icon != null &&
-                                (option.label ?? '').isNotEmpty)
-                              const SizedBox(width: 4),
-                            if ((option.label ?? '').isNotEmpty)
-                              Flexible(
-                                child: Text(
-                                  option.label!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: labelStyle?.copyWith(color: fgColor),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ],
+            );
+          }).toList(),
         ),
       ),
     );

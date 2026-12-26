@@ -153,6 +153,33 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     borderSide: BorderSide(color: p.hairline, width: 1),
   );
 
+  // A null state lets Material retain the native disabled and error styles.
+  WidgetStateProperty<Color?> whenSelected(Color color) =>
+      WidgetStateProperty<Color?>.fromMap({
+        WidgetState.disabled: null,
+        WidgetState.error: null,
+        WidgetState.selected: color,
+        WidgetState.any: null,
+      });
+
+  final accentSide = BorderSide(color: p.accentStroke);
+  final focusSide = BorderSide(color: scheme.primary, width: 1.4);
+  final actionStyle =
+      FilledButton.styleFrom(
+        shape: const StadiumBorder(),
+        textStyle: textTheme.labelMedium,
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        backgroundColor: p.accentFill,
+        foregroundColor: p.accentInk,
+        shadowColor: p.shadowColor,
+      ).copyWith(
+        side: WidgetStateProperty<BorderSide?>.fromMap({
+          WidgetState.disabled: null,
+          WidgetState.focused: focusSide,
+          WidgetState.any: accentSide,
+        }),
+      );
+
   return ThemeData(
     useMaterial3: true,
     fontFamily: cjkFont,
@@ -182,11 +209,32 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     ),
     chipTheme: ChipThemeData(
       shape: const StadiumBorder(),
-      side: BorderSide(color: p.hairline, width: 1),
+      side: WidgetStateBorderSide.fromMap({
+        WidgetState.disabled: BorderSide(color: p.hairline),
+        WidgetState.focused: focusSide,
+        WidgetState.selected: accentSide,
+        WidgetState.any: BorderSide(color: p.hairline),
+      }),
       backgroundColor: scheme.surfaceContainerLow,
-      selectedColor: scheme.primaryContainer,
-      labelStyle: textTheme.labelMedium,
+      selectedColor: p.accentFill,
+      secondarySelectedColor: p.accentFill,
+      checkmarkColor: p.accentInk,
+      labelStyle: textTheme.labelMedium?.copyWith(
+        color: WidgetStateColor.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return scheme.onSurface.withValues(alpha: 0.38);
+          }
+          return states.contains(WidgetState.selected)
+              ? p.accentInk
+              : scheme.onSurface;
+        }),
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: p.accentInk,
+      selectionColor: p.accentHighlight,
+      selectionHandleColor: p.accentInk,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -196,11 +244,9 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
       enabledBorder: stadiumBorder,
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(999),
-        borderSide: BorderSide(color: scheme.primary, width: 1.4),
+        borderSide: focusSide,
       ),
-      hintStyle: textTheme.bodyMedium?.copyWith(
-        color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-      ),
+      hintStyle: textTheme.bodyMedium,
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: scheme.surfaceContainerLow,
@@ -216,23 +262,60 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
         side: BorderSide(color: p.hairline, width: 1),
       ),
     ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        shape: const StadiumBorder(),
-        textStyle: textTheme.labelMedium,
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-      ),
+    filledButtonTheme: FilledButtonThemeData(style: actionStyle),
+    elevatedButtonTheme: ElevatedButtonThemeData(style: actionStyle),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: p.accentInk),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         shape: const StadiumBorder(),
         side: BorderSide(color: p.hairline, width: 1),
+        foregroundColor: p.accentInk,
         textStyle: textTheme.labelMedium,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(shape: const StadiumBorder()),
+      style: ButtonStyle(
+        shape: const WidgetStatePropertyAll(StadiumBorder()),
+        foregroundColor: whenSelected(p.accentInk),
+        backgroundColor: whenSelected(p.accentFill),
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        selectedBackgroundColor: p.accentFill,
+        selectedForegroundColor: p.accentInk,
+        side: accentSide,
+      ),
+    ),
+    listTileTheme: ListTileThemeData(
+      selectedColor: p.accentInk,
+      selectedTileColor: p.accentFill,
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: whenSelected(p.accentInk),
+      trackColor: whenSelected(p.accentHighlight),
+      trackOutlineColor: whenSelected(p.accentStroke),
+      trackOutlineWidth: const WidgetStatePropertyAll(1),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      fillColor: whenSelected(p.accentHighlight),
+      checkColor: whenSelected(p.accentInk),
+      side: WidgetStateBorderSide.fromMap({
+        WidgetState.disabled: null,
+        WidgetState.error: null,
+        WidgetState.focused: focusSide,
+        WidgetState.selected: accentSide,
+        WidgetState.any: BorderSide(color: scheme.outline, width: 1.4),
+      }),
+    ),
+    radioTheme: RadioThemeData(fillColor: whenSelected(p.accentInk)),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: scheme.primary,
+      inactiveTrackColor: p.accentFill,
+      thumbColor: p.accentInk,
     ),
     dividerTheme: DividerThemeData(color: p.hairline, thickness: 1, space: 1),
     snackBarTheme: SnackBarThemeData(

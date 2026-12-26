@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 import 'nouveau_drag_scroll.dart';
 import 'prism_press.dart';
@@ -21,7 +20,7 @@ class NouveauTokenPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: palette.goldStroke, width: 0.8),
+        border: Border.all(color: palette.hairline, width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -63,6 +62,7 @@ class NouveauFactPill extends StatelessWidget {
       child: Text(
         label,
         maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: scheme.onSurfaceVariant,
           height: 1.1,
@@ -86,22 +86,23 @@ class NouveauSectionLinkPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.nouveau;
-    final scheme = palette.scheme;
     return PrismPress(
       onTap: onTap,
       scaleDown: 0.94,
       borderRadius: BorderRadius.circular(999),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: scheme.surfaceContainerLow,
+          color: palette.accentFill,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: palette.goldStroke, width: 0.9),
+          border: Border.all(color: palette.accentStroke, width: 0.9),
         ),
         child: Text(
           label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: scheme.primary,
+            color: palette.accentInk,
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
           ),
@@ -144,10 +145,10 @@ class NouveauSelectablePill extends StatelessWidget {
         curve: NouveauMotion.curve,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(
-          color: selected ? scheme.primary : scheme.surfaceContainer,
+          color: selected ? palette.accentFill : scheme.surfaceContainer,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? scheme.primary : palette.hairline,
+            color: selected ? palette.accentStroke : palette.hairline,
             width: 0.9,
           ),
         ),
@@ -158,17 +159,20 @@ class NouveauSelectablePill extends StatelessWidget {
               Icon(
                 icon,
                 size: 13,
-                color: selected ? scheme.onPrimary : NouveauColors.gold,
+                color: selected ? palette.accentInk : scheme.onSurfaceVariant,
               ),
               const SizedBox(width: 5),
             ],
-            Text(
-              label,
-              maxLines: 1,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: selected ? scheme.onPrimary : scheme.onSurface,
-                fontSize: 12.5,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: selected ? palette.accentInk : scheme.onSurface,
+                  fontSize: 12.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
               ),
             ),
           ],
@@ -226,15 +230,14 @@ class NouveauDayPillStrip extends StatelessWidget {
     Widget day(int index) {
       final item = items[index];
       final selected = index == selectedIndex;
-      final ink = selected
-          ? scheme.onPrimary
-          : item.isToday
-          ? scheme.primary
+      final ink = selected || item.isToday
+          ? palette.accentInk
           : scheme.onSurfaceVariant;
       final radius = BorderRadius.circular(withDates ? 15 : 999);
       final label = Text(
         item.label,
         maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: textTheme.labelMedium?.copyWith(
           fontSize: withDates ? 12 : 13,
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -253,14 +256,12 @@ class NouveauDayPillStrip extends StatelessWidget {
             curve: NouveauMotion.curve,
             padding: EdgeInsets.symmetric(horizontal: withDates ? 2 : 15),
             decoration: BoxDecoration(
-              color: selected
-                  ? scheme.primary
-                  : item.isToday
-                  ? scheme.primaryContainer
-                  : scheme.surfaceContainerLow,
+              color: selected ? palette.accentFill : scheme.surfaceContainerLow,
               borderRadius: radius,
               border: Border.all(
-                color: selected ? scheme.primary : palette.hairline,
+                color: selected || item.isToday
+                    ? palette.accentStroke
+                    : palette.hairline,
               ),
             ),
             child: Center(
@@ -273,6 +274,7 @@ class NouveauDayPillStrip extends StatelessWidget {
                         Text(
                           item.dateLabel ?? '',
                           maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: textTheme.titleMedium?.copyWith(
                             fontSize: 19,
                             height: 1.15,
@@ -306,7 +308,7 @@ class NouveauDayPillStrip extends StatelessWidget {
     }
 
     return SizedBox(
-      height: rowHeight * scale.clamp(1.0, 2.0),
+      height: rowHeight * scale.clamp(1.0, double.infinity),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final available = constraints.maxWidth - padding.horizontal;

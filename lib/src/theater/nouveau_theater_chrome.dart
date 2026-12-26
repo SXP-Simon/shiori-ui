@@ -9,7 +9,7 @@ import '../theme/nouveau_theme.dart';
 ///
 /// On landscape viewports (`>= 860px` and wider than `height * 0.95`), places
 /// a rounded black 16:9 stage + desktop bottom bar on the left and a `350px`
-/// gold-bordered console sidebar on the right. On portrait/narrow viewports,
+/// console sidebar on the right. On portrait/narrow viewports,
 /// docks the 16:9 stage at the top (max `46%` viewport height) above the
 /// scrollable console sidebar.
 class NouveauTheaterWorkbench extends StatelessWidget {
@@ -79,10 +79,7 @@ class NouveauTheaterWorkbench extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: scheme.surfaceContainerLowest,
                         border: Border(
-                          left: BorderSide(
-                            color: palette.goldStroke,
-                            width: 1,
-                          ),
+                          left: BorderSide(color: palette.hairline, width: 1),
                         ),
                       ),
                       child: consoleSidebar,
@@ -104,10 +101,7 @@ class NouveauTheaterWorkbench extends StatelessWidget {
                     bottom: false,
                     child: Center(
                       heightFactor: 1.0,
-                      child: AspectRatio(
-                        aspectRatio: 16 / 9,
-                        child: stage,
-                      ),
+                      child: AspectRatio(aspectRatio: 16 / 9, child: stage),
                     ),
                   ),
                 ),
@@ -134,10 +128,7 @@ class NouveauTheaterConsoleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PrismGroupedCard(
-      radius: radius,
-      children: children,
-    );
+    return PrismGroupedCard(radius: radius, children: children);
   }
 }
 
@@ -156,34 +147,26 @@ class NouveauTheaterConsoleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = context.nouveau;
     final textTheme = Theme.of(context).textTheme;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
-          PrismGlyphBadge(
-            icon: icon,
-            color: scheme.primary,
-            size: 32,
-            iconSize: 17,
-          ),
+          PrismGlyphBadge(icon: icon),
           const SizedBox(width: 12),
           Text(
             label,
             style: textTheme.bodyLarge?.copyWith(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: scheme.onSurface,
+              color: palette.scheme.onSurface,
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: trailing,
-            ),
+            child: Align(alignment: Alignment.centerRight, child: trailing),
           ),
         ],
       ),
@@ -216,20 +199,21 @@ class NouveauTheaterRoutePill extends StatelessWidget {
     final scheme = palette.scheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final fillColor = goldAccent
-        ? NouveauColors.gold.withValues(alpha: 0.20)
+    final (fillColor, borderColor, foreground) = goldAccent
+        ? (
+            NouveauColors.gold.withValues(alpha: palette.accentFill.a),
+            NouveauColors.gold.withValues(alpha: palette.accentStroke.a),
+            palette.brassInk,
+          )
         : highlighted
-            ? scheme.primary.withValues(alpha: 0.14)
-            : scheme.surfaceContainerHigh;
-    final borderColor = (goldAccent || highlighted)
-        ? NouveauColors.gold.withValues(alpha: 0.72)
-        : palette.goldStroke;
+        ? (palette.accentFill, palette.accentStroke, palette.accentInk)
+        : (scheme.surfaceContainer, palette.hairline, scheme.onSurface);
     final labelText = Text(
       label,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: textTheme.labelSmall?.copyWith(
-        color: scheme.onSurface,
+        color: foreground,
         fontWeight: goldAccent ? FontWeight.w700 : FontWeight.w600,
       ),
     );
@@ -245,21 +229,14 @@ class NouveauTheaterRoutePill extends StatelessWidget {
         decoration: BoxDecoration(
           color: fillColor,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: borderColor,
-            width: 1,
-          ),
+          border: Border.all(color: borderColor, width: 1),
         ),
         child: icon == null
             ? labelText
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    icon,
-                    size: 15,
-                    color: iconColor ?? scheme.onSurface,
-                  ),
+                  Icon(icon, size: 15, color: iconColor ?? foreground),
                   const SizedBox(width: 4),
                   Flexible(child: labelText),
                 ],
@@ -269,7 +246,7 @@ class NouveauTheaterRoutePill extends StatelessWidget {
   }
 }
 
-/// Primary gold-rimmed quick-action pill used for TheaterScreen's "下一集" button.
+/// Primary quick-action pill used for TheaterScreen's "下一集" button.
 class NouveauTheaterPrimaryPill extends StatelessWidget {
   const NouveauTheaterPrimaryPill({
     super.key,
@@ -284,7 +261,7 @@ class NouveauTheaterPrimaryPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = context.nouveau;
     final textTheme = Theme.of(context).textTheme;
 
     return PrismPress(
@@ -293,26 +270,27 @@ class NouveauTheaterPrimaryPill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: scheme.primary,
+          color: palette.accentFill,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: NouveauColors.gold.withValues(alpha: 0.65),
-            width: 1,
-          ),
+          border: Border.all(color: palette.accentStroke),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              label,
-              style: textTheme.labelSmall?.copyWith(
-                color: scheme.onPrimary,
-                fontWeight: FontWeight.w700,
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelSmall?.copyWith(
+                  color: palette.accentInk,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             if (trailingIcon != null) ...[
               const SizedBox(width: 2),
-              Icon(trailingIcon, size: 15, color: scheme.onPrimary),
+              Icon(trailingIcon, size: 15, color: palette.accentInk),
             ],
           ],
         ),
@@ -402,9 +380,7 @@ class NouveauCinemaSkipButton extends StatelessWidget {
               fontWeight: FontWeight.w700,
               letterSpacing: 0.2,
               fontFamilyFallback: kNouveauCjkFallback,
-              shadows: [
-                Shadow(blurRadius: 4, color: Colors.black87),
-              ],
+              shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
             ),
           ),
         ),
@@ -488,9 +464,7 @@ class NouveauCinemaSpeedPopupButton extends StatelessWidget {
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
             fontFamilyFallback: kNouveauCjkFallback,
-            shadows: [
-              Shadow(blurRadius: 4, color: Colors.black87),
-            ],
+            shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
           ),
         ),
       ),
@@ -501,10 +475,7 @@ class NouveauCinemaSpeedPopupButton extends StatelessWidget {
 /// Subtitle track option for [NouveauCinemaSubtitlePopupButton].
 @immutable
 class NouveauCinemaSubtitleTrack {
-  const NouveauCinemaSubtitleTrack({
-    required this.label,
-    this.lang = '',
-  });
+  const NouveauCinemaSubtitleTrack({required this.label, this.lang = ''});
 
   final String label;
   final String lang;
@@ -579,8 +550,8 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
           final displayLabel = track.label.trim().isNotEmpty
               ? track.label.trim()
               : (track.lang.trim().isNotEmpty
-                  ? track.lang.trim()
-                  : '字幕 ${i + 1}');
+                    ? track.lang.trim()
+                    : '字幕 ${i + 1}');
           items.add(
             PopupMenuItem<int>(
               value: i,
@@ -627,9 +598,7 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
               : Icons.closed_caption_off_rounded,
           color: enabled ? NouveauColors.cinemaGold : Colors.white,
           size: 21,
-          shadows: const [
-            Shadow(blurRadius: 4, color: Colors.black87),
-          ],
+          shadows: const [Shadow(blurRadius: 4, color: Colors.black87)],
         ),
       ),
     );
@@ -653,11 +622,7 @@ class NouveauCinemaNextButton extends StatelessWidget {
       tooltip: tooltip,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-      icon: const Icon(
-        Icons.skip_next_rounded,
-        color: Colors.white,
-        size: 22,
-      ),
+      icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 22),
       onPressed: onPressed,
     );
   }
@@ -830,10 +795,7 @@ class NouveauWebFullscreenExitButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
               onTap: onTap,
               child: const Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 child: Icon(
                   Icons.fullscreen_exit_rounded,
                   size: 20,
@@ -847,4 +809,3 @@ class NouveauWebFullscreenExitButton extends StatelessWidget {
     );
   }
 }
-

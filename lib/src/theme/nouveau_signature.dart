@@ -5,13 +5,14 @@ import 'package:flutter/material.dart';
 import 'nouveau_palette.dart';
 import 'nouveau_theme.dart';
 
-/// Compact ribbon and display type for a masthead or navigation rail.
+/// A glass bookmark and matching wordmark for the masthead and navigation rail.
 class ShioriWordmark extends StatelessWidget {
   const ShioriWordmark({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.nouveau.scheme;
+    final palette = context.nouveau;
+    final ink = palette.accentInk;
     return Semantics(
       label: 'Shiori 栞',
       excludeSemantics: true,
@@ -20,22 +21,27 @@ class ShioriWordmark extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          textDirection: TextDirection.ltr,
           children: [
             CustomPaint(
-              painter: _BookmarkPainter(scheme.primary),
+              painter: _BookmarkPainter(
+                fill: palette.accentFill,
+                highlight: palette.accentHighlight,
+                edge: palette.scheme.primary,
+              ),
               child: SizedBox(
-                width: 31,
+                width: 34,
                 height: 40,
                 child: Center(
                   child: Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
+                    padding: const EdgeInsets.only(right: 2),
                     child: Text(
                       '栞',
                       textScaler: TextScaler.noScaling,
                       style: TextStyle(
                         fontFamily: kNouveauCjkFont,
-                        color: scheme.onPrimary,
-                        fontWeight: FontWeight.w600,
+                        color: ink,
+                        fontWeight: FontWeight.w500,
                         fontSize: 21,
                         height: 1,
                       ),
@@ -44,15 +50,20 @@ class ShioriWordmark extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
-            Text(
-              'Shiori',
-              textScaler: TextScaler.noScaling,
-              style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                color: scheme.primary,
-                letterSpacing: -0.8,
-                fontSize: 28,
-                height: 1.15,
+            const SizedBox(width: 7),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Text(
+                'Shiori',
+                textScaler: TextScaler.noScaling,
+                style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                  fontFamily: kNouveauDisplayFont,
+                  color: Color.lerp(ink, palette.scheme.onSurface, .35),
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: -.25,
+                  fontSize: 29,
+                  height: 1,
+                ),
               ),
             ),
           ],
@@ -63,40 +74,64 @@ class ShioriWordmark extends StatelessWidget {
 }
 
 class _BookmarkPainter extends CustomPainter {
-  const _BookmarkPainter(this.color);
+  const _BookmarkPainter({
+    required this.fill,
+    required this.highlight,
+    required this.edge,
+  });
 
-  final Color color;
+  final Color fill;
+  final Color highlight;
+  final Color edge;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
+    // The open shoulder leaves room for a shoot growing out of the arch.
     final ribbon = Path()
-      ..moveTo(0, h - 2)
-      ..lineTo(0, 6)
-      ..quadraticBezierTo(0, 0, 6, 0)
-      ..lineTo(w - 6, 0)
-      ..quadraticBezierTo(w, 0, w, 6)
-      ..lineTo(w, h - 2)
-      ..quadraticBezierTo(w, h, w - 2, h - 1)
-      ..lineTo(w / 2, h - 7)
-      ..lineTo(2, h - 1)
-      ..quadraticBezierTo(0, h, 0, h - 2)
-      ..close();
-    canvas.drawPath(ribbon, Paint()..color = color);
-    canvas.drawLine(
-      Offset(7, 4),
-      Offset(w - 7, 4),
+      ..moveTo(21.5, 4.5)
+      ..cubicTo(12.8, 1.6, 2.5, 5.1, 2.5, 15)
+      ..quadraticBezierTo(2.5, 28, 1.7, 35.6)
+      ..quadraticBezierTo(1.4, 38.5, 4.4, 37)
+      ..quadraticBezierTo(10.2, 33.7, 16, 32.5)
+      ..quadraticBezierTo(21.8, 33.7, 27.6, 37)
+      ..quadraticBezierTo(30.6, 38.5, 30.3, 35.6)
+      ..quadraticBezierTo(29.5, 28, 29.5, 13);
+    canvas.drawPath(
+      ribbon,
       Paint()
-        ..color = const Color(0xFFE0BB76)
-        ..strokeWidth = 1.2
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [fill.withValues(alpha: .04), fill, highlight],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      ribbon,
+      Paint()
+        ..color = edge.withValues(alpha: .72)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round,
+    );
+
+    final leaf = Path()
+      ..moveTo(22.5, 9.5)
+      ..cubicTo(22.9, 4.7, 27.1, 2, 33, 1.5)
+      ..cubicTo(31.6, 7.1, 28.5, 9.5, 22.5, 9.5);
+    canvas.drawPath(leaf, Paint()..color = edge.withValues(alpha: .86));
+    canvas.drawCircle(
+      const Offset(32, 10.5),
+      1.35,
+      Paint()..color = NouveauColors.gold,
     );
   }
 
   @override
   bool shouldRepaint(_BookmarkPainter oldDelegate) =>
-      color != oldDelegate.color;
+      fill != oldDelegate.fill ||
+      highlight != oldDelegate.highlight ||
+      edge != oldDelegate.edge;
 }
 
 /// A pressed flower drawn with the active palette, without bitmap assets.

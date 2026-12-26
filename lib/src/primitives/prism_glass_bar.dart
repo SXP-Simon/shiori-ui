@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/nouveau_theme.dart';
 import 'prism_press.dart';
+import 'prism_selection.dart';
 
 class PrismGlassSurface extends StatelessWidget {
   const PrismGlassSurface({
@@ -31,6 +32,7 @@ class PrismGlassSurface extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: palette.shadowColor,
+            blurStyle: BlurStyle.outer,
             blurRadius: 18,
             spreadRadius: -3,
             offset: const Offset(0, 5),
@@ -46,7 +48,7 @@ class PrismGlassSurface extends StatelessWidget {
             decoration: BoxDecoration(
               color: palette.glassFill,
               borderRadius: radius,
-              border: Border.all(color: palette.hairline, width: 1),
+              border: Border.all(color: palette.glassBorder, width: 1),
             ),
             child: child,
           ),
@@ -78,19 +80,28 @@ class PrismGlassDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (icons.isEmpty) return const SizedBox.shrink();
-    final scheme = context.nouveau.scheme;
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
     final count = icons.length;
     final current = selectedIndex.clamp(0, count - 1);
     final rail = vertical && expanded;
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : NouveauMotion.quick;
+    final radius = BorderRadius.circular(rail ? 16 : 24);
 
     Widget item(int i) {
       final active = i == current;
       final label = i < labels.length ? labels[i] : '';
-      final color = active ? scheme.onPrimary : scheme.onSurfaceVariant;
-      final icon = Icon(icons[i], size: rail ? 21 : 22, color: color);
+      final color = active ? palette.accentInk : scheme.onSurfaceVariant;
+      final tooltip = label.isNotEmpty
+          ? label
+          : MaterialLocalizations.of(
+              context,
+            ).tabLabel(tabIndex: i + 1, tabCount: count);
+      final icon = Icon(
+        icons[i],
+        size: rail ? 21 : 22,
+        color: color,
+        semanticLabel: label.isEmpty ? tooltip : null,
+      );
       final text = Text(
         label,
         maxLines: 1,
@@ -102,96 +113,59 @@ class PrismGlassDock extends StatelessWidget {
           fontWeight: active ? FontWeight.w700 : FontWeight.w500,
         ),
       );
-      return PrismPress(
-        onTap: () {
-          if (active) return;
-          HapticFeedback.selectionClick();
-          onSelect(i);
-        },
-        selected: active,
-        scaleDown: 0.95,
-        borderRadius: BorderRadius.circular(rail ? 15 : 24),
-        child: rail
-            ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Row(
-                  children: [
-                    icon,
-                    const SizedBox(width: 14),
-                    Expanded(child: text),
-                  ],
-                ),
-              )
-            : Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+      return Tooltip(
+        message: tooltip,
+        excludeFromSemantics: true,
+        child: PrismPress(
+          onTap: () {
+            if (active) return;
+            HapticFeedback.selectionClick();
+            onSelect(i);
+          },
+          selected: active,
+          scaleDown: 0.95,
+          borderRadius: radius,
+          child: rail
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: Row(
                     children: [
                       icon,
-                      if (label.isNotEmpty) ...[
-                        const SizedBox(height: 3),
-                        text,
-                      ],
+                      const SizedBox(width: 14),
+                      Expanded(child: text),
                     ],
                   ),
+                )
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    icon,
+                    if (label.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Flexible(child: text),
+                    ],
+                  ],
                 ),
-              ),
-      );
-    }
-
-    Widget strip(double width, double height) {
-      final position = count > 1 ? -1.0 + 2.0 * current / (count - 1) : 0.0;
-      return SizedBox(
-        width: width,
-        height: height,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            AnimatedAlign(
-              alignment: vertical
-                  ? Alignment(0, position)
-                  : Alignment(position, 0),
-              duration: duration,
-              curve: NouveauMotion.curve,
-              child: FractionallySizedBox(
-                widthFactor: vertical ? 1 : 1 / count,
-                heightFactor: vertical ? 1 / count : 1,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: rail ? 4 : 0),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(rail ? 15 : 24),
-                      color: scheme.primary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Flex(
-              direction: vertical ? Axis.vertical : Axis.horizontal,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: List.generate(count, (i) => Expanded(child: item(i))),
-            ),
-          ],
         ),
       );
     }
 
-    if (rail) return strip(160, count * 56);
+    final strip = PrismSelectionStrip(
+      index: current,
+      radius: radius,
+      vertical: vertical,
+      inset: EdgeInsets.symmetric(vertical: rail ? 4 : 0),
+      children: List.generate(count, item),
+    );
+    if (rail) return SizedBox(width: 160, height: count * 56.0, child: strip);
     return PrismGlassSurface(
       borderRadius: BorderRadius.circular(32),
       padding: const EdgeInsets.all(5),
       blur: 20,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          if (vertical) {
-            final height = (count * 60.0).clamp(0.0, constraints.maxHeight);
-            return strip(60, height);
-          }
-          final width = (count * 72.0).clamp(0.0, constraints.maxWidth);
-          return strip(width, 54);
-        },
+      child: SizedBox(
+        width: vertical ? 60 : count * 72.0,
+        height: vertical ? count * 60.0 : 54,
+        child: strip,
       ),
     );
   }

@@ -432,39 +432,34 @@ class NouveauVineButton extends StatelessWidget {
     final scheme = palette.scheme;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
     final enabled = onPressed != null;
-    final bgColor = !enabled
-        ? scheme.surfaceContainerHigh
-        : secondary
-        ? scheme.surfaceContainerLow
-        : scheme.primary;
-    final fgColor = !enabled
-        ? scheme.onSurfaceVariant
-        : secondary
-        ? scheme.primary
-        : scheme.onPrimary;
-    final borderColor = secondary ? palette.hairline : Colors.transparent;
+    final primary = enabled && !secondary;
+    final dark = palette.brightness == Brightness.dark;
+    final fgColor = enabled ? palette.accentInk : scheme.onSurfaceVariant;
+    final radius = BorderRadius.circular(999);
 
     return PrismPress(
       onTap: onPressed,
       scaleDown: 0.98,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: radius,
       child: AnimatedContainer(
         duration: disableMotion ? Duration.zero : NouveauMotion.quick,
         curve: NouveauMotion.curve,
         padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
         decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: borderColor, width: 1),
-          boxShadow: secondary || !enabled
-              ? const []
-              : [
-                  BoxShadow(
-                    color: palette.shadowColor,
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+          color: enabled ? null : scheme.surfaceContainerHigh,
+          borderRadius: radius,
+          border: Border.all(
+            color: primary ? palette.accentStroke : palette.hairline,
+          ),
+          gradient: primary
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: dark
+                      ? [palette.accentHighlight, palette.accentFill]
+                      : [palette.accentFill, palette.accentHighlight],
+                )
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -632,7 +627,7 @@ class ShioriCrestPainter extends CustomPainter {
       oldDelegate.vineColor != vineColor;
 }
 
-/// Circular double-ring botanical palette swatch extracted from ShelfScreen.
+/// A translucent palette sample with an extra ring and check when selected.
 class NouveauBotanicalOrb extends StatelessWidget {
   const NouveauBotanicalOrb({
     super.key,
@@ -649,12 +644,14 @@ class NouveauBotanicalOrb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    // Each sample keeps its own hue, including the three inactive palettes.
+    final hue = HSLColor.fromColor(color).withAlpha(1);
+    final tint = hue.withLightness(dark ? .68 : .56).toColor();
+    final ink = hue.withLightness(dark ? .8 : .28).toColor();
     final disableMotion = MediaQuery.disableAnimationsOf(context);
-    final duration = disableMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 340);
+    final duration = disableMotion ? Duration.zero : NouveauMotion.quick;
 
     return PrismPress(
       onTap: onTap,
@@ -672,45 +669,76 @@ class NouveauBotanicalOrb extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: selected ? color : Colors.transparent,
-                width: 1.6,
+                color: ink.withValues(alpha: selected ? .8 : 0),
+                width: 1.5,
               ),
             ),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+                border: Border.all(color: tint.withValues(alpha: .48)),
+                gradient: RadialGradient(
+                  center: const Alignment(-.46, -.56),
+                  radius: .88,
+                  stops: const [0, .42, .8, 1],
                   colors: [
-                    Color.lerp(color, Colors.white, .22)!,
-                    color,
-                    Color.lerp(color, Colors.black, .12)!,
+                    tint.withValues(alpha: dark ? .46 : .06),
+                    tint.withValues(alpha: .25),
+                    tint.withValues(alpha: dark ? .14 : .40),
+                    tint.withValues(alpha: dark ? .36 : .16),
                   ],
                 ),
               ),
-              child: selected
-                  ? Icon(
-                      Icons.check_rounded,
-                      size: 24,
-                      color: color.computeLuminance() > .4
-                          ? Colors.black87
-                          : Colors.white,
-                    )
-                  : null,
+              child: CustomPaint(
+                painter: _OrbReflection(dark: dark),
+                child: AnimatedSwitcher(
+                  duration: duration,
+                  reverseDuration: Duration.zero,
+                  switchInCurve: NouveauMotion.curve,
+                  child: selected
+                      ? Icon(Icons.check_rounded, size: 24, color: ink)
+                      : null,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 7),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: textTheme.labelMedium?.copyWith(
+            style: theme.textTheme.labelMedium?.copyWith(
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? scheme.primary : scheme.onSurfaceVariant,
+              color: selected ? ink : theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ],
       ),
     );
   }
+}
+
+class _OrbReflection extends CustomPainter {
+  const _OrbReflection({required this.dark});
+
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.shortestSide / 2;
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.rotate(-.65);
+    final glint = Path()
+      ..moveTo(-r * .48, -r * .69)
+      ..quadraticBezierTo(0, -r * 1.08, r * .48, -r * .69)
+      ..quadraticBezierTo(0, -r * .87, -r * .48, -r * .69);
+    canvas.drawPath(
+      glint,
+      Paint()..color = Colors.white.withValues(alpha: dark ? .36 : .84),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_OrbReflection oldDelegate) => oldDelegate.dark != dark;
 }

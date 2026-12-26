@@ -124,7 +124,7 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
                 decoration: BoxDecoration(
                   borderRadius: cardRadius,
                   border: Border.all(
-                    color: _hovered ? palette.scheme.primary : palette.hairline,
+                    color: _hovered ? palette.accentStroke : palette.hairline,
                     width: 1,
                   ),
                   boxShadow: [

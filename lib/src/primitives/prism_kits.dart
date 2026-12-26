@@ -25,21 +25,24 @@ class PrismGlyphBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.nouveau;
     final dark = palette.brightness == Brightness.dark;
-    final tint = color ?? palette.scheme.primary;
+    final tint = color == NouveauColors.gold ? palette.brassInk : color;
 
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: tint.withValues(alpha: dark ? 0.20 : 0.10),
+        color:
+            tint?.withValues(alpha: dark ? 0.13 : 0.08) ?? palette.accentFill,
         borderRadius: BorderRadius.circular(size * 0.31),
         border: Border.all(
-          color: tint.withValues(alpha: dark ? 0.22 : 0.08),
+          color:
+              tint?.withValues(alpha: dark ? 0.22 : 0.14) ??
+              palette.accentStroke,
           width: 0.9,
         ),
       ),
       child: Center(
-        child: Icon(icon, size: iconSize, color: tint),
+        child: Icon(icon, size: iconSize, color: tint ?? palette.accentInk),
       ),
     );
   }
@@ -72,7 +75,7 @@ class PrismSectionHeader extends StatelessWidget {
     final type = Theme.of(context).textTheme;
     final tint = iconColor == NouveauColors.gold
         ? palette.brassInk
-        : iconColor ?? scheme.primary;
+        : iconColor ?? palette.accentInk;
     return SizedBox(
       width: double.infinity,
       child: Wrap(
@@ -112,8 +115,9 @@ class PrismSectionHeader extends StatelessWidget {
               if (badge?.isNotEmpty ?? false) ...[
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.09),
+                    color: palette.accentFill,
                     borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: palette.accentStroke, width: 0.8),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -123,7 +127,7 @@ class PrismSectionHeader extends StatelessWidget {
                     child: Text(
                       badge!,
                       style: type.labelMedium?.copyWith(
-                        color: scheme.primary,
+                        color: palette.accentInk,
                         fontSize: 12,
                         height: 1.15,
                       ),
@@ -229,54 +233,68 @@ class PrismListRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final tight =
-        MediaQuery.sizeOf(context).width < 360 ||
-        MediaQuery.textScalerOf(context).scale(15) > 18;
+    final labels = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: textTheme.bodyLarge?.copyWith(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: scheme.onSurface,
+          ),
+        ),
+        if (subtitle != null && subtitle!.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(
+            subtitle!,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.labelSmall?.copyWith(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w400,
+              letterSpacing: 0,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ],
+    );
+    Widget withAction(BuildContext context, BoxConstraints bounds) {
+      // A settings pane can be much narrower than the window hosting it.
+      if (bounds.maxWidth < 280 ||
+          MediaQuery.textScalerOf(context).scale(15) > 18) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [labels, const SizedBox(height: 8), trailing!],
+        );
+      }
+      return Row(
+        children: [
+          Expanded(child: labels),
+          const SizedBox(width: 10),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: bounds.maxWidth * 2 / 3),
+            child: trailing,
+          ),
+        ],
+      );
+    }
+
     final content = Padding(
       padding: padding,
       child: Row(
         children: [
           if (leading != null) ...[leading!, const SizedBox(width: 12)],
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyLarge?.copyWith(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: scheme.onSurface,
-                  ),
-                ),
-                if (subtitle != null && subtitle!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelSmall?.copyWith(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w400,
-                      letterSpacing: 0,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-                if (tight && trailing != null) ...[
-                  const SizedBox(height: 8),
-                  trailing!,
-                ],
-              ],
-            ),
+            child: trailing == null
+                ? labels
+                : LayoutBuilder(builder: withAction),
           ),
-          if (!tight && trailing != null) ...[
-            const SizedBox(width: 10),
-            trailing!,
-          ],
         ],
       ),
     );

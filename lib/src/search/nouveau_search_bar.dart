@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../primitives/prism_press.dart';
-import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 
 /// Capsule-shaped floating search bar extracted from DiscoverScreen.
@@ -60,18 +59,27 @@ class NouveauSearchBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: focused ? scheme.primary : palette.hairline,
+          color: focused
+              ? palette.accentInk.withValues(alpha: 0.72)
+              : palette.hairline,
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
             color: palette.shadowColor,
+            blurStyle: BlurStyle.outer,
             blurRadius: 12,
             spreadRadius: -3,
             offset: const Offset(0, 4),
           ),
+          if (focused)
+            BoxShadow(
+              color: palette.accentFill,
+              blurStyle: BlurStyle.outer,
+              spreadRadius: 3,
+            ),
         ],
       ),
       child: Row(
@@ -81,7 +89,7 @@ class NouveauSearchBar extends StatelessWidget {
             Icon(
               Icons.search_rounded,
               size: 20,
-              color: focused ? scheme.primary : scheme.onSurfaceVariant,
+              color: focused ? palette.accentInk : scheme.onSurfaceVariant,
             ),
             const SizedBox(width: 8),
           ],
@@ -91,6 +99,7 @@ class NouveauSearchBar extends StatelessWidget {
               focusNode: focusNode,
               onChanged: onChanged,
               onSubmitted: onSubmitted,
+              cursorColor: palette.accentInk,
               textInputAction: TextInputAction.search,
               style: Theme.of(
                 context,
@@ -132,12 +141,15 @@ class NouveauSearchBar extends StatelessWidget {
             },
           ),
           if (showFilterButton && onToggleFilters != null)
-            NouveauFilterCapsuleButton(
-              label: filterLabel,
-              iconOnly: compact && (activeFilterCount > 0 || focused),
-              highlighted: filtersHighlighted,
-              activeCount: activeFilterCount,
-              onTap: onToggleFilters!,
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: width * .4),
+              child: NouveauFilterCapsuleButton(
+                label: filterLabel,
+                iconOnly: compact,
+                highlighted: filtersHighlighted,
+                activeCount: activeFilterCount,
+                onTap: onToggleFilters!,
+              ),
             ),
           if (trailingAction != null) ...[
             const SizedBox(width: 4),
@@ -149,7 +161,7 @@ class NouveauSearchBar extends StatelessWidget {
   }
 }
 
-/// Compact 34×34 capsule icon button extracted from DiscoverScreen.
+/// Compact capsule icon button extracted from DiscoverScreen.
 class NouveauCapsuleIconButton extends StatelessWidget {
   const NouveauCapsuleIconButton({
     super.key,
@@ -169,8 +181,8 @@ class NouveauCapsuleIconButton extends StatelessWidget {
       scaleDown: 0.9,
       borderRadius: BorderRadius.circular(999),
       child: SizedBox(
-        width: 34,
-        height: 34,
+        width: 40,
+        height: 40,
         child: Center(child: Icon(icon, size: 19, color: color)),
       ),
     );
@@ -196,71 +208,98 @@ class NouveauFilterCapsuleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
     final textTheme = Theme.of(context).textTheme;
+    final ink = highlighted ? palette.accentInk : scheme.onSurfaceVariant;
+    final radius = BorderRadius.circular(999);
 
-    return PrismPress(
-      onTap: onTap,
-      selected: highlighted,
-      scaleDown: 0.93,
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        height: 36,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
-          color: highlighted ? scheme.primary : scheme.surfaceContainer,
-          border: Border.all(color: Colors.transparent, width: 0.9),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.tune_rounded,
-              semanticLabel: iconOnly ? label : null,
-              size: 16,
-              color: highlighted ? scheme.onPrimary : scheme.onSurfaceVariant,
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: PrismPress(
+        onTap: onTap,
+        selected: highlighted,
+        scaleDown: 0.93,
+        borderRadius: radius,
+        child: AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : NouveauMotion.quick,
+          curve: NouveauMotion.curve,
+          constraints: const BoxConstraints(minHeight: 40, minWidth: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            color: highlighted ? palette.accentFill : scheme.surfaceContainer,
+            border: Border.all(
+              color: highlighted ? palette.accentStroke : palette.hairline,
+              width: 0.9,
             ),
-            if (!iconOnly) ...[
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: textTheme.labelSmall?.copyWith(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: highlighted
-                      ? scheme.onPrimary
-                      : scheme.onSurfaceVariant,
-                ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.tune_rounded,
+                semanticLabel: iconOnly ? label : null,
+                size: 16,
+                color: ink,
               ),
-            ],
-            if (activeCount > 0) ...[
-              const SizedBox(width: 5),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                decoration: BoxDecoration(
-                  color: scheme.onPrimary,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  '$activeCount',
-                  style: textTheme.labelSmall?.copyWith(
-                    color: scheme.primary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    height: 1.1,
+              if (!iconOnly) ...[
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelSmall?.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: ink,
+                    ),
                   ),
                 ),
-              ),
+              ],
+              if (activeCount > 0) ...[
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: highlighted
+                          ? scheme.surfaceContainerLow
+                          : palette.accentFill,
+                      borderRadius: radius,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '$activeCount',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: palette.accentInk,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// 38×38 gold-tinted circular action button with optional spin animation
+/// Gold-tinted circular action button with optional spin animation
 /// (extracted from DiscoverScreen's random roam dice button).
 class NouveauGoldSpinActionButton extends StatelessWidget {
   const NouveauGoldSpinActionButton({
@@ -278,10 +317,11 @@ class NouveauGoldSpinActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = context.nouveau.brassInk;
     final Widget iconWidget = Icon(
       icon,
       size: 20,
-      color: context.nouveau.brassInk,
+      color: onTap == null ? ink.withValues(alpha: 0.5) : ink,
     );
 
     return Tooltip(
@@ -291,14 +331,15 @@ class NouveauGoldSpinActionButton extends StatelessWidget {
         scaleDown: 0.9,
         borderRadius: BorderRadius.circular(999),
         child: Container(
-          width: 38,
-          height: 38,
+          width: 40,
+          height: 40,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: NouveauColors.gold.withValues(alpha: 0.16),
+            color: ink.withValues(alpha: 0.09),
+            border: Border.all(color: ink.withValues(alpha: 0.18), width: 0.9),
           ),
           child: Center(
-            child: turns != null
+            child: turns != null && !MediaQuery.disableAnimationsOf(context)
                 ? RotationTransition(turns: turns!, child: iconWidget)
                 : iconWidget,
           ),

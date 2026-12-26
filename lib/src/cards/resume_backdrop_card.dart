@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../primitives/nouveau_network_image.dart';
 import '../primitives/prism_press.dart';
-import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 
 /// 16:9 continue-watching backdrop card extracted from `resume_backdrop_card.dart`
@@ -48,6 +47,7 @@ class _ResumeBackdropCardState extends State<ResumeBackdropCard> {
   @override
   Widget build(BuildContext context) {
     final palette = context.nouveau;
+    final scheme = palette.scheme;
     final textTheme = Theme.of(context).textTheme;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
     const radius = BorderRadius.all(Radius.circular(16));
@@ -115,15 +115,20 @@ class _ResumeBackdropCardState extends State<ResumeBackdropCard> {
                                   height: 30,
                                   decoration: BoxDecoration(
                                     color: _hovered
-                                        ? palette.scheme.primary
-                                        : NouveauColors.softIvory,
+                                        ? scheme.primaryContainer
+                                        : scheme.surface,
                                     shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: _hovered
+                                          ? palette.accentStroke
+                                          : palette.glassBorder,
+                                    ),
                                   ),
                                   child: Icon(
                                     Icons.play_arrow_rounded,
                                     color: _hovered
-                                        ? palette.scheme.onPrimary
-                                        : const Color(0xFF13221F),
+                                        ? scheme.onPrimaryContainer
+                                        : scheme.onSurface,
                                     size: 21,
                                   ),
                                 ),

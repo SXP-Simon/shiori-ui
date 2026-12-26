@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
-import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 
 /// Frosted glass modal bottom sheet container extracted from ShelfScreen's rule editor sheet.
@@ -35,18 +34,12 @@ class NouveauGlassBottomSheet extends StatelessWidget {
     return ClipRRect(
       borderRadius: sheetRadius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: dark ? 24 : 0,
-          sigmaY: dark ? 24 : 0,
-        ),
+        filter: ImageFilter.blur(sigmaX: dark ? 24 : 0, sigmaY: dark ? 24 : 0),
         child: Container(
           decoration: BoxDecoration(
-            color: dark ? const Color(0xCC0D0D11) : scheme.surface,
+            color: dark ? palette.glassFill : scheme.surface,
             borderRadius: sheetRadius,
-            border: Border.all(
-              color: palette.glassBorder,
-              width: 1,
-            ),
+            border: Border.all(color: palette.glassBorder, width: 1),
           ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(20, 14, 20, insetBottom + 20),
@@ -61,7 +54,7 @@ class NouveauGlassBottomSheet extends StatelessWidget {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: NouveauColors.gold.withValues(alpha: 0.45),
+                          color: palette.accentStroke,
                           borderRadius: BorderRadius.circular(999),
                         ),
                       ),
@@ -72,7 +65,7 @@ class NouveauGlassBottomSheet extends StatelessWidget {
                     PrismSectionHeader(
                       title: title!,
                       icon: titleIcon,
-                      iconColor: titleIconColor ?? NouveauColors.gold,
+                      iconColor: titleIconColor,
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -138,10 +131,12 @@ class NouveauEditorSurface extends StatelessWidget {
       height: height,
       padding: padding,
       decoration: BoxDecoration(
-        color: dark ? const Color(0xB308080B) : scheme.surfaceContainer,
+        color: dark
+            ? scheme.surfaceContainerLowest.withValues(alpha: .70)
+            : scheme.surfaceContainer,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: hasError ? scheme.error : palette.goldStroke,
+          color: hasError ? scheme.error : palette.hairline,
           width: 1,
         ),
       ),
@@ -174,7 +169,7 @@ class NouveauPillFieldSurface extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: palette.goldStroke, width: 1),
+        border: Border.all(color: palette.hairline, width: 1),
       ),
       child: child,
     );
@@ -197,7 +192,7 @@ class NouveauSelectOption<T> {
   final IconData icon;
 }
 
-/// Option row tile extracted verbatim from TheaterScreen's server selector sheet.
+/// Option row in the theater server selector sheet.
 class NouveauSelectOptionTile<T> extends StatelessWidget {
   const NouveauSelectOptionTile({
     super.key,
@@ -218,63 +213,75 @@ class NouveauSelectOptionTile<T> extends StatelessWidget {
 
     return PrismPress(
       onTap: onTap,
+      selected: selected,
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: selected
-              ? scheme.primary.withValues(alpha: 0.14)
-              : scheme.surfaceContainerLow,
+          color: selected ? palette.accentFill : scheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? NouveauColors.gold : palette.goldStroke,
-            width: selected ? 1.4 : 1.0,
+            color: selected ? palette.accentStroke : palette.hairline,
           ),
         ),
         child: Row(
           children: [
             PrismGlyphBadge(
               icon: option.icon,
-              color: selected ? scheme.primary : scheme.onSurfaceVariant,
-              size: 32,
-              iconSize: 17,
+              color: selected ? null : scheme.onSurfaceVariant,
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                option.label,
-                style: textTheme.bodyLarge?.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onSurface,
-                ),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  Text(
+                    option.label,
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: selected ? palette.accentInk : scheme.onSurface,
+                    ),
+                  ),
+                  if (option.tag != null && option.tag!.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? scheme.primaryContainer
+                            : scheme.surfaceContainerHigh,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: selected
+                              ? palette.accentStroke
+                              : palette.hairline,
+                        ),
+                      ),
+                      child: Text(
+                        option.tag!,
+                        style: textTheme.labelSmall?.copyWith(
+                          fontSize: 11,
+                          color: selected
+                              ? scheme.onPrimaryContainer
+                              : scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
-            if (option.tag != null && option.tag!.isNotEmpty)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? scheme.primary
-                      : scheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  option.tag!,
-                  style: textTheme.labelSmall?.copyWith(
-                    fontSize: 11,
-                    color: selected
-                        ? scheme.onPrimary
-                        : scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
             if (selected) ...[
               const SizedBox(width: 8),
               Icon(
                 Icons.check_circle_rounded,
                 size: 18,
-                color: scheme.primary,
+                color: palette.accentInk,
               ),
             ],
           ],
@@ -284,8 +291,7 @@ class NouveauSelectOptionTile<T> extends StatelessWidget {
   }
 }
 
-/// Presents a floating blurred glass option-picker sheet extracted verbatim
-/// from `TheaterScreen._openServerSheet`.
+/// Presents a floating blurred glass option-picker sheet.
 Future<T?> showNouveauSelectOptionSheet<T>({
   required BuildContext context,
   required String title,
@@ -316,14 +322,9 @@ Future<T?> showNouveauSelectOptionSheet<T>({
             child: Container(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
               decoration: BoxDecoration(
-                color: dark
-                    ? const Color(0xCC0D0D11)
-                    : scheme.surfaceContainerLow,
+                color: dark ? palette.glassFill : scheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(28),
-                border: Border.all(
-                  color: palette.glassBorder,
-                  width: 1,
-                ),
+                border: Border.all(color: palette.glassBorder, width: 1),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -348,9 +349,8 @@ Future<T?> showNouveauSelectOptionSheet<T>({
                               child: NouveauSelectOptionTile<T>(
                                 option: opt,
                                 selected: opt.value == selectedValue,
-                                onTap: () => Navigator.of(sheetCtx).pop(
-                                  opt.value,
-                                ),
+                                onTap: () =>
+                                    Navigator.of(sheetCtx).pop(opt.value),
                               ),
                             ),
                         ],

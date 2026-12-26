@@ -914,45 +914,20 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
                           Padding(
                             padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                NouveauBotanicalOrb(
-                                  label: BotanicalPalette.celadon.displayLabelZh,
-                                  color: NouveauColors.forest,
-                                  selected: widget.palette ==
-                                      BotanicalPalette.celadon,
-                                  onTap: () => widget.onPaletteChanged(
-                                    BotanicalPalette.celadon,
+                                for (final kind in BotanicalPalette.values)
+                                  Expanded(
+                                    child: NouveauBotanicalOrb(
+                                      label: kind.displayLabelZh,
+                                      color: NouveauPalette.of(
+                                        kind,
+                                        Theme.of(context).brightness,
+                                      ).swatchColor,
+                                      selected: widget.palette == kind,
+                                      onTap: () => widget.onPaletteChanged(kind),
+                                    ),
                                   ),
-                                ),
-                                NouveauBotanicalOrb(
-                                  label: BotanicalPalette.iris.displayLabelZh,
-                                  color: NouveauColors.wisteria,
-                                  selected:
-                                      widget.palette == BotanicalPalette.iris,
-                                  onTap: () => widget.onPaletteChanged(
-                                    BotanicalPalette.iris,
-                                  ),
-                                ),
-                                NouveauBotanicalOrb(
-                                  label:
-                                      BotanicalPalette.coralRose.displayLabelZh,
-                                  color: NouveauColors.coralRose,
-                                  selected: widget.palette ==
-                                      BotanicalPalette.coralRose,
-                                  onTap: () => widget.onPaletteChanged(
-                                    BotanicalPalette.coralRose,
-                                  ),
-                                ),
-                                NouveauBotanicalOrb(
-                                  label: BotanicalPalette.azure.displayLabelZh,
-                                  color: NouveauColors.azure,
-                                  selected:
-                                      widget.palette == BotanicalPalette.azure,
-                                  onTap: () => widget.onPaletteChanged(
-                                    BotanicalPalette.azure,
-                                  ),
-                                ),
                               ],
                             ),
                           ),

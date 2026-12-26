@@ -29,6 +29,7 @@ class PrismPress extends StatefulWidget {
 class _PrismPressState extends State<PrismPress> {
   bool _pressed = false;
   bool _focused = false;
+  bool _hovered = false;
 
   void _setPressed(bool value) {
     if (_pressed != value) setState(() => _pressed = value);
@@ -39,6 +40,8 @@ class _PrismPressState extends State<PrismPress> {
     final disableMotion = MediaQuery.disableAnimationsOf(context);
     final enabled = widget.onTap != null || widget.onLongPress != null;
     final radius = widget.borderRadius;
+    final canHover = enabled && widget.selected == false;
+    final hoverTint = canHover && _hovered ? context.nouveau.accentFill : null;
 
     return Semantics(
       button: enabled,
@@ -47,6 +50,9 @@ class _PrismPressState extends State<PrismPress> {
         enabled: enabled,
         mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
         onShowFocusHighlight: (show) => setState(() => _focused = show),
+        onShowHoverHighlight: widget.selected == null
+            ? null
+            : (show) => setState(() => _hovered = show),
         shortcuts: const {
           SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
           SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
@@ -75,12 +81,10 @@ class _PrismPressState extends State<PrismPress> {
             child: DecoratedBox(
               position: DecorationPosition.foreground,
               decoration: BoxDecoration(
+                color: hoverTint?.withValues(alpha: hoverTint.a * 0.45),
                 borderRadius: radius ?? BorderRadius.circular(14),
                 border: _focused && enabled
-                    ? Border.all(
-                        color: context.nouveau.scheme.primary,
-                        width: 2,
-                      )
+                    ? Border.all(color: context.nouveau.accentInk, width: 2)
                     : null,
               ),
               child: radius == null

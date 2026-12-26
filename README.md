@@ -1,6 +1,6 @@
 # Shiori UI（栞）
 
-> The Flutter component library for [Shiori](https://github.com/SXP-Simon/shiori). This branch previews 0.3.0-pre.1.
+> The Flutter component library for [Shiori](https://github.com/SXP-Simon/shiori). Mobile and desktop layouts share the same palette and controls.
 
 **English** · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
 
@@ -25,7 +25,7 @@ dependencies:
   shiori_ui:
     git:
       url: https://github.com/SXP-Simon/shiori-ui.git
-      ref: feat/refine-shiori-ui
+      ref: main
 ```
 
 Or locally:
@@ -67,6 +67,8 @@ MaterialApp(
   ),
 );
 ```
+
+Read `context.nouveau` inside a themed widget. Use `accentFill` and `accentStroke` for a selected control, `accentInk` for its text and icon, and `accentHighlight` while pressed. Use the opaque `scheme.primaryContainer` over artwork. For theme pickers, pass `NouveauPalette.of(kind, brightness).swatchColor` to each `NouveauBotanicalOrb`.
 
 ## Component Catalog
 

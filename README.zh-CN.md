@@ -1,6 +1,6 @@
 # Shiori UI（栞）
 
-> [Shiori（栞）](https://github.com/SXP-Simon/shiori) 的独立 Flutter 组件库。此分支为 0.3.0-pre.1 预览版。
+> [Shiori（栞）](https://github.com/SXP-Simon/shiori) 的独立 Flutter 组件库。手机与桌面共用同一套主题和交互组件。
 
 [English](README.md) · **简体中文** · [更新日志](CHANGELOG.md) · [MIT 许可证](LICENSE)
 
@@ -25,7 +25,7 @@ dependencies:
   shiori_ui:
     git:
       url: https://github.com/SXP-Simon/shiori-ui.git
-      ref: feat/refine-shiori-ui
+      ref: main
 ```
 
 或本地路径引用：
@@ -67,6 +67,8 @@ MaterialApp(
   ),
 );
 ```
+
+在组件内从 `context.nouveau` 读取当前主题。选中时用 `accentFill` 着色，`accentStroke` 描边，文字与图标使用 `accentInk`，按下时用 `accentHighlight`。叠在图片上时，使用不透明的 `scheme.primaryContainer` 保证可读。主题选择器中的每个 `NouveauBotanicalOrb` 用 `NouveauPalette.of(kind, brightness).swatchColor` 取色。
 
 ## 组件一览
 
