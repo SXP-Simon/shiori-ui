@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../theme/nouveau_labels.dart';
 import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
 import '../theme/nouveau_theme.dart';
@@ -335,7 +336,12 @@ Future<T?> showNouveauSelectOptionSheet<T>({
                     child: PrismSectionHeader(
                       title: title,
                       icon: titleIcon,
-                      badge: badgeText ?? '${options.length} 条可用',
+                      badge:
+                          badgeText ??
+                          sheetCtx.nouveauText(
+                            '${options.length} 条可用',
+                            '${options.length} available',
+                          ),
                     ),
                   ),
                   Flexible(

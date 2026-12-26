@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/nouveau_labels.dart';
 import '../primitives/nouveau_drag_scroll.dart';
 import '../primitives/nouveau_pills.dart';
 import '../primitives/prism_kits.dart';
@@ -104,14 +105,14 @@ class NouveauFilterPanel extends StatelessWidget {
     required this.groups,
     this.horizontalPadding = 16,
     this.onReset,
-    this.resetLabel = '重置筛选',
+    this.resetLabel,
   });
 
   final bool isOpen;
   final List<NouveauFilterGroupData> groups;
   final double horizontalPadding;
   final VoidCallback? onReset;
-  final String resetLabel;
+  final String? resetLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +180,11 @@ class NouveauFilterPanel extends StatelessWidget {
                               const SizedBox(width: 5),
                               Flexible(
                                 child: Text(
-                                  resetLabel,
+                                  resetLabel ??
+                                      context.nouveauText(
+                                        '重置筛选',
+                                        'Reset filters',
+                                      ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: textTheme.labelSmall?.copyWith(

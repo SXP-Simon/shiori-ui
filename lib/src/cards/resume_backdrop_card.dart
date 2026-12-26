@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/nouveau_labels.dart';
 import '../primitives/nouveau_network_image.dart';
 import '../primitives/prism_press.dart';
 import '../theme/nouveau_theme.dart';
@@ -16,7 +17,7 @@ class ResumeBackdropCard extends StatefulWidget {
     this.statusLabel = '',
     this.progressRatio = 0.0,
     this.onDismiss,
-    this.dismissTooltip = '移除记录',
+    this.dismissTooltip,
     this.width = 244,
     this.headers,
     this.placeholder,
@@ -29,7 +30,7 @@ class ResumeBackdropCard extends StatefulWidget {
   final String statusLabel;
   final double progressRatio;
   final VoidCallback? onDismiss;
-  final String dismissTooltip;
+  final String? dismissTooltip;
   final double width;
   final Map<String, String>? headers;
   final Widget? placeholder;
@@ -171,7 +172,12 @@ class _ResumeBackdropCardState extends State<ResumeBackdropCard> {
                           top: 2,
                           right: 2,
                           child: IconButton(
-                            tooltip: widget.dismissTooltip,
+                            tooltip:
+                                widget.dismissTooltip ??
+                                context.nouveauText(
+                                  '移除记录',
+                                  'Remove from history',
+                                ),
                             onPressed: widget.onDismiss,
                             style: IconButton.styleFrom(
                               backgroundColor: Colors.black54,

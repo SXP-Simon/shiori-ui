@@ -102,16 +102,16 @@ void main() {
         ),
       );
       expect(find.text('4 / 4'), findsOneWidget);
-      await tester.tap(find.byTooltip('下一张'));
+      await tester.tap(find.byTooltip('Next slide'));
       await tester.pumpAndSettle();
       expect(visited, [0]);
-      await tester.tap(find.text('立即观看'));
+      await tester.tap(find.text('Watch now'));
       expect(watched, 0);
       expect(opened, isNull);
-      await tester.tap(find.byTooltip('上一张'));
+      await tester.tap(find.byTooltip('Previous slide'));
       await tester.pumpAndSettle();
       expect(visited, [0, 3]);
-      await tester.tap(find.text('详情'));
+      await tester.tap(find.text('Details'));
       expect(opened, 3);
       await tester.pumpWidget(const SizedBox.shrink());
       expect(controller.hasClients, isFalse);
@@ -144,7 +144,7 @@ void main() {
       await tester.pumpWidget(hero(1));
       await tester.pumpAndSettle();
       expect(controller.page, 0);
-      expect(find.byTooltip('下一张'), findsNothing);
+      expect(find.byTooltip('Next slide'), findsNothing);
       await tester.pumpWidget(hero(0));
       expect(find.byType(PageView), findsNothing);
     },
@@ -182,7 +182,7 @@ void main() {
       );
       expect(image.url, endsWith('/portrait'));
       expect(image.fallbackUrl, endsWith('/wide'));
-      await tester.tap(find.text('立即观看'));
+      await tester.tap(find.text('Watch now'));
       expect(watched, isTrue);
       expect(tester.takeException(), isNull);
     },
@@ -333,7 +333,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('已看 1100 / 1200 集'), findsOneWidget);
+      expect(find.text('1100 / 1200 watched'), findsOneWidget);
       expect(find.text('1101'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },

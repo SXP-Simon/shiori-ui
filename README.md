@@ -6,19 +6,17 @@
 
 ---
 
-Four botanical palettes, a ribbon wordmark and line-drawn flowers connect the phone and desktop layouts. The host app supplies navigation callbacks, data, media playback and storage.
+Shiori UI pairs a hand-lettered wordmark with botanical line art, translucent selections and four palettes. The host app supplies navigation, data, media playback and storage.
 
-- Supply a `railHeader` to use the floating dock, compact rail and expanded sidebar in `NouveauAdaptiveShell`. The default breakpoints are 840 and 1100 logical pixels.
-- `NouveauPosterLayout` shares responsive columns, gutters and caption heights across grids and skeletons. The spotlight uses portrait artwork on phones and widescreen artwork on larger displays.
-- `PrismPress` supports keyboard activation and visible focus. Drag horizontal shelves with a mouse, use arrow keys on the carousel and respect system preferences for reduced motion.
-- **4 Botanical Palettes + Obsidian Dark Mode**: `BotanicalPalette.celadon`, `iris`, `coralRose`, and `azure` with warm/tinted daylight surfaces and pure neutral obsidian (`#08080A`) + smoked translucent black dark mode.
-- **Bundled Original Typography**: `PlayfairDisplay` (variable + italic) paired with `LXGWWenKai` (regular + medium) using package-prefixed families (`kNouveauDisplayFont`, `kNouveauCjkFont`).
-- **Zero Heavy Runtime Plugins**: Depends only on `flutter`. No `dio`, `html`, `shared_preferences`, `media_kit`, `webview_flutter`, or `wakelock_plus`.
-- **Drop-In Friendly Names**: Preserves original public names (`buildNouveauTheme`, `NouveauPalette`, `NouveauColors`, `NouveauArchFrame`, `NouveauVineCard`, `NouveauVineButton`, `ShioriCrest`, `PrismGlassDock`, `PrismSegmentedPill`, `PrismGroupedCard`, `PrismListRow`, `AnimePosterCard`, `ResumeBackdropCard`, etc.).
+- `NouveauAdaptiveShell` moves navigation from a floating dock to a compact rail or an expanded sidebar as the window grows.
+- `NouveauPosterLayout` keeps grids and loading placeholders aligned. The spotlight switches between portrait and landscape art.
+- Keyboard focus, mouse dragging and reduced motion work across controls and carousels.
+- Built-in labels and tooltips follow the host’s Flutter locale. Chinese locales use Simplified Chinese, with English as the default. Pass a label explicitly to keep it unchanged when the locale switches.
+- The library bundles Playfair Display and LXGW WenKai. Its only runtime dependency is the Flutter SDK.
 
 ## Installation
 
-Requires Dart `^3.10.0` and Flutter `>=3.40.0`.
+See [pubspec.yaml](pubspec.yaml) for the supported SDKs.
 
 ```yaml
 dependencies:
@@ -28,7 +26,7 @@ dependencies:
       ref: main
 ```
 
-Or locally:
+For a local checkout use a relative path.
 
 ```yaml
 dependencies:
@@ -36,7 +34,7 @@ dependencies:
     path: ../shiori-ui
 ```
 
-Import the unified barrel:
+Import the library from a single entry point.
 
 ```dart
 import 'package:shiori_ui/shiori_ui.dart';
@@ -62,7 +60,7 @@ MaterialApp(
       Icons.explore_rounded,
       Icons.bookmark_rounded,
     ],
-    labels: const ['首页', '放送表', '探索', '书签匣'],
+    labels: const ['Home', 'Schedule', 'Browse', 'Library'],
     pages: pages,
   ),
 );

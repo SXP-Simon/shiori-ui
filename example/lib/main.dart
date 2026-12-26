@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shiori_ui/shiori_ui.dart';
 
 import 'detail_and_theater_showcase.dart';
@@ -27,6 +28,9 @@ class _ShioriShowcaseAppState extends State<ShioriShowcaseApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Shiori UI Showcase',
+      locale: const Locale('zh'),
+      supportedLocales: const [Locale('zh')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       debugShowCheckedModeBanner: false,
       theme: buildNouveauTheme(_palette, Brightness.light),
       darkTheme: buildNouveauTheme(_palette, Brightness.dark),

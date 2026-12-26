@@ -6,19 +6,17 @@
 
 ---
 
-四套植物配色、书签字标和花枝线稿贯穿手机和桌面界面。组件库负责界面和交互，应用负责数据、播放和存储。
+手写字标、植物线稿和半透明选中态随四套主题变化。宿主应用负责导航、数据、播放和存储。
 
-- 传入 `railHeader` 后，`NouveauAdaptiveShell` 支持底部悬浮栏、紧凑侧栏和宽屏侧栏。宽度达到 840 和 1100 逻辑像素时默认切换布局。
-- `NouveauPosterLayout` 让海报列表和骨架屏共用间距、列数和标题高度。推荐卡片在手机上优先显示竖图，宽屏上优先显示横图。
-- `PrismPress` 支持键盘激活和焦点提示。横向列表支持鼠标拖动，轮播支持方向键，系统启用减少动态效果后会跳过切换动画。
-- **四套植物主题 + 曜石纯黑暗色模式**：内置 `celadon`（青瓷森林）、`iris`（紫藤鸢尾）、`coralRose`（珊瑚玫瑰）、`azure`（天青蓝），浅色柔和纸感底面，深色统一纯中性曜石黑（`#08080A`）与半透明烟熏黑卡片，并保持 `onPrimary` 对比度 `≥ 4.5:1`。
-- **原版字体内置**：打包原版 `PlayfairDisplay`（可变体 + 斜体）与 `LXGWWenKai`（Regular + Medium），使用显式 `packages/shiori_ui/` 前缀声明，避免宿主应用 `fontFamilyFallback` 被错误改写。
-- **零重型业务依赖**：仅依赖 `flutter` SDK，不包含 `dio`、`html`、`shared_preferences`、`media_kit`、`webview_flutter` 或 `wakelock_plus`。
-- **兼容原命名**：保留 `buildNouveauTheme`、`NouveauPalette`、`NouveauColors`、`NouveauArchFrame`、`NouveauVineCard`、`NouveauVineButton`、`ShioriCrest`、`PrismGlassDock`、`PrismSegmentedPill`、`PrismGroupedCard`、`PrismListRow`、`AnimePosterCard`、`ResumeBackdropCard` 等原有类名，便于 `shiori` 后续低成本切换引入。
+- `NouveauAdaptiveShell` 根据窗口宽度切换悬浮导航栏、紧凑侧栏和宽屏侧栏。
+- `NouveauPosterLayout` 让海报网格和加载占位保持对齐，推荐区根据布局选择竖图或横图。
+- 组件支持键盘聚焦、鼠标拖动和系统减少动态效果设置。
+- 控件的默认标签和提示跟随宿主的 Flutter 语言设置。中文环境使用简体中文，其他环境默认使用英文。调用方传入的文字会原样保留。
+- 组件库内置 Playfair Display 和霞鹜文楷，运行时只依赖 Flutter SDK。
 
 ## 安装
 
-环境要求：Dart `^3.10.0`、Flutter `>=3.40.0`。
+支持的开发环境见 [pubspec.yaml](pubspec.yaml)。
 
 ```yaml
 dependencies:

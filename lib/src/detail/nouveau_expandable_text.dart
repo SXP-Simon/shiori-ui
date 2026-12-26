@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/nouveau_labels.dart';
 import '../primitives/prism_press.dart';
 import '../theme/nouveau_theme.dart';
 
@@ -9,15 +10,15 @@ class NouveauExpandableText extends StatefulWidget {
     super.key,
     required this.text,
     this.collapsedMaxLines = 3,
-    this.expandLabel = '展开全文',
-    this.collapseLabel = '收起',
+    this.expandLabel,
+    this.collapseLabel,
     this.initiallyExpanded = false,
   });
 
   final String text;
   final int collapsedMaxLines;
-  final String expandLabel;
-  final String collapseLabel;
+  final String? expandLabel;
+  final String? collapseLabel;
   final bool initiallyExpanded;
 
   @override
@@ -61,7 +62,11 @@ class _NouveauExpandableTextState extends State<NouveauExpandableText> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  _expanded ? widget.collapseLabel : widget.expandLabel,
+                  _expanded
+                      ? widget.collapseLabel ??
+                            context.nouveauText('收起', 'Show less')
+                      : widget.expandLabel ??
+                            context.nouveauText('展开全文', 'Read more'),
                   style: textTheme.labelMedium?.copyWith(
                     color: palette.accentInk,
                     fontWeight: FontWeight.w600,

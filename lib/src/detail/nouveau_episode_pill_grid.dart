@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/nouveau_labels.dart';
 import '../primitives/nouveau_drag_scroll.dart';
 import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
@@ -34,12 +35,12 @@ class NouveauEpisodePillGrid extends StatefulWidget {
     required this.onSelectEpisode,
     this.currentEpisodeNumber,
     this.watchedEpisodes = const <int>{},
-    this.sectionTitle = '选集列表',
+    this.sectionTitle,
     this.sectionIcon = Icons.view_module_rounded,
     this.badgeText,
-    this.ascendingLabel = '正序',
-    this.descendingLabel = '倒序',
-    this.searchHint = '搜索集数或分集标题…',
+    this.ascendingLabel,
+    this.descendingLabel,
+    this.searchHint,
     this.rangeChunkSize = 50,
     this.enableSearchThreshold = 24,
     this.enableSearch = true,
@@ -51,12 +52,12 @@ class NouveauEpisodePillGrid extends StatefulWidget {
   final ValueChanged<NouveauEpisodeItem> onSelectEpisode;
   final int? currentEpisodeNumber;
   final Set<int> watchedEpisodes;
-  final String sectionTitle;
+  final String? sectionTitle;
   final IconData sectionIcon;
   final String? badgeText;
-  final String ascendingLabel;
-  final String descendingLabel;
-  final String searchHint;
+  final String? ascendingLabel;
+  final String? descendingLabel;
+  final String? searchHint;
   final int rangeChunkSize;
   final int enableSearchThreshold;
   final bool enableSearch;
@@ -156,13 +157,17 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
 
     final watchedCount = widget.watchedEpisodes.length;
     final resolvedBadge =
-        widget.badgeText ?? '已看 $watchedCount / ${widget.episodes.length} 集';
+        widget.badgeText ??
+        context.nouveauText(
+          '已看 $watchedCount / ${widget.episodes.length} 集',
+          '$watchedCount / ${widget.episodes.length} watched',
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         PrismSectionHeader(
-          title: widget.sectionTitle,
+          title: widget.sectionTitle ?? context.nouveauText('选集列表', 'Episodes'),
           icon: widget.sectionIcon,
           badge: resolvedBadge,
           trailing: PrismPress(
@@ -191,8 +196,10 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
                   const SizedBox(width: 4),
                   Text(
                     _descending
-                        ? widget.descendingLabel
-                        : widget.ascendingLabel,
+                        ? widget.descendingLabel ??
+                              context.nouveauText('倒序', 'Latest')
+                        : widget.ascendingLabel ??
+                              context.nouveauText('正序', 'First'),
                     style: textTheme.labelSmall?.copyWith(
                       color: scheme.onSurface,
                       fontWeight: FontWeight.w600,
@@ -283,7 +290,12 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
                   horizontal: 12,
                   vertical: 9,
                 ),
-                hintText: widget.searchHint,
+                hintText:
+                    widget.searchHint ??
+                    context.nouveauText(
+                      '搜索集数或分集标题…',
+                      'Search by number or title…',
+                    ),
                 prefixIcon: Icon(
                   Icons.search_rounded,
                   size: 16,

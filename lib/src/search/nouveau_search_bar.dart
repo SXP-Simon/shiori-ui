@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/nouveau_labels.dart';
 import '../primitives/prism_press.dart';
 import '../theme/nouveau_theme.dart';
 
@@ -12,9 +13,9 @@ class NouveauSearchBar extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.onClear,
-    this.hintText = '搜索片名或罗马音',
-    this.clearTooltip = '清除',
-    this.filterLabel = '筛选',
+    this.hintText,
+    this.clearTooltip,
+    this.filterLabel,
     this.showFilterButton = false,
     this.filtersHighlighted = false,
     this.activeFilterCount = 0,
@@ -27,9 +28,9 @@ class NouveauSearchBar extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final VoidCallback? onClear;
-  final String hintText;
-  final String clearTooltip;
-  final String filterLabel;
+  final String? hintText;
+  final String? clearTooltip;
+  final String? filterLabel;
   final bool showFilterButton;
   final bool filtersHighlighted;
   final int activeFilterCount;
@@ -106,7 +107,9 @@ class NouveauSearchBar extends StatelessWidget {
               ).textTheme.bodyLarge?.copyWith(fontSize: 15),
               decoration: InputDecoration(
                 isDense: true,
-                hintText: hintText,
+                hintText:
+                    hintText ??
+                    context.nouveauText('搜索片名或罗马音', 'Search titles or romaji'),
                 hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontSize: 14,
                   color: scheme.onSurfaceVariant,
@@ -124,7 +127,7 @@ class NouveauSearchBar extends StatelessWidget {
             builder: (context, value, _) {
               if (value.text.isEmpty) return const SizedBox.shrink();
               return Tooltip(
-                message: clearTooltip,
+                message: clearTooltip ?? context.nouveauText('清除', 'Clear'),
                 child: NouveauCapsuleIconButton(
                   icon: Icons.close_rounded,
                   color: scheme.onSurfaceVariant,
@@ -144,7 +147,7 @@ class NouveauSearchBar extends StatelessWidget {
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: width * .4),
               child: NouveauFilterCapsuleButton(
-                label: filterLabel,
+                label: filterLabel ?? context.nouveauText('筛选', 'Filters'),
                 iconOnly: compact,
                 highlighted: filtersHighlighted,
                 activeCount: activeFilterCount,
@@ -196,18 +199,19 @@ class NouveauFilterCapsuleButton extends StatelessWidget {
     required this.highlighted,
     required this.activeCount,
     required this.onTap,
-    this.label = '筛选',
+    this.label,
     this.iconOnly = false,
   });
 
   final bool highlighted;
   final int activeCount;
   final VoidCallback onTap;
-  final String label;
+  final String? label;
   final bool iconOnly;
 
   @override
   Widget build(BuildContext context) {
+    final label = this.label ?? context.nouveauText('筛选', 'Filters');
     final palette = context.nouveau;
     final scheme = palette.scheme;
     final textTheme = Theme.of(context).textTheme;

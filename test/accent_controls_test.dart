@@ -108,9 +108,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.byTooltip('筛选'), findsOneWidget);
+      expect(find.byTooltip('Filters'), findsOneWidget);
     }
-    await tester.tap(find.text('重置筛选'));
+    await tester.tap(find.text('Reset filters'));
     expect(reset, isTrue);
   });
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/nouveau_labels.dart';
 import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
 import '../theme/nouveau_palette.dart';
@@ -305,13 +306,13 @@ class NouveauCinemaTopBar extends StatelessWidget {
     super.key,
     required this.title,
     required this.onBack,
-    this.backTooltip = '返回',
+    this.backTooltip,
     this.trailing = const <Widget>[],
   });
 
   final String title;
   final VoidCallback onBack;
-  final String backTooltip;
+  final String? backTooltip;
   final List<Widget> trailing;
 
   @override
@@ -319,7 +320,7 @@ class NouveauCinemaTopBar extends StatelessWidget {
     return Row(
       children: [
         IconButton(
-          tooltip: backTooltip,
+          tooltip: backTooltip ?? context.nouveauText('返回', 'Back'),
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: onBack,
         ),
@@ -356,17 +357,17 @@ class NouveauCinemaSkipButton extends StatelessWidget {
     super.key,
     required this.onTap,
     this.label = '+85s',
-    this.tooltip = '跳过片头 +85s',
+    this.tooltip,
   });
 
   final VoidCallback onTap;
   final String label;
-  final String tooltip;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: tooltip,
+      message: tooltip ?? context.nouveauText('跳过片头 +85s', 'Skip intro (+85s)'),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
@@ -396,15 +397,15 @@ class NouveauCinemaSpeedPopupButton extends StatelessWidget {
     required this.currentRate,
     required this.onSelected,
     this.steps = const <double>[0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0],
-    this.tooltip = '倍速播放',
-    this.normalLabel = '1.0× 正常',
+    this.tooltip,
+    this.normalLabel,
   });
 
   final double currentRate;
   final ValueChanged<double> onSelected;
   final List<double> steps;
-  final String tooltip;
-  final String normalLabel;
+  final String? tooltip;
+  final String? normalLabel;
 
   String _formatRate(double value) {
     if (value == value.roundToDouble()) return value.toStringAsFixed(1);
@@ -414,7 +415,7 @@ class NouveauCinemaSpeedPopupButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<double>(
-      tooltip: tooltip,
+      tooltip: tooltip ?? context.nouveauText('倍速播放', 'Playback speed'),
       color: NouveauColors.cinemaPopup,
       elevation: 8,
       position: PopupMenuPosition.over,
@@ -425,7 +426,9 @@ class NouveauCinemaSpeedPopupButton extends StatelessWidget {
       onSelected: onSelected,
       itemBuilder: (_) => steps.map((step) {
         final active = (step - currentRate).abs() < 0.001;
-        final label = step == 1.0 ? normalLabel : '${_formatRate(step)}×';
+        final label = step == 1.0
+            ? normalLabel ?? context.nouveauText('1.0× 正常', '1.0× Normal')
+            : '${_formatRate(step)}×';
         return PopupMenuItem<double>(
           value: step,
           height: 38,
@@ -488,22 +491,22 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
     required this.tracks,
     required this.activeIndex,
     required this.onSelected,
-    this.tooltip = '字幕轨道',
-    this.offLabel = '关闭字幕',
+    this.tooltip,
+    this.offLabel,
   });
 
   final List<NouveauCinemaSubtitleTrack> tracks;
   final int activeIndex;
   final ValueChanged<int> onSelected;
-  final String tooltip;
-  final String offLabel;
+  final String? tooltip;
+  final String? offLabel;
 
   @override
   Widget build(BuildContext context) {
     final enabled = activeIndex >= 0 && activeIndex < tracks.length;
 
     return PopupMenuButton<int>(
-      tooltip: tooltip,
+      tooltip: tooltip ?? context.nouveauText('字幕轨道', 'Subtitles'),
       color: NouveauColors.cinemaPopup,
       elevation: 8,
       position: PopupMenuPosition.over,
@@ -531,7 +534,7 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
                       : null,
                 ),
                 Text(
-                  offLabel,
+                  offLabel ?? context.nouveauText('关闭字幕', 'Subtitles off'),
                   style: TextStyle(
                     color: !enabled ? NouveauColors.cinemaGold : Colors.white,
                     fontSize: 13,
@@ -551,7 +554,7 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
               ? track.label.trim()
               : (track.lang.trim().isNotEmpty
                     ? track.lang.trim()
-                    : '字幕 ${i + 1}');
+                    : context.nouveauText('字幕 ${i + 1}', 'Subtitle ${i + 1}'));
           items.add(
             PopupMenuItem<int>(
               value: i,
@@ -610,16 +613,16 @@ class NouveauCinemaNextButton extends StatelessWidget {
   const NouveauCinemaNextButton({
     super.key,
     required this.onPressed,
-    this.tooltip = '下一集',
+    this.tooltip,
   });
 
   final VoidCallback onPressed;
-  final String tooltip;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      tooltip: tooltip,
+      tooltip: tooltip ?? context.nouveauText('下一集', 'Next episode'),
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
       icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 22),
@@ -651,14 +654,10 @@ class NouveauCinemaLoadingOverlay extends StatelessWidget {
 
 /// Stream resolution retry pill overlay extracted from TheaterScreen.
 class NouveauCinemaRetryPill extends StatelessWidget {
-  const NouveauCinemaRetryPill({
-    super.key,
-    required this.onTap,
-    this.label = '重试加载',
-  });
+  const NouveauCinemaRetryPill({super.key, required this.onTap, this.label});
 
   final VoidCallback onTap;
-  final String label;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -686,7 +685,7 @@ class NouveauCinemaRetryPill extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                label,
+                label ?? context.nouveauText('重试加载', 'Retry'),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13.5,
@@ -774,11 +773,11 @@ class NouveauWebFullscreenExitButton extends StatelessWidget {
   const NouveauWebFullscreenExitButton({
     super.key,
     required this.onTap,
-    this.tooltip = '退出全屏',
+    this.tooltip,
   });
 
   final VoidCallback onTap;
-  final String tooltip;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -787,7 +786,7 @@ class NouveauWebFullscreenExitButton extends StatelessWidget {
       right: 10,
       child: SafeArea(
         child: Tooltip(
-          message: tooltip,
+          message: tooltip ?? context.nouveauText('退出全屏', 'Exit fullscreen'),
           child: Material(
             color: Colors.black.withValues(alpha: 0.48),
             borderRadius: BorderRadius.circular(999),

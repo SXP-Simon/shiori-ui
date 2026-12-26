@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/nouveau_labels.dart';
 import '../primitives/nouveau_network_image.dart';
 import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
@@ -19,8 +20,8 @@ class NouveauVineTimelineRow extends StatelessWidget {
     this.isAired = false,
     this.isFirst = false,
     this.isLast = false,
-    this.currentSlotLabel = '即将播出',
-    this.airedSlotLabel = '已播出',
+    this.currentSlotLabel,
+    this.airedSlotLabel,
     this.headers,
     this.placeholder,
   });
@@ -34,8 +35,8 @@ class NouveauVineTimelineRow extends StatelessWidget {
   final bool isAired;
   final bool isFirst;
   final bool isLast;
-  final String currentSlotLabel;
-  final String airedSlotLabel;
+  final String? currentSlotLabel;
+  final String? airedSlotLabel;
   final Map<String, String>? headers;
   final Widget? placeholder;
 
@@ -187,7 +188,11 @@ class NouveauVineTimelineRow extends StatelessWidget {
                                       const SizedBox(width: 6),
                                       Flexible(
                                         child: Text(
-                                          currentSlotLabel,
+                                          currentSlotLabel ??
+                                              context.nouveauText(
+                                                '即将播出',
+                                                'Up next',
+                                              ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: textTheme.labelMedium
@@ -201,7 +206,8 @@ class NouveauVineTimelineRow extends StatelessWidget {
                                   )
                                 else if (isAired)
                                   Text(
-                                    airedSlotLabel,
+                                    airedSlotLabel ??
+                                        context.nouveauText('已播出', 'Aired'),
                                     style: textTheme.labelSmall?.copyWith(
                                       color: palette.accentInk,
                                     ),

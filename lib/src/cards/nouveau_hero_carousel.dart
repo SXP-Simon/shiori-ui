@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/nouveau_labels.dart';
 import '../primitives/nouveau_drag_scroll.dart';
 import '../primitives/nouveau_network_image.dart';
 import '../primitives/prism_press.dart';
@@ -40,8 +41,8 @@ class NouveauHeroSpotlightCarousel extends StatefulWidget {
     this.currentPage,
     this.onPageChanged,
     this.height = 348,
-    this.primaryActionLabel = '立即观看',
-    this.secondaryActionLabel = '详情',
+    this.primaryActionLabel,
+    this.secondaryActionLabel,
     this.headers,
   });
 
@@ -52,8 +53,8 @@ class NouveauHeroSpotlightCarousel extends StatefulWidget {
   final int? currentPage;
   final ValueChanged<int>? onPageChanged;
   final double height;
-  final String primaryActionLabel;
-  final String secondaryActionLabel;
+  final String? primaryActionLabel;
+  final String? secondaryActionLabel;
   final Map<String, String>? headers;
 
   @override
@@ -174,8 +175,12 @@ class _NouveauHeroSpotlightCarouselState
                         wide: wide,
                         inset: inset,
                         headers: widget.headers,
-                        primaryLabel: widget.primaryActionLabel,
-                        secondaryLabel: widget.secondaryActionLabel,
+                        primaryLabel:
+                            widget.primaryActionLabel ??
+                            context.nouveauText('立即观看', 'Watch now'),
+                        secondaryLabel:
+                            widget.secondaryActionLabel ??
+                            context.nouveauText('详情', 'Details'),
                         onWatch: () => widget.onWatch(index),
                         onDetail: () => widget.onDetail(index),
                       ),
@@ -220,7 +225,9 @@ class _PageControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     Widget arrow(int delta) => IconButton(
-      tooltip: delta < 0 ? '上一张' : '下一张',
+      tooltip: delta < 0
+          ? context.nouveauText('上一张', 'Previous slide')
+          : context.nouveauText('下一张', 'Next slide'),
       onPressed: () => onSelect(active + delta),
       style: IconButton.styleFrom(
         backgroundColor: const Color(0x6608090B),
@@ -268,7 +275,7 @@ class _PageControls extends StatelessWidget {
         (i) => Flexible(
           child: Semantics(
             button: true,
-            label: '第 ${i + 1} 张',
+            label: context.nouveauText('第 ${i + 1} 张', 'Slide ${i + 1}'),
             selected: i == active,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,

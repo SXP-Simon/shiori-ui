@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/nouveau_labels.dart';
 import '../primitives/nouveau_network_image.dart';
 import '../primitives/nouveau_pills.dart';
 import '../theme/nouveau_ornaments.dart';
@@ -25,13 +26,13 @@ class NouveauDetailHeroHeader extends StatelessWidget {
     this.onPrimaryAction,
     this.actionTrailing,
     this.onBack,
-    this.backTooltip = '返回',
+    this.backTooltip,
     this.topCenterWidget,
     this.topTrailingWidget,
     this.isBookmarked = false,
     this.onToggleBookmark,
-    this.bookmarkTooltip = '收藏番剧',
-    this.unbookmarkTooltip = '取消收藏',
+    this.bookmarkTooltip,
+    this.unbookmarkTooltip,
     this.horizontalPadding = 16,
     this.backdropHeight = 260,
   });
@@ -48,13 +49,13 @@ class NouveauDetailHeroHeader extends StatelessWidget {
   final VoidCallback? onPrimaryAction;
   final Widget? actionTrailing;
   final VoidCallback? onBack;
-  final String backTooltip;
+  final String? backTooltip;
   final Widget? topCenterWidget;
   final Widget? topTrailingWidget;
   final bool isBookmarked;
   final VoidCallback? onToggleBookmark;
-  final String bookmarkTooltip;
-  final String unbookmarkTooltip;
+  final String? bookmarkTooltip;
+  final String? unbookmarkTooltip;
   final double horizontalPadding;
   final double backdropHeight;
 
@@ -137,7 +138,8 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                   children: [
                     if (onBack != null)
                       IconButton(
-                        tooltip: backTooltip,
+                        tooltip:
+                            backTooltip ?? context.nouveauText('返回', 'Back'),
                         icon: const Icon(
                           Icons.arrow_back_rounded,
                           color: Colors.white,
@@ -157,8 +159,10 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                     else if (onToggleBookmark != null)
                       IconButton(
                         tooltip: isBookmarked
-                            ? unbookmarkTooltip
-                            : bookmarkTooltip,
+                            ? unbookmarkTooltip ??
+                                  context.nouveauText('取消收藏', 'Remove bookmark')
+                            : bookmarkTooltip ??
+                                  context.nouveauText('收藏番剧', 'Bookmark'),
                         icon: Icon(
                           isBookmarked
                               ? Icons.bookmark_rounded
