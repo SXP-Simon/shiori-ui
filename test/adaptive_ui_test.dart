@@ -26,6 +26,32 @@ const _slides = [
 ];
 
 void main() {
+  testWidgets('Signature scales as a unit and keeps one accessible name', (
+    tester,
+  ) async {
+    for (final width in [96.0, 155.0, 220.0]) {
+      await tester.pumpWidget(
+        _app(
+          Center(
+            child: SizedBox(
+              width: width,
+              child: const Align(
+                alignment: Alignment.centerLeft,
+                child: ShioriWordmark(),
+              ),
+            ),
+          ),
+          scale: 2.0,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final size = tester.getSize(find.byType(ShioriWordmark));
+      expect(size.width, lessThanOrEqualTo(width));
+      expect(size.aspectRatio, closeTo(155 / 40, .01));
+      expect(find.bySemanticsLabel('Shiori 栞'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
   testWidgets(
     'A press target accepts keyboard activation and skips disabled siblings',
     (tester) async {

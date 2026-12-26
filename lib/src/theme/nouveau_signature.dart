@@ -51,26 +51,157 @@ class ShioriWordmark extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 7),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: Text(
-                'Shiori',
-                textScaler: TextScaler.noScaling,
-                style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                  fontFamily: kNouveauDisplayFont,
-                  color: Color.lerp(ink, palette.scheme.onSurface, .35),
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: -.25,
-                  fontSize: 29,
-                  height: 1,
-                ),
+            CustomPaint(
+              painter: _ShioriScriptPainter(
+                Color.lerp(ink, palette.scheme.onSurface, .35)!,
               ),
+              size: _ShioriScriptPainter.designSize,
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Drawn as a single signature, with broad downstrokes and fine joins.
+class _ShioriScriptPainter extends CustomPainter {
+  const _ShioriScriptPainter(this.ink);
+  final Color ink;
+  static const designSize = Size(114, 40);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(
+      size.width / designSize.width,
+      size.height / designSize.height,
+    );
+    final pen = Paint()..color = ink;
+    void draw(Path shape) => canvas.drawPath(shape, pen);
+
+    // S. The return stroke of the lower bowl leads into the ascender.
+    draw(
+      Path()
+        ..moveTo(20.9, 13.7)
+        ..cubicTo(24.6, 11.7, 29.3, 6.6, 25.7, 5.35)
+        ..cubicTo(21.8, 4, 12.75, 7.1, 12.6, 10.55)
+        ..cubicTo(12.4, 13.55, 20.1, 15.7, 23.55, 20)
+        ..cubicTo(29.15, 26.9, 21.5, 33.45, 10.9, 33.45)
+        ..cubicTo(.75, 33.45, -2.35, 26.65, 6.25, 23.55)
+        ..cubicTo(9.95, 22.19, 15.75, 23.2, 20, 23.4)
+        ..cubicTo(24.1, 23.7, 28, 23.1, 32.5, 20.6)
+        ..lineTo(32.6, 21.7)
+        ..cubicTo(28.9, 24.7, 22.9, 24.95, 19.9, 24.7)
+        ..cubicTo(15.7, 24.35, 9.2, 23.5, 6.8, 24.8)
+        ..cubicTo(.92, 27.4, 3.08, 32.1, 10.65, 32.05)
+        ..cubicTo(18.6, 32, 24.5, 27.1, 20.5, 22.8)
+        ..cubicTo(16.5, 18.55, 7.05, 16.1, 8.5, 10.78)
+        ..cubicTo(10.04, 5.25, 21.85, 1.58, 27.17, 4.1)
+        ..cubicTo(32.9, 6.8, 25.7, 14.3, 20.85, 14.15)
+        ..quadraticBezierTo(20.25, 13.95, 20.9, 13.7)
+        ..close(),
+    );
+
+    // h
+    draw(
+      Path()
+        ..moveTo(30.2, 22)
+        ..cubicTo(36.8, 18.5, 46.2, 4.75, 43.45, 4.75)
+        ..cubicTo(40.8, 4.75, 34.5, 24.2, 31.5, 30)
+        ..cubicTo(30.95, 31.3, 30.7, 31.5, 29.97, 31.5)
+        ..lineTo(27.6, 31.5)
+        ..cubicTo(29.45, 27.65, 31, 21.38, 33.4, 16.7)
+        ..cubicTo(36.9, 8.15, 40.3, 3.45, 43.7, 3.45)
+        ..cubicTo(50.5, 3.45, 37.15, 20.25, 30.45, 23.2)
+        ..close(),
+    );
+    draw(
+      Path()
+        ..moveTo(30.5, 27.9)
+        ..cubicTo(36.25, 19.5, 42.35, 14.25, 45.3, 17.45)
+        ..cubicTo(48.25, 20.5, 39.5, 29.75, 43.55, 30.35)
+        ..cubicTo(46.9, 30.85, 53.15, 21.4, 54.35, 19.4)
+        ..lineTo(54.95, 20.6)
+        ..cubicTo(52.65, 24.35, 46.95, 32.6, 42.55, 31.85)
+        ..cubicTo(34.15, 30.5, 45.6, 17.85, 41.85, 18.2)
+        ..cubicTo(39.35, 18.45, 33.45, 25.3, 30.95, 30.75)
+        ..close(),
+    );
+
+    // i
+    draw(
+      Path()
+        ..moveTo(58.35, 17.15)
+        ..cubicTo(55.2, 24.15, 51.3, 30.25, 54.95, 30.35)
+        ..cubicTo(57.3, 30.45, 61.95, 25.1, 64.25, 21.6)
+        ..lineTo(64.8, 22.6)
+        ..cubicTo(63.2, 25.5, 57.9, 32.15, 53.8, 31.95)
+        ..cubicTo(47.05, 31.65, 51.6, 22.85, 54.35, 18.3)
+        ..quadraticBezierTo(55.6, 16.25, 58.35, 17.15)
+        ..close(),
+    );
+
+    // o
+    draw(
+      Path()
+        ..moveTo(72.45, 16.45)
+        ..cubicTo(80.95, 16.45, 74.65, 32, 66.15, 32)
+        ..cubicTo(56.4, 32, 63, 16.45, 72.45, 16.45)
+        ..close()
+        ..moveTo(72.6, 17.9)
+        ..cubicTo(67.6, 17.9, 62.1, 30.55, 66.85, 30.55)
+        ..cubicTo(72.1, 30.55, 78, 17.9, 72.6, 17.9)
+        ..close(),
+    );
+
+    // The o ends in a small bow that lifts the r.
+    draw(
+      Path()
+        ..moveTo(72.1, 18.2)
+        ..cubicTo(73.4, 23.4, 81.2, 21.3, 83.2, 16.45)
+        ..cubicTo(84.75, 12.7, 88.35, 14.6, 85.2, 17.75)
+        ..cubicTo(84.25, 18.7, 86.4, 18.75, 90.35, 18.25)
+        ..quadraticBezierTo(92.65, 17.95, 91.55, 20.05)
+        ..cubicTo(89.4, 24.2, 85.4, 30.35, 88.6, 30.35)
+        ..cubicTo(91.05, 30.35, 97.5, 22.6, 99.15, 19.55)
+        ..lineTo(99.6, 20.95)
+        ..cubicTo(97, 25.05, 91.75, 31.95, 87.5, 31.95)
+        ..cubicTo(80.45, 31.95, 84.9, 23.65, 87.85, 20.05)
+        ..quadraticBezierTo(83.7, 20.5, 83.25, 18.55)
+        ..cubicTo(79.55, 23.55, 71.55, 23.95, 70.75, 18.85)
+        ..close(),
+    );
+
+    // i and its tapered exit.
+    draw(
+      Path()
+        ..moveTo(103.1, 17.15)
+        ..cubicTo(99.45, 24.95, 96.6, 30.2, 100.25, 30.2)
+        ..cubicTo(103.4, 30.2, 108.35, 26.5, 112.7, 21.85)
+        ..quadraticBezierTo(113.5, 21.3, 112.95, 22.4)
+        ..cubicTo(110.2, 26.35, 103.4, 32.05, 98.8, 32.05)
+        ..cubicTo(92.1, 32.05, 96.1, 23.4, 99.1, 18.3)
+        ..quadraticBezierTo(100.15, 16.4, 103.1, 17.15)
+        ..close(),
+    );
+
+    // A pair of slanted pen marks, echoing the bookmark's bud.
+    for (final x in [56.6, 101.35]) {
+      draw(
+        Path()
+          ..moveTo(x + 4.95, 8.95)
+          ..cubicTo(x + 4.9, 11.15, x + 3.25, 13.6, x + 1.35, 13.45)
+          ..cubicTo(x - 1.35, 13.25, x + .6, 9.25, x + 4.95, 8.95)
+          ..close(),
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_ShioriScriptPainter oldDelegate) =>
+      ink != oldDelegate.ink;
 }
 
 class _BookmarkPainter extends CustomPainter {
