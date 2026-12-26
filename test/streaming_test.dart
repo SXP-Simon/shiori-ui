@@ -229,6 +229,7 @@ void main() {
         tester.getSize(find.byType(NouveauHeroSpotlightCarousel)),
         loadingSize,
       );
+      expect(find.byType(NouveauSprig), findsNothing);
       final watch = find.byIcon(Icons.play_arrow_rounded);
       final details = find.byIcon(Icons.info_outline_rounded);
       expect(

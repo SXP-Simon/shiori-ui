@@ -247,7 +247,7 @@ class _PageControls extends StatelessWidget {
       final counter = DecoratedBox(
         decoration: ShapeDecoration(
           color: surface,
-          shape: StadiumBorder(side: BorderSide(color: palette.accentStroke)),
+          shape: const StadiumBorder(),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
@@ -347,6 +347,8 @@ class _Spotlight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // At large text sizes the two title lines can reach the upper corner.
+    final ornament = wide || MediaQuery.textScalerOf(context).scale(14) <= 19;
     return PrismPress(
       onTap: onDetail,
       scaleDown: 0.995,
@@ -355,8 +357,8 @@ class _Spotlight extends StatelessWidget {
         fallbackUrl: wide ? slide.posterUrl : slide.backdropUrl,
         alignment: wide ? const Alignment(.4, 0) : const Alignment(0, -.65),
         headers: headers,
-        loadingPlaceholder: const _SpotlightPaper(loading: true),
-        placeholder: slide.placeholder ?? const _SpotlightPaper(),
+        loadingPlaceholder: _SpotlightPaper(loading: true, ornament: ornament),
+        placeholder: slide.placeholder ?? _SpotlightPaper(ornament: ornament),
         // Fade the wallpaper alone. The actions must keep keyboard focus
         // and appear only once in the tree throughout the transition.
         frameBuilder: (context, artwork, decoded) {
@@ -547,9 +549,10 @@ class _Spotlight extends StatelessWidget {
 /// A quiet theme-colored surface while the feed or its artwork is pending.
 /// The corner sprig is the same linework as the desktop rail.
 class _SpotlightPaper extends StatelessWidget {
-  const _SpotlightPaper({this.loading = false});
+  const _SpotlightPaper({this.loading = false, this.ornament = true});
 
   final bool loading;
+  final bool ornament;
 
   @override
   Widget build(BuildContext context) {
@@ -575,12 +578,13 @@ class _SpotlightPaper extends StatelessWidget {
             ),
           ),
         ),
-        const FractionallySizedBox(
-          heightFactor: .36,
-          widthFactor: .40,
-          alignment: Alignment.topRight,
-          child: RotatedBox(quarterTurns: 2, child: NouveauSprig()),
-        ),
+        if (ornament)
+          const FractionallySizedBox(
+            heightFactor: .36,
+            widthFactor: .40,
+            alignment: Alignment.topRight,
+            child: RotatedBox(quarterTurns: 2, child: NouveauSprig()),
+          ),
       ],
     );
   }

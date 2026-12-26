@@ -98,6 +98,43 @@ void main() {
     },
   );
 
+  imageTest(
+    'watch stays focused when the first URL fails and a fallback decodes',
+    (tester, client) async {
+      final wait = Completer<void>();
+      client.hold = wait.future;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildNouveauTheme(BotanicalPalette.celadon, Brightness.light),
+          home: Scaffold(
+            body: NouveauHeroSpotlightCarousel(
+              slides: const [
+                NouveauHeroSlide(
+                  title: 'Autumn',
+                  backdropUrl: _bad,
+                  posterUrl: _wide,
+                ),
+              ],
+              onWatch: (_) {},
+              onDetail: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final watch = find.text('Watch now');
+      final focus = Focus.of(tester.element(watch));
+      focus.requestFocus();
+      await tester.pump();
+      expect(focus.hasPrimaryFocus, isTrue);
+      wait.complete();
+      await _pumpUntil(tester, () => _pixels(tester) != null);
+      await tester.pumpAndSettle();
+      expect(focus.hasPrimaryFocus, isTrue);
+      expect(find.byType(NouveauSprig), findsNothing);
+    },
+  );
+
   testWidgets('page counters keep contrasting ink with missing artwork', (
     tester,
   ) async {

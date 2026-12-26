@@ -9,6 +9,12 @@ import 'nouveau_streaming_shimmer.dart';
 
 export 'nouveau_streaming_shimmer.dart';
 
+// A failed primary image delegates to another Image. Keep the interactive
+// frame attached to the outer element when that inner subtree is replaced.
+class _FrameKey extends GlobalObjectKey {
+  const _FrameKey(BuildContext super.value);
+}
+
 class NouveauNetworkImage extends StatelessWidget {
   const NouveauNetworkImage({
     super.key,
@@ -48,8 +54,14 @@ class NouveauNetworkImage extends StatelessWidget {
   final Widget Function(BuildContext context, Widget child, bool decoded)?
   frameBuilder;
 
-  Widget _present(BuildContext context, Widget child, bool decoded) =>
-      frameBuilder?.call(context, child, decoded) ?? child;
+  Widget _present(BuildContext owner, Widget child, bool decoded) {
+    final builder = frameBuilder;
+    if (builder == null) return child;
+    return KeyedSubtree(
+      key: _FrameKey(owner),
+      child: builder(owner, child, decoded),
+    );
+  }
 
   /// Decode fixed-size thumbnails close to their physical display size.
   ///
@@ -103,14 +115,16 @@ class NouveauNetworkImage extends StatelessWidget {
   }) {
     final source = NetworkImage(sourceUrl, headers: headers);
     Widget onFrameDecoded(
-      BuildContext context,
+      BuildContext imageContext,
       Widget child,
       int? frame,
       bool sync,
     ) {
       final reveal = NouveauImageReveal.frame(
-        context,
-        frame == null ? child : imageBuilder?.call(context, child) ?? child,
+        imageContext,
+        frame == null
+            ? child
+            : imageBuilder?.call(imageContext, child) ?? child,
         frame,
         sync,
         loadingWidget,
@@ -124,7 +138,7 @@ class NouveauNetworkImage extends StatelessWidget {
       alignment: alignment,
       frameBuilder: onFrame,
       gaplessPlayback: provider is _ThumbnailProvider,
-      errorBuilder: (context, error, stackTrace) {
+      errorBuilder: (_, error, stackTrace) {
         if (fallbackOnError && fallback.isNotEmpty) {
           return _buildImage(
             context,
