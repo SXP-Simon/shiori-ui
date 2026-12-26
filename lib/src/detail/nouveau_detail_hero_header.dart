@@ -102,13 +102,15 @@ class NouveauDetailHeroHeader extends StatelessWidget {
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1100),
-                child: const Padding(
-                  padding: EdgeInsetsDirectional.only(end: 64),
-                  child: FractionallySizedBox(
-                    alignment: AlignmentDirectional.topEnd,
-                    heightFactor: .58,
-                    widthFactor: .42,
-                    child: RotatedBox(quarterTurns: 2, child: NouveauSprig()),
+                child: const SizedBox.expand(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(end: 64),
+                    child: FractionallySizedBox(
+                      alignment: AlignmentDirectional.topEnd,
+                      heightFactor: .58,
+                      widthFactor: .42,
+                      child: RotatedBox(quarterTurns: 2, child: NouveauSprig()),
+                    ),
                   ),
                 ),
               ),

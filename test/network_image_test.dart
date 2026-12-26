@@ -134,6 +134,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(ink().computeLuminance(), lessThan(.25));
       expect(find.byType(NouveauSprig), findsOneWidget);
+      final sprig = tester.getRect(find.byType(NouveauSprig));
+      expect(sprig.top, 0);
+      expect(sprig.right, lessThan(tester.getRect(find.byKey(trailing)).left));
+      expect(sprig.right, greaterThan(600));
       await tester.tap(back);
       pending.complete();
       await _pumpUntil(tester, () => _pixels(tester) != null);
