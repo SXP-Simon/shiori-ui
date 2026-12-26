@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from io import BytesIO
 from math import isqrt
 from pathlib import Path
-from zlib import crc32
 
 from fontTools.ttLib import TTFont
 
@@ -65,32 +64,45 @@ def movable_ids(font: TTFont) -> list[int]:
     )
 
 
+# DEFLATE can reference matches in the previous 32 KiB. Very common
+# sequences have little value in deciding which glyph to place next.
+GROUP_LIMIT = 192
+WEIGHTS = [0] + [isqrt(65536 // n) for n in range(1, GROUP_LIMIT + 1)]
+
+
 @dataclass
 class Match:
-    members: tuple[int, ...]
-    weight: int
+    remaining: list[int]
+    size: int
     active: int = 0
 
 
 def shared_sequences(glyphs: list[bytes], movable: list[int]) -> list[list[Match]]:
-    # Sample 10-byte sequences after each glyph header. CRC selects the sample
-    # reproducibly. Only exact bytes are compared and very common runs are ignored.
+    # Index every 5-byte sequence after each header. Store singletons as
+    # integers to keep peak memory down until we find a second occurrence.
     sequences = {}
     for index in movable:
         data = glyphs[index]
-        for offset in range(10, len(data) - 9):
-            token = data[offset : offset + 10]
-            if crc32(token) & 1:
-                continue
-            group = sequences.get(token, ())
-            if len(group) <= 40 and (not group or group[-1] != index):
+        for offset in range(10, len(data) - 4):
+            token = data[offset : offset + 5]
+            group = sequences.get(token)
+            if group is None:
+                sequences[token] = index
+            elif isinstance(group, int):
+                if group != index:
+                    sequences[token] = (group, index)
+            elif len(group) <= GROUP_LIMIT and group[-1] != index:
                 sequences[token] = group + (index,)
 
-    groups = Counter(group for group in sequences.values() if 2 <= len(group) <= 40)
+    groups = Counter(
+        group
+        for group in sequences.values()
+        if isinstance(group, tuple) and len(group) <= GROUP_LIMIT
+    )
+    del sequences
     matches = [[] for _ in glyphs]
     for members, size in groups.items():
-        # Prioritize long common runs and rare sequences, using integer math.
-        match = Match(members, size * isqrt(65536 // (len(members) - 1)))
+        match = Match(list(members), size)
         for i in members:
             matches[i].append(match)
     return matches
@@ -109,17 +121,28 @@ def glyph_order(font: TTFont) -> list[str]:
     matches = shared_sequences(glyphs, movable)
     slots = set(movable)
     scores = [-1] * len(names)
+    # Partially normalize for each glyph's total number of potential matches,
+    # so long glyphs do not monopolize the window. Use only integer arithmetic.
+    # At 20,000 points of potential matches the factor is 256 (8-bit
+    # fractional precision). The offset bounds it for low-scoring glyphs.
+    scale = [0] * len(names)
     for i in movable:
         scores[i] = 0
+        total = sum(m.size * WEIGHTS[len(m.remaining) - 1] for m in matches[i])
+        scale[i] = isqrt(256**2 * 25_000 // (5_000 + total))
 
     def update(index: int, delta: int) -> None:
         for match in matches[index]:
-            present = match.active > 0
+            before = WEIGHTS[len(match.remaining)] if match.active else 0
             match.active += delta
-            if present != (match.active > 0):
-                for j in match.members:
-                    if scores[j] >= 0:
-                        scores[j] += delta * match.weight
+            if delta > 0:
+                match.remaining.remove(index)
+            # Prioritize matches with fewer unplaced glyphs left in the group.
+            after = WEIGHTS[len(match.remaining)] if match.active else 0
+            if before != after:
+                change = (after - before) * match.size
+                for j in match.remaining:
+                    scores[j] += change * scale[j]
 
     # Greedily keep matching glyphs inside DEFLATE's 32 KiB history. Leave
     # room for the next glyph. Ties always prefer the lowest original ID.
@@ -134,7 +157,7 @@ def glyph_order(font: TTFont) -> list[str]:
         recent.append(i)
         size += len(glyphs[i])
         update(i, 1)
-        while size > 30000:
+        while size > 31_000:
             old = recent.popleft()
             size -= len(glyphs[old])
             update(old, -1)
