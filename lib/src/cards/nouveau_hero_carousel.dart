@@ -18,6 +18,7 @@ class NouveauHeroSlide {
     this.backdropUrl = '',
     this.posterUrl = '',
     this.badgeText,
+    this.compactBadgeText,
     this.subtitle,
     this.metaTokens = const <String>[],
     this.placeholder,
@@ -27,6 +28,10 @@ class NouveauHeroSlide {
   final String backdropUrl;
   final String posterUrl;
   final String? badgeText;
+
+  /// A short alternative for narrow cards, such as just the episode counts.
+  /// Assistive technologies still read the full badge and metadata.
+  final String? compactBadgeText;
   final String? subtitle;
   final List<String> metaTokens;
   final Widget? placeholder;
@@ -393,7 +398,7 @@ class _Spotlight extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (eyebrow.isNotEmpty) ...[
-          _badge(context, type, eyebrow, photo),
+          _badge(context, type, eyebrow, photo, availableWidth),
           SizedBox(height: wide ? 12 : 8),
         ],
         Text(
@@ -446,6 +451,7 @@ class _Spotlight extends StatelessWidget {
     TextTheme type,
     String eyebrow,
     bool photo,
+    double width,
   ) {
     final accent = photo ? const Color(0xFFF3D797) : context.nouveau.accentInk;
     final shadows = !photo
@@ -454,6 +460,25 @@ class _Spotlight extends StatelessWidget {
             Shadow(blurRadius: 3, color: Colors.black87),
             Shadow(blurRadius: 7, color: Colors.black87),
           ];
+    final style = type.labelMedium?.copyWith(
+      color: accent,
+      fontSize: wide ? 15 : 14,
+      letterSpacing: 1.15,
+      fontWeight: FontWeight.w700,
+      shadows: shadows,
+    );
+    // Give the line ornament up before shortening the text. Never leave
+    // half of an episode count on screen when the user enlarges the font.
+    final space = width.clamp(0.0, _SpotlightFrame.textWidth) - 24;
+    final fullWidth = TextPainter.computeWidth(
+      text: TextSpan(text: eyebrow, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+      maxLines: 1,
+    ).ceilToDouble();
+    final compact = slide.compactBadgeText?.trim() ?? '';
+    final abbreviated = fullWidth > space && compact.isNotEmpty;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -465,24 +490,25 @@ class _Spotlight extends StatelessWidget {
         ),
         const SizedBox(width: 7),
         Flexible(
-          child: Text(
-            eyebrow,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: type.labelMedium?.copyWith(
-              color: accent,
-              fontSize: wide ? 15 : 14,
-              letterSpacing: 1.15,
-              fontWeight: FontWeight.w700,
-              shadows: shadows,
-            ),
+          child: abbreviated
+              ? FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(compact, style: style, semanticsLabel: eyebrow),
+                )
+              : Text(
+                  eyebrow,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style,
+                ),
+        ),
+        if (fullWidth + 47 <= space) ...[
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 35,
+            child: Divider(color: accent.withValues(alpha: .66)),
           ),
-        ),
-        const SizedBox(width: 12),
-        SizedBox(
-          width: 35,
-          child: Divider(color: accent.withValues(alpha: .66)),
-        ),
+        ],
       ],
     );
   }
@@ -593,6 +619,8 @@ class _SpotlightPaper extends StatelessWidget {
 /// Shares the typography bounds and button clearance with a slide. Only
 /// decoded artwork needs the dark contrast gradient for light lettering.
 class _SpotlightFrame extends StatelessWidget {
+  static const textWidth = 520.0;
+
   const _SpotlightFrame({
     required this.wide,
     required this.inset,
@@ -670,7 +698,7 @@ class _SpotlightFrame extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: area.maxWidth.clamp(0.0, 520.0),
+                    maxWidth: area.maxWidth.clamp(0.0, textWidth),
                   ),
                   child: content(context, area.maxWidth),
                 ),

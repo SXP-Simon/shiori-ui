@@ -216,7 +216,8 @@ void main() {
               (i) => const NouveauHeroSlide(
                 title: 'A tale of sunshine and rain',
                 subtitle: '海からの風',
-                badgeText: 'Featured · SUB 8',
+                badgeText: 'Featured · SUB 8 / DUB 4',
+                compactBadgeText: 'SUB 8 / DUB 4',
               ),
             ),
             onWatch: (i) => opened.add(i),
@@ -230,6 +231,12 @@ void main() {
         loadingSize,
       );
       expect(find.byType(NouveauSprig), findsNothing);
+      final count = find.text('SUB 8 / DUB 4');
+      expect(
+        tester.widget<Text>(count).semanticsLabel,
+        'Featured · SUB 8 / DUB 4',
+      );
+      expect(tester.getTopRight(count).dx, lessThanOrEqualTo(width - 20));
       final watch = find.byIcon(Icons.play_arrow_rounded);
       final details = find.byIcon(Icons.info_outline_rounded);
       expect(
