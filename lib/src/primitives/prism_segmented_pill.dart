@@ -9,7 +9,11 @@ import 'prism_selection.dart';
 
 @immutable
 class PillOption<T> {
-  const PillOption({required this.value, this.label, this.icon});
+  const PillOption({required this.value, this.label, this.icon, this.key});
+
+  /// Optional anchor for the entire interactive slot. The enclosing scroll
+  /// view can use this to reveal a selected segment, including icon-only ones.
+  final Key? key;
 
   final T value;
   final String? label;
@@ -101,6 +105,7 @@ class PrismSegmentedPill<T> extends StatelessWidget {
             final tooltip = hasLabel ? option.label! : '${option.value}';
 
             return Tooltip(
+              key: option.key,
               message: tooltip,
               excludeFromSemantics: hasLabel,
               child: PrismPress(

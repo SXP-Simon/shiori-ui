@@ -3,6 +3,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shiori_ui/shiori_ui.dart';
 
 void main() {
+  testWidgets('Option keys anchor the whole slot through a selection change', (
+    tester,
+  ) async {
+    final key = GlobalKey();
+    var selected = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, update) => PrismSegmentedPill<int>(
+              compact: true,
+              selected: selected,
+              onChanged: (value) => update(() => selected = value),
+              options: [
+                const PillOption(value: 0, label: 'First'),
+                PillOption(value: 1, key: key, icon: Icons.next_plan),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final slot = find.byKey(key);
+    final before = tester.getRect(slot);
+    expect(before.width, greaterThanOrEqualTo(kMinInteractiveDimension));
+    expect(before.center, tester.getCenter(find.byIcon(Icons.next_plan)));
+    await tester.tap(slot);
+    await tester.pumpAndSettle();
+    expect(selected, 1);
+    expect(tester.getRect(slot), before);
+  });
+
   testWidgets('Compact rows keep navigation icons inline and stack controls', (
     tester,
   ) async {
