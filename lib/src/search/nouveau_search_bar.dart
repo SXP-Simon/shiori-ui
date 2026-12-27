@@ -102,15 +102,18 @@ class NouveauSearchBar extends StatelessWidget {
               onSubmitted: onSubmitted,
               cursorColor: palette.accentInk,
               textInputAction: TextInputAction.search,
-              style: Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(fontSize: 15),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(fontSize: 15),
               decoration: InputDecoration(
                 isDense: true,
                 hintText:
                     hintText ??
                     context.nouveauText('搜索片名或罗马音', 'Search titles or romaji'),
-                hintStyle: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(fontSize: 14, color: scheme.onSurfaceVariant),
+                hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontSize: 14,
+                  color: scheme.onSurfaceVariant,
+                ),
                 filled: false,
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,

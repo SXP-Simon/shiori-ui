@@ -111,6 +111,12 @@ class NouveauPalette {
       ? const Color(0xFFECCD88)
       : const Color(0xFF825C20);
 
+  /// Luminous accent for dark video stages and cinema HUD overlays,
+  /// following the active [BotanicalPalette] in both light and dark modes.
+  Color get cinemaAccent => brightness == Brightness.dark
+      ? scheme.primary
+      : NouveauPalette.of(kind, Brightness.dark).scheme.primary;
+
   factory NouveauPalette.of(BotanicalPalette palette, Brightness brightness) {
     final dark = brightness == Brightness.dark;
 

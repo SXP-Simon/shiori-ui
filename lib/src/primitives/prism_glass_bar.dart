@@ -93,8 +93,9 @@ class PrismGlassDock extends StatelessWidget {
       final color = active ? palette.accentInk : scheme.onSurfaceVariant;
       final tooltip = label.isNotEmpty
           ? label
-          : MaterialLocalizations.of(context)
-                .tabLabel(tabIndex: i + 1, tabCount: count);
+          : MaterialLocalizations.of(
+              context,
+            ).tabLabel(tabIndex: i + 1, tabCount: count);
       final icon = Icon(
         icons[i],
         size: rail ? 21 : 22,

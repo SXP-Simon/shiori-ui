@@ -37,9 +37,11 @@
 ///   [NouveauCaptionStyle], [NouveauCaptionSize], [NouveauCinemaCaption],
 ///   [NouveauCinemaSkipButton], [NouveauCinemaSpeedPopupButton],
 ///   [NouveauCinemaSubtitleTrack], [NouveauCinemaSubtitlePopupButton],
-///   [NouveauCinemaNextButton], [NouveauCinemaLoadingOverlay],
-///   [NouveauCinemaRetryPill], [NouveauTheaterDesktopBar],
-///   [NouveauWebFullscreenExitButton]
+///   [NouveauCinemaNextButton], [NouveauCinemaSpinner],
+///   [NouveauCinemaLoadingOverlay], [NouveauCinemaRetryPill],
+///   [NouveauCinemaEpisodesButton], [NouveauCinemaMoreButton],
+///   [NouveauCinemaGestureHud], [NouveauCinemaInfoOverlay],
+///   [NouveauTheaterDesktopBar], [NouveauWebFullscreenExitButton]
 library;
 
 export 'src/cards/nouveau_hero_carousel.dart';

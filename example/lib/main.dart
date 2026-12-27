@@ -682,8 +682,10 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
               controller: _editorController,
               maxLines: null,
               expands: true,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontFamily: 'monospace', fontSize: 12),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontFamily: 'monospace',
+                fontSize: 12,
+              ),
               decoration: const InputDecoration(
                 isDense: true,
                 filled: false,
@@ -817,16 +819,16 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
                                 children: [
                                   Text(
                                     'Shiori UI 组件库',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleLarge,
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
                                     '完整提取自 SXP-Simon/shiori，零视觉改动。',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
                                   ),
                                   const SizedBox(height: 12),
                                   Wrap(
@@ -986,7 +988,8 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
                               color: NouveauColors.gold,
                             ),
                             title: '玻璃底部编辑弹层',
-                            subtitle: 'NouveauGlassBottomSheet + NouveauEditorSurface',
+                            subtitle:
+                                'NouveauGlassBottomSheet + NouveauEditorSurface',
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: _openEditorSheet,
                           ),

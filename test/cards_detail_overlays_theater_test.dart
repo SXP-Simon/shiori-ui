@@ -189,7 +189,8 @@ void main() {
                   const Padding(
                     padding: EdgeInsets.all(16),
                     child: NouveauExpandableText(
-                      text: 'Line one synopsis. Line two synopsis. Line three synopsis. Line four extra details.',
+                      text:
+                          'Line one synopsis. Line two synopsis. Line three synopsis. Line four extra details.',
                     ),
                   ),
                   Padding(
@@ -490,6 +491,134 @@ void main() {
       expect(tester.takeException(), isNull);
 
       addTearDown(tester.view.reset);
+    },
+  );
+
+  testWidgets(
+    'Cinema HUD follows active palette accent and renders upgraded Animeko widgets',
+    (WidgetTester tester) async {
+      final azureAccent = NouveauPalette.of(
+        BotanicalPalette.azure,
+        Brightness.light,
+      ).cinemaAccent;
+      final celadonAccent = NouveauPalette.of(
+        BotanicalPalette.celadon,
+        Brightness.dark,
+      ).cinemaAccent;
+      expect(azureAccent, isNot(equals(celadonAccent)));
+      expect(azureAccent, isNot(equals(NouveauColors.cinemaGold)));
+      expect(celadonAccent, isNot(equals(NouveauColors.cinemaGold)));
+
+      var skipTapped = false;
+      var episodesTapped = false;
+      var moreTapped = false;
+      var infoClosed = false;
+
+      tester.view.physicalSize = const Size(800, 450);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildNouveauTheme(BotanicalPalette.celadon, Brightness.dark),
+          home: Builder(
+            builder: (context) => Localizations.override(
+              context: context,
+              locale: const Locale('zh'),
+              child: MediaQuery(
+                data: const MediaQueryData(disableAnimations: true),
+                child: Scaffold(
+                  body: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: 52,
+                        child: NouveauCinemaTopBar(
+                          title: '迷糊餐厅 第二季',
+                          subtitle: '08 呜呼，妹妹',
+                          clockText: '17:27',
+                          onBack: () {},
+                          trailing: [
+                            NouveauCinemaSkipButton(
+                              onTap: () => skipTapped = true,
+                            ),
+                            NouveauCinemaMoreButton(
+                              active: true,
+                              onTap: () => moreTapped = true,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Center(
+                        child: NouveauCinemaLoadingOverlay(label: '正在缓冲'),
+                      ),
+                      Positioned(
+                        top: 60,
+                        left: 12,
+                        child: NouveauCinemaInfoOverlay(
+                          title: '播放信息',
+                          hint: '按 I 隐藏',
+                          rows: const [
+                            ('分辨率', '1920×1080'),
+                            ('帧率', '23.98 fps'),
+                          ],
+                          onClose: () => infoClosed = true,
+                        ),
+                      ),
+                      const Positioned(
+                        bottom: 64,
+                        left: 0,
+                        right: 0,
+                        child: NouveauCinemaGestureHud(
+                          icon: Icons.volume_up_rounded,
+                          value: 0.65,
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 8,
+                        right: 12,
+                        child: NouveauCinemaEpisodesButton(
+                          onTap: () => episodesTapped = true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('迷糊餐厅 第二季'), findsOneWidget);
+      expect(find.text('08 呜呼，妹妹'), findsOneWidget);
+      expect(find.text('17:27'), findsOneWidget);
+      expect(find.text('85'), findsOneWidget);
+      expect(find.text('正在缓冲'), findsOneWidget);
+      expect(find.byType(NouveauCinemaSpinner), findsOneWidget);
+      expect(find.text('播放信息'), findsOneWidget);
+      expect(find.text('1920×1080'), findsOneWidget);
+      expect(find.text('65%'), findsOneWidget);
+      expect(find.text('选集'), findsOneWidget);
+
+      await tester.tap(find.text('85'));
+      await tester.tap(find.byIcon(Icons.more_vert_rounded));
+      await tester.tap(find.text('选集'));
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      expect(
+        (skipTapped, moreTapped, episodesTapped, infoClosed),
+        (true, true, true, true),
+      );
+
+      final spinnerIcon = tester.widget<Icon>(
+        find.byIcon(Icons.movie_filter_rounded),
+      );
+      expect(spinnerIcon.color, celadonAccent);
+      expect(tester.takeException(), isNull);
     },
   );
 }

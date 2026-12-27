@@ -474,8 +474,9 @@ class NouveauVineButton extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelMedium
-                    ?.copyWith(color: fgColor, fontSize: 13),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium?.copyWith(color: fgColor, fontSize: 13),
               ),
             ),
           ],

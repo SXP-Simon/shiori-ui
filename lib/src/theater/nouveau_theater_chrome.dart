@@ -1,9 +1,11 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/nouveau_labels.dart';
 import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
-import '../primitives/nouveau_streaming_shimmer.dart';
 import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 
@@ -301,107 +303,256 @@ class NouveauTheaterPrimaryPill extends StatelessWidget {
   }
 }
 
-/// Shared cinema overlay top bar extracted from TheaterScreen.
+/// Shared cinema overlay top bar with optional episode subtitle and ambient clock.
 class NouveauCinemaTopBar extends StatelessWidget {
   const NouveauCinemaTopBar({
     super.key,
     required this.title,
+    this.subtitle,
     required this.onBack,
     this.backTooltip,
+    this.showAmbientClock = false,
+    this.clockText,
     this.trailing = const <Widget>[],
   });
 
   final String title;
+  final String? subtitle;
   final VoidCallback onBack;
   final String? backTooltip;
+  final bool showAmbientClock;
+  final String? clockText;
   final List<Widget> trailing;
 
   @override
   Widget build(BuildContext context) {
+    final hasSubtitle = subtitle != null && subtitle!.trim().isNotEmpty;
     return LayoutBuilder(
-      builder: (context, constraints) => Row(
-        children: [
-          IconButton(
-            tooltip: backTooltip ?? context.nouveauText('返回', 'Back'),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-            onPressed: onBack,
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                fontFamilyFallback: kNouveauCjkFallback,
-                shadows: [
-                  Shadow(
-                    blurRadius: 6,
-                    color: Colors.black87,
-                    offset: Offset(0, 1),
-                  ),
-                ],
-              ),
+      builder: (context, constraints) {
+        final showClock =
+            (showAmbientClock || clockText != null) &&
+            constraints.maxWidth >= 460;
+        return Row(
+          children: [
+            IconButton(
+              tooltip: backTooltip ?? context.nouveauText('返回', 'Back'),
+              icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+              onPressed: onBack,
             ),
-          ),
-          if (trailing.isNotEmpty)
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: (constraints.maxWidth - 64).clamp(
-                  0.0,
-                  double.infinity,
+            const SizedBox(width: 4),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, titleBox) => FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SizedBox(
+                    width: titleBox.maxWidth.isFinite && titleBox.maxWidth > 0
+                        ? titleBox.maxWidth
+                        : null,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            height: 1.2,
+                            fontFamilyFallback: kNouveauCjkFallback,
+                            shadows: [
+                              Shadow(
+                                blurRadius: 6,
+                                color: Colors.black87,
+                                offset: Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (hasSubtitle)
+                          Text(
+                            subtitle!.trim(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.76),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              height: 1.15,
+                              fontFamilyFallback: kNouveauCjkFallback,
+                              shadows: const [
+                                Shadow(
+                                  blurRadius: 5,
+                                  color: Colors.black87,
+                                  offset: Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(mainAxisSize: MainAxisSize.min, children: trailing),
-              ),
             ),
+            if (showClock)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: _CinemaAmbientClock(clockText: clockText),
+              ),
+            if (trailing.isNotEmpty)
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: (constraints.maxWidth * 0.60).clamp(
+                    44.0,
+                    double.infinity,
+                  ),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: trailing,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CinemaAmbientClock extends StatefulWidget {
+  const _CinemaAmbientClock({this.clockText});
+  final String? clockText;
+
+  @override
+  State<_CinemaAmbientClock> createState() => _CinemaAmbientClockState();
+}
+
+class _CinemaAmbientClockState extends State<_CinemaAmbientClock> {
+  Timer? _timer;
+  late String _formatted = _nowText();
+
+  static String _nowText() {
+    final now = DateTime.now();
+    final hh = now.hour.toString().padLeft(2, '0');
+    final mm = now.minute.toString().padLeft(2, '0');
+    return '$hh:$mm';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.clockText == null) _scheduleNextTick();
+  }
+
+  @override
+  void didUpdateWidget(covariant _CinemaAmbientClock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.clockText != null) {
+      _timer?.cancel();
+      _timer = null;
+    } else if (oldWidget.clockText != null) {
+      _formatted = _nowText();
+      _scheduleNextTick();
+    }
+  }
+
+  void _scheduleNextTick() {
+    _timer?.cancel();
+    final now = DateTime.now();
+    final secondsUntilNextMinute = (60 - now.second).clamp(1, 60);
+    _timer = Timer(Duration(seconds: secondsUntilNextMinute), () {
+      if (!mounted || widget.clockText != null) return;
+      setState(() => _formatted = _nowText());
+      _scheduleNextTick();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      widget.clockText ?? _formatted,
+      style: TextStyle(
+        color: Colors.white.withValues(alpha: 0.90),
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        fontFeatures: const [FontFeature.tabularFigures()],
+        fontFamilyFallback: kNouveauCjkFallback,
+        shadows: const [
+          Shadow(blurRadius: 6, color: Colors.black87, offset: Offset(0, 1)),
         ],
       ),
     );
   }
 }
 
-/// Skip intro HUD button (`+85s`) extracted from TheaterScreen.
+/// Circular forward-skip intro icon button (default `85` seconds).
 class NouveauCinemaSkipButton extends StatelessWidget {
   const NouveauCinemaSkipButton({
     super.key,
     required this.onTap,
-    this.label = '+85s',
+    this.seconds = 85,
+    this.label,
     this.tooltip,
   });
 
   final VoidCallback onTap;
-  final String label;
+  final int seconds;
+  final String? label;
   final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
+    final text = label ?? '$seconds';
     return Tooltip(
-      message: tooltip ?? context.nouveauText('跳过片头 +85s', 'Skip intro (+85s)'),
+      message:
+          tooltip ??
+          context.nouveauText('跳过片头 +${seconds}s', 'Skip intro (+${seconds}s)'),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         child: SizedBox(
-          width: 54,
+          width: 44,
           height: 44,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.2,
-                  fontFamilyFallback: kNouveauCjkFallback,
-                  shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
+          child: Center(
+            child: CustomPaint(
+              size: const Size.square(24),
+              painter: const _SkipForwardRingPainter(color: Colors.white),
+              child: SizedBox.square(
+                dimension: 24,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        text,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9.5,
+                          height: 1.0,
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                          fontFamilyFallback: kNouveauCjkFallback,
+                          shadows: [
+                            Shadow(blurRadius: 4, color: Colors.black87),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -412,7 +563,54 @@ class NouveauCinemaSkipButton extends StatelessWidget {
   }
 }
 
-/// Playback speed popup button extracted from TheaterScreen.
+class _SkipForwardRingPainter extends CustomPainter {
+  const _SkipForwardRingPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2 + 1.0);
+    final radius = size.shortestSide * 0.41;
+    const startAngle = -math.pi * 0.16;
+    const sweepAngle = math.pi * 1.62;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    void strokeArc(Paint paint) {
+      canvas.drawArc(rect, startAngle, sweepAngle, false, paint);
+      // Arrowhead near top-center pointing clockwise.
+      final tip = Offset(
+        center.dx + radius * math.cos(-math.pi * 0.54),
+        center.dy + radius * math.sin(-math.pi * 0.54),
+      );
+      final arrow = Path()
+        ..moveTo(tip.dx - 3.6, tip.dy - 2.6)
+        ..lineTo(tip.dx + 0.6, tip.dy + 0.2)
+        ..lineTo(tip.dx - 3.1, tip.dy + 3.4);
+      canvas.drawPath(arrow, paint);
+    }
+
+    final shadowPaint = Paint()
+      ..color = Colors.black54
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final fgPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.75
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    strokeArc(shadowPaint);
+    strokeArc(fgPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SkipForwardRingPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Playback speed popup button following the active palette's [NouveauPalette.cinemaAccent].
 class NouveauCinemaSpeedPopupButton extends StatelessWidget {
   const NouveauCinemaSpeedPopupButton({
     super.key,
@@ -436,6 +634,7 @@ class NouveauCinemaSpeedPopupButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = context.nouveau.cinemaAccent;
     return PopupMenuButton<double>(
       tooltip: tooltip ?? context.nouveauText('倍速播放', 'Playback speed'),
       color: NouveauColors.cinemaPopup,
@@ -443,7 +642,7 @@ class NouveauCinemaSpeedPopupButton extends StatelessWidget {
       position: PopupMenuPosition.over,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0x33FFFFFF), width: 0.8),
+        side: BorderSide(color: accent.withValues(alpha: 0.24), width: 0.8),
       ),
       itemBuilder: (_) => steps.map((step) {
         final active = (step - currentRate).abs() < 0.001;
@@ -462,18 +661,14 @@ class NouveauCinemaSpeedPopupButton extends StatelessWidget {
               SizedBox(
                 width: 22,
                 child: active
-                    ? const Icon(
-                        Icons.check_rounded,
-                        size: 16,
-                        color: NouveauColors.cinemaGold,
-                      )
+                    ? Icon(Icons.check_rounded, size: 16, color: accent)
                     : null,
               ),
               Flexible(
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: active ? NouveauColors.cinemaGold : Colors.white,
+                    color: active ? accent : Colors.white,
                     fontSize: 13,
                     fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                     fontFamilyFallback: kNouveauCjkFallback,
@@ -497,6 +692,7 @@ class NouveauCinemaSpeedPopupButton extends StatelessWidget {
                 color: Colors.white,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
+                fontFeatures: [FontFeature.tabularFigures()],
                 fontFamilyFallback: kNouveauCjkFallback,
                 shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
               ),
@@ -517,7 +713,7 @@ class NouveauCinemaSubtitleTrack {
   final String lang;
 }
 
-/// Subtitle selector popup button extracted from TheaterScreen.
+/// Subtitle selector popup button following the active palette's [NouveauPalette.cinemaAccent].
 class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
   const NouveauCinemaSubtitlePopupButton({
     super.key,
@@ -539,6 +735,7 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = activeIndex >= 0 && activeIndex < tracks.length;
+    final accent = context.nouveau.cinemaAccent;
 
     return PopupMenuButton<int>(
       tooltip: tooltip ?? context.nouveauText('字幕轨道', 'Subtitles'),
@@ -547,7 +744,7 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
       position: PopupMenuPosition.over,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0x33FFFFFF), width: 0.8),
+        side: BorderSide(color: accent.withValues(alpha: 0.24), width: 0.8),
       ),
       itemBuilder: (_) {
         final items = <PopupMenuEntry<int>>[
@@ -558,11 +755,7 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.text_fields_rounded,
-                    color: NouveauColors.cinemaGold,
-                    size: 18,
-                  ),
+                  Icon(Icons.text_fields_rounded, color: accent, size: 18),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
@@ -585,18 +778,14 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
                 SizedBox(
                   width: 22,
                   child: !enabled
-                      ? const Icon(
-                          Icons.check_rounded,
-                          size: 16,
-                          color: NouveauColors.cinemaGold,
-                        )
+                      ? Icon(Icons.check_rounded, size: 16, color: accent)
                       : null,
                 ),
                 Flexible(
                   child: Text(
                     offLabel ?? context.nouveauText('关闭字幕', 'Subtitles off'),
                     style: TextStyle(
-                      color: !enabled ? NouveauColors.cinemaGold : Colors.white,
+                      color: !enabled ? accent : Colors.white,
                       fontSize: 13,
                       fontWeight: !enabled ? FontWeight.w700 : FontWeight.w500,
                       fontFamilyFallback: kNouveauCjkFallback,
@@ -627,11 +816,7 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
                   SizedBox(
                     width: 22,
                     child: active
-                        ? const Icon(
-                            Icons.check_rounded,
-                            size: 16,
-                            color: NouveauColors.cinemaGold,
-                          )
+                        ? Icon(Icons.check_rounded, size: 16, color: accent)
                         : null,
                   ),
                   Flexible(
@@ -640,7 +825,7 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: active ? NouveauColors.cinemaGold : Colors.white,
+                        color: active ? accent : Colors.white,
                         fontSize: 13,
                         fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                         fontFamilyFallback: kNouveauCjkFallback,
@@ -662,7 +847,7 @@ class NouveauCinemaSubtitlePopupButton extends StatelessWidget {
           enabled
               ? Icons.closed_caption_rounded
               : Icons.closed_caption_off_rounded,
-          color: enabled ? NouveauColors.cinemaGold : Colors.white,
+          color: enabled ? accent : Colors.white,
           size: 21,
           shadows: const [Shadow(blurRadius: 4, color: Colors.black87)],
         ),
@@ -694,15 +879,232 @@ class NouveauCinemaNextButton extends StatelessWidget {
   }
 }
 
-/// Compact stage feedback that stays legible on a dark or bright frame.
-class NouveauCinemaLoadingOverlay extends StatelessWidget {
-  const NouveauCinemaLoadingOverlay({super.key, this.size = 34, this.label});
+/// Bottom-bar episode selector trigger button matching the cinema HUD style.
+class NouveauCinemaEpisodesButton extends StatelessWidget {
+  const NouveauCinemaEpisodesButton({
+    super.key,
+    required this.onTap,
+    this.label,
+    this.tooltip,
+  });
 
-  final double size;
+  final VoidCallback onTap;
   final String? label;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
+    final text = label ?? context.nouveauText('选集', 'Episodes');
+    return Tooltip(
+      message: tooltip ?? text,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.playlist_play_rounded,
+                  color: Colors.white,
+                  size: 19,
+                  shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
+                ),
+                const SizedBox(width: 2),
+                Text(
+                  text,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    fontFamilyFallback: kNouveauCjkFallback,
+                    shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Top-right overflow menu button (`⋮`) with an optional accent dot when
+/// background features such as sleep timer or stats overlay are active.
+class NouveauCinemaMoreButton extends StatelessWidget {
+  const NouveauCinemaMoreButton({
+    super.key,
+    required this.onTap,
+    this.active = false,
+    this.tooltip,
+  });
+
+  final VoidCallback onTap;
+  final bool active;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.nouveau.cinemaAccent;
+    return IconButton(
+      tooltip: tooltip ?? context.nouveauText('更多设置', 'More options'),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      onPressed: onTap,
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Icon(
+            Icons.more_vert_rounded,
+            color: Colors.white,
+            size: 22,
+            shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
+          ),
+          if (active)
+            Positioned(
+              right: -1,
+              top: -1,
+              child: Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: accent,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.black87, width: 1),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Animated circular arc spinner orbiting a cinema icon, honoring reduced motion.
+class NouveauCinemaSpinner extends StatefulWidget {
+  const NouveauCinemaSpinner({
+    super.key,
+    this.size = 36,
+    this.icon = Icons.movie_filter_rounded,
+    this.color,
+  });
+
+  final double size;
+  final IconData icon;
+  final Color? color;
+
+  @override
+  State<NouveauCinemaSpinner> createState() => _NouveauCinemaSpinnerState();
+}
+
+class _NouveauCinemaSpinnerState extends State<NouveauCinemaSpinner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1350),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncTicker();
+  }
+
+  void _syncTicker() {
+    final animate =
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false) &&
+        TickerMode.of(context);
+    if (animate) {
+      if (!_controller.isAnimating) _controller.repeat();
+    } else {
+      if (_controller.isAnimating) _controller.stop();
+      _controller.value = 0.25;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = widget.color ?? context.nouveau.cinemaAccent;
+    return SizedBox.square(
+      dimension: widget.size,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (_, child) => CustomPaint(
+          painter: _CinemaSpinnerPainter(
+            progress: _controller.value,
+            color: accent,
+          ),
+          child: child,
+        ),
+        child: Center(
+          child: Icon(widget.icon, size: widget.size * 0.44, color: accent),
+        ),
+      ),
+    );
+  }
+}
+
+class _CinemaSpinnerPainter extends CustomPainter {
+  const _CinemaSpinnerPainter({required this.progress, required this.color});
+  final double progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 2.6;
+    final rect = Offset.zero & size;
+    final arcRect = rect.deflate(stroke / 2);
+    final track = Paint()
+      ..color = color.withValues(alpha: 0.18)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke;
+    canvas.drawArc(arcRect, 0, math.pi * 2, false, track);
+
+    final sweepPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(
+      arcRect,
+      progress * math.pi * 2 - math.pi / 2,
+      math.pi * 1.15,
+      false,
+      sweepPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _CinemaSpinnerPainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.color != color;
+}
+
+/// Compact stage loading feedback with a theme-colored icon spinner.
+class NouveauCinemaLoadingOverlay extends StatelessWidget {
+  const NouveauCinemaLoadingOverlay({
+    super.key,
+    this.size = 36,
+    this.label,
+    this.icon = Icons.movie_filter_rounded,
+  });
+
+  final double size;
+  final String? label;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.nouveau.cinemaAccent;
     final text = label ?? context.nouveauText('正在连接片源', 'Connecting to source');
     return IgnorePointer(
       child: Center(
@@ -710,30 +1112,25 @@ class NouveauCinemaLoadingOverlay extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: const Color(0xCA101617),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: const Color(0x35F3D797)),
+              color: const Color(0xD4101418),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: accent.withValues(alpha: 0.30)),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  NouveauCinemaSpinner(size: size, icon: icon, color: accent),
+                  const SizedBox(height: 10),
                   Text(
                     text,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: NouveauColors.cinemaGold,
+                      color: Colors.white.withValues(alpha: 0.94),
                       fontFamily: kNouveauCjkFont,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  NouveauStreamingShimmer(
-                    width: size * 2.5,
-                    height: 4,
-                    radius: 2,
-                    onDark: true,
                   ),
                 ],
               ),
@@ -745,7 +1142,227 @@ class NouveauCinemaLoadingOverlay extends StatelessWidget {
   }
 }
 
-/// Stream resolution retry pill overlay extracted from TheaterScreen.
+/// Theme-tinted pill HUD shown while adjusting volume or brightness via swipe.
+class NouveauCinemaGestureHud extends StatelessWidget {
+  const NouveauCinemaGestureHud({
+    super.key,
+    required this.icon,
+    required this.value,
+    this.label,
+  });
+
+  final IconData icon;
+  final double value;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.nouveau.cinemaAccent;
+    final clamped = value.clamp(0.0, 1.0);
+    return IgnorePointer(
+      child: Center(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: const Color(0xDC121418),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: accent.withValues(alpha: 0.30)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: accent, size: 20),
+                if (label != null && label!.isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    label!,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      fontFamilyFallback: kNouveauCjkFallback,
+                    ),
+                  ),
+                ],
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 84,
+                  height: 4,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: ColoredBox(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: clamped,
+                          heightFactor: 1,
+                          child: ColoredBox(color: accent),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 38,
+                  child: Text(
+                    '${(clamped * 100).round()}%',
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Translucent playback statistics card rendered at the top-left of the stage.
+class NouveauCinemaInfoOverlay extends StatelessWidget {
+  const NouveauCinemaInfoOverlay({
+    super.key,
+    required this.title,
+    required this.rows,
+    required this.onClose,
+    this.hint,
+  });
+
+  final String title;
+  final List<(String, String)> rows;
+  final VoidCallback onClose;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.nouveau.cinemaAccent;
+    return Material(
+      type: MaterialType.transparency,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: const Color(0xDF101216),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: accent.withValues(alpha: 0.28)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 8, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            title,
+                            style: TextStyle(
+                              color: accent,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              fontFamilyFallback: kNouveauCjkFallback,
+                            ),
+                          ),
+                          if (hint != null && hint!.isNotEmpty)
+                            Text(
+                              hint!,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.56),
+                                fontSize: 11,
+                                fontFamilyFallback: kNouveauCjkFallback,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: context.nouveauText('关闭', 'Close'),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 30,
+                        minHeight: 30,
+                      ),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white70,
+                        size: 16,
+                      ),
+                      onPressed: onClose,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (label, value) in rows)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(
+                                  width: 68,
+                                  child: Text(
+                                    label,
+                                    style: TextStyle(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.62,
+                                      ),
+                                      fontSize: 11.5,
+                                      fontFamilyFallback: kNouveauCjkFallback,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    value,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w500,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                      fontFamilyFallback: kNouveauCjkFallback,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Stream resolution retry pill overlay following the active palette accent.
 class NouveauCinemaRetryPill extends StatelessWidget {
   const NouveauCinemaRetryPill({super.key, required this.onTap, this.label});
 
@@ -754,16 +1371,14 @@ class NouveauCinemaRetryPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = context.nouveau.cinemaAccent;
     return Center(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         decoration: BoxDecoration(
           color: NouveauColors.cinemaPopup,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: NouveauColors.cinemaGold.withValues(alpha: 0.65),
-            width: 1,
-          ),
+          border: Border.all(color: accent.withValues(alpha: 0.65), width: 1),
         ),
         child: InkWell(
           onTap: onTap,
@@ -771,11 +1386,7 @@ class NouveauCinemaRetryPill extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.refresh_rounded,
-                size: 20,
-                color: NouveauColors.cinemaGold,
-              ),
+              Icon(Icons.refresh_rounded, size: 20, color: accent),
               const SizedBox(width: 8),
               Text(
                 label ?? context.nouveauText('重试加载', 'Retry'),
