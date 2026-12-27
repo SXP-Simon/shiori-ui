@@ -26,6 +26,7 @@ class NouveauNetworkImage extends StatelessWidget {
     this.headers,
     this.placeholder,
     this.loadingPlaceholder,
+    this.waitingBuilder,
     this.imageBuilder,
     this.frameBuilder,
     this.decodeToDisplaySize = false,
@@ -44,6 +45,10 @@ class NouveauNetworkImage extends StatelessWidget {
   /// Shown only while waiting for a frame. Defaults to a streaming surface,
   /// independently of any empty or failure artwork in [placeholder].
   final Widget? loadingPlaceholder;
+
+  /// Decorate a pending placeholder until the first frame arrives. The
+  /// decoration does not participate in the fade over decoded artwork.
+  final Widget Function(BuildContext context, Widget loading)? waitingBuilder;
 
   /// Optional presentation for decoded artwork only. A white-on-photo caption
   /// or a scrim can then appear with the image, never over a loading surface.
@@ -127,7 +132,9 @@ class NouveauNetworkImage extends StatelessWidget {
             : imageBuilder?.call(imageContext, child) ?? child,
         frame,
         sync,
-        loadingWidget,
+        frame == null
+            ? waitingBuilder?.call(imageContext, loadingWidget) ?? loadingWidget
+            : loadingWidget,
       );
       return _present(context, reveal, frame != null);
     }

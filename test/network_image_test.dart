@@ -44,6 +44,71 @@ void main() {
   }
 
   imageTest(
+    'only a waiting poster shows flourishes, even on the first decoded frame',
+    (tester, client) async {
+      final pending = Completer<void>();
+      client.hold = pending.future;
+      Widget page(String url, {bool loading = false, String backup = ''}) =>
+          MaterialApp(
+            theme: buildNouveauTheme(
+              BotanicalPalette.coralRose,
+              Brightness.dark,
+            ),
+            home: Scaffold(
+              body: NouveauDetailHeroHeader(
+                title: 'Known title',
+                posterUrl: url,
+                backdropUrl: backup,
+                loading: loading,
+              ),
+            ),
+          );
+      final arch = find.byType(NouveauArchFrame);
+      final decoration = find.descendant(
+        of: arch,
+        matching: find.byType(NouveauArchLoading),
+      );
+      bool visible() => tester
+          .widgetList<RawImage>(
+            find.descendant(of: arch, matching: find.byType(RawImage)),
+          )
+          .any((image) => image.image != null);
+      await tester.pumpWidget(page('', loading: true));
+      expect(decoration, findsOneWidget);
+      await tester.pumpWidget(page(_tall));
+      expect(decoration, findsOneWidget);
+      expect(visible(), isFalse);
+      expect(
+        find.descendant(
+          of: decoration,
+          matching: find.byType(NouveauStreamingShimmer),
+        ),
+        findsOneWidget,
+      );
+      final size = tester.getSize(arch);
+      pending.complete();
+      await _pumpUntil(tester, visible);
+      expect(decoration, findsNothing);
+      expect(tester.getSize(arch), size);
+      await tester.pumpAndSettle();
+      expect(decoration, findsNothing);
+      await tester.pumpWidget(page(_bad, backup: _tall));
+      await _pumpUntil(tester, visible);
+      expect(decoration, findsNothing);
+      await tester.pumpWidget(page(_bad));
+      await _pumpUntil(
+        tester,
+        () => find.byType(NouveauStreamingShimmer).evaluate().isEmpty,
+      );
+      expect(visible(), isFalse);
+      expect(decoration, findsNothing);
+      await tester.pumpWidget(page(_tall, loading: true));
+      expect(visible(), isTrue);
+      expect(decoration, findsNothing);
+    },
+  );
+
+  imageTest(
     'a pending or missing spotlight stays on paper until a real frame arrives',
     (tester, client) async {
       final pending = Completer<void>();

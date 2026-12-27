@@ -168,22 +168,7 @@ class NouveauArchFrame extends StatelessWidget {
           ),
         ],
       ),
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          ClipRRect(borderRadius: _archRadius, child: child),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _ArchVolutePainter(
-                  goldColor: palette.goldStroke,
-                  vineColor: palette.vineStroke,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: ClipRRect(borderRadius: _archRadius, child: child),
     );
 
     if (aspectRatio != null) {
@@ -195,6 +180,25 @@ class NouveauArchFrame extends StatelessWidget {
     }
 
     return framed;
+  }
+}
+
+/// The corner flourishes belong to the empty arch while its cover loads.
+class NouveauArchLoading extends StatelessWidget {
+  const NouveauArchLoading({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    return CustomPaint(
+      foregroundPainter: _ArchVolutePainter(
+        goldColor: palette.goldStroke,
+        vineColor: palette.vineStroke,
+      ),
+      child: child,
+    );
   }
 }
 

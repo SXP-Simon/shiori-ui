@@ -285,8 +285,12 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                       url: posterUrl,
                       fallbackUrl: backdropUrl,
                       headers: headers,
+                      waitingBuilder: (_, child) =>
+                          NouveauArchLoading(child: child),
                       placeholder: awaitingArt
-                          ? const NouveauStreamingShimmer()
+                          ? const NouveauArchLoading(
+                              child: NouveauStreamingShimmer(),
+                            )
                           : posterPlaceholder,
                     ),
                   ),
