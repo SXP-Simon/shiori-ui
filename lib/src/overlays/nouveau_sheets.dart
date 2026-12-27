@@ -131,18 +131,16 @@ class NouveauEditorSurface extends StatelessWidget {
         final palette = context.nouveau;
         final scheme = palette.scheme;
         final dark = palette.brightness == Brightness.dark;
+        final radius = BorderRadius.circular(24);
 
-        return AnimatedContainer(
+        final field = AnimatedContainer(
           duration: MediaQuery.disableAnimationsOf(context)
               ? Duration.zero
               : NouveauMotion.quick,
           height: height,
           padding: padding,
           decoration: BoxDecoration(
-            color: dark
-                ? scheme.surfaceContainerLowest.withValues(alpha: .70)
-                : scheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: radius,
             border: Border.all(
               color: hasError
                   ? scheme.error
@@ -153,6 +151,15 @@ class NouveauEditorSurface extends StatelessWidget {
             ),
           ),
           child: child,
+        );
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: dark
+                ? scheme.surfaceContainerLowest.withValues(alpha: .70)
+                : scheme.surfaceContainer,
+            borderRadius: radius,
+          ),
+          child: field,
         );
       },
     ),
@@ -180,8 +187,9 @@ class NouveauPillFieldSurface extends StatelessWidget {
         final focused = Focus.of(context).hasFocus;
         final palette = context.nouveau;
         final scheme = palette.scheme;
+        final radius = BorderRadius.circular(999);
 
-        return AnimatedContainer(
+        final field = AnimatedContainer(
           duration: MediaQuery.disableAnimationsOf(context)
               ? Duration.zero
               : NouveauMotion.quick,
@@ -189,8 +197,7 @@ class NouveauPillFieldSurface extends StatelessWidget {
           alignment: Alignment.center,
           padding: padding,
           decoration: BoxDecoration(
-            color: scheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: radius,
             border: Border.all(
               color: focused
                   ? palette.accentInk.withValues(alpha: 0.72)
@@ -199,6 +206,13 @@ class NouveauPillFieldSurface extends StatelessWidget {
             ),
           ),
           child: child,
+        );
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainer,
+            borderRadius: radius,
+          ),
+          child: field,
         );
       },
     ),

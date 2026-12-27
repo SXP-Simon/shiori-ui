@@ -75,56 +75,81 @@ class NouveauDetailHeroHeader extends StatelessWidget {
 
   Widget _backdrop(BuildContext context, Widget art, bool photo) {
     final scheme = context.nouveau.scheme;
-    final lightIcons = photo || scheme.brightness == Brightness.dark;
-    final bars = lightIcons
-        ? SystemUiOverlayStyle.light
-        : SystemUiOverlayStyle.dark;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: bars.copyWith(statusBarColor: Colors.transparent),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          art,
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0, .33, .76, 1],
-                colors: [
-                  if (photo)
-                    Colors.black.withValues(alpha: .42)
-                  else
-                    scheme.surface.withValues(alpha: .42),
-                  scheme.surface.withValues(alpha: photo ? 0 : .10),
-                  scheme.surface.withValues(alpha: .92),
-                  scheme.surface,
-                ],
-              ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        art,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: const [0, .33, .76, 1],
+              colors: [
+                photo
+                    ? Colors.transparent
+                    : scheme.surface.withValues(alpha: .42),
+                scheme.surface.withValues(alpha: photo ? 0 : .10),
+                scheme.surface.withValues(alpha: .92),
+                scheme.surface,
+              ],
             ),
           ),
-          if (!photo && backdropPlaceholder == null)
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1100),
-                child: const SizedBox.expand(
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(end: 64),
-                    child: FractionallySizedBox(
-                      alignment: AlignmentDirectional.topEnd,
-                      heightFactor: .58,
-                      widthFactor: .42,
-                      child: RotatedBox(quarterTurns: 2, child: NouveauSprig()),
-                    ),
+        ),
+        if (!photo && backdropPlaceholder == null)
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1100),
+              child: const SizedBox.expand(
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(end: 64),
+                  child: FractionallySizedBox(
+                    alignment: AlignmentDirectional.topEnd,
+                    heightFactor: .58,
+                    widthFactor: .42,
+                    child: RotatedBox(quarterTurns: 2, child: NouveauSprig()),
                   ),
                 ),
               ),
             ),
-          Align(
-            alignment: Alignment.topCenter,
-            child: _controls(context, photo),
           ),
-        ],
+        Align(alignment: Alignment.topCenter, child: _controls(context, photo)),
+        _statusBar(context, photo),
+      ],
+    );
+  }
+
+  Widget _statusBar(BuildContext context, bool photo) {
+    final inset = MediaQuery.paddingOf(context).top;
+    final shade = photo && inset > 0;
+    final height = inset + 20;
+    final bar = AnnotatedRegion<SystemUiOverlayStyle>(
+      value: nouveauSystemBars(
+        photo ? Brightness.dark : context.nouveau.brightness,
+      ),
+      child: Container(
+        width: double.infinity,
+        height: height,
+        decoration: shade
+            ? BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [inset / height, 1],
+                  colors: const [Colors.black54, Colors.transparent],
+                ),
+              )
+            : null,
+      ),
+    );
+    if (!shade) return Align(alignment: Alignment.topCenter, child: bar);
+    return IgnorePointer(
+      child: Flow(
+        delegate: _PhotoStatusBar(
+          context,
+          Scrollable.maybeOf(context, axis: Axis.vertical)?.position,
+        ),
+        children: [bar],
       ),
     );
   }
@@ -132,9 +157,12 @@ class NouveauDetailHeroHeader extends StatelessWidget {
   Widget _controls(BuildContext context, bool photo) {
     final scheme = context.nouveau.scheme;
     final ink = photo ? Colors.white : scheme.onSurface;
-    final shadows = photo
-        ? const [Shadow(blurRadius: 10, color: Colors.black87)]
-        : null;
+    ButtonStyle buttonStyle({bool gold = false}) => IconButton.styleFrom(
+      foregroundColor: ink,
+      backgroundColor: photo
+          ? Colors.black.withValues(alpha: gold ? .72 : .54)
+          : null,
+    );
     return SafeArea(
       bottom: false,
       child: Center(
@@ -147,12 +175,9 @@ class NouveauDetailHeroHeader extends StatelessWidget {
               children: [
                 if (onBack != null)
                   IconButton(
+                    style: buttonStyle(),
                     tooltip: backTooltip ?? context.nouveauText('返回', 'Back'),
-                    icon: Icon(
-                      Icons.arrow_back_rounded,
-                      color: ink,
-                      shadows: shadows,
-                    ),
+                    icon: Icon(Icons.arrow_back_rounded, color: ink),
                     onPressed: onBack,
                   ),
                 const Spacer(),
@@ -162,13 +187,12 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                   const SizedBox(width: 8),
                 if (topTrailingWidget != null)
                   IconButtonTheme(
-                    data: IconButtonThemeData(
-                      style: IconButton.styleFrom(foregroundColor: ink),
-                    ),
+                    data: IconButtonThemeData(style: buttonStyle()),
                     child: topTrailingWidget!,
                   )
                 else if (onToggleBookmark != null)
                   IconButton(
+                    style: buttonStyle(gold: isBookmarked),
                     tooltip: isBookmarked
                         ? unbookmarkTooltip ??
                               context.nouveauText('取消收藏', 'Remove bookmark')
@@ -181,7 +205,6 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                       color: isBookmarked
                           ? (photo ? NouveauColors.gold : scheme.primary)
                           : ink,
-                      shadows: shadows,
                     ),
                     onPressed: onToggleBookmark,
                   ),
@@ -350,4 +373,32 @@ class NouveauDetailHeroHeader extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Move only the system-bar shade, without rebuilding the image on scroll.
+/// Use the actual image position since the header can follow another sliver.
+class _PhotoStatusBar extends FlowDelegate {
+  _PhotoStatusBar(this.header, this.position) : super(repaint: position);
+
+  final BuildContext header;
+  final ScrollPosition? position;
+
+  @override
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  void paintChildren(FlowPaintingContext context) {
+    final box = header.findRenderObject();
+    if (box is! RenderBox) return;
+    final top = -box.localToGlobal(Offset.zero).dy;
+    // At 60% the fade already contains more surface than photo. Let the
+    // page's own annotation supply the icons over the title and beyond.
+    if (!top.isFinite || top >= context.size.height * .60) return;
+    context.paintChild(0, transform: Matrix4.translationValues(0, top, 0));
+  }
+
+  @override
+  bool shouldRepaint(_PhotoStatusBar oldDelegate) =>
+      header != oldDelegate.header || position != oldDelegate.position;
 }

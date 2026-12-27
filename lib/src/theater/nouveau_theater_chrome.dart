@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/nouveau_labels.dart';
 import '../primitives/prism_kits.dart';
@@ -95,17 +96,22 @@ class NouveauTheaterWorkbench extends StatelessWidget {
 
           return Column(
             children: [
-              ColoredBox(
-                color: Colors.black,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: constraints.maxHeight * 0.46,
-                  ),
-                  child: SafeArea(
-                    bottom: false,
-                    child: Center(
-                      heightFactor: 1.0,
-                      child: AspectRatio(aspectRatio: 16 / 9, child: stage),
+              // The stage extends into the status bar. The console below
+              // keeps the application's navigation bar colors.
+              AnnotatedRegion<SystemUiOverlayStyle>(
+                value: nouveauSystemBars(Brightness.dark),
+                child: ColoredBox(
+                  color: Colors.black,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: constraints.maxHeight * 0.46,
+                    ),
+                    child: SafeArea(
+                      bottom: false,
+                      child: Center(
+                        heightFactor: 1.0,
+                        child: AspectRatio(aspectRatio: 16 / 9, child: stage),
+                      ),
                     ),
                   ),
                 ),

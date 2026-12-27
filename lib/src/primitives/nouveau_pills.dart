@@ -139,6 +139,7 @@ class NouveauSelectablePill extends StatelessWidget {
       scaleDown: 0.94,
       borderRadius: BorderRadius.circular(999),
       child: AnimatedContainer(
+        key: ValueKey(palette.brightness),
         duration: disableMotion
             ? Duration.zero
             : const Duration(milliseconds: 280),
@@ -252,6 +253,7 @@ class NouveauDayPillStrip extends StatelessWidget {
           scaleDown: .94,
           borderRadius: radius,
           child: AnimatedContainer(
+            key: ValueKey(palette.brightness),
             duration: disableMotion ? Duration.zero : NouveauMotion.quick,
             curve: NouveauMotion.curve,
             padding: EdgeInsets.symmetric(horizontal: withDates ? 2 : 15),

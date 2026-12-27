@@ -51,16 +51,18 @@ class NouveauSearchBar extends StatelessWidget {
     final scheme = palette.scheme;
     final scaler = MediaQuery.textScalerOf(context);
     final compact = width < 300 || (width < 390 && scaler.scale(14) > 19);
+    final radius = BorderRadius.circular(22);
 
-    return AnimatedContainer(
+    // Keep the input mounted and animate its focus ring independently of the
+    // surface. The fill must follow the text when the app switches brightness.
+    final field = AnimatedContainer(
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : NouveauMotion.quick,
       height: (scaler.scale(15) * 1.4 + 22).clamp(54.0, double.infinity),
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: radius,
         border: Border.all(
           color: focused
               ? palette.accentInk.withValues(alpha: 0.72)
@@ -68,13 +70,6 @@ class NouveauSearchBar extends StatelessWidget {
           width: 1.2,
         ),
         boxShadow: [
-          BoxShadow(
-            color: palette.shadowColor,
-            blurStyle: BlurStyle.outer,
-            blurRadius: 12,
-            spreadRadius: -3,
-            offset: const Offset(0, 4),
-          ),
           if (focused)
             BoxShadow(
               color: palette.accentFill,
@@ -161,6 +156,22 @@ class NouveauSearchBar extends StatelessWidget {
         ],
       ),
     );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: palette.shadowColor,
+            blurStyle: BlurStyle.outer,
+            blurRadius: 12,
+            spreadRadius: -3,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: field,
+    );
   }
 }
 
@@ -227,6 +238,7 @@ class NouveauFilterCapsuleButton extends StatelessWidget {
         scaleDown: 0.93,
         borderRadius: radius,
         child: AnimatedContainer(
+          key: ValueKey(palette.brightness),
           duration: MediaQuery.disableAnimationsOf(context)
               ? Duration.zero
               : NouveauMotion.quick,

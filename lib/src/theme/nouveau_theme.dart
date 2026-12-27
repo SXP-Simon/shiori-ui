@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'nouveau_palette.dart';
 
@@ -71,6 +72,22 @@ extension NouveauContextX on BuildContext {
     final ext = Theme.of(this).extension<NouveauThemeExtension>();
     return ext?.kind ?? BotanicalPalette.defaultPalette;
   }
+}
+
+/// Transparent system bars over the actual surface, including dark media
+/// surfaces inside a light app. iOS expects the background brightness, while
+/// Android expects the icon brightness for each bar.
+SystemUiOverlayStyle nouveauSystemBars(Brightness surfaceBrightness) {
+  final icons = surfaceBrightness == Brightness.dark
+      ? Brightness.light
+      : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarBrightness: surfaceBrightness,
+    statusBarIconBrightness: icons,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarIconBrightness: icons,
+  );
 }
 
 ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
@@ -194,6 +211,8 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     extensions: [NouveauThemeExtension(palette: p, kind: palette)],
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
+      // A transparent app bar cannot infer the paper color underneath it.
+      systemOverlayStyle: nouveauSystemBars(brightness),
       foregroundColor: scheme.onSurface,
       elevation: 0,
       scrolledUnderElevation: 0,

@@ -238,6 +238,7 @@ class _NouveauEpisodePillGridState extends State<NouveauEpisodePillGrid> {
                     },
                     borderRadius: BorderRadius.circular(999),
                     child: AnimatedContainer(
+                      key: ValueKey(palette.brightness),
                       duration: disableMotion
                           ? Duration.zero
                           : NouveauMotion.quick,
