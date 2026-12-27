@@ -1035,19 +1035,14 @@ class _NouveauCinemaSpinnerState extends State<NouveauCinemaSpinner>
   @override
   Widget build(BuildContext context) {
     final accent = widget.color ?? context.nouveau.cinemaAccent;
-    return SizedBox.square(
-      dimension: widget.size,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (_, child) => CustomPaint(
-          painter: _CinemaSpinnerPainter(
-            progress: _controller.value,
-            color: accent,
+    return RepaintBoundary(
+      child: SizedBox.square(
+        dimension: widget.size,
+        child: CustomPaint(
+          painter: _CinemaSpinnerPainter(progress: _controller, color: accent),
+          child: Center(
+            child: Icon(widget.icon, size: widget.size * 0.53, color: accent),
           ),
-          child: child,
-        ),
-        child: Center(
-          child: Icon(widget.icon, size: widget.size * 0.44, color: accent),
         ),
       ),
     );
@@ -1055,33 +1050,26 @@ class _NouveauCinemaSpinnerState extends State<NouveauCinemaSpinner>
 }
 
 class _CinemaSpinnerPainter extends CustomPainter {
-  const _CinemaSpinnerPainter({required this.progress, required this.color});
-  final double progress;
+  _CinemaSpinnerPainter({required this.progress, required this.color})
+    : super(repaint: progress);
+
+  final Animation<double> progress;
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const stroke = 2.6;
-    final rect = Offset.zero & size;
-    final arcRect = rect.deflate(stroke / 2);
-    final track = Paint()
-      ..color = color.withValues(alpha: 0.18)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke;
-    canvas.drawArc(arcRect, 0, math.pi * 2, false, track);
-
-    final sweepPaint = Paint()
-      ..color = color
+    final stroke = (size.shortestSide / 16).clamp(1.4, 2.4);
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    final paint = Paint()
+      ..color = color.withValues(alpha: 0.2)
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
-    canvas.drawArc(
-      arcRect,
-      progress * math.pi * 2 - math.pi / 2,
-      math.pi * 1.15,
-      false,
-      sweepPaint,
-    );
+    canvas.drawOval(rect, paint);
+    final angle = progress.value * math.pi * 2 - math.pi / 2;
+    paint.color = color;
+    canvas.drawArc(rect, angle, math.pi * 0.93, false, paint);
+    canvas.drawArc(rect, angle + math.pi * 1.09, math.pi * 0.075, false, paint);
   }
 
   @override
@@ -1089,50 +1077,96 @@ class _CinemaSpinnerPainter extends CustomPainter {
       oldDelegate.progress != progress || oldDelegate.color != color;
 }
 
-/// Compact stage loading feedback with a theme-colored icon spinner.
+/// A non-interactive status on top of video. Keep the action legible even if
+/// the optional source name is too long to fit the available stage.
 class NouveauCinemaLoadingOverlay extends StatelessWidget {
   const NouveauCinemaLoadingOverlay({
     super.key,
-    this.size = 36,
+    this.size = 30,
     this.label,
+    this.detail,
     this.icon = Icons.movie_filter_rounded,
   });
 
   final double size;
   final String? label;
+  final String? detail;
   final IconData icon;
 
   @override
   Widget build(BuildContext context) {
     final accent = context.nouveau.cinemaAccent;
     final text = label ?? context.nouveauText('正在连接片源', 'Connecting to source');
+    final secondary = detail?.trim() ?? '';
+    const style = TextStyle(
+      fontFamily: kNouveauCjkFont,
+      fontWeight: FontWeight.w500,
+      fontSize: 11.5,
+      height: 1.3,
+      color: Colors.white,
+    );
     return IgnorePointer(
       child: Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: const Color(0xD4101418),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: accent.withValues(alpha: 0.30)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  NouveauCinemaSpinner(size: size, icon: icon, color: accent),
-                  const SizedBox(height: 10),
-                  Text(
-                    text,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.white.withValues(alpha: 0.94),
-                      fontFamily: kNouveauCjkFont,
-                      fontWeight: FontWeight.w600,
-                    ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: LayoutBuilder(
+            builder: (_, bounds) => FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                label: secondary.isEmpty ? text : '$text, $secondary',
+                excludeSemantics: true,
+                child: Container(
+                  constraints: BoxConstraints(
+                    maxWidth: bounds.maxWidth.clamp(150.0, 238.0),
                   ),
-                ],
+                  decoration: BoxDecoration(
+                    color: const Color(0xD3121419),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: accent.withValues(alpha: 0.20)),
+                  ),
+                  padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 15, 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      NouveauCinemaSpinner(
+                        size: size,
+                        icon: icon,
+                        color: accent,
+                      ),
+                      const SizedBox(width: 9),
+                      Flexible(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              text,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: style,
+                            ),
+                            if (secondary.isNotEmpty)
+                              Text(
+                                secondary,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: style.copyWith(
+                                  color: Colors.white70,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w400,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

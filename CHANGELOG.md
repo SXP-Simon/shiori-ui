@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show a compact icon and status during playback loading. The optional `detail` line truncates long source names without shrinking the action. Only the spinner repaints as it rotates.
+
 - Set `NouveauDetailHeroHeader.backdropAlignment` to choose a focal point for portrait artwork while preserving the existing poster and landscape crops.
 
 - Default to Coral Rose in the example and in widgets hosted without a Nouveau theme. The four palette indices remain stable.
