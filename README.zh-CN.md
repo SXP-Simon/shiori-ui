@@ -72,13 +72,15 @@ MaterialApp(
 
 - **主题与色板**：`BotanicalPalette`、`NouveauColors`、`NouveauPalette`、`NouveauMotion`、`NouveauThemeExtension`、`NouveauContextX`、`buildNouveauTheme`
 - **装饰与品牌纹章**：`NouveauWaveDivider`、`NouveauArchFrame`、`NouveauVineCard`、`NouveauVineButton`、`ShioriCrest`、`ShioriCrestPainter`、`NouveauBotanicalOrb`、`ShioriWordmark`、`NouveauSprig`
-- **Prism 基础原语**：`PrismPress`、`PrismGlassSurface`、`PrismGlassDock`、`NouveauGlassCircleButton`、`PillOption`、`PrismSegmentedPill`、`PrismGlyphBadge`、`PrismSectionHeader`、`PrismGroupedCard`、`PrismListRow`、`PlayingWaveBars`、`NouveauNetworkImage`
+- **Prism 基础原语**：`PrismPress`、`PrismGlassSurface`、`PrismGlassDock`、`NouveauGlassCircleButton`、`PillOption`、`PrismSegmentedPill`、`PrismGlyphBadge`、`PrismSectionHeader`、`PrismGroupedCard`、`PrismListRow`、`PlayingWaveBars`、`NouveauNetworkImage`、`NouveauNetworkImageScope`
 - **胶囊与日期栏**：`NouveauTokenPill`、`NouveauFactPill`、`NouveauSectionLinkPill`、`NouveauSelectablePill`、`NouveauDayPillItem`、`NouveauDayPillStrip`
 - **导航与搜索筛选**：`NouveauAdaptiveShell`、`NouveauSearchBar`、`NouveauCapsuleIconButton`、`NouveauFilterCapsuleButton`、`NouveauGoldSpinActionButton`、`NouveauFilterOption`、`NouveauFilterGroupData`、`NouveauLabeledFilterRow`、`NouveauFilterPanel`
 - **卡片、榜单与时间轴**：`NouveauPosterLayout`、`NouveauPosterCard`（别名 `AnimePosterCard`）、`NouveauAudioDualBadge`、`ResumeBackdropCard`（别名 `NouveauResumeCard`）、`NouveauHeroSlide`、`NouveauHeroSpotlightCarousel`、`RankMedallion`、`NouveauRankingRowCard`、`NouveauVineTimelineRow`
 - **详情页组件**：`NouveauDetailHeroHeader`、`NouveauSeasonItem`、`NouveauSeasonStrip`、`NouveauExpandableText`、`NouveauEpisodeItem`、`NouveauEpisodePillGrid`
 - **玻璃弹层与状态页**：`NouveauGlassBottomSheet`、`showNouveauGlassBottomSheet`、`NouveauEditorSurface`、`NouveauPillFieldSurface`、`NouveauSelectOption`、`NouveauSelectOptionTile`、`showNouveauSelectOptionSheet`、`NouveauCrestEmptyState`、`NouveauHomeSkeleton`、`NouveauPosterGridSkeleton`、`NouveauTimelineSkeleton`
 - **剧场工作台与播放器 HUD**：`NouveauTheaterWorkbench`、`NouveauTheaterConsoleCard`、`NouveauTheaterConsoleRow`、`NouveauTheaterRoutePill`、`NouveauTheaterPrimaryPill`、`NouveauCinemaTopBar`、`NouveauCinemaSkipButton`、`NouveauCinemaSpeedPopupButton`、`NouveauCinemaSubtitleTrack`、`NouveauCinemaSubtitlePopupButton`、`NouveauCinemaNextButton`、`NouveauCinemaLoadingOverlay`、`NouveauCinemaRetryPill`、`NouveauCinemaSeekHud`
+
+在导航器外包裹 `NouveauNetworkImageScope`，可以按域名定制图片加载方式。其余图片直接返回原来的提供者。缩略图、备用图片和 Hero 转场共用这一设置。
 
 横滑调节进度时，向 `NouveauCinemaSeekHud` 传入起点、实际目标时间和总时长，即可显示前进或后退的秒数。上滑准备取消时设为 `cancelling`，松手后可用 `committed` 短暂保留落点。
 

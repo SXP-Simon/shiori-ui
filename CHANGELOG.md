@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Use `NouveauNetworkImageScope` to customize loading by host across artwork, thumbnails, fallbacks and Hero transitions.
 - Show the direction, number of seconds and target time in `NouveauCinemaSeekHud`. Swiping up previews cancellation.
 - Add an image search action and a fixed action area for episode selection. Keep menu text readable when the app and system use different themes.
 - Hide the detail page ornament once the cover loads. Remove the extra WebView fullscreen button.

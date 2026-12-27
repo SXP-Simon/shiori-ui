@@ -443,6 +443,52 @@ void main() {
   );
 
   imageTest(
+    'scoped thumbnails resolve both URLs and respond to loader changes',
+    (tester, client) async {
+      final child = _box(url: _small, fallback: _wide);
+      await tester.pumpWidget(
+        NouveauNetworkImageScope(
+          resolve: (image) => NetworkImage(
+            image.url == _small ? _bad : _tall,
+            headers: image.headers,
+          ),
+          child: child,
+        ),
+      );
+      await _pumpUntil(tester, () => _pixels(tester) == (160, 320));
+      expect(client.requests.map((r) => r.url), [_bad, _tall]);
+      for (final request in client.requests) {
+        expect(request.headers.values, {'X-Fixture': 'poster'});
+      }
+
+      await tester.pumpWidget(
+        NouveauNetworkImageScope(resolve: (image) => image, child: child),
+      );
+      await _pumpUntil(tester, () => _pixels(tester) == (32, 16));
+      expect(client.requests.last.url, _small);
+    },
+  );
+
+  imageTest(
+    'Hero and full-size artwork share the resolved provider cache key',
+    (tester, client) async {
+      for (final child in [
+        _box(url: _wide, hero: true),
+        _box(url: '', fallback: _small, decode: false),
+      ]) {
+        await tester.pumpWidget(
+          NouveauNetworkImageScope(
+            resolve: (image) => NetworkImage(_tall, headers: image.headers),
+            child: child,
+          ),
+        );
+        await _pumpUntil(tester, () => _pixels(tester) == (600, 1200));
+      }
+      expect(client.requests.map((r) => r.url), [_tall]);
+    },
+  );
+
+  imageTest(
     'default, loose constraints, other fits and Hero keep native resolution',
     (tester, client) async {
       for (final widget in [

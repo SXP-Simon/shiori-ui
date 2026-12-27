@@ -15,6 +15,24 @@ class _FrameKey extends GlobalObjectKey {
   const _FrameKey(BuildContext super.value);
 }
 
+/// Lets the app replace the loader for selected [NouveauNetworkImage] URLs.
+/// Place above the Navigator to cover Hero flights and route overlays.
+class NouveauNetworkImageScope extends InheritedWidget {
+  const NouveauNetworkImageScope({
+    super.key,
+    required this.resolve,
+    required super.child,
+  });
+
+  /// Return the original image for hosts that need no special handling.
+  /// The returned provider also supplies the cache key for thumbnails.
+  final NetworkImage Function(NetworkImage image) resolve;
+
+  @override
+  bool updateShouldNotify(NouveauNetworkImageScope oldWidget) =>
+      resolve != oldWidget.resolve;
+}
+
 class NouveauNetworkImage extends StatelessWidget {
   const NouveauNetworkImage({
     super.key,
@@ -118,7 +136,10 @@ class NouveauNetworkImage extends StatelessWidget {
     required Widget loadingWidget,
     String fallback = '',
   }) {
-    final source = NetworkImage(sourceUrl, headers: headers);
+    final original = NetworkImage(sourceUrl, headers: headers);
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<NouveauNetworkImageScope>();
+    final source = scope?.resolve(original) ?? original;
     Widget onFrameDecoded(
       BuildContext imageContext,
       Widget child,
