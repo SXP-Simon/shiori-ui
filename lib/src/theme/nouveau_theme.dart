@@ -62,14 +62,14 @@ extension NouveauContextX on BuildContext {
     final ext = Theme.of(this).extension<NouveauThemeExtension>();
     if (ext != null) return ext.palette;
     return NouveauPalette.of(
-      BotanicalPalette.celadon,
+      BotanicalPalette.defaultPalette,
       Theme.of(this).brightness,
     );
   }
 
   BotanicalPalette get nouveauKind {
     final ext = Theme.of(this).extension<NouveauThemeExtension>();
-    return ext?.kind ?? BotanicalPalette.celadon;
+    return ext?.kind ?? BotanicalPalette.defaultPalette;
   }
 }
 

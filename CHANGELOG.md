@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Default to Coral Rose in the example and in widgets hosted without a Nouveau theme. The four palette indices remain stable.
+
 - Match loading layouts to the spotlight, posters, timeline, detail header and episode grid. Visible skeletons share a paint-only sweep and respect reduced motion.
 - Show a streaming placeholder while images decode, then reveal the first frame. Cache hits appear immediately and failed artwork keeps its own fallback.
 - Add responsive caption typography, an export painter and a subtitle style action. Keep the cinema toolbar usable on narrow screens and with large text.

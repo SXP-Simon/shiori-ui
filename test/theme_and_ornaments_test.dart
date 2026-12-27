@@ -13,6 +13,36 @@ double _contrastRatio(Color a, Color b) {
 }
 
 void main() {
+  testWidgets('Use Coral Rose inks without reindexing stored accents', (
+    tester,
+  ) async {
+    expect(BotanicalPalette.values.map((value) => value.name), [
+      'celadon',
+      'iris',
+      'coralRose',
+      'azure',
+    ]);
+    for (final brightness in Brightness.values) {
+      await tester.pumpWidget(
+        Theme(
+          data: ThemeData(brightness: brightness),
+          child: Builder(
+            builder: (context) {
+              expect(context.nouveauKind, BotanicalPalette.coralRose);
+              expect(
+                context.nouveau.scheme.primary,
+                brightness == Brightness.dark
+                    ? NouveauColors.roseQuartz
+                    : NouveauColors.coralRose,
+              );
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+    }
+  });
+
   test(
     'All 4 BotanicalPalettes meet WCAG >= 4.5:1 onPrimary & obsidian dark mode',
     () {
@@ -134,7 +164,7 @@ void main() {
       ),
     );
 
-    expect(kind, BotanicalPalette.celadon);
+    expect(kind, BotanicalPalette.coralRose);
     expect(resolved.brightness, Brightness.dark);
     expect(resolved.scheme.surface, NouveauColors.obsidian);
   });

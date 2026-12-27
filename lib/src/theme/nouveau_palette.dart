@@ -2,7 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-enum BotanicalPalette { celadon, iris, coralRose, azure }
+/// The host stores the enum index. Keep the order stable across upgrades.
+enum BotanicalPalette {
+  celadon,
+  iris,
+  coralRose,
+  azure;
+
+  static const defaultPalette = coralRose;
+}
 
 extension BotanicalPaletteLabelX on BotanicalPalette {
   String get displayLabelZh => switch (this) {

@@ -19,7 +19,7 @@ class ShioriShowcaseApp extends StatefulWidget {
 }
 
 class _ShioriShowcaseAppState extends State<ShioriShowcaseApp> {
-  BotanicalPalette _palette = BotanicalPalette.celadon;
+  BotanicalPalette _palette = BotanicalPalette.defaultPalette;
   ThemeMode _themeMode = ThemeMode.light;
   bool _useJapanese = false;
   int _tabIndex = 0;

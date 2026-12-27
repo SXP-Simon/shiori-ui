@@ -44,8 +44,8 @@ import 'package:shiori_ui/shiori_ui.dart';
 
 ```dart
 MaterialApp(
-  theme: buildNouveauTheme(BotanicalPalette.azure, Brightness.light),
-  darkTheme: buildNouveauTheme(BotanicalPalette.azure, Brightness.dark),
+  theme: buildNouveauTheme(BotanicalPalette.defaultPalette, Brightness.light),
+  darkTheme: buildNouveauTheme(BotanicalPalette.defaultPalette, Brightness.dark),
   themeMode: ThemeMode.system,
   themeAnimationDuration: NouveauMotion.organic,
   themeAnimationCurve: NouveauMotion.ease,
