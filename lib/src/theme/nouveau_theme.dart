@@ -93,6 +93,12 @@ SystemUiOverlayStyle nouveauSystemBars(Brightness surfaceBrightness) {
 ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
   final p = NouveauPalette.of(palette, brightness);
   final scheme = p.scheme;
+  // Standard Material overlays have no backdrop blur. Composite the card
+  // against paper once so the text beneath a modal cannot show through it.
+  final modalSurface = Color.alphaBlend(
+    scheme.surfaceContainerLow,
+    scheme.surface,
+  );
 
   const displayFont = kNouveauDisplayFont;
   const cjkFont = kNouveauCjkFont;
@@ -304,7 +310,7 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     dropdownMenuTheme: DropdownMenuThemeData(
       textStyle: textTheme.bodyLarge,
       menuStyle: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerLow),
+        backgroundColor: WidgetStatePropertyAll(modalSurface),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
@@ -314,14 +320,14 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: scheme.surfaceContainerLow,
+      backgroundColor: modalSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
         side: BorderSide(color: p.hairline, width: 1),
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: scheme.surfaceContainerLow,
+      backgroundColor: modalSurface,
       shape: RoundedRectangleBorder(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         side: BorderSide(color: p.hairline, width: 1),

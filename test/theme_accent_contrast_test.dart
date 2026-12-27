@@ -25,6 +25,22 @@ void main() {
     });
 
     for (final kind in BotanicalPalette.values) {
+      test(
+        '$kind $brightness separates modal text from the page underneath',
+        () {
+          final theme = buildNouveauTheme(kind, brightness);
+          for (final surface in [
+            theme.dialogTheme.backgroundColor!,
+            theme.bottomSheetTheme.backgroundColor!,
+            theme.dropdownMenuTheme.menuStyle!.backgroundColor!.resolve({})!,
+          ]) {
+            expect(surface.a, 1);
+            _expectReadable(theme.colorScheme.onSurface, surface);
+            _expectReadable(theme.colorScheme.onSurfaceVariant, surface);
+          }
+        },
+      );
+
       test('$kind $brightness keeps accent text readable after blending', () {
         final p = NouveauPalette.of(kind, brightness);
         final scheme = p.scheme;
