@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Set `NouveauDetailHeroHeader.backdropAlignment` to choose a focal point for portrait artwork while preserving the existing poster and landscape crops.
+
 - Default to Coral Rose in the example and in widgets hosted without a Nouveau theme. The four palette indices remain stable.
 
 - Match loading layouts to the spotlight, posters, timeline, detail header and episode grid. Visible skeletons share a paint-only sweep and respect reduced motion.

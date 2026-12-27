@@ -3,6 +3,41 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shiori_ui/shiori_ui.dart';
 
 void main() {
+  testWidgets('Detail backdrop and poster have independent crops', (
+    tester,
+  ) async {
+    Future<void> check(NouveauDetailHeroHeader hero, Alignment focal) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: SingleChildScrollView(child: hero)),
+          theme: buildNouveauTheme(BotanicalPalette.celadon, Brightness.light),
+        ),
+      );
+      final art = tester
+          .widgetList<NouveauNetworkImage>(
+            find.descendant(
+              of: find.byType(NouveauDetailHeroHeader),
+              matching: find.byType(NouveauNetworkImage),
+            ),
+          )
+          .toList();
+      expect(art.first.alignment, focal);
+      expect(art.last.alignment, Alignment.center);
+    }
+
+    await check(
+      const NouveauDetailHeroHeader(title: 'Wide'),
+      const Alignment(.34, 0),
+    );
+    await check(
+      const NouveauDetailHeroHeader(
+        title: 'Vertical',
+        backdropAlignment: Alignment.topCenter,
+      ),
+      Alignment.topCenter,
+    );
+  });
+
   testWidgets(
     'Media cards, hero carousel, ranking rows, and vine timeline render cleanly',
     (WidgetTester tester) async {

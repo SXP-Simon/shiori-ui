@@ -36,6 +36,7 @@ class NouveauDetailHeroHeader extends StatelessWidget {
     this.unbookmarkTooltip,
     this.horizontalPadding = 16,
     this.backdropHeight = 260,
+    this.backdropAlignment = const Alignment(.34, 0),
     this.loading = false,
   });
 
@@ -62,6 +63,10 @@ class NouveauDetailHeroHeader extends StatelessWidget {
   final String? unbookmarkTooltip;
   final double horizontalPadding;
   final double backdropHeight;
+
+  /// Focal point for the wide crop only. A portrait illustration typically
+  /// benefits from showing more of the top than a landscape backdrop.
+  final AlignmentGeometry backdropAlignment;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -226,7 +231,7 @@ class NouveauDetailHeroHeader extends StatelessWidget {
           child: NouveauNetworkImage(
             url: backdropUrl,
             fallbackUrl: posterUrl,
-            alignment: const Alignment(.34, 0),
+            alignment: backdropAlignment,
             headers: headers,
             placeholder: awaitingArt
                 ? const NouveauStreamingShimmer()
