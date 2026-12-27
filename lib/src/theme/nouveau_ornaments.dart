@@ -446,6 +446,7 @@ class NouveauVineButton extends StatelessWidget {
       scaleDown: 0.98,
       borderRadius: radius,
       child: AnimatedContainer(
+        key: ValueKey(palette.brightness),
         duration: disableMotion ? Duration.zero : NouveauMotion.quick,
         curve: NouveauMotion.curve,
         padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),

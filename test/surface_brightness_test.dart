@@ -81,6 +81,86 @@ void main() {
     );
   }
 
+  testWidgets('popup menu hides underlying rows in the forced app mode', (
+    tester,
+  ) async {
+    final dispatcher = tester.platformDispatcher;
+    addTearDown(dispatcher.clearPlatformBrightnessTestValue);
+    final menu = PopupMenuButton<int>(
+      itemBuilder: (_) => const [
+        CheckedPopupMenuItem(value: 1, checked: true, child: Text('Watched')),
+      ],
+    );
+    for (final mode in Brightness.values) {
+      dispatcher.platformBrightnessTestValue = mode == Brightness.dark
+          ? Brightness.light
+          : Brightness.dark;
+      await _show(tester, menu, mode);
+      await tester.tap(find.byType(PopupMenuButton<int>));
+      await tester.pumpAndSettle();
+      final row = find.text('Watched');
+      final surface = tester
+          .widgetList<Material>(
+            find.ancestor(of: row, matching: find.byType(Material)),
+          )
+          .map((m) => m.color)
+          .nonNulls
+          .first;
+      expect(Theme.of(tester.element(row)).brightness, mode);
+      expect(surface.a, 1);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(row, findsNothing);
+    }
+  });
+
+  testWidgets('resume controls match their fill on the first frame', (
+    tester,
+  ) async {
+    final card = ResumeBackdropCard(
+      title: 'History',
+      onTap: () {},
+      onDismiss: () {},
+    );
+    await _show(tester, card, Brightness.light);
+    final state = tester.state(find.byType(ResumeBackdropCard));
+    for (final mode in [Brightness.dark, Brightness.light]) {
+      await _show(tester, card, mode);
+      final scheme = NouveauPalette.of(_palette, mode).scheme;
+      expect(tester.state(find.byType(ResumeBackdropCard)), same(state));
+      expect(
+        _fill(tester, find.byIcon(Icons.play_arrow_rounded)),
+        scheme.surface,
+      );
+      for (final icon in [Icons.play_arrow_rounded, Icons.close_rounded]) {
+        final glyph = find.descendant(
+          of: find.byIcon(icon),
+          matching: find.byType(RichText),
+        );
+        expect(
+          tester.widget<RichText>(glyph).text.style?.color,
+          scheme.onSurface,
+        );
+      }
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('disabled download action changes paper and ink together', (
+    tester,
+  ) async {
+    const action = NouveauVineButton(label: 'Select episodes', onPressed: null);
+    await _show(tester, action, Brightness.light);
+    final label = find.text('Select episodes');
+    for (final mode in [Brightness.dark, Brightness.light]) {
+      await _show(tester, action, mode);
+      final scheme = NouveauPalette.of(_palette, mode).scheme;
+      expect(_fill(tester, label), scheme.surfaceContainerHigh);
+      expect(tester.widget<Text>(label).style?.color, scheme.onSurfaceVariant);
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('same-brightness accent changes still animate', (tester) async {
     final body = NouveauSelectablePill(
       label: 'Comedy',

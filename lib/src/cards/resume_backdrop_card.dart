@@ -129,6 +129,7 @@ class _ResumeBackdropCardState extends State<ResumeBackdropCard> {
                               Row(
                                 children: [
                                   AnimatedContainer(
+                                    key: ValueKey(palette.brightness),
                                     duration: duration,
                                     width: 30,
                                     height: 30,
@@ -214,7 +215,11 @@ class _ResumeBackdropCardState extends State<ResumeBackdropCard> {
                                     : scheme.onSurface,
                                 minimumSize: const Size.square(32),
                               ),
-                              icon: const Icon(Icons.close_rounded, size: 16),
+                              icon: Icon(
+                                Icons.close_rounded,
+                                color: photo ? Colors.white : scheme.onSurface,
+                                size: 16,
+                              ),
                             ),
                           ),
                       ],

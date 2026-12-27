@@ -32,6 +32,7 @@ void main() {
           for (final surface in [
             theme.dialogTheme.backgroundColor!,
             theme.bottomSheetTheme.backgroundColor!,
+            theme.popupMenuTheme.color!,
             theme.dropdownMenuTheme.menuStyle!.backgroundColor!.resolve({})!,
           ]) {
             expect(surface.a, 1);

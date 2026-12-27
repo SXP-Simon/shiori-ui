@@ -307,6 +307,7 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
         return base.copyWith(color: scheme.onSurfaceVariant);
       }),
     ),
+    popupMenuTheme: PopupMenuThemeData(color: modalSurface),
     dropdownMenuTheme: DropdownMenuThemeData(
       textStyle: textTheme.bodyLarge,
       menuStyle: MenuStyle(
