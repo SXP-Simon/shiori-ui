@@ -123,27 +123,40 @@ class NouveauEditorSurface extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(BuildContext context) {
-    final palette = context.nouveau;
-    final scheme = palette.scheme;
-    final dark = palette.brightness == Brightness.dark;
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    child: Builder(
+      builder: (context) {
+        final focused = Focus.of(context).hasFocus;
+        final palette = context.nouveau;
+        final scheme = palette.scheme;
+        final dark = palette.brightness == Brightness.dark;
 
-    return Container(
-      height: height,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: dark
-            ? scheme.surfaceContainerLowest.withValues(alpha: .70)
-            : scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: hasError ? scheme.error : palette.hairline,
-          width: 1,
-        ),
-      ),
-      child: child,
-    );
-  }
+        return AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : NouveauMotion.quick,
+          height: height,
+          padding: padding,
+          decoration: BoxDecoration(
+            color: dark
+                ? scheme.surfaceContainerLowest.withValues(alpha: .70)
+                : scheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: hasError
+                  ? scheme.error
+                  : focused
+                  ? palette.accentInk.withValues(alpha: 0.72)
+                  : palette.hairline,
+              width: hasError || focused ? 1.2 : 1,
+            ),
+          ),
+          child: child,
+        );
+      },
+    ),
+  );
 }
 
 /// Stadium pill input container extracted from ShelfScreen's test keyword field.
@@ -160,21 +173,36 @@ class NouveauPillFieldSurface extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(BuildContext context) {
-    final palette = context.nouveau;
-    final scheme = palette.scheme;
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    child: Builder(
+      builder: (context) {
+        final focused = Focus.of(context).hasFocus;
+        final palette = context.nouveau;
+        final scheme = palette.scheme;
 
-    return Container(
-      height: height,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: palette.hairline, width: 1),
-      ),
-      child: child,
-    );
-  }
+        return AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : NouveauMotion.quick,
+          constraints: BoxConstraints(minHeight: height),
+          alignment: Alignment.center,
+          padding: padding,
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: focused
+                  ? palette.accentInk.withValues(alpha: 0.72)
+                  : palette.hairline,
+              width: focused ? 1.2 : 1,
+            ),
+          ),
+          child: child,
+        );
+      },
+    ),
+  );
 }
 
 /// Selectable option item for [showNouveauSelectOptionSheet].

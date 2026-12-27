@@ -189,8 +189,7 @@ void main() {
                   const Padding(
                     padding: EdgeInsets.all(16),
                     child: NouveauExpandableText(
-                      text:
-                          'Line one synopsis. Line two synopsis. Line three synopsis. Line four extra details.',
+                      text: 'Line one synopsis. Line two synopsis. Line three synopsis. Line four extra details.',
                     ),
                   ),
                   Padding(

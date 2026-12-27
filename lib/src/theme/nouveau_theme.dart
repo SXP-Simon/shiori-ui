@@ -148,8 +148,11 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     ),
   );
 
-  final stadiumBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(999),
+  const inputRadius = BorderRadius.all(Radius.circular(16));
+  const inputGapPadding = 4.0;
+  final inputBorder = OutlineInputBorder(
+    borderRadius: inputRadius,
+    gapPadding: inputGapPadding,
     borderSide: BorderSide(color: p.hairline, width: 1),
   );
 
@@ -240,13 +243,56 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
       filled: true,
       fillColor: scheme.surfaceContainerLow,
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      border: stadiumBorder,
-      enabledBorder: stadiumBorder,
+      border: inputBorder,
+      enabledBorder: inputBorder,
+      disabledBorder: OutlineInputBorder(
+        borderRadius: inputRadius,
+        gapPadding: inputGapPadding,
+        borderSide: BorderSide(
+          color: p.hairline.withValues(alpha: 0.6),
+          width: 1,
+        ),
+      ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: inputRadius,
+        gapPadding: inputGapPadding,
         borderSide: focusSide,
       ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: inputRadius,
+        gapPadding: inputGapPadding,
+        borderSide: BorderSide(color: scheme.error, width: 1.1),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: inputRadius,
+        gapPadding: inputGapPadding,
+        borderSide: BorderSide(color: scheme.error, width: 1.5),
+      ),
       hintStyle: textTheme.bodyMedium,
+      labelStyle: textTheme.bodyMedium,
+      errorStyle: textTheme.labelSmall?.copyWith(color: scheme.error),
+      floatingLabelStyle: WidgetStateTextStyle.resolveWith((states) {
+        final base = textTheme.labelMedium ?? const TextStyle(fontSize: 12.5);
+        if (states.contains(WidgetState.error)) {
+          return base.copyWith(color: scheme.error);
+        }
+        if (states.contains(WidgetState.focused)) {
+          return base.copyWith(color: p.accentInk);
+        }
+        return base.copyWith(color: scheme.onSurfaceVariant);
+      }),
+    ),
+    dropdownMenuTheme: DropdownMenuThemeData(
+      textStyle: textTheme.bodyLarge,
+      menuStyle: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerLow),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: p.hairline),
+          ),
+        ),
+      ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: scheme.surfaceContainerLow,

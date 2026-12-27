@@ -54,8 +54,7 @@ const List<SampleShow> kSampleShows = <SampleShow>[
     subCount: 28,
     dubCount: 28,
     genres: ['Adventure', 'Drama', 'Fantasy'],
-    synopsis:
-        'An immortal elf mage journeys northward along old memories to understand the fleeting friendships she once shared with her fallen party of heroes. Along quiet roads lined with blue-moon weeds, every town preserves a gentle echo of the past.',
+    synopsis: 'An immortal elf mage journeys northward along old memories to understand the fleeting friendships she once shared with her fallen party of heroes. Along quiet roads lined with blue-moon weeds, every town preserves a gentle echo of the past.',
     paletteStart: Color(0xFF1F3832),
     paletteEnd: Color(0xFF476F64),
     accent: Color(0xFFE7CE8A),
@@ -72,8 +71,7 @@ const List<SampleShow> kSampleShows = <SampleShow>[
     subCount: 24,
     dubCount: 24,
     genres: ['Drama', 'Mystery'],
-    synopsis:
-        'Raised in the red-light district by an eccentric apothecary, Maomao finds herself solving quiet conspiracies behind the lacquered walls of the imperial rear palace using keen botanical observation and calm deduction.',
+    synopsis: 'Raised in the red-light district by an eccentric apothecary, Maomao finds herself solving quiet conspiracies behind the lacquered walls of the imperial rear palace using keen botanical observation and calm deduction.',
     paletteStart: Color(0xFF4E2334),
     paletteEnd: Color(0xFF9C4D63),
     accent: Color(0xFFF3C6A5),
@@ -90,8 +88,7 @@ const List<SampleShow> kSampleShows = <SampleShow>[
     subCount: 13,
     dubCount: 13,
     genres: ['Drama', 'Slice of Life'],
-    synopsis:
-        'A former soldier begins writing letters for strangers at a coastal post office, learning to translate unspoken grief, devotion, and hope into ink as she searches for the meaning of one final promise.',
+    synopsis: 'A former soldier begins writing letters for strangers at a coastal post office, learning to translate unspoken grief, devotion, and hope into ink as she searches for the meaning of one final promise.',
     paletteStart: Color(0xFF1E3252),
     paletteEnd: Color(0xFF4B74A5),
     accent: Color(0xFFAED3F8),
@@ -108,8 +105,7 @@ const List<SampleShow> kSampleShows = <SampleShow>[
     subCount: 26,
     dubCount: 0,
     genres: ['Fantasy', 'Mystery', 'Slice of Life'],
-    synopsis:
-        'Wandering through mist-veiled cedar valleys, Ginko studies ethereal lifeforms known as Mushi and gently mediates between the unseen natural world and the villages beside it.',
+    synopsis: 'Wandering through mist-veiled cedar valleys, Ginko studies ethereal lifeforms known as Mushi and gently mediates between the unseen natural world and the villages beside it.',
     paletteStart: Color(0xFF283A27),
     paletteEnd: Color(0xFF5A7A4C),
     accent: Color(0xFFDDE7BD),
@@ -125,8 +121,7 @@ const List<SampleShow> kSampleShows = <SampleShow>[
     subCount: 12,
     dubCount: 0,
     genres: ['Drama', 'Fantasy', 'Slice of Life'],
-    synopsis:
-        'Inheriting his grandmother’s calligraphy notebook filled with bound spirit names, Takashi Natsume returns each name one by one across quiet rural summers.',
+    synopsis: 'Inheriting his grandmother’s calligraphy notebook filled with bound spirit names, Takashi Natsume returns each name one by one across quiet rural summers.',
     paletteStart: Color(0xFF3E3156),
     paletteEnd: Color(0xFF7B65A3),
     accent: Color(0xFFE7DDF7),
@@ -142,8 +137,7 @@ const List<SampleShow> kSampleShows = <SampleShow>[
     subCount: 13,
     dubCount: 13,
     genres: ['Slice of Life', 'Fantasy'],
-    synopsis:
-        'On the sunlit canals of Neo-Venezia, apprentice gondoliers row beneath arched bridges, discovering small seasonal miracles inside ordinary afternoons.',
+    synopsis: 'On the sunlit canals of Neo-Venezia, apprentice gondoliers row beneath arched bridges, discovering small seasonal miracles inside ordinary afternoons.',
     paletteStart: Color(0xFF234D6B),
     paletteEnd: Color(0xFF5698BE),
     accent: Color(0xFFD8EFFB),

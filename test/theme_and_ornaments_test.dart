@@ -168,4 +168,169 @@ void main() {
     expect(resolved.brightness, Brightness.dark);
     expect(resolved.scheme.surface, NouveauColors.obsidian);
   });
+
+  testWidgets(
+    'InputDecorationTheme uses 16px rounded borders and complete states',
+    (WidgetTester tester) async {
+      final theme = buildNouveauTheme(
+        BotanicalPalette.coralRose,
+        Brightness.light,
+      );
+      final inputTheme = theme.inputDecorationTheme;
+      const expectedRadius = BorderRadius.all(Radius.circular(16));
+      for (final border in [
+        inputTheme.border,
+        inputTheme.enabledBorder,
+        inputTheme.disabledBorder,
+        inputTheme.focusedBorder,
+        inputTheme.errorBorder,
+        inputTheme.focusedErrorBorder,
+      ]) {
+        expect(border, isA<OutlineInputBorder>());
+        final outline = border! as OutlineInputBorder;
+        expect(outline.borderRadius, expectedRadius);
+        expect(outline.gapPadding, 4.0);
+      }
+      expect(inputTheme.floatingLabelStyle, isNotNull);
+      expect(inputTheme.errorStyle?.color, theme.colorScheme.error);
+      expect(theme.dropdownMenuTheme.textStyle?.fontFamily, kNouveauCjkFont);
+
+      final single = TextEditingController(text: 'CLANNAD ~AFTER STORY~');
+      final multi = TextEditingController(text: 'Line 1\nLine 2\nLine 3');
+      addTearDown(single.dispose);
+      addTearDown(multi.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.8)),
+            child: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: single,
+                      decoration: const InputDecoration(labelText: '站点上的番名'),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: multi,
+                      minLines: 3,
+                      maxLines: 6,
+                      decoration: const InputDecoration(
+                        labelText: '链接或 JSON',
+                        errorText: '格式无效',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('站点上的番名'), findsOneWidget);
+      expect(find.text('格式无效'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'NouveauEditorSurface and NouveauPillFieldSurface highlight focus and scale safely',
+    (WidgetTester tester) async {
+      final theme = buildNouveauTheme(
+        BotanicalPalette.coralRose,
+        Brightness.light,
+      );
+      final palette = NouveauPalette.of(
+        BotanicalPalette.coralRose,
+        Brightness.light,
+      );
+      final pillFocus = FocusNode();
+      final editorFocus = FocusNode();
+      addTearDown(pillFocus.dispose);
+      addTearDown(editorFocus.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.8)),
+            child: Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    NouveauPillFieldSurface(
+                      child: TextField(
+                        focusNode: pillFocus,
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    NouveauEditorSurface(
+                      height: null,
+                      child: TextField(
+                        focusNode: editorFocus,
+                        minLines: 2,
+                        maxLines: 4,
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      BoxDecoration boxOf(Finder finder) {
+        final anim = tester.widget<AnimatedContainer>(
+          find.descendant(of: finder, matching: find.byType(AnimatedContainer)),
+        );
+        return anim.decoration! as BoxDecoration;
+      }
+
+      expect(
+        (boxOf(find.byType(NouveauPillFieldSurface)).border! as Border)
+            .top
+            .color,
+        palette.hairline,
+      );
+      pillFocus.requestFocus();
+      await tester.pumpAndSettle();
+      expect(
+        (boxOf(find.byType(NouveauPillFieldSurface)).border! as Border)
+            .top
+            .color,
+        palette.accentInk.withValues(alpha: 0.72),
+      );
+
+      editorFocus.requestFocus();
+      await tester.pumpAndSettle();
+      expect(
+        (boxOf(find.byType(NouveauEditorSurface)).border! as Border).top.color,
+        palette.accentInk.withValues(alpha: 0.72),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

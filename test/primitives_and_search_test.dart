@@ -74,6 +74,35 @@ void main() {
     }
   });
 
+  testWidgets('PrismListRow keepTrailingInline stays on the same line', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 320,
+            child: PrismListRow(
+              leading: PrismGlyphBadge(icon: Icons.star_rounded),
+              title: 'AniList',
+              subtitle: 'Connected',
+              keepTrailingInline: true,
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [Text('Active'), Icon(Icons.chevron_right_rounded)],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final arrow = tester.getCenter(find.byIcon(Icons.chevron_right_rounded));
+    final title = tester.getCenter(find.text('AniList'));
+    expect(arrow.dy, closeTo(title.dy, 12));
+    expect(arrow.dx, greaterThan(tester.getTopRight(find.text('AniList')).dx));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'NouveauAdaptiveShell switches between bottom horizontal and left vertical dock',
     (WidgetTester tester) async {

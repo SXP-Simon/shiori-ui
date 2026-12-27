@@ -219,6 +219,7 @@ class PrismListRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+    this.keepTrailingInline = false,
   });
 
   final String title;
@@ -227,6 +228,7 @@ class PrismListRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
+  final bool keepTrailingInline;
 
   @override
   Widget build(BuildContext context) {
@@ -267,7 +269,8 @@ class PrismListRow extends StatelessWidget {
       // A settings pane can be much narrower than the window hosting it.
       // Keep a disclosure arrow beside its label, even on compact phones.
       // Larger controls need their own line when the label would be squeezed.
-      final compactIcon = trailing is Icon && bounds.maxWidth >= 96;
+      final compactIcon =
+          (trailing is Icon || keepTrailingInline) && bounds.maxWidth >= 96;
       if (!compactIcon &&
           (bounds.maxWidth < 280 ||
               MediaQuery.textScalerOf(context).scale(15) > 18)) {

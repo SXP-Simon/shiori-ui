@@ -259,10 +259,8 @@ class _PageControls extends StatelessWidget {
           child: Text(
             '${active + 1} / $count',
             maxLines: 1,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: scheme.onSurface,
-              fontSize: wide ? 14 : 12,
-            ),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: scheme.onSurface, fontSize: wide ? 14 : 12),
           ),
         ),
       );
