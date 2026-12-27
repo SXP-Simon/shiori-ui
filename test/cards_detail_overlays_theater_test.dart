@@ -3,6 +3,60 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shiori_ui/shiori_ui.dart';
 
 void main() {
+  testWidgets('sheet footer stays reachable while scrolling a long list', (
+    tester,
+  ) async {
+    const action = Key('primary');
+    Future<void> show(double height) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 320,
+              height: height,
+              child: NouveauGlassBottomSheet(
+                title: 'Episodes',
+                footer: FilledButton(
+                  key: action,
+                  onPressed: () {},
+                  child: const Text('Save'),
+                ),
+                child: const SizedBox(
+                  height: 800,
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: Text('First'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          theme: buildNouveauTheme(
+            BotanicalPalette.coralRose,
+            Brightness.light,
+          ),
+        ),
+      );
+    }
+
+    await show(360);
+    final button = find.byKey(action);
+    final origin = tester.getCenter(button);
+    expect(button.hitTestable(), findsOneWidget);
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -320),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(button), origin);
+    expect(find.text('First').hitTestable(), findsNothing);
+    await show(138);
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    expect(button.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Detail backdrop and poster have independent crops', (
     tester,
   ) async {

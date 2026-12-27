@@ -16,6 +16,7 @@ class NouveauGlassBottomSheet extends StatelessWidget {
     this.titleIcon,
     this.titleIconColor,
     this.showDragHandle = true,
+    this.footer,
   });
 
   final Widget child;
@@ -23,6 +24,10 @@ class NouveauGlassBottomSheet extends StatelessWidget {
   final IconData? titleIcon;
   final Color? titleIconColor;
   final bool showDragHandle;
+
+  /// An optional action that stays in reach while a long sheet scrolls.
+  /// Keep it inline when space is too short for two separate regions.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +37,34 @@ class NouveauGlassBottomSheet extends StatelessWidget {
     final insetBottom = MediaQuery.viewInsetsOf(context).bottom;
     const sheetRadius = BorderRadius.vertical(top: Radius.circular(28));
 
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (showDragHandle) ...[
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: palette.accentStroke,
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
+        if (title != null && title!.isNotEmpty) ...[
+          PrismSectionHeader(
+            title: title!,
+            icon: titleIcon,
+            iconColor: titleIconColor,
+          ),
+          const SizedBox(height: 12),
+        ],
+        child,
+      ],
+    );
     return ClipRRect(
       borderRadius: sheetRadius,
       child: BackdropFilter(
@@ -44,36 +77,41 @@ class NouveauGlassBottomSheet extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(20, 14, 20, insetBottom + 20),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (showDragHandle) ...[
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: palette.accentStroke,
-                          borderRadius: BorderRadius.circular(999),
+            child: footer == null
+                ? SingleChildScrollView(child: content)
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final action = SafeArea(
+                        top: false,
+                        left: false,
+                        right: false,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: footer,
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                  ],
-                  if (title != null && title!.isNotEmpty) ...[
-                    PrismSectionHeader(
-                      title: title!,
-                      icon: titleIcon,
-                      iconColor: titleIconColor,
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  child,
-                ],
-              ),
-            ),
+                      );
+                      if (!constraints.hasBoundedHeight ||
+                          constraints.maxHeight < 160) {
+                        return SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [content, action],
+                          ),
+                        );
+                      }
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Flexible(
+                            child: SingleChildScrollView(child: content),
+                          ),
+                          action,
+                        ],
+                      );
+                    },
+                  ),
           ),
         ),
       ),
@@ -89,6 +127,7 @@ Future<T?> showNouveauGlassBottomSheet<T>({
   IconData? titleIcon,
   Color? titleIconColor,
   bool showDragHandle = true,
+  Widget? footer,
   bool isScrollControlled = true,
   bool useSafeArea = true,
 }) {
@@ -102,6 +141,7 @@ Future<T?> showNouveauGlassBottomSheet<T>({
       titleIcon: titleIcon,
       titleIconColor: titleIconColor,
       showDragHandle: showDragHandle,
+      footer: footer,
       child: child,
     ),
   );
