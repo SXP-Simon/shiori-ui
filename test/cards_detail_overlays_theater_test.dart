@@ -445,19 +445,12 @@ void main() {
       }
 
       // Verify portraitConsole on narrow viewport and desktop bar + route pill variants on wide
-      var exitedWebFullscreen = false;
       tester.view.physicalSize = const Size(390, 844);
       await tester.pumpWidget(
         MaterialApp(
           theme: buildNouveauTheme(BotanicalPalette.azure, Brightness.dark),
           home: NouveauTheaterWorkbench(
-            stage: Stack(
-              children: [
-                NouveauWebFullscreenExitButton(
-                  onTap: () => exitedWebFullscreen = true,
-                ),
-              ],
-            ),
+            stage: const Text('VIDEO_STAGE'),
             consoleSidebar: const Text('DESKTOP_SIDEBAR'),
             portraitConsole: const Text('PORTRAIT_CONSOLE'),
             desktopBottomBar: const NouveauTheaterDesktopBar(
@@ -479,8 +472,7 @@ void main() {
       await tester.pump();
       expect(find.text('PORTRAIT_CONSOLE'), findsOneWidget);
       expect(find.text('DESKTOP_SIDEBAR'), findsNothing);
-      await tester.tap(find.byIcon(Icons.fullscreen_exit_rounded));
-      expect(exitedWebFullscreen, isTrue);
+      expect(find.text('VIDEO_STAGE'), findsOneWidget);
 
       tester.view.physicalSize = const Size(1280, 800);
       await tester.pump();

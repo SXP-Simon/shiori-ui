@@ -41,7 +41,7 @@
 ///   [NouveauCinemaLoadingOverlay], [NouveauCinemaRetryPill],
 ///   [NouveauCinemaEpisodesButton], [NouveauCinemaMoreButton],
 ///   [NouveauCinemaGestureHud], [NouveauCinemaInfoOverlay],
-///   [NouveauTheaterDesktopBar], [NouveauWebFullscreenExitButton]
+///   [NouveauTheaterDesktopBar]
 library;
 
 export 'src/cards/nouveau_hero_carousel.dart';
