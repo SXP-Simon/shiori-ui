@@ -78,7 +78,9 @@ MaterialApp(
 - **卡片、榜单与时间轴**：`NouveauPosterLayout`、`NouveauPosterCard`（别名 `AnimePosterCard`）、`NouveauAudioDualBadge`、`ResumeBackdropCard`（别名 `NouveauResumeCard`）、`NouveauHeroSlide`、`NouveauHeroSpotlightCarousel`、`RankMedallion`、`NouveauRankingRowCard`、`NouveauVineTimelineRow`
 - **详情页组件**：`NouveauDetailHeroHeader`、`NouveauSeasonItem`、`NouveauSeasonStrip`、`NouveauExpandableText`、`NouveauEpisodeItem`、`NouveauEpisodePillGrid`
 - **玻璃弹层与状态页**：`NouveauGlassBottomSheet`、`showNouveauGlassBottomSheet`、`NouveauEditorSurface`、`NouveauPillFieldSurface`、`NouveauSelectOption`、`NouveauSelectOptionTile`、`showNouveauSelectOptionSheet`、`NouveauCrestEmptyState`、`NouveauHomeSkeleton`、`NouveauPosterGridSkeleton`、`NouveauTimelineSkeleton`
-- **剧场工作台与播放器 HUD**：`NouveauTheaterWorkbench`、`NouveauTheaterConsoleCard`、`NouveauTheaterConsoleRow`、`NouveauTheaterRoutePill`、`NouveauTheaterPrimaryPill`、`NouveauCinemaTopBar`、`NouveauCinemaSkipButton`、`NouveauCinemaSpeedPopupButton`、`NouveauCinemaSubtitleTrack`、`NouveauCinemaSubtitlePopupButton`、`NouveauCinemaNextButton`、`NouveauCinemaLoadingOverlay`、`NouveauCinemaRetryPill`
+- **剧场工作台与播放器 HUD**：`NouveauTheaterWorkbench`、`NouveauTheaterConsoleCard`、`NouveauTheaterConsoleRow`、`NouveauTheaterRoutePill`、`NouveauTheaterPrimaryPill`、`NouveauCinemaTopBar`、`NouveauCinemaSkipButton`、`NouveauCinemaSpeedPopupButton`、`NouveauCinemaSubtitleTrack`、`NouveauCinemaSubtitlePopupButton`、`NouveauCinemaNextButton`、`NouveauCinemaLoadingOverlay`、`NouveauCinemaRetryPill`、`NouveauCinemaSeekHud`
+
+横滑调节进度时，向 `NouveauCinemaSeekHud` 传入起点、实际目标时间和总时长，即可显示前进或后退的秒数。上滑准备取消时设为 `cancelling`，松手后可用 `committed` 短暂保留落点。
 
 ## 本地验证与示例预览
 

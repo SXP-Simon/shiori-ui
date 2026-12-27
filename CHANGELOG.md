@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Show the direction, number of seconds and target time in `NouveauCinemaSeekHud`. Swiping up previews cancellation.
+- Add an image search action and a fixed action area for episode selection. Keep menu text readable when the app and system use different themes.
+- Hide the detail page ornament once the cover loads. Remove the extra WebView fullscreen button.
+
 - Show a compact icon and status during playback loading. The optional `detail` line truncates long source names without shrinking the action. Only the spinner repaints as it rotates.
 
 - Set `NouveauDetailHeroHeader.backdropAlignment` to choose a focal point for portrait artwork while preserving the existing poster and landscape crops.

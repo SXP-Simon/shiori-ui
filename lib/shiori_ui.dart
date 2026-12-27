@@ -40,7 +40,8 @@
 ///   [NouveauCinemaNextButton], [NouveauCinemaSpinner],
 ///   [NouveauCinemaLoadingOverlay], [NouveauCinemaRetryPill],
 ///   [NouveauCinemaEpisodesButton], [NouveauCinemaMoreButton],
-///   [NouveauCinemaGestureHud], [NouveauCinemaInfoOverlay],
+///   [NouveauCinemaGestureHud], [NouveauCinemaSeekHud],
+///   [NouveauCinemaInfoOverlay],
 ///   [NouveauTheaterDesktopBar]
 library;
 
@@ -66,6 +67,7 @@ export 'src/primitives/prism_segmented_pill.dart';
 export 'src/search/nouveau_filter_panel.dart';
 export 'src/search/nouveau_search_bar.dart';
 export 'src/theater/nouveau_captions.dart';
+export 'src/theater/nouveau_cinema_seek_hud.dart';
 export 'src/theater/nouveau_theater_chrome.dart';
 export 'src/theme/nouveau_ornaments.dart';
 export 'src/theme/nouveau_palette.dart';
