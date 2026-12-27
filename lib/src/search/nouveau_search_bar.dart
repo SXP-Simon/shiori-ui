@@ -20,6 +20,7 @@ class NouveauSearchBar extends StatelessWidget {
     this.filtersHighlighted = false,
     this.activeFilterCount = 0,
     this.onToggleFilters,
+    this.leadingAction,
     this.trailingAction,
   });
 
@@ -35,6 +36,10 @@ class NouveauSearchBar extends StatelessWidget {
   final bool filtersHighlighted;
   final int activeFilterCount;
   final VoidCallback? onToggleFilters;
+
+  /// Optional compact alternative to typing, in place of the magnifier.
+  /// On narrow screens a nonempty query needs that room for the clear button.
+  final Widget? leadingAction;
   final Widget? trailingAction;
 
   @override
@@ -80,14 +85,28 @@ class NouveauSearchBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const SizedBox(width: 10),
-          if (!compact) ...[
-            Icon(
-              Icons.search_rounded,
-              size: 20,
-              color: focused ? palette.accentInk : scheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: 8),
+          if (leadingAction != null)
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (_, value, action) =>
+                  width < 350 && value.text.isNotEmpty
+                  ? const SizedBox(width: 10)
+                  : Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: action,
+                    ),
+              child: leadingAction,
+            )
+          else ...[
+            const SizedBox(width: 10),
+            if (!compact) ...[
+              Icon(
+                Icons.search_rounded,
+                size: 20,
+                color: focused ? palette.accentInk : scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+            ],
           ],
           Expanded(
             child: TextField(

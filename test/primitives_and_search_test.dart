@@ -3,6 +3,55 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shiori_ui/shiori_ui.dart';
 
 void main() {
+  testWidgets(
+    'image search yields space to the clear button without remounting the field',
+    (tester) async {
+      final text = TextEditingController();
+      addTearDown(text.dispose);
+      final photo = find.byIcon(Icons.image_search_rounded);
+      var opened = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildNouveauTheme(
+            BotanicalPalette.coralRose,
+            Brightness.light,
+          ),
+          home: Scaffold(
+            body: SizedBox(
+              width: 215,
+              child: NouveauSearchBar(
+                controller: text,
+                leadingAction: IconButton(
+                  icon: const Icon(Icons.image_search_rounded),
+                  onPressed: () => opened = true,
+                ),
+                showFilterButton: true,
+                onToggleFilters: () {},
+                trailingAction: const NouveauGoldSpinActionButton(
+                  icon: Icons.casino_rounded,
+                  tooltip: 'Random',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(photo);
+      expect(opened, isTrue);
+      final input = find.byType(EditableText);
+      final before = tester.state(input);
+      await tester.enterText(input, 'Episode 6');
+      await tester.pump();
+      expect(photo, findsNothing);
+      expect(tester.state(input), same(before));
+      expect(tester.widget<EditableText>(input).focusNode.hasFocus, isTrue);
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pump();
+      expect(photo, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('Option keys anchor the whole slot through a selection change', (
     tester,
   ) async {
