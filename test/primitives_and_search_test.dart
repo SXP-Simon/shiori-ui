@@ -225,6 +225,70 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Section toolbars wrap as a unit and keep every tab reachable', (
+    tester,
+  ) async {
+    for (final (width, scale, chinese) in [
+      (288.0, 1.3, false),
+      (328.0, 1.3, true),
+      (260.0, 2.0, true),
+      (720.0, 1.0, false),
+    ]) {
+      final labels = chinese
+          ? ['我的追番', '观看历史', '离线缓存']
+          : ['Saved', 'History', 'Offline'];
+      final title = chinese ? '书签匣' : 'Library';
+      var selected = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildNouveauTheme(
+            BotanicalPalette.coralRose,
+            Brightness.light,
+          ),
+          home: Scaffold(
+            body: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+              child: SizedBox(
+                width: width,
+                child: PrismSectionHeader(
+                  title: title,
+                  large: true,
+                  trailing: PrismSegmentedPill<int>(
+                    compact: true,
+                    selected: selected,
+                    onChanged: (i) => selected = i,
+                    options: [
+                      for (final (i, label) in labels.indexed)
+                        PillOption(
+                          value: i,
+                          label: label,
+                          icon: Icons.bookmark_rounded,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      final heading = tester.getRect(find.text(title));
+      final tabs = tester.getRect(find.byType(PrismSegmentedPill<int>));
+      if (width < 400) {
+        expect(tabs.top, greaterThan(heading.bottom));
+      } else {
+        expect(tabs.center.dy, closeTo(heading.center.dy, 1));
+      }
+      expect(tabs.right, lessThanOrEqualTo(width));
+      for (final (i, label) in labels.indexed) {
+        await tester.tap(find.text(label));
+        expect(selected, i);
+      }
+    }
+  });
+
   testWidgets(
     'PrismSectionHeader keeps compact trailing right-aligned inline',
     (tester) async {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
+import 'nouveau_pills.dart';
 import 'prism_press.dart';
 
 /// iOS / prism_ui-inspired tinted squircle icon badge for grouped rows & headers.
@@ -137,8 +138,16 @@ class PrismSectionHeader extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, bounds) {
+        // A Row gives non-flex children unbounded width. Only pin compact
+        // actions beside the title. Let Wrap measure toolbars (including
+        // segmented controls) against the entire available line first.
+        final compactAction =
+            trailing is NouveauSectionLinkPill ||
+            trailing is IconButton ||
+            trailing is Icon ||
+            trailing is Switch;
         final keepInline =
-            trailing is! Wrap &&
+            compactAction &&
             bounds.maxWidth >= 220 &&
             MediaQuery.textScalerOf(context).scale(16) <= 26;
         if (keepInline) {
@@ -147,7 +156,10 @@ class PrismSectionHeader extends StatelessWidget {
             children: [
               Expanded(child: heading),
               const SizedBox(width: 8),
-              trailing!,
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: bounds.maxWidth / 2),
+                child: trailing,
+              ),
             ],
           );
         }
