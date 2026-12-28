@@ -48,8 +48,9 @@ class PrismGlyphBadge extends StatelessWidget {
   }
 }
 
-/// Section heading with the action aligned to the far edge. The controls move
-/// to a new line when they cannot fit alongside the full heading.
+/// Section heading with the action aligned to the far edge. Compact trailing
+/// controls stay on the same horizontal baseline as the heading; multi-chip
+/// toolbars or ultra-narrow panes wrap onto a second line cleanly.
 class PrismSectionHeader extends StatelessWidget {
   const PrismSectionHeader({
     super.key,
@@ -76,70 +77,245 @@ class PrismSectionHeader extends StatelessWidget {
     final tint = iconColor == NouveauColors.gold
         ? palette.brassInk
         : iconColor ?? palette.accentInk;
-    return SizedBox(
-      width: double.infinity,
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8,
-        runSpacing: 10,
-        children: [
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 9,
-            runSpacing: 6,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, color: tint, size: large ? 26 : 22),
-                    const SizedBox(width: 8),
-                  ],
-                  Flexible(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        style: type.titleMedium?.copyWith(
-                          fontSize: large ? 25 : 20,
-                          fontWeight: FontWeight.w700,
-                          height: 1.25,
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+
+    final badgeChip = (badge?.isNotEmpty ?? false)
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              color: palette.accentFill,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: palette.accentStroke, width: 0.8),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              child: Text(
+                badge!,
+                style: type.labelMedium?.copyWith(
+                  color: palette.accentInk,
+                  fontSize: 12,
+                  height: 1.15,
+                ),
               ),
-              if (badge?.isNotEmpty ?? false) ...[
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: palette.accentFill,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: palette.accentStroke, width: 0.8),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 3,
-                    ),
-                    child: Text(
-                      badge!,
-                      style: type.labelMedium?.copyWith(
-                        color: palette.accentInk,
-                        fontSize: 12,
-                        height: 1.15,
-                      ),
-                    ),
+            ),
+          )
+        : null;
+
+    final heading = Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 9,
+      runSpacing: 6,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, color: tint, size: large ? 26 : 22),
+              const SizedBox(width: 8),
+            ],
+            Flexible(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: type.titleMedium?.copyWith(
+                    fontSize: large ? 25 : 20,
+                    fontWeight: FontWeight.w700,
+                    height: 1.25,
+                    color: scheme.onSurface,
                   ),
                 ),
-              ],
+              ),
+            ),
+          ],
+        ),
+        ?badgeChip,
+      ],
+    );
+
+    if (trailing == null) {
+      return SizedBox(width: double.infinity, child: heading);
+    }
+
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final keepInline =
+            trailing is! Wrap &&
+            bounds.maxWidth >= 220 &&
+            MediaQuery.textScalerOf(context).scale(16) <= 26;
+        if (keepInline) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(child: heading),
+              const SizedBox(width: 8),
+              trailing!,
+            ],
+          );
+        }
+        return SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 10,
+            children: [heading, trailing!],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Cohesive, atomic Nouveau status/notice banner that keeps its leading icon,
+/// wrapping message body, and trailing action anchored on one horizontal axis.
+class NouveauNoticeBanner extends StatelessWidget {
+  const NouveauNoticeBanner({
+    super.key,
+    required this.message,
+    this.title,
+    this.icon = Icons.info_outline_rounded,
+    this.leading,
+    this.iconColor,
+    this.actionLabel,
+    this.trailingIcon,
+    this.trailing,
+    this.actionTooltip,
+    this.onTap,
+    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    this.radius = 14,
+  });
+
+  final String message;
+  final String? title;
+  final IconData icon;
+  final Widget? leading;
+  final Color? iconColor;
+  final String? actionLabel;
+  final IconData? trailingIcon;
+  final Widget? trailing;
+  final String? actionTooltip;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final tint = iconColor ?? scheme.primary;
+
+    final body = title != null && title!.isNotEmpty
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title!,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurface,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                message,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  height: 1.38,
+                ),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          )
+        : Text(
+            message,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+              height: 1.38,
+            ),
+          );
+
+    Widget? buildTrailing(double maxWidth) {
+      if (trailing != null) return trailing;
+      if (onTap == null) return null;
+      final label = actionLabel?.trim();
+      if (label != null && label.isNotEmpty) {
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: math.max(64.0, maxWidth * 0.42),
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: palette.accentFill,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: palette.accentStroke, width: 0.85),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: palette.accentInk,
+                  fontWeight: FontWeight.w700,
+                  height: 1.15,
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+      final glyph = Container(
+        width: 30,
+        height: 30,
+        decoration: BoxDecoration(
+          color: palette.accentFill,
+          shape: BoxShape.circle,
+          border: Border.all(color: palette.accentStroke, width: 0.8),
+        ),
+        child: Icon(
+          trailingIcon ?? Icons.refresh_rounded,
+          size: 16,
+          color: palette.accentInk,
+        ),
+      );
+      if (actionTooltip != null && actionTooltip!.isNotEmpty) {
+        return Tooltip(message: actionTooltip!, child: glyph);
+      }
+      return glyph;
+    }
+
+    final row = LayoutBuilder(
+      builder: (context, bounds) {
+        final action = buildTrailing(bounds.maxWidth);
+        return Padding(
+          padding: padding,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              leading ?? Icon(icon, size: 19, color: tint),
+              const SizedBox(width: 10),
+              Expanded(child: body),
+              if (action != null) ...[const SizedBox(width: 10), action],
             ],
           ),
-          ?trailing,
-        ],
+        );
+      },
+    );
+
+    return Material(
+      color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: BorderSide(color: palette.hairline, width: 0.9),
       ),
+      clipBehavior: Clip.antiAlias,
+      child: onTap != null ? InkWell(onTap: onTap, child: row) : row,
     );
   }
 }
@@ -267,11 +443,12 @@ class PrismListRow extends StatelessWidget {
     );
     Widget withAction(BuildContext context, BoxConstraints bounds) {
       // A settings pane can be much narrower than the window hosting it.
-      // Keep a disclosure arrow beside its label, even on compact phones.
-      // Larger controls need their own line when the label would be squeezed.
-      final compactIcon =
-          (trailing is Icon || keepTrailingInline) && bounds.maxWidth >= 96;
-      if (!compactIcon &&
+      // Keep disclosure arrows and switches beside their label on compact phones.
+      // Larger text controls still wrap when the label would be squeezed.
+      final compactControl =
+          ((trailing is Icon || keepTrailingInline) && bounds.maxWidth >= 96) ||
+          (trailing is Switch && bounds.maxWidth >= 140);
+      if (!compactControl &&
           (bounds.maxWidth < 280 ||
               MediaQuery.textScalerOf(context).scale(15) > 18)) {
         return Column(

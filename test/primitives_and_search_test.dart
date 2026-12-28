@@ -153,6 +153,107 @@ void main() {
   });
 
   testWidgets(
+    'NouveauNoticeBanner keeps icon, wrapping message, and right action on one horizontal axis',
+    (tester) async {
+      var tapped = 0;
+      for (final width in [360.0, 320.0, 280.0]) {
+        for (final scale in [1.0, 1.6]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: buildNouveauTheme(
+                BotanicalPalette.coralRose,
+                Brightness.light,
+              ),
+              home: Scaffold(
+                body: MediaQuery(
+                  data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+                  child: Center(
+                    child: SizedBox(
+                      width: width,
+                      child: NouveauNoticeBanner(
+                        message: '无法连接 Bangumi，请检查网络后重试',
+                        actionLabel: '查看',
+                        onTap: () => tapped++,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          final iconCenter = tester.getCenter(
+            find.byIcon(Icons.info_outline_rounded),
+          );
+          final actionCenter = tester.getCenter(find.text('查看'));
+          final textRect = tester.getRect(find.text('无法连接 Bangumi，请检查网络后重试'));
+          expect(actionCenter.dy, closeTo(iconCenter.dy, 2));
+          expect(actionCenter.dx, greaterThan(textRect.right));
+          expect(tester.takeException(), isNull);
+        }
+      }
+      await tester.tap(find.text('查看'));
+      expect(tapped, 1);
+    },
+  );
+
+  testWidgets('PrismListRow keeps Switch inline on compact mobile widths', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildNouveauTheme(BotanicalPalette.celadon, Brightness.light),
+        home: Scaffold(
+          body: SizedBox(
+            width: 320,
+            child: PrismListRow(
+              leading: const PrismGlyphBadge(icon: Icons.content_paste_rounded),
+              title: '剪贴板链接直达',
+              subtitle: '打开或切回 Shiori 时自动识别链接',
+              trailing: Switch(value: true, onChanged: (_) {}),
+            ),
+          ),
+        ),
+      ),
+    );
+    final switchCenter = tester.getCenter(find.byType(Switch));
+    final titleRect = tester.getRect(find.text('剪贴板链接直达'));
+    expect(switchCenter.dx, greaterThan(titleRect.right));
+    expect(
+      switchCenter.dy,
+      closeTo(tester.getCenter(find.byType(PrismGlyphBadge)).dy, 4),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'PrismSectionHeader keeps compact trailing right-aligned inline',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildNouveauTheme(BotanicalPalette.celadon, Brightness.light),
+          home: Scaffold(
+            body: SizedBox(
+              width: 320,
+              child: PrismSectionHeader(
+                icon: Icons.auto_stories_rounded,
+                title: '正在热播的精选动画推荐',
+                trailing: NouveauSectionLinkPill(label: '全部 →', onTap: () {}),
+              ),
+            ),
+          ),
+        ),
+      );
+      final iconCenter = tester.getCenter(
+        find.byIcon(Icons.auto_stories_rounded),
+      );
+      final pillCenter = tester.getCenter(find.text('全部 →'));
+      expect(pillCenter.dy, closeTo(iconCenter.dy, 16));
+      expect(pillCenter.dx, greaterThan(220));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'NouveauAdaptiveShell switches between bottom horizontal and left vertical dock',
     (WidgetTester tester) async {
       var selected = 0;

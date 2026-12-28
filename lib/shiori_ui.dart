@@ -8,7 +8,7 @@
 ///   [ShioriWordmark], [NouveauSprig]
 /// - **Prism Primitives**: [PrismPress], [PrismGlassSurface], [PrismGlassDock],
 ///   [NouveauGlassCircleButton], [PillOption], [PrismSegmentedPill],
-///   [PrismGlyphBadge], [PrismSectionHeader], [PrismGroupedCard], [PrismListRow],
+///   [PrismGlyphBadge], [PrismSectionHeader], [NouveauNoticeBanner], [PrismGroupedCard], [PrismListRow],
 ///   [PlayingWaveBars], [NouveauDragScroll], [NouveauNetworkImage], [NouveauStreamingShimmer],
 ///   [NouveauSkeletonLine], [NouveauImageReveal], [NouveauEmptyImageFrame], [NouveauBotanicalPlaceholder]
 /// - **Pills**: [NouveauTokenPill], [NouveauFactPill], [NouveauSectionLinkPill],
