@@ -184,6 +184,7 @@ class NouveauNoticeBanner extends StatelessWidget {
   const NouveauNoticeBanner({
     super.key,
     required this.message,
+    this.compactMessage,
     this.title,
     this.icon = Icons.info_outline_rounded,
     this.leading,
@@ -198,6 +199,10 @@ class NouveauNoticeBanner extends StatelessWidget {
   });
 
   final String message;
+
+  /// On narrow layouts, replace the title and message with a short action
+  /// and show the trailing icon instead of the action label.
+  final String? compactMessage;
   final String? title;
   final IconData icon;
   final Widget? leading;
@@ -217,7 +222,7 @@ class NouveauNoticeBanner extends StatelessWidget {
     final scheme = palette.scheme;
     final tint = iconColor ?? scheme.primary;
 
-    final body = title != null && title!.isNotEmpty
+    Widget body(bool compact) => !compact && title != null && title!.isNotEmpty
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -244,18 +249,18 @@ class NouveauNoticeBanner extends StatelessWidget {
             ],
           )
         : Text(
-            message,
+            compact ? compactMessage! : message,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
               height: 1.38,
             ),
           );
 
-    Widget? buildTrailing(double maxWidth) {
+    Widget? buildTrailing(double maxWidth, bool compact) {
       if (trailing != null) return trailing;
       if (onTap == null) return null;
       final label = actionLabel?.trim();
-      if (label != null && label.isNotEmpty) {
+      if (!compact && label != null && label.isNotEmpty) {
         return ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: math.max(64.0, maxWidth * 0.42),
@@ -304,7 +309,11 @@ class NouveauNoticeBanner extends StatelessWidget {
 
     final row = LayoutBuilder(
       builder: (context, bounds) {
-        final action = buildTrailing(bounds.maxWidth);
+        final size = theme.textTheme.bodyMedium?.fontSize ?? 14;
+        final compact =
+            compactMessage != null &&
+            bounds.maxWidth < MediaQuery.textScalerOf(context).scale(size) * 18;
+        final action = buildTrailing(bounds.maxWidth, compact);
         return Padding(
           padding: padding,
           child: Row(
@@ -312,7 +321,7 @@ class NouveauNoticeBanner extends StatelessWidget {
             children: [
               leading ?? Icon(icon, size: 19, color: tint),
               const SizedBox(width: 10),
-              Expanded(child: body),
+              Expanded(child: body(compact)),
               if (action != null) ...[const SizedBox(width: 10), action],
             ],
           ),
@@ -327,7 +336,12 @@ class NouveauNoticeBanner extends StatelessWidget {
         side: BorderSide(color: palette.hairline, width: 0.9),
       ),
       clipBehavior: Clip.antiAlias,
-      child: onTap != null ? InkWell(onTap: onTap, child: row) : row,
+      child: onTap != null
+          ? Semantics(
+              button: true,
+              child: InkWell(onTap: onTap, child: row),
+            )
+          : row,
     );
   }
 }

@@ -78,10 +78,12 @@ class NouveauSectionLinkPill extends StatelessWidget {
     super.key,
     required this.label,
     required this.onTap,
+    this.maxLines = 1,
   });
 
   final String label;
   final VoidCallback onTap;
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -99,8 +101,11 @@ class NouveauSectionLinkPill extends StatelessWidget {
         ),
         child: Text(
           label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          maxLines: maxLines,
+          overflow: maxLines == null
+              ? TextOverflow.clip
+              : TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: palette.accentInk,
             fontSize: 12.5,

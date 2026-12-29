@@ -4,12 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/nouveau_theme.dart';
+import 'nouveau_pills.dart';
 import 'prism_press.dart';
 import 'prism_selection.dart';
 
 @immutable
 class PillOption<T> {
-  const PillOption({required this.value, this.label, this.icon, this.key});
+  const PillOption({
+    required this.value,
+    this.label,
+    this.shortLabel,
+    this.icon,
+    this.key,
+  });
 
   /// Optional anchor for the entire interactive slot. The enclosing scroll
   /// view can use this to reveal a selected segment, including icon-only ones.
@@ -17,6 +24,10 @@ class PillOption<T> {
 
   final T value;
   final String? label;
+
+  /// Optional localized abbreviation. Assistive technology and tooltips
+  /// continue to announce [label].
+  final String? shortLabel;
   final IconData? icon;
 }
 
@@ -27,6 +38,7 @@ class PrismSegmentedPill<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.compact = false,
+    this.adaptToWidth = false,
     this.minSlotWidth,
   });
 
@@ -34,12 +46,30 @@ class PrismSegmentedPill<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
   final bool compact;
+
+  /// For labeled controls on bounded surfaces. Prefer the full text over
+  /// icons, then short labels, then individually wrapping buttons.
+  final bool adaptToWidth;
   final double? minSlotWidth;
 
   @override
   Widget build(BuildContext context) {
     if (options.isEmpty) return const SizedBox.shrink();
+    if (adaptToWidth && options.every((o) => o.label?.isNotEmpty == true)) {
+      return LayoutBuilder(
+        builder: (context, bounds) => _buildStrip(context, bounds.maxWidth),
+      );
+    }
+    return _buildStrip(context, double.infinity);
+  }
 
+  void _select(T value) {
+    if (value == selected) return;
+    HapticFeedback.selectionClick();
+    onChanged(value);
+  }
+
+  Widget _buildStrip(BuildContext context, double available) {
     final palette = context.nouveau;
     final scheme = palette.scheme;
     final count = options.length;
@@ -49,7 +79,7 @@ class PrismSegmentedPill<T> extends StatelessWidget {
     final fontSize = compact ? 12.5 : 14.0;
     final labelStyle = Theme.of(context).textTheme.labelMedium?.copyWith(
       fontSize: fontSize,
-      fontWeight: FontWeight.w600,
+      fontWeight: adaptToWidth ? FontWeight.w700 : FontWeight.w600,
       height: 1.2,
     );
     // Use measured text widths so mixed CJK and Latin segments stay balanced.
@@ -63,21 +93,56 @@ class PrismSegmentedPill<T> extends StatelessWidget {
       kMinInteractiveDimension,
       minSlotWidth ?? (compact ? 48.0 : 62.0),
     );
-    for (final option in options) {
-      final label = option.label ?? '';
+    double measure(String label) {
       painter.text = TextSpan(text: label, style: labelStyle);
       painter.layout();
+      return painter.width.ceilToDouble();
+    }
+
+    var widestLabel = 0.0;
+    var widestContent = 0.0;
+    for (final option in options) {
+      final label = option.label ?? '';
+      final text = measure(label);
       final iconWidth = option.icon == null
           ? 0.0
           : label.isEmpty
           ? 16.0
           : 22.0;
-      width = math.max(
-        width,
-        painter.width.ceilToDouble() + iconWidth + (compact ? 20 : 28),
-      );
+      widestLabel = math.max(widestLabel, text);
+      widestContent = math.max(widestContent, text + iconWidth);
+    }
+    // Frame = 3 px padding plus 1 px border on each side. Each slot
+    // has 6 px horizontal padding. Preserve equal hit areas when shrinking.
+    const frame = 8.0, slotPadding = 12.0;
+    final capacity = (available - frame) / count;
+    final hideIcons = widestContent + slotPadding > capacity;
+    final shorten = widestLabel + slotPadding > capacity;
+    String display(PillOption<T> o) =>
+        (shorten ? o.shortLabel : null) ?? o.label ?? '';
+    if (shorten) {
+      widestLabel = options.map((o) => measure(display(o))).reduce(math.max);
     }
     painter.dispose();
+    if (capacity < math.max(width, widestLabel + slotPadding)) {
+      return Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final option in options)
+            NouveauSelectablePill(
+              key: option.key,
+              label: option.label!,
+              selected: option.value == selected,
+              onTap: () => _select(option.value),
+            ),
+        ],
+      );
+    }
+    width = math.max(
+      width,
+      (hideIcons ? widestLabel : widestContent) + (compact ? 20 : 28),
+    );
     final slotHeight = math.max(
       compact ? 36.0 : 40.0,
       scaler.scale(fontSize) * 1.2 + 12,
@@ -110,12 +175,7 @@ class PrismSegmentedPill<T> extends StatelessWidget {
               excludeFromSemantics: hasLabel,
               child: PrismPress(
                 selected: isSelected,
-                onTap: () {
-                  if (option.value != selected) {
-                    HapticFeedback.selectionClick();
-                    onChanged(option.value);
-                  }
-                },
+                onTap: () => _select(option.value),
                 scaleDown: 0.95,
                 borderRadius: radius,
                 child: Center(
@@ -125,18 +185,19 @@ class PrismSegmentedPill<T> extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        if (option.icon != null)
+                        if (!hideIcons && option.icon != null)
                           Icon(
                             option.icon,
                             size: compact ? 15 : 16,
                             color: fgColor,
                           ),
-                        if (option.icon != null && hasLabel)
+                        if (!hideIcons && option.icon != null && hasLabel)
                           const SizedBox(width: 4),
                         if (hasLabel)
                           Flexible(
                             child: Text(
-                              option.label!,
+                              display(option),
+                              semanticsLabel: shorten ? option.label : null,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: labelStyle?.copyWith(

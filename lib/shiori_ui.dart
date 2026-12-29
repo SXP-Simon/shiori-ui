@@ -13,7 +13,8 @@
 ///   [NouveauSkeletonLine], [NouveauImageReveal], [NouveauEmptyImageFrame], [NouveauBotanicalPlaceholder]
 /// - **Pills**: [NouveauTokenPill], [NouveauFactPill], [NouveauSectionLinkPill],
 ///   [NouveauSelectablePill], [NouveauDayPillItem], [NouveauDayPillStrip]
-/// - **Navigation & Search**: [NouveauAdaptiveShell], [NouveauSearchBar],
+/// - **Navigation & Search**: [NouveauAdaptiveShell], [NouveauTabs], [NouveauScrollStrip],
+///   [NouveauSelectPill], [NouveauSearchBar],
 ///   [NouveauCapsuleIconButton], [NouveauFilterCapsuleButton],
 ///   [NouveauGoldSpinActionButton], [NouveauFilterOption],
 ///   [NouveauFilterGroupData], [NouveauLabeledFilterRow], [NouveauFilterPanel]
@@ -55,6 +56,7 @@ export 'src/detail/nouveau_episode_pill_grid.dart';
 export 'src/detail/nouveau_expandable_text.dart';
 export 'src/detail/nouveau_season_strip.dart';
 export 'src/navigation/nouveau_adaptive_shell.dart';
+export 'src/navigation/nouveau_tabs.dart';
 export 'src/overlays/nouveau_sheets.dart';
 export 'src/overlays/nouveau_states.dart';
 export 'src/primitives/nouveau_drag_scroll.dart';
