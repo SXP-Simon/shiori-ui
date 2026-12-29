@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-pre.6
+
+- Make `kicker`, `subtitle`, `compositionTitle`, `privacyBadge`, and `footerNote` optional on `NouveauTasteShareCard`, lead with facet bars above the proportion strip, and render a clean signature-only footer when secondary labels are omitted.
+- Make `kicker` and `privacyLabel` optional on `NouveauTastePersonaCard`.
+- Give `NouveauVitalityRow` slightly more vertical breathing room.
+
 ## 0.3.0-pre.5
 
 - Add `NouveauTasteStrip`, `NouveauTastePersonaCard`, `NouveauTasteSeedOption`, `NouveauTasteGuideBanner`, `NouveauTasteFacetSummary`, and `NouveauTasteShareCard` for poetic on-device taste personas, cold-start starter seeding, guardrail recovery banners, and PNG-exportable botanical bookplate share posters.

@@ -264,28 +264,47 @@ void main() {
   );
 
   testWidgets(
-    'NouveauTasteShareCard exports valid PNG bytes via RepaintBoundary',
+    'NouveauTastePersonaCard omits optional kicker and privacy label cleanly',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          NouveauTastePersonaCard(
+            title: '常看科幻与悬疑',
+            narrative: '平时爱看节奏紧凑的科幻和推理。',
+            shareLabel: '分享海报',
+            onShare: () {},
+          ),
+          palette: BotanicalPalette.iris,
+          brightness: Brightness.dark,
+          width: 320,
+          textScale: 1.5,
+          disableAnimations: true,
+        ),
+      );
+      expect(find.text('常看科幻与悬疑'), findsOneWidget);
+      expect(find.byIcon(Icons.verified_user_outlined), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'NouveauTasteShareCard renders minimalist exhibition poster without disclaimers',
     (tester) async {
       final captureKey = GlobalKey();
       await tester.pumpWidget(
         _wrap(
           NouveauTasteShareCard(
             captureKey: captureKey,
-            kicker: 'SHIORI 栞 · 口味书签',
-            title: '星海科幻守望者',
-            subtitle: '在宇宙与静谧日常之间保持好奇与克制。',
-            recipeLabel: '均衡配方',
-            privacyBadge: '纯本机画像 · 零上传',
-            compositionTitle: '推荐成分构成',
+            title: '常看科幻与悬疑',
             slices: const [
               NouveauCompositionSlice(
-                label: '偏好',
+                label: '常看',
                 fraction: 0.42,
                 color: Colors.pink,
                 valueLabel: '42%',
               ),
               NouveauCompositionSlice(
-                label: '活力',
+                label: '近期',
                 fraction: 0.24,
                 color: Colors.teal,
                 valueLabel: '24%',
@@ -297,28 +316,26 @@ void main() {
                 valueLabel: '20%',
               ),
               NouveauCompositionSlice(
-                label: '探索',
+                label: '尝鲜',
                 fraction: 0.14,
                 color: Colors.blueGrey,
                 valueLabel: '14%',
               ),
             ],
-            facetsTitle: '此刻鲜活的口味维度',
             facets: const [
               NouveauTasteFacetSummary(
                 label: '科幻',
-                stageLabel: '增长',
-                tone: NouveauVitalityTone.rising,
+                stageLabel: '常看',
+                tone: NouveauVitalityTone.core,
                 strength: 0.88,
               ),
               NouveauTasteFacetSummary(
-                label: '治愈',
-                stageLabel: '回暖',
-                tone: NouveauVitalityTone.reviving,
+                label: '日常',
+                stageLabel: '最近',
+                tone: NouveauVitalityTone.rising,
                 strength: 0.72,
               ),
             ],
-            footerNote: '仅在本机生成 · 不含账号或私密观看记录',
           ),
           palette: BotanicalPalette.coralRose,
           brightness: Brightness.light,
@@ -327,6 +344,75 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.byIcon(Icons.verified_user_outlined), findsNothing);
+      expect(find.text('常看科幻与悬疑'), findsOneWidget);
+      final boundary =
+          captureKey.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
+      final bytes = await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 2.0);
+        try {
+          final data = await image.toByteData(format: ui.ImageByteFormat.png);
+          return data?.buffer.asUint8List();
+        } finally {
+          image.dispose();
+        }
+      });
+      expect(bytes, isNotNull);
+      expect(bytes!.length, greaterThan(5000));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'NouveauTasteShareCard supports optional header and footer slots via RepaintBoundary',
+    (tester) async {
+      final captureKey = GlobalKey();
+      await tester.pumpWidget(
+        _wrap(
+          NouveauTasteShareCard(
+            captureKey: captureKey,
+            kicker: 'SHIORI',
+            title: 'Sci-Fi & Mystery',
+            subtitle: 'Balanced picks with room for surprises.',
+            recipeLabel: 'Balanced',
+            privacyBadge: 'On-device',
+            compositionTitle: 'Mix',
+            slices: const [
+              NouveauCompositionSlice(
+                label: 'Core',
+                fraction: 0.50,
+                color: Colors.pink,
+                valueLabel: '50%',
+              ),
+              NouveauCompositionSlice(
+                label: 'Fresh',
+                fraction: 0.50,
+                color: Colors.teal,
+                valueLabel: '50%',
+              ),
+            ],
+            facetsTitle: 'Top genres',
+            facets: const [
+              NouveauTasteFacetSummary(
+                label: 'Sci-Fi',
+                stageLabel: 'Core',
+                tone: NouveauVitalityTone.core,
+                strength: 0.88,
+              ),
+            ],
+            footerNote: 'Generated locally',
+          ),
+          palette: BotanicalPalette.azure,
+          brightness: Brightness.dark,
+          width: 420,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('SHIORI'), findsOneWidget);
+      expect(find.text('On-device'), findsOneWidget);
+      expect(find.text('Generated locally'), findsOneWidget);
       final boundary =
           captureKey.currentContext!.findRenderObject()!
               as RenderRepaintBoundary;

@@ -248,7 +248,7 @@ class NouveauVitalityRow extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 9),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -632,10 +632,10 @@ class NouveauTasteStrip extends StatelessWidget {
 class NouveauTastePersonaCard extends StatelessWidget {
   const NouveauTastePersonaCard({
     super.key,
-    required this.kicker,
     required this.title,
     required this.narrative,
-    required this.privacyLabel,
+    this.kicker,
+    this.privacyLabel,
     this.badges = const [],
     this.shareLabel,
     this.onShare,
@@ -643,10 +643,10 @@ class NouveauTastePersonaCard extends StatelessWidget {
     this.onCopy,
   });
 
-  final String kicker;
+  final String? kicker;
   final String title;
   final String narrative;
-  final String privacyLabel;
+  final String? privacyLabel;
   final List<String> badges;
   final String? shareLabel;
   final VoidCallback? onShare;
@@ -662,6 +662,8 @@ class NouveauTastePersonaCard extends StatelessWidget {
     final hasActions =
         (shareLabel != null && onShare != null) ||
         (copyLabel != null && onCopy != null);
+    final hasKicker = kicker != null && kicker!.isNotEmpty;
+    final hasPrivacy = privacyLabel != null && privacyLabel!.isNotEmpty;
 
     return NouveauVineCard(
       radius: 24,
@@ -697,15 +699,16 @@ class NouveauTastePersonaCard extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     const ExcludeSemantics(child: ShioriCrest(size: 38)),
-                    Text(
-                      kicker,
-                      style: text.labelMedium?.copyWith(
-                        color: palette.accentInk,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
+                    if (hasKicker)
+                      Text(
+                        kicker!,
+                        style: text.labelMedium?.copyWith(
+                          color: palette.accentInk,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
+                        ),
                       ),
-                    ),
-                    _PrivacySealPill(label: privacyLabel),
+                    if (hasPrivacy) _PrivacySealPill(label: privacyLabel!),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -939,26 +942,26 @@ class NouveauTasteGuideBanner extends StatelessWidget {
 class NouveauTasteShareCard extends StatelessWidget {
   const NouveauTasteShareCard({
     super.key,
-    required this.kicker,
     required this.title,
-    required this.subtitle,
-    required this.privacyBadge,
-    required this.compositionTitle,
     required this.slices,
+    this.kicker,
+    this.subtitle,
     this.recipeLabel,
+    this.compositionTitle,
     this.facetsTitle,
     this.facets = const [],
+    this.privacyBadge,
     this.footerNote,
     this.brand = const ShioriWordmark(),
     this.captureKey,
     this.width = 360,
   }) : assert(width >= 260 && width < double.infinity);
 
-  final String kicker;
+  final String? kicker;
   final String title;
-  final String subtitle;
-  final String privacyBadge;
-  final String compositionTitle;
+  final String? subtitle;
+  final String? privacyBadge;
+  final String? compositionTitle;
   final List<NouveauCompositionSlice> slices;
   final String? recipeLabel;
   final String? facetsTitle;
@@ -978,6 +981,12 @@ class NouveauTasteShareCard extends StatelessWidget {
       palette.accentInk.withValues(alpha: dark ? 0.075 : 0.055),
       scheme.surface.withValues(alpha: 1),
     );
+    final hasKicker = kicker != null && kicker!.isNotEmpty;
+    final hasRecipe = recipeLabel != null && recipeLabel!.isNotEmpty;
+    final hasSubtitle = subtitle != null && subtitle!.isNotEmpty;
+    final hasPrivacy = privacyBadge != null && privacyBadge!.isNotEmpty;
+    final hasFooterNote = footerNote != null && footerNote!.isNotEmpty;
+    final hasRightFooter = hasPrivacy || hasFooterNote;
 
     final poster = SizedBox(
       width: width,
@@ -1008,51 +1017,47 @@ class NouveauTasteShareCard extends StatelessWidget {
                   ),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+                  padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          const ExcludeSemantics(child: ShioriCrest(size: 40)),
-                          const SizedBox(width: 10),
+                          const ExcludeSemantics(child: ShioriCrest(size: 38)),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
+                                if (hasKicker) ...[
+                                  Text(
+                                    kicker!,
+                                    style: text.labelSmall?.copyWith(
+                                      color: palette.accentInk,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1.1,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                ],
                                 Text(
-                                  kicker,
-                                  style: text.labelSmall?.copyWith(
-                                    color: palette.accentInk,
+                                  title,
+                                  style: text.headlineSmall?.copyWith(
+                                    color: scheme.onSurface,
+                                    fontSize: 22,
                                     fontWeight: FontWeight.w700,
-                                    letterSpacing: 1.2,
+                                    height: 1.24,
                                   ),
                                 ),
-                                if (recipeLabel != null &&
-                                    recipeLabel!.isNotEmpty) ...[
+                                if (hasRecipe) ...[
                                   const SizedBox(height: 4),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: palette.accentFill,
-                                      borderRadius: BorderRadius.circular(999),
-                                      border: Border.all(
-                                        color: palette.accentStroke,
-                                        width: 0.7,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      recipeLabel!,
-                                      style: text.labelSmall?.copyWith(
-                                        color: palette.accentInk,
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w600,
-                                        height: 1.1,
-                                      ),
+                                  Text(
+                                    recipeLabel!,
+                                    style: text.labelMedium?.copyWith(
+                                      color: palette.accentInk,
                                     ),
                                   ),
                                 ],
@@ -1061,40 +1066,21 @@ class NouveauTasteShareCard extends StatelessWidget {
                           ),
                         ],
                       ),
+                      if (hasSubtitle) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          subtitle!,
+                          style: text.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontSize: 13.5,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 16),
-                      Text(
-                        title,
-                        style: text.headlineSmall?.copyWith(
-                          color: scheme.onSurface,
-                          fontSize: 23,
-                          fontWeight: FontWeight.w700,
-                          height: 1.26,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        subtitle,
-                        style: text.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                          fontSize: 13.5,
-                          height: 1.54,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
                       const NouveauWaveDivider(blossom: true, height: 22),
-                      const SizedBox(height: 12),
-                      Text(
-                        compositionTitle,
-                        style: text.labelMedium?.copyWith(
-                          color: palette.accentInk,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                      const SizedBox(height: 9),
-                      NouveauCompositionMeter(slices: slices, height: 10),
                       if (facets.isNotEmpty) ...[
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 14),
                         if (facetsTitle != null && facetsTitle!.isNotEmpty) ...[
                           Text(
                             facetsTitle!,
@@ -1108,7 +1094,7 @@ class NouveauTasteShareCard extends StatelessWidget {
                         ],
                         for (final facet in facets.take(5))
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.only(bottom: 13),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
@@ -1119,7 +1105,7 @@ class NouveauTasteShareCard extends StatelessWidget {
                                         facet.label,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: text.labelLarge?.copyWith(
+                                        style: text.titleSmall?.copyWith(
                                           color: scheme.onSurface,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -1149,12 +1135,12 @@ class NouveauTasteShareCard extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 5),
+                                const SizedBox(height: 6),
                                 NouveauProgressBar(
                                   value: facet.strength.isFinite
                                       ? facet.strength.clamp(0.0, 1.0)
                                       : 0.0,
-                                  height: 5,
+                                  height: 6,
                                   color: facet.tone.accentIn(context),
                                   backgroundColor:
                                       scheme.surfaceContainerHighest,
@@ -1163,43 +1149,68 @@ class NouveauTasteShareCard extends StatelessWidget {
                             ),
                           ),
                       ],
-                      const SizedBox(height: 10),
-                      Divider(
-                        height: 1,
-                        color: palette.goldStroke.withValues(alpha: 0.72),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          if (brand != null) SizedBox(height: 29, child: brand),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                _PrivacySealPill(
-                                  label: privacyBadge,
-                                  compact: true,
-                                ),
-                                if (footerNote != null &&
-                                    footerNote!.isNotEmpty) ...[
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    footerNote!,
-                                    textAlign: TextAlign.end,
-                                    style: text.labelSmall?.copyWith(
-                                      color: scheme.onSurfaceVariant,
-                                      fontSize: 10,
-                                      height: 1.25,
-                                    ),
-                                  ),
-                                ],
-                              ],
+                      if (slices.isNotEmpty) ...[
+                        SizedBox(height: facets.isNotEmpty ? 10 : 14),
+                        if (compositionTitle != null &&
+                            compositionTitle!.isNotEmpty) ...[
+                          Text(
+                            compositionTitle!,
+                            style: text.labelMedium?.copyWith(
+                              color: palette.accentInk,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.4,
                             ),
                           ),
+                          const SizedBox(height: 8),
                         ],
-                      ),
+                        NouveauCompositionMeter(slices: slices, height: 8),
+                      ],
+                      if (brand != null || hasRightFooter) ...[
+                        const SizedBox(height: 18),
+                        Divider(
+                          height: 1,
+                          color: palette.goldStroke.withValues(alpha: 0.72),
+                        ),
+                        const SizedBox(height: 13),
+                        if (!hasRightFooter)
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: SizedBox(height: 29, child: brand),
+                          )
+                        else
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              if (brand != null)
+                                SizedBox(height: 29, child: brand),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    if (hasPrivacy)
+                                      _PrivacySealPill(
+                                        label: privacyBadge!,
+                                        compact: true,
+                                      ),
+                                    if (hasFooterNote) ...[
+                                      if (hasPrivacy) const SizedBox(height: 4),
+                                      Text(
+                                        footerNote!,
+                                        textAlign: TextAlign.end,
+                                        style: text.labelSmall?.copyWith(
+                                          color: scheme.onSurfaceVariant,
+                                          fontSize: 10,
+                                          height: 1.25,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
                     ],
                   ),
                 ),
