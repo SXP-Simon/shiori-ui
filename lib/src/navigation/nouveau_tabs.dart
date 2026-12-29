@@ -122,6 +122,7 @@ class NouveauTabs<T> extends StatefulWidget {
     this.padding = EdgeInsets.zero,
     this.compact = true,
   }) : _heading = false,
+       adaptToWidth = false,
        shortLabels = null,
        trailing = const [];
 
@@ -134,6 +135,7 @@ class NouveauTabs<T> extends StatefulWidget {
     this.compact = true,
   }) : style = NouveauTabStyle.segmented,
        _heading = false,
+       adaptToWidth = false,
        shortLabels = null,
        trailing = const [];
 
@@ -146,6 +148,7 @@ class NouveauTabs<T> extends StatefulWidget {
   }) : style = NouveauTabStyle.underlined,
        compact = true,
        _heading = false,
+       adaptToWidth = false,
        shortLabels = null,
        trailing = const [];
 
@@ -160,6 +163,7 @@ class NouveauTabs<T> extends StatefulWidget {
     required this.onSelect,
     this.padding = EdgeInsets.zero,
     this.shortLabels,
+    this.adaptToWidth = false,
     this.trailing = const [],
   }) : style = NouveauTabStyle.underlined,
        compact = shortLabels != null,
@@ -167,6 +171,11 @@ class NouveauTabs<T> extends StatefulWidget {
 
   final bool _heading;
   final Map<T, String>? shortLabels;
+
+  /// On heading tabs, use [shortLabels] only when full captions would not
+  /// fit this strip's actual allocation. Presence of trailing shortcuts
+  /// reserves space for those actions by preferring the compact treatment.
+  final bool adaptToWidth;
   final List<Widget> trailing;
   final NouveauTabStyle style;
   final Map<T, String> options;
@@ -231,6 +240,46 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.adaptToWidth || widget.shortLabels == null) {
+      return _strip(context, widget.compact);
+    }
+    return LayoutBuilder(
+      builder: (context, bounds) =>
+          _strip(context, _needsShortLabels(context, bounds.maxWidth)),
+    );
+  }
+
+  bool _needsShortLabels(BuildContext context, double width) {
+    if (!width.isFinite || widget.options.isEmpty) return false;
+    if (widget.trailing.isNotEmpty) return true;
+    // Measure in the selected weight so changing tabs cannot alter density.
+    final style = Theme.of(
+      context,
+    ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700);
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+      maxLines: 1,
+    );
+    try {
+      var remaining =
+          width - widget.padding.horizontal - 8 * (widget.options.length - 1);
+      for (final label in widget.options.values) {
+        painter.text = TextSpan(text: label, style: style);
+        painter.layout();
+        // Each full heading has two 5px insets and a 22px underline.
+        remaining -=
+            10 + painter.width.ceilToDouble().clamp(22.0, double.infinity);
+        if (remaining < 0) return true;
+      }
+      return false;
+    } finally {
+      painter.dispose();
+    }
+  }
+
+  Widget _strip(BuildContext context, bool compact) {
     final strip = NotificationListener<ScrollMetricsNotification>(
       onNotification: (event) {
         if (event.depth == 0) _reveal(false);
@@ -244,7 +293,7 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
         children: [
           if (widget.style == NouveauTabStyle.underlined)
             for (final entry in widget.options.entries)
-              _underlineTab(context, entry)
+              _underlineTab(context, entry, compact)
           else if (widget.style == NouveauTabStyle.pills)
             for (final entry in widget.options.entries)
               NouveauSelectablePill(
@@ -290,14 +339,18 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
     );
   }
 
-  Widget _underlineTab(BuildContext context, MapEntry<T, String> entry) {
+  Widget _underlineTab(
+    BuildContext context,
+    MapEntry<T, String> entry,
+    bool compact,
+  ) {
     final scheme = context.nouveau.scheme;
     final active = entry.key == widget.selected;
     final heading = widget._heading;
     final ink = heading ? context.nouveau.accentInk : scheme.primary;
     final text = Theme.of(context).textTheme;
     final style = heading ? text.titleMedium : text.labelLarge;
-    final inset = widget.compact ? 2.0 : 5.0;
+    final inset = compact ? 2.0 : 5.0;
     return Semantics(
       key: active ? _key : null,
       selected: active,
@@ -317,11 +370,13 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                widget.shortLabels?[entry.key] ?? entry.value,
+                compact
+                    ? (widget.shortLabels?[entry.key] ?? entry.value)
+                    : entry.value,
                 semanticsLabel: heading ? entry.value : null,
                 maxLines: 1,
                 style: style?.copyWith(
-                  fontSize: heading && widget.compact ? 14 : null,
+                  fontSize: heading && compact ? 14 : null,
                   color: active ? ink : scheme.onSurfaceVariant,
                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                 ),
