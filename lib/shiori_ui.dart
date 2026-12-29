@@ -46,9 +46,13 @@
 ///   [NouveauTheaterDesktopBar]
 library;
 
+export 'src/cards/nouveau_activity_calendar.dart';
+export 'src/cards/nouveau_cast.dart';
+export 'src/cards/nouveau_distribution.dart';
 export 'src/cards/nouveau_hero_carousel.dart';
 export 'src/cards/nouveau_poster_card.dart';
 export 'src/cards/nouveau_poster_spotlight.dart';
+export 'src/cards/nouveau_profile.dart';
 export 'src/cards/nouveau_ranking_card.dart';
 export 'src/cards/nouveau_share_card.dart';
 export 'src/cards/nouveau_share_dialog.dart';
@@ -68,10 +72,13 @@ export 'src/overlays/nouveau_sheets.dart';
 export 'src/overlays/nouveau_states.dart';
 export 'src/overlays/nouveau_toast.dart';
 export 'src/overlays/shiori_launch_screen.dart';
+export 'src/primitives/nouveau_avatar.dart';
 export 'src/primitives/nouveau_brand_icon.dart';
 export 'src/primitives/nouveau_button.dart';
 export 'src/primitives/nouveau_choice_card.dart';
+export 'src/primitives/nouveau_content_blocks.dart';
 export 'src/primitives/nouveau_drag_scroll.dart';
+export 'src/primitives/nouveau_feedback_controls.dart';
 export 'src/primitives/nouveau_inline_image.dart';
 export 'src/primitives/nouveau_network_image.dart';
 export 'src/primitives/nouveau_pills.dart';
@@ -94,6 +101,7 @@ export 'src/theater/nouveau_cinema_seek_hud.dart';
 export 'src/theater/nouveau_theater_chrome.dart';
 export 'src/theater/nouveau_theater_console.dart';
 export 'src/theater/nouveau_theater_sources.dart';
+export 'src/theme/nouveau_contrast.dart';
 export 'src/theme/nouveau_ornaments.dart';
 export 'src/theme/nouveau_palette.dart';
 export 'src/theme/nouveau_metrics.dart';
