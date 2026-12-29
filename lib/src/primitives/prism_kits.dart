@@ -408,6 +408,8 @@ class PrismListRow extends StatelessWidget {
     this.onTap,
     this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
     this.keepTrailingInline = false,
+    this.titleMaxLines = 1,
+    this.subtitleMaxLines = 2,
   });
 
   final String title;
@@ -417,6 +419,9 @@ class PrismListRow extends StatelessWidget {
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
   final bool keepTrailingInline;
+
+  /// Pass null to let the corresponding label wrap in a scrollable menu.
+  final int? titleMaxLines, subtitleMaxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -429,8 +434,10 @@ class PrismListRow extends StatelessWidget {
       children: [
         Text(
           title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          maxLines: titleMaxLines,
+          overflow: titleMaxLines == null
+              ? TextOverflow.clip
+              : TextOverflow.ellipsis,
           style: textTheme.bodyLarge?.copyWith(
             fontSize: 15,
             fontWeight: FontWeight.w600,
@@ -441,8 +448,10 @@ class PrismListRow extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             subtitle!,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            maxLines: subtitleMaxLines,
+            overflow: subtitleMaxLines == null
+                ? TextOverflow.clip
+                : TextOverflow.ellipsis,
             style: textTheme.labelSmall?.copyWith(
               fontSize: 11.5,
               fontWeight: FontWeight.w400,
