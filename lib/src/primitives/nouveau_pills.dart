@@ -124,12 +124,16 @@ class NouveauSelectablePill extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.enabled = true,
     this.icon,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Disables activation and focus without hiding the selected value.
+  final bool enabled;
   final IconData? icon;
 
   @override
@@ -138,8 +142,9 @@ class NouveauSelectablePill extends StatelessWidget {
     final scheme = palette.scheme;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
 
+    final disabledColor = enabled ? null : Theme.of(context).disabledColor;
     return PrismPress(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       selected: selected,
       scaleDown: 0.94,
       borderRadius: BorderRadius.circular(999),
@@ -165,7 +170,9 @@ class NouveauSelectablePill extends StatelessWidget {
               Icon(
                 icon,
                 size: 13,
-                color: selected ? palette.accentInk : scheme.onSurfaceVariant,
+                color:
+                    disabledColor ??
+                    (selected ? palette.accentInk : scheme.onSurfaceVariant),
               ),
               const SizedBox(width: 5),
             ],
@@ -175,7 +182,9 @@ class NouveauSelectablePill extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: selected ? palette.accentInk : scheme.onSurface,
+                  color:
+                      disabledColor ??
+                      (selected ? palette.accentInk : scheme.onSurface),
                   fontSize: 12.5,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),

@@ -31,6 +31,14 @@ class _PrismPressState extends State<PrismPress> {
   bool _focused = false;
   bool _hovered = false;
 
+  @override
+  void didUpdateWidget(PrismPress oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Removing the last gesture handler can synchronously cancel a pending
+    // tap while GestureDetector rebuilds. Reset it before onTapCancel runs.
+    if (widget.onTap == null && widget.onLongPress == null) _pressed = false;
+  }
+
   void _setPressed(bool value) {
     if (_pressed != value) setState(() => _pressed = value);
   }
@@ -39,12 +47,17 @@ class _PrismPressState extends State<PrismPress> {
   Widget build(BuildContext context) {
     final disableMotion = MediaQuery.disableAnimationsOf(context);
     final enabled = widget.onTap != null || widget.onLongPress != null;
+    final selectable = widget.selected != null;
     final radius = widget.borderRadius;
     final canHover = enabled && widget.selected == false;
     final hoverTint = canHover && _hovered ? context.nouveau.accentFill : null;
 
     return Semantics(
-      button: enabled,
+      // Keep selection, availability and activation in one accessible node.
+      // Disabled choices have no gesture recognizer to separate siblings.
+      container: selectable && !enabled,
+      button: enabled || selectable,
+      enabled: selectable ? enabled : null,
       selected: widget.selected,
       child: FocusableActionDetector(
         enabled: enabled,

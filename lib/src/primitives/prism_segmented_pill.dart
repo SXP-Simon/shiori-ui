@@ -31,12 +31,17 @@ class PillOption<T> {
   final IconData? icon;
 }
 
+/// A controlled, single-selection strip that can adapt to a constrained width.
+///
+/// Set [enabled] to false while submitting a value. The current selection and
+/// accessible labels remain available in both the strip and wrapped layouts.
 class PrismSegmentedPill<T> extends StatelessWidget {
   const PrismSegmentedPill({
     super.key,
     required this.options,
     required this.selected,
     required this.onChanged,
+    this.enabled = true,
     this.compact = false,
     this.adaptToWidth = false,
     this.minSlotWidth,
@@ -45,6 +50,10 @@ class PrismSegmentedPill<T> extends StatelessWidget {
   final List<PillOption<T>> options;
   final T selected;
   final ValueChanged<T> onChanged;
+
+  /// When false, every option is unavailable to pointer, keyboard and
+  /// accessibility actions. Neither selection feedback nor [onChanged] fires.
+  final bool enabled;
   final bool compact;
 
   /// For labeled controls on bounded surfaces. Prefer the full text over
@@ -64,7 +73,7 @@ class PrismSegmentedPill<T> extends StatelessWidget {
   }
 
   void _select(T value) {
-    if (value == selected) return;
+    if (!enabled || value == selected) return;
     HapticFeedback.selectionClick();
     onChanged(value);
   }
@@ -134,6 +143,7 @@ class PrismSegmentedPill<T> extends StatelessWidget {
               key: option.key,
               label: option.label!,
               selected: option.value == selected,
+              enabled: enabled,
               onTap: () => _select(option.value),
             ),
         ],
@@ -163,7 +173,9 @@ class PrismSegmentedPill<T> extends StatelessWidget {
           radius: radius,
           children: options.map((option) {
             final isSelected = option.value == selected;
-            final fgColor = isSelected
+            final fgColor = !enabled
+                ? Theme.of(context).disabledColor
+                : isSelected
                 ? palette.accentInk
                 : scheme.onSurfaceVariant;
             final hasLabel = option.label?.isNotEmpty ?? false;
@@ -172,10 +184,11 @@ class PrismSegmentedPill<T> extends StatelessWidget {
             return Tooltip(
               key: option.key,
               message: tooltip,
-              excludeFromSemantics: hasLabel,
+              excludeFromSemantics: true,
+              enableFeedback: enabled,
               child: PrismPress(
                 selected: isSelected,
-                onTap: () => _select(option.value),
+                onTap: enabled ? () => _select(option.value) : null,
                 scaleDown: 0.95,
                 borderRadius: radius,
                 child: Center(
@@ -188,6 +201,7 @@ class PrismSegmentedPill<T> extends StatelessWidget {
                         if (!hideIcons && option.icon != null)
                           Icon(
                             option.icon,
+                            semanticLabel: hasLabel ? null : tooltip,
                             size: compact ? 15 : 16,
                             color: fgColor,
                           ),
