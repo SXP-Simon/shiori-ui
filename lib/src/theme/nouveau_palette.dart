@@ -119,6 +119,27 @@ class NouveauPalette {
       ? scheme.primary
       : NouveauPalette.of(kind, Brightness.dark).scheme.primary;
 
+  /// Dominant anchor tone (60% theme family) for primary data slices and peak bars.
+  Color get compositionAnchor => scheme.primary;
+
+  /// Harmonious secondary step within the active botanical hue (60% theme family)
+  /// for recent momentum and non-peak chart columns.
+  Color get compositionMomentum => brightness == Brightness.dark
+      ? Color.lerp(scheme.primary, const Color(0xFF282834), 0.36)!
+      : Color.lerp(swatchColor, Colors.white, 0.24)!;
+
+  /// Calm mineral/slate neutral (30% support family) for background acclaim or
+  /// cooling/secondary status segments.
+  Color get compositionSupport => brightness == Brightness.dark
+      ? Color.lerp(const Color(0xFF686874), scheme.primary, 0.14)!
+      : Color.lerp(scheme.onSurfaceVariant, Colors.white, 0.36)!;
+
+  /// Warm botanical brass/gold spark (10% accent family) for fresh exploration,
+  /// wishes, or sprouting highlights across every palette.
+  Color get compositionSpark => brightness == Brightness.dark
+      ? const Color(0xFFE5C175)
+      : const Color(0xFFC89B46);
+
   factory NouveauPalette.of(BotanicalPalette palette, Brightness brightness) {
     final dark = brightness == Brightness.dark;
 

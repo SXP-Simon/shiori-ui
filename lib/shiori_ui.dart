@@ -74,8 +74,11 @@
 /// - **Credits**: [NouveauCredit], [NouveauCreditCard], [NouveauCastRail], [NouveauCastTile]
 /// - **Statistics & Taste**: [NouveauActivityCalendar], [NouveauDistributionRow],
 ///   [NouveauStatusLegend], [NouveauStatusSegment],
+///   [NouveauScoreBucket], [NouveauScoreHistogram],
 ///   [NouveauVitalityTone], [NouveauCompositionSlice],
 ///   [NouveauCompositionMeter], [NouveauVitalityRow],
+///   [NouveauTasteOverrideState], [NouveauTasteTileData],
+///   [NouveauTasteMap], [NouveauTasteTagChip],
 ///   [NouveauTasteStrip], [NouveauTastePersonaCard],
 ///   [NouveauTasteSeedOption], [NouveauTasteGuideBanner],
 ///   [NouveauTasteFacetSummary], [NouveauTasteShareCard]

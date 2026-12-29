@@ -1,6 +1,6 @@
 name: shiori_ui
 description: A Flutter library of responsive controls, forms, media surfaces and accessible feedback in four Shiori palettes for mobile and desktop.
-version: 0.3.0-pre.6
+version: 0.3.0-pre.7
 repository: https://github.com/SXP-Simon/shiori-ui
 
 environment:

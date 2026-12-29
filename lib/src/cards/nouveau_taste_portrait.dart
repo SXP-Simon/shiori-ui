@@ -19,27 +19,30 @@ enum NouveauVitalityTone {
   cooling,
   reviving;
 
-  /// Resolves a theme-aware foreground accent for this lifecycle phase.
+  /// Resolves a theme-aware foreground accent following the 1/3/6 botanical hierarchy.
   Color accentIn(BuildContext context) {
-    final scheme = context.nouveau.scheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final base = switch (this) {
-      NouveauVitalityTone.core => scheme.primary,
-      NouveauVitalityTone.rising => scheme.tertiary,
-      NouveauVitalityTone.reviving => scheme.secondary,
-      NouveauVitalityTone.sprouting =>
-        Color.lerp(scheme.primary, scheme.tertiary, 0.45) ?? scheme.primary,
-      NouveauVitalityTone.cooling => scheme.onSurfaceVariant,
+    final palette = context.nouveau;
+    final dark = palette.brightness == Brightness.dark;
+    return switch (this) {
+      NouveauVitalityTone.core => palette.compositionAnchor,
+      NouveauVitalityTone.rising =>
+        dark
+            ? Color.lerp(palette.compositionAnchor, Colors.white, 0.20)!
+            : palette.swatchColor,
+      NouveauVitalityTone.reviving => Color.lerp(
+        palette.compositionAnchor,
+        palette.compositionSpark,
+        0.42,
+      )!,
+      NouveauVitalityTone.sprouting => palette.compositionSpark,
+      NouveauVitalityTone.cooling => palette.compositionSupport,
     };
-    return dark
-        ? Color.lerp(base, Colors.white, 0.22) ?? base
-        : Color.lerp(base, Colors.black, 0.14) ?? base;
   }
 
   /// Resolves a soft container fill paired with [accentIn].
   Color surfaceIn(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return accentIn(context).withValues(alpha: dark ? 0.20 : 0.12);
+    return accentIn(context).withValues(alpha: dark ? 0.20 : 0.13);
   }
 }
 
@@ -105,21 +108,25 @@ class NouveauCompositionMeter extends StatelessWidget {
           ExcludeSemantics(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(barHeight / 2),
-              child: Container(
+              child: SizedBox(
                 height: barHeight,
-                color: scheme.surfaceContainerHighest,
                 child: valid.isEmpty
-                    ? null
+                    ? ColoredBox(color: scheme.surfaceContainerHighest)
                     : Row(
                         children: [
-                          for (final item in valid)
+                          for (var i = 0; i < valid.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 2.5),
                             Expanded(
-                              flex: item.flex,
-                              child: ColoredBox(
-                                color: item.slice.color,
-                                child: SizedBox(height: barHeight),
+                              flex: valid[i].flex,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(2),
+                                child: ColoredBox(
+                                  color: valid[i].slice.color,
+                                  child: SizedBox(height: barHeight),
+                                ),
                               ),
                             ),
+                          ],
                         ],
                       ),
               ),
@@ -1225,6 +1232,335 @@ class NouveauTasteShareCard extends StatelessWidget {
       fit: BoxFit.contain,
       child: MediaQuery.withNoTextScaling(
         child: RepaintBoundary(key: captureKey, child: poster),
+      ),
+    );
+  }
+}
+
+/// User override state displayed by [NouveauTasteMap] tiles and
+/// [NouveauTasteTagChip] tokens.
+enum NouveauTasteOverrideState { normal, boost, snooze }
+
+/// Immutable display entry inside [NouveauTasteMap].
+@immutable
+class NouveauTasteTileData {
+  const NouveauTasteTileData({
+    required this.label,
+    required this.stageLabel,
+    required this.tone,
+    required this.strength,
+    this.overrideState = NouveauTasteOverrideState.normal,
+    this.semanticLabel,
+    this.onTap,
+  });
+
+  final String label;
+  final String stageLabel;
+  final NouveauVitalityTone tone;
+  final double strength;
+  final NouveauTasteOverrideState overrideState;
+  final String? semanticLabel;
+  final VoidCallback? onTap;
+}
+
+/// Responsive 2-column visual taste map whose tile background fills reflect
+/// each topic's relative strength without stacking full-width progress bars.
+class NouveauTasteMap extends StatelessWidget {
+  const NouveauTasteMap({super.key, required this.tiles, this.spacing = 10});
+
+  final List<NouveauTasteTileData> tiles;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    if (tiles.isEmpty) return const SizedBox.shrink();
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final twoColumns =
+            bounds.maxWidth >= 296 &&
+            MediaQuery.textScalerOf(context).scale(14) <= 22;
+        if (!twoColumns) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < tiles.length; i++) ...[
+                if (i > 0) SizedBox(height: spacing),
+                _NouveauTasteTile(data: tiles[i]),
+              ],
+            ],
+          );
+        }
+        final rows = <Widget>[];
+        for (var i = 0; i < tiles.length; i += 2) {
+          final hasSecond = i + 1 < tiles.length;
+          rows.add(
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _NouveauTasteTile(data: tiles[i])),
+                  SizedBox(width: spacing),
+                  Expanded(
+                    child: hasSecond
+                        ? _NouveauTasteTile(data: tiles[i + 1])
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) SizedBox(height: spacing),
+              rows[i],
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _NouveauTasteTile extends StatelessWidget {
+  const _NouveauTasteTile({required this.data});
+
+  final NouveauTasteTileData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final text = Theme.of(context).textTheme;
+    final accent = data.tone.accentIn(context);
+    final fill = data.tone.surfaceIn(context);
+    final ratio = data.strength.isFinite ? data.strength.clamp(0.0, 1.0) : 0.0;
+    final widthFactor = (0.18 + 0.82 * ratio).clamp(0.18, 1.0);
+    final overrideIcon = switch (data.overrideState) {
+      NouveauTasteOverrideState.boost => Icons.north_rounded,
+      NouveauTasteOverrideState.snooze => Icons.south_rounded,
+      NouveauTasteOverrideState.normal => null,
+    };
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
+
+    final badge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6.5, vertical: 2),
+      decoration: BoxDecoration(
+        color: accent.withValues(
+          alpha: palette.brightness == Brightness.dark ? 0.16 : 0.11,
+        ),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (overrideIcon != null) ...[
+            Icon(overrideIcon, size: 11.5, color: accent),
+            const SizedBox(width: 2),
+          ],
+          Text(
+            data.stageLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.labelSmall?.copyWith(
+              color: accent,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              height: 1.1,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Semantics(
+      button: data.onTap != null,
+      label: data.semanticLabel ?? '${data.label}, ${data.stageLabel}',
+      excludeSemantics: true,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: data.overrideState == NouveauTasteOverrideState.boost
+                  ? accent.withValues(alpha: 0.42)
+                  : palette.hairline,
+              width: 1,
+            ),
+          ),
+          child: PrismPress(
+            onTap: data.onTap,
+            borderRadius: BorderRadius.circular(14),
+            scaleDown: 0.985,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: FractionallySizedBox(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: widthFactor,
+                    child: ColoredBox(color: fill),
+                  ),
+                ),
+                PositionedDirectional(
+                  start: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: 3,
+                  child: ColoredBox(color: accent),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(13, 12, 11, 12),
+                  child: largeText
+                      ? Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              data.label,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.titleSmall?.copyWith(
+                                color: scheme.onSurface,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            badge,
+                          ],
+                        )
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                data.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.titleSmall?.copyWith(
+                                  color: scheme.onSurface,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            badge,
+                          ],
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact interactive tag token displaying neutral, boosted (`↑`), or
+/// snoozed (`↓`) taste preference state inside override strips and tag modals.
+class NouveauTasteTagChip extends StatelessWidget {
+  const NouveauTasteTagChip({
+    super.key,
+    required this.label,
+    this.state = NouveauTasteOverrideState.normal,
+    this.subtitle,
+    this.semanticLabel,
+    this.onTap,
+  });
+
+  final String label;
+  final NouveauTasteOverrideState state;
+  final String? subtitle;
+  final String? semanticLabel;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final text = Theme.of(context).textTheme;
+    final (bg, border, fg, icon) = switch (state) {
+      NouveauTasteOverrideState.boost => (
+        palette.accentFill,
+        palette.accentStroke,
+        palette.accentInk,
+        Icons.north_rounded,
+      ),
+      NouveauTasteOverrideState.snooze => (
+        scheme.surfaceContainer,
+        palette.hairline,
+        scheme.onSurfaceVariant,
+        Icons.south_rounded,
+      ),
+      NouveauTasteOverrideState.normal => (
+        Colors.transparent,
+        palette.hairline,
+        scheme.onSurface,
+        null,
+      ),
+    };
+    final hasSubtitle = subtitle != null && subtitle!.isNotEmpty;
+    final spoken = semanticLabel ?? (hasSubtitle ? '$label, $subtitle' : label);
+
+    return Semantics(
+      button: onTap != null,
+      selected: state != NouveauTasteOverrideState.normal,
+      label: spoken,
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: border, width: 1),
+        ),
+        child: PrismPress(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(999),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 13.5, color: fg),
+                  const SizedBox(width: 4),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.labelLarge?.copyWith(
+                      color: fg,
+                      fontWeight: state == NouveauTasteOverrideState.boost
+                          ? FontWeight.w600
+                          : FontWeight.w500,
+                      height: 1.15,
+                    ),
+                  ),
+                ),
+                if (hasSubtitle &&
+                    state == NouveauTasteOverrideState.normal) ...[
+                  const SizedBox(width: 5),
+                  Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 10.5,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

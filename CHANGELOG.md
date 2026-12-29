@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0-pre.7
+
+- Add 1/3/6 semantic composition getters (`compositionAnchor`, `compositionMomentum`, `compositionSupport`, `compositionSpark`) on `NouveauPalette` and align `NouveauVitalityTone` with the active botanical palette plus warm brass spark.
+- Add crisp `2.5px` segment gaps in `NouveauCompositionMeter` and an optional `gap` parameter on `NouveauStatusLegend`.
+- Add `NouveauTasteOverrideState`, `NouveauTasteTileData`, `NouveauTasteMap`, and `NouveauTasteTagChip` for compact proportional taste maps and interactive tag tuning.
+- Add `NouveauScoreBucket` and `NouveauScoreHistogram` for interactive 10-column score distribution charts supporting tap, hover, and keyboard focus.
+
 ## 0.3.0-pre.6
 
 - Make `kicker`, `subtitle`, `compositionTitle`, `privacyBadge`, and `footerNote` optional on `NouveauTasteShareCard`, lead with facet bars above the proportion strip, and render a clean signature-only footer when secondary labels are omitted.

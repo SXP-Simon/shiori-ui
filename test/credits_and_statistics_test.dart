@@ -266,4 +266,70 @@ void main() {
     expect(find.byType(IconButton), findsNothing);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets(
+    'NouveauScoreHistogram selects peak by default, switches on tap/keyboard, and fits 280px/2.0x',
+    (t) async {
+      final buckets = const [
+        NouveauScoreBucket(label: '10', detailLabel: '10 分', count: 12),
+        NouveauScoreBucket(label: '9', detailLabel: '9 分', count: 25),
+        NouveauScoreBucket(label: '8', detailLabel: '8 分', count: 60),
+        NouveauScoreBucket(label: '7', detailLabel: '7 分', count: 3),
+        NouveauScoreBucket(label: '6', detailLabel: '6 分', count: 0),
+        NouveauScoreBucket(label: '5', detailLabel: '5 分', count: 0),
+        NouveauScoreBucket(label: '4', detailLabel: '4 分', count: 0),
+        NouveauScoreBucket(label: '3', detailLabel: '3 分', count: 0),
+        NouveauScoreBucket(label: '2', detailLabel: '2 分', count: 0),
+        NouveauScoreBucket(label: '1', detailLabel: '1 分', count: 0),
+      ];
+
+      for (final palette in BotanicalPalette.values) {
+        for (final brightness in Brightness.values) {
+          await t.pumpWidget(
+            MaterialApp(
+              theme: buildNouveauTheme(palette, brightness),
+              home: Scaffold(
+                body: MediaQuery(
+                  data: const MediaQueryData(
+                    textScaler: TextScaler.linear(2.0),
+                    disableAnimations: true,
+                  ),
+                  child: SizedBox(
+                    width: 280,
+                    child: NouveauScoreHistogram(
+                      buckets: buckets,
+                      trailingLabel: 'SD 0.85',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          expect(t.takeException(), isNull);
+        }
+      }
+
+      // Defaults to peak bucket (8 分 · 60 (60.0%)).
+      expect(find.text('8 分 · 60 (60.0%)'), findsOneWidget);
+      expect(find.text('SD 0.85'), findsOneWidget);
+
+      await t.tap(find.text('9'));
+      await t.pump();
+      expect(find.text('9 分 · 25 (25.0%)'), findsOneWidget);
+
+      // Handles all-zero dataset cleanly.
+      await t.pumpWidget(
+        _app(
+          const NouveauScoreHistogram(
+            buckets: [
+              NouveauScoreBucket(label: '10', count: 0),
+              NouveauScoreBucket(label: '9', count: 0),
+            ],
+          ),
+        ),
+      );
+      expect(find.text('10 · 0'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    },
+  );
 }

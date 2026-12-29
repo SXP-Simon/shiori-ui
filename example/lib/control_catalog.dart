@@ -247,30 +247,30 @@ class _ControlCatalogState extends State<ControlCatalog> {
   );
 
   Widget _portrait() {
-    final scheme = context.nouveau.scheme;
+    final palette = context.nouveau;
     final slices = [
       NouveauCompositionSlice(
         label: _tr('常看', 'Core'),
         fraction: 0.42,
-        color: scheme.primary,
+        color: palette.compositionAnchor,
         valueLabel: '42%',
       ),
       NouveauCompositionSlice(
         label: _tr('近期', 'Recent'),
         fraction: 0.24,
-        color: scheme.tertiary,
+        color: palette.compositionMomentum,
         valueLabel: '24%',
       ),
       NouveauCompositionSlice(
         label: _tr('口碑', 'Acclaim'),
         fraction: 0.20,
-        color: scheme.secondary,
+        color: palette.compositionSupport,
         valueLabel: '20%',
       ),
       NouveauCompositionSlice(
         label: _tr('尝鲜', 'Fresh'),
         fraction: 0.14,
-        color: scheme.outline,
+        color: palette.compositionSpark,
         valueLabel: '14%',
       ),
     ];
@@ -319,66 +319,97 @@ class _ControlCatalogState extends State<ControlCatalog> {
           ),
         ),
         const SizedBox(height: 12),
-        NouveauTastePersonaCard(
-          title: _tr('常看科幻与悬疑', 'Sci-Fi & Mystery'),
-          narrative: _tr(
-            '平时爱看节奏紧凑的科幻和推理，偶尔换换轻松日常。',
-            'Mostly drawn to sci-fi and mystery, with cozy breaks in between.',
-          ),
-          badges: [_tr('均衡', 'Balanced')],
-          shareLabel: _tr('分享海报', 'Share poster'),
-          onShare: () => showNouveauToast(
-            context,
-            _tr('生成海报预览', 'Poster ready'),
-            useRootOverlay: false,
-          ),
+        NouveauCompositionMeter(
+          semanticsLabel: _tr('推荐比例', 'Pick mix'),
+          slices: slices,
         ),
-        const SizedBox(height: 12),
-        NouveauTasteGuideBanner(
-          icon: Icons.spa_outlined,
-          title: _tr('挑几个常看的题材', 'Pick a few genres'),
-          message: _tr(
-            '选好后首页推荐会马上按你的口味排序。',
-            'Home picks will adjust to your taste right away.',
-          ),
-          seeds: [
-            NouveauTasteSeedOption(
+        const SizedBox(height: 14),
+        NouveauTasteMap(
+          tiles: [
+            NouveauTasteTileData(
               label: _tr('科幻', 'Sci-Fi'),
-              selected: _boosted,
+              stageLabel: _tr('常看', 'Core'),
+              tone: NouveauVitalityTone.core,
+              strength: _boosted ? 0.90 : 0.72,
+              overrideState: _boosted
+                  ? NouveauTasteOverrideState.boost
+                  : NouveauTasteOverrideState.normal,
               onTap: () => setState(() => _boosted = !_boosted),
             ),
-            NouveauTasteSeedOption(
+            NouveauTasteTileData(
               label: _tr('悬疑', 'Mystery'),
-              selected: _snoozed,
+              stageLabel: _tr('最近', 'Recent'),
+              tone: NouveauVitalityTone.rising,
+              strength: 0.66,
+            ),
+            NouveauTasteTileData(
+              label: _tr('日常', 'Slice of Life'),
+              stageLabel: _tr('重温', 'Again'),
+              tone: NouveauVitalityTone.reviving,
+              strength: 0.54,
+            ),
+            NouveauTasteTileData(
+              label: _tr('奇幻', 'Fantasy'),
+              stageLabel: _snoozed ? _tr('少推', 'Less') : _tr('尝鲜', 'New'),
+              tone: _snoozed
+                  ? NouveauVitalityTone.cooling
+                  : NouveauVitalityTone.sprouting,
+              strength: _snoozed ? 0.25 : 0.48,
+              overrideState: _snoozed
+                  ? NouveauTasteOverrideState.snooze
+                  : NouveauTasteOverrideState.normal,
               onTap: () => setState(() => _snoozed = !_snoozed),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        NouveauCompositionMeter(
-          semanticsLabel: _tr('推荐比例', 'Pick mix'),
-          slices: slices,
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            NouveauTasteTagChip(
+              label: _tr('科幻', 'Sci-Fi'),
+              state: _boosted
+                  ? NouveauTasteOverrideState.boost
+                  : NouveauTasteOverrideState.normal,
+              onTap: () => setState(() => _boosted = !_boosted),
+            ),
+            NouveauTasteTagChip(
+              label: _tr('机战', 'Mecha'),
+              state: _snoozed
+                  ? NouveauTasteOverrideState.snooze
+                  : NouveauTasteOverrideState.normal,
+              onTap: () => setState(() => _snoozed = !_snoozed),
+            ),
+            NouveauTasteTagChip(
+              label: _tr('轻百', 'CGDCT'),
+              subtitle: _tr('常看', 'Core'),
+              onTap: () {},
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        NouveauVitalityRow(
-          label: _tr('科幻', 'Sci-Fi'),
-          stageLabel: _tr('常看', 'Core'),
-          tone: NouveauVitalityTone.core,
-          strength: _boosted ? 0.82 : 0.62,
-          boosted: _boosted,
-          boostTooltip: _tr('多推一点', 'Show more'),
-          onBoost: () => setState(() => _boosted = !_boosted),
-        ),
-        NouveauVitalityRow(
-          label: _tr('机战', 'Mecha'),
-          stageLabel: _snoozed ? _tr('少推', 'Less') : _tr('重温', 'Revisit'),
-          tone: _snoozed
-              ? NouveauVitalityTone.cooling
-              : NouveauVitalityTone.reviving,
-          strength: _snoozed ? 0.24 : 0.56,
-          snoozed: _snoozed,
-          snoozeTooltip: _tr('少推一点', 'Show less'),
-          onSnooze: () => setState(() => _snoozed = !_snoozed),
+        const SizedBox(height: 16),
+        NouveauScoreHistogram(
+          trailingLabel: _tr('标准差 1.15', 'SD 1.15'),
+          buckets: [
+            for (final (score, count) in [
+              (10, 80),
+              (9, 123),
+              (8, 264),
+              (7, 118),
+              (6, 42),
+              (5, 16),
+              (4, 8),
+              (3, 5),
+              (2, 2),
+              (1, 3),
+            ])
+              NouveauScoreBucket(
+                label: '$score',
+                detailLabel: _tr('$score 分', 'Score $score'),
+                count: count,
+              ),
+          ],
         ),
       ],
     );

@@ -25,13 +25,16 @@ class NouveauStatusSegment {
 ///
 /// Zero or negative values still have legend entries but take no bar space.
 class NouveauStatusLegend extends StatelessWidget {
-  const NouveauStatusLegend({super.key, required this.segments});
+  const NouveauStatusLegend({super.key, required this.segments, this.gap = 0});
 
   final List<NouveauStatusSegment> segments;
 
+  /// Optional visual gap between adjacent non-zero segments in logical pixels.
+  final double gap;
+
   @override
   Widget build(BuildContext context) {
-    final entries = segments.where((row) => row.value > 0);
+    final entries = segments.where((row) => row.value > 0).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -40,11 +43,21 @@ class NouveauStatusLegend extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: Row(
               children: [
-                for (final row in entries)
+                for (var i = 0; i < entries.length; i++) ...[
+                  if (i > 0 && gap > 0) SizedBox(width: gap),
                   Expanded(
-                    flex: row.value,
-                    child: Container(height: 9, color: row.color),
+                    flex: entries[i].value,
+                    child: gap > 0
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(2),
+                            child: Container(
+                              height: 9,
+                              color: entries[i].color,
+                            ),
+                          )
+                        : Container(height: 9, color: entries[i].color),
                   ),
+                ],
               ],
             ),
           ),
@@ -83,6 +96,277 @@ class NouveauStatusLegend extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// One score column inside [NouveauScoreHistogram].
+@immutable
+class NouveauScoreBucket {
+  const NouveauScoreBucket({
+    required this.label,
+    required this.count,
+    this.detailLabel,
+    this.semanticLabel,
+  });
+
+  final String label;
+  final int count;
+  final String? detailLabel;
+  final String? semanticLabel;
+}
+
+/// Compact vertical score histogram inspired by modern anime trackers.
+///
+/// Highlights the mode/peak bucket by default and updates the summary strip on
+/// tap, hover, or keyboard focus across the columns using the active theme's
+/// 1/3/6 composition tokens.
+class NouveauScoreHistogram extends StatefulWidget {
+  const NouveauScoreHistogram({
+    super.key,
+    required this.buckets,
+    this.barAreaHeight = 84,
+    this.trailingLabel,
+    this.summaryBuilder,
+  });
+
+  final List<NouveauScoreBucket> buckets;
+  final double barAreaHeight;
+  final String? trailingLabel;
+  final String Function(NouveauScoreBucket bucket, double share, bool isPeak)?
+  summaryBuilder;
+
+  @override
+  State<NouveauScoreHistogram> createState() => _NouveauScoreHistogramState();
+}
+
+class _NouveauScoreHistogramState extends State<NouveauScoreHistogram> {
+  int? _selectedIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.buckets.isEmpty) return const SizedBox.shrink();
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final text = Theme.of(context).textTheme;
+    final dark = palette.brightness == Brightness.dark;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
+    var peak = 0;
+    var peakIndex = 0;
+    var total = 0;
+    for (var i = 0; i < widget.buckets.length; i++) {
+      final count = widget.buckets[i].count > 0 ? widget.buckets[i].count : 0;
+      total += count;
+      if (count > peak) {
+        peak = count;
+        peakIndex = i;
+      }
+    }
+
+    final activeIndex =
+        _selectedIndex != null &&
+            _selectedIndex! >= 0 &&
+            _selectedIndex! < widget.buckets.length
+        ? _selectedIndex!
+        : peakIndex;
+    final active = widget.buckets[activeIndex];
+    final activeCount = active.count > 0 ? active.count : 0;
+    final activeShare = total > 0 ? activeCount / total : 0.0;
+    final isPeak = peak > 0 && activeCount == peak;
+    final summaryText = widget.summaryBuilder != null
+        ? widget.summaryBuilder!(active, activeShare, isPeak)
+        : total == 0
+        ? '${active.detailLabel ?? active.label} · 0'
+        : '${active.detailLabel ?? active.label} · $activeCount (${(activeShare * 100).toStringAsFixed(1)}%)';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 10,
+          runSpacing: 4,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: palette.compositionAnchor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    summaryText,
+                    style: text.labelLarge?.copyWith(
+                      color: scheme.onSurface,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (widget.trailingLabel != null &&
+                widget.trailingLabel!.isNotEmpty)
+              Text(
+                widget.trailingLabel!,
+                style: text.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: widget.barAreaHeight + 22,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < widget.buckets.length; i++) ...[
+                if (i > 0) const SizedBox(width: 4),
+                Expanded(
+                  child: _HistogramColumn(
+                    bucket: widget.buckets[i],
+                    peak: peak,
+                    total: total,
+                    isActive: i == activeIndex,
+                    dark: dark,
+                    reduceMotion: reduceMotion,
+                    onActivate: () {
+                      if (_selectedIndex != i) {
+                        setState(() => _selectedIndex = i);
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HistogramColumn extends StatelessWidget {
+  const _HistogramColumn({
+    required this.bucket,
+    required this.peak,
+    required this.total,
+    required this.isActive,
+    required this.dark,
+    required this.reduceMotion,
+    required this.onActivate,
+  });
+
+  final NouveauScoreBucket bucket;
+  final int peak;
+  final int total;
+  final bool isActive;
+  final bool dark;
+  final bool reduceMotion;
+  final VoidCallback onActivate;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final text = Theme.of(context).textTheme;
+    final count = bucket.count > 0 ? bucket.count : 0;
+    final heightFactor = count <= 0 || peak <= 0
+        ? 0.04
+        : (0.08 + 0.92 * (count / peak)).clamp(0.04, 1.0);
+    final barColor = count <= 0
+        ? scheme.onSurface.withValues(alpha: 0.12)
+        : isActive
+        ? palette.compositionAnchor
+        : palette.compositionMomentum.withValues(alpha: dark ? 0.62 : 0.72);
+    final share = total > 0 ? (count * 100 / total).toStringAsFixed(1) : '0.0';
+    final spoken =
+        bucket.semanticLabel ??
+        '${bucket.detailLabel ?? bucket.label}: $count ($share%)';
+
+    return Semantics(
+      button: true,
+      selected: isActive,
+      label: spoken,
+      excludeSemantics: true,
+      child: MouseRegion(
+        onEnter: (_) => onActivate(),
+        child: Focus(
+          onFocusChange: (focused) {
+            if (focused) onActivate();
+          },
+          child: PrismPress(
+            onTap: onActivate,
+            borderRadius: BorderRadius.circular(6),
+            scaleDown: 0.97,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(5),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerHighest.withValues(
+                          alpha: dark ? 0.36 : 0.50,
+                        ),
+                      ),
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: AnimatedFractionallySizedBox(
+                          duration: reduceMotion
+                              ? Duration.zero
+                              : const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          heightFactor: heightFactor,
+                          widthFactor: 1.0,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: ColoredBox(color: barColor),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                SizedBox(
+                  height: 16,
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        bucket.label,
+                        maxLines: 1,
+                        style: text.labelSmall?.copyWith(
+                          color: isActive
+                              ? palette.compositionAnchor
+                              : scheme.onSurfaceVariant,
+                          fontWeight: isActive
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

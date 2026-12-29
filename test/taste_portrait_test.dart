@@ -430,4 +430,82 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'NouveauTasteMap and NouveauTasteTagChip handle all palettes at 280px/2.0x and taps',
+    (tester) async {
+      var tileTaps = 0;
+      var chipTaps = 0;
+      for (final palette in BotanicalPalette.values) {
+        for (final brightness in Brightness.values) {
+          await tester.pumpWidget(
+            _wrap(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  NouveauTasteMap(
+                    tiles: [
+                      NouveauTasteTileData(
+                        label: '科幻',
+                        stageLabel: '常看',
+                        tone: NouveauVitalityTone.core,
+                        strength: double.nan,
+                        overrideState: NouveauTasteOverrideState.boost,
+                        onTap: () => tileTaps++,
+                      ),
+                      const NouveauTasteTileData(
+                        label: '悬疑',
+                        stageLabel: '最近',
+                        tone: NouveauVitalityTone.rising,
+                        strength: 0.72,
+                      ),
+                      const NouveauTasteTileData(
+                        label: '机战',
+                        stageLabel: '少推',
+                        tone: NouveauVitalityTone.cooling,
+                        strength: 0.18,
+                        overrideState: NouveauTasteOverrideState.snooze,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      NouveauTasteTagChip(
+                        label: '轻百',
+                        subtitle: '常看',
+                        onTap: () => chipTaps++,
+                      ),
+                      const NouveauTasteTagChip(
+                        label: '赛博朋克',
+                        state: NouveauTasteOverrideState.boost,
+                      ),
+                      const NouveauTasteTagChip(
+                        label: '后宫',
+                        state: NouveauTasteOverrideState.snooze,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              palette: palette,
+              brightness: brightness,
+              width: 280,
+              textScale: 2.0,
+              disableAnimations: true,
+            ),
+          );
+          expect(tester.takeException(), isNull);
+        }
+      }
+
+      await tester.ensureVisible(find.text('科幻'));
+      await tester.tap(find.text('科幻'));
+      await tester.ensureVisible(find.text('轻百'));
+      await tester.tap(find.text('轻百'));
+      expect((tileTaps, chipTaps), (1, 1));
+    },
+  );
 }
