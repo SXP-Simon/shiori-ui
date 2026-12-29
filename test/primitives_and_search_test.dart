@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shiori_ui/shiori_ui.dart';
 
@@ -121,6 +122,56 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('PrismListRow wraps both labels only when requested', (
+    tester,
+  ) async {
+    const title = 'BOOK☆WALKER';
+    const subtitle = 'Find editions and previews in the Japanese store';
+    var taps = 0;
+    for (final wrap in [false, true]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
+              child: SizedBox(
+                width: 260,
+                child: wrap
+                    ? PrismListRow(
+                        titleMaxLines: null,
+                        subtitleMaxLines: null,
+                        leading: const PrismGlyphBadge(
+                          icon: Icons.storefront_outlined,
+                        ),
+                        title: title,
+                        subtitle: subtitle,
+                        trailing: const Icon(Icons.open_in_new_rounded),
+                        onTap: () => taps++,
+                      )
+                    : const PrismListRow(
+                        title: title,
+                        subtitle: subtitle,
+                        leading: PrismGlyphBadge(
+                          icon: Icons.storefront_outlined,
+                        ),
+                        trailing: Icon(Icons.open_in_new_rounded),
+                      ),
+              ),
+            ),
+          ),
+        ),
+      );
+      for (final label in [title, subtitle]) {
+        final text = tester.renderObject<RenderParagraph>(find.text(label));
+        expect(text.didExceedMaxLines, !wrap);
+      }
+      expect(tester.takeException(), isNull);
+    }
+    await tester.tap(find.text(subtitle));
+    await tester.pumpAndSettle();
+    expect(taps, 1);
   });
 
   testWidgets('PrismListRow keepTrailingInline stays on the same line', (
