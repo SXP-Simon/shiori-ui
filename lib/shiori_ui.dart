@@ -48,6 +48,7 @@ library;
 
 export 'src/cards/nouveau_hero_carousel.dart';
 export 'src/cards/nouveau_poster_card.dart';
+export 'src/cards/nouveau_poster_spotlight.dart';
 export 'src/cards/nouveau_ranking_card.dart';
 export 'src/cards/nouveau_share_card.dart';
 export 'src/cards/nouveau_share_dialog.dart';
