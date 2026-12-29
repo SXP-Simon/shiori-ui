@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../primitives/nouveau_drag_scroll.dart';
 import '../primitives/nouveau_pills.dart';
 import '../primitives/prism_segmented_pill.dart';
 import '../theme/nouveau_theme.dart';
+import 'heading_metrics.dart';
 
 /// Horizontal controls with mouse dragging and fades at scrollable edges.
 class NouveauScrollStrip extends StatefulWidget {
@@ -190,6 +192,14 @@ class NouveauTabs<T> extends StatefulWidget {
 class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
   final _key = GlobalKey();
   bool _pendingReveal = false;
+  double? _fullHeadingWidth;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _fullHeadingWidth = null;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -199,6 +209,9 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
   @override
   void didUpdateWidget(NouveauTabs<T> old) {
     super.didUpdateWidget(old);
+    if (_fullHeadingWidth != null && !mapEquals(old.options, widget.options)) {
+      _fullHeadingWidth = null;
+    }
     if (old.selected != widget.selected) {
       _reveal(true);
     } else if (old.options.length != widget.options.length ||
@@ -243,39 +256,20 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
     if (!widget.adaptToWidth || widget.shortLabels == null) {
       return _strip(context, widget.compact);
     }
+    final needed = widget.trailing.isEmpty
+        ? (_fullHeadingWidth ??= _measureHeadings()) + widget.padding.horizontal
+        : double.infinity;
     return LayoutBuilder(
-      builder: (context, bounds) =>
-          _strip(context, _needsShortLabels(context, bounds.maxWidth)),
+      builder: (context, bounds) => _strip(context, bounds.maxWidth < needed),
     );
   }
 
-  bool _needsShortLabels(BuildContext context, double width) {
-    if (!width.isFinite || widget.options.isEmpty) return false;
-    if (widget.trailing.isNotEmpty) return true;
-    // Measure in the selected weight so changing tabs cannot alter density.
-    final style = Theme.of(
-      context,
-    ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700);
-    final painter = TextPainter(
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      locale: Localizations.maybeLocaleOf(context),
-      maxLines: 1,
-    );
+  double _measureHeadings() {
+    final metrics = HeadingMetrics(context);
     try {
-      var remaining =
-          width - widget.padding.horizontal - 8 * (widget.options.length - 1);
-      for (final label in widget.options.values) {
-        painter.text = TextSpan(text: label, style: style);
-        painter.layout();
-        // Each full heading has two 5px insets and a 22px underline.
-        remaining -=
-            10 + painter.width.ceilToDouble().clamp(22.0, double.infinity);
-        if (remaining < 0) return true;
-      }
-      return false;
+      return metrics.tabs(widget.options);
     } finally {
-      painter.dispose();
+      metrics.dispose();
     }
   }
 
@@ -288,7 +282,7 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
       child: NouveauScrollStrip(
         padding: widget.padding,
         spacing: widget._heading || widget.style == NouveauTabStyle.pills
-            ? 8
+            ? HeadingMetrics.gap
             : 0,
         children: [
           if (widget.style == NouveauTabStyle.underlined)
@@ -350,7 +344,7 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
     final ink = heading ? context.nouveau.accentInk : scheme.primary;
     final text = Theme.of(context).textTheme;
     final style = heading ? text.titleMedium : text.labelLarge;
-    final inset = compact ? 2.0 : 5.0;
+    final inset = HeadingMetrics.inset(compact);
     return Semantics(
       key: active ? _key : null,
       selected: active,
@@ -376,7 +370,9 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
                 semanticsLabel: heading ? entry.value : null,
                 maxLines: 1,
                 style: style?.copyWith(
-                  fontSize: heading && compact ? 14 : null,
+                  fontSize: heading && compact
+                      ? HeadingMetrics.compactSize
+                      : null,
                   color: active ? ink : scheme.onSurfaceVariant,
                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                 ),
@@ -389,7 +385,7 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
                 curve: NouveauMotion.ease,
                 height: heading ? 3 : 2.5,
                 width: heading
-                    ? 22
+                    ? HeadingMetrics.underline
                     : active
                     ? 20
                     : 0,
