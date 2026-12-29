@@ -385,68 +385,77 @@ Future<T?> showNouveauSelectOptionSheet<T>({
 }) {
   return showModalBottomSheet<T>(
     context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
     builder: (sheetCtx) {
       final palette = sheetCtx.nouveau;
       final scheme = palette.scheme;
       final dark = palette.brightness == Brightness.dark;
-
-      return Padding(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          0,
-          16,
-          MediaQuery.paddingOf(sheetCtx).bottom + 16,
+      final bottom = MediaQuery.paddingOf(sheetCtx).bottom + 16;
+      // Preserve the standard modal height and pinned heading when there is
+      // room for a wrapped title, badge and one option. Recheck on rotation.
+      final limit = MediaQuery.sizeOf(sheetCtx).height * 9 / 16 - bottom;
+      const frame = 2 * (14 + 1); // Vertical padding and border.
+      final scrollHeading =
+          limit - frame < MediaQuery.textScalerOf(sheetCtx).scale(20) * 6;
+      final heading = Padding(
+        padding: const EdgeInsets.fromLTRB(4, 2, 4, 10),
+        child: PrismSectionHeader(
+          title: title,
+          icon: titleIcon,
+          badge:
+              badgeText ??
+              sheetCtx.nouveauText(
+                '${options.length} 条可用',
+                '${options.length} available',
+              ),
         ),
+      );
+      final choices = SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (scrollHeading) heading,
+            for (final opt in options)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: NouveauSelectOptionTile<T>(
+                  option: opt,
+                  selected: opt.value == selectedValue,
+                  onTap: () => Navigator.of(sheetCtx).pop(opt.value),
+                ),
+              ),
+          ],
+        ),
+      );
+      return Padding(
+        padding: EdgeInsets.fromLTRB(16, scrollHeading ? 16 : 0, 16, bottom),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(28),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
             child: Container(
+              constraints: scrollHeading
+                  ? null
+                  : BoxConstraints(maxHeight: limit),
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
               decoration: BoxDecoration(
                 color: dark ? palette.glassFill : scheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(color: palette.glassBorder, width: 1),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 2, 4, 10),
-                    child: PrismSectionHeader(
-                      title: title,
-                      icon: titleIcon,
-                      badge:
-                          badgeText ??
-                          sheetCtx.nouveauText(
-                            '${options.length} 条可用',
-                            '${options.length} available',
-                          ),
+              child: scrollHeading
+                  ? choices
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        heading,
+                        Flexible(child: choices),
+                      ],
                     ),
-                  ),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final opt in options)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: NouveauSelectOptionTile<T>(
-                                option: opt,
-                                selected: opt.value == selectedValue,
-                                onTap: () =>
-                                    Navigator.of(sheetCtx).pop(opt.value),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         ),
