@@ -1368,209 +1368,168 @@ class _BookmarkMascotPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 64.0, size.height / 68.0);
 
-    // Soft botanical glow beneath the floating bookmark spirit.
+    // Soft botanical glow beneath the squishy mochi bookmark spirit.
     canvas.drawOval(
-      Rect.fromCenter(center: const Offset(31, 41), width: 52, height: 48),
+      Rect.fromCenter(center: const Offset(32, 43), width: 54, height: 38),
       Paint()
         ..shader = RadialGradient(colors: [aura, aura.withValues(alpha: 0)])
             .createShader(
               Rect.fromCenter(
-                center: const Offset(31, 41),
-                width: 54,
-                height: 50,
+                center: const Offset(32, 43),
+                width: 56,
+                height: 40,
               ),
             ),
     );
 
-    // Tilt the plump glass-vellum bookmark gently for warmth and life.
-    canvas.save();
-    canvas.translate(31, 39);
-    canvas.rotate(-0.065);
-    canvas.translate(-31, -39);
+    // Subtle grounded contact shadow for a soft resting silhouette.
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(32, 54.5), width: 42, height: 7.5),
+      Paint()
+        ..color = Colors.black.withValues(alpha: dark ? 0.30 : 0.08)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2),
+    );
 
-    // Plump arched bookmark body with tiny waving ribbon arms & swallowtail feet.
+    // Clean, ultra-squishy mochi/mendako bookmark blob body:
+    // smooth rounded dome tapering gently into a soft 3-bump ruffled skirt.
     final body = Path()
-      ..moveTo(31, 18.5)
-      ..cubicTo(43.5, 18.5, 48.2, 24.0, 48.4, 31.8)
-      ..quadraticBezierTo(48.6, 35.6, 48.9, 38.6)
-      ..quadraticBezierTo(53.2, 40.4, 52.8, 43.2)
-      ..quadraticBezierTo(52.4, 45.6, 48.1, 44.6)
-      ..cubicTo(47.7, 49.4, 46.8, 54.0, 44.6, 56.6)
-      ..quadraticBezierTo(42.5, 58.6, 39.2, 56.2)
-      ..quadraticBezierTo(34.8, 52.8, 31, 51.0)
-      ..quadraticBezierTo(27.2, 52.8, 22.8, 56.2)
-      ..quadraticBezierTo(19.5, 58.6, 17.4, 56.6)
-      ..cubicTo(15.2, 54.0, 14.3, 49.4, 13.9, 44.6)
-      ..quadraticBezierTo(9.6, 45.6, 9.2, 43.2)
-      ..quadraticBezierTo(8.8, 40.4, 13.1, 38.6)
-      ..quadraticBezierTo(13.4, 35.6, 13.6, 31.8)
-      ..cubicTo(13.8, 24.0, 18.5, 18.5, 31, 18.5)
+      ..moveTo(32.0, 21.5)
+      ..cubicTo(43.8, 21.5, 51.0, 29.8, 52.6, 42.4)
+      ..cubicTo(53.5, 48.2, 54.2, 51.4, 51.8, 53.0)
+      ..cubicTo(49.2, 54.6, 46.2, 52.0, 42.4, 52.2)
+      ..cubicTo(38.8, 52.4, 36.2, 55.0, 32.0, 55.0)
+      ..cubicTo(27.8, 55.0, 25.2, 52.4, 21.6, 52.2)
+      ..cubicTo(17.8, 52.0, 14.8, 54.6, 12.2, 53.0)
+      ..cubicTo(9.8, 51.4, 10.5, 48.2, 11.4, 42.4)
+      ..cubicTo(13.0, 29.8, 20.2, 21.5, 32.0, 21.5)
       ..close();
 
-    // Subtle grounded drop shadow beneath the bookmark ribbon.
-    canvas.drawPath(
-      body.shift(const Offset(0, 2.0)),
-      Paint()
-        ..color = Colors.black.withValues(alpha: dark ? 0.28 : 0.08)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
-    );
-
-    final fillPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [topFill, bottomFill],
-      ).createShader(const Rect.fromLTWH(9, 18, 45, 42));
-    canvas.drawPath(body, fillPaint);
-
-    // Subtle interior accents clipped to the plump rounded bookmark silhouette.
-    canvas.save();
-    canvas.clipPath(body);
-
-    // Soft glass crescent highlight on the upper-left dome.
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(23.5, 25.0), width: 17, height: 9.5),
-      Paint()..color = Colors.white.withValues(alpha: dark ? 0.14 : 0.50),
-    );
-
-    // Subtle gold-foil 栞 motif — twin miniature rounded 干干 hairpin-clips (幵)
-    // nestled on the forehead/bangs inside the rounded dome.
-    final crestInk = Color.lerp(gold, leafPrimary, 0.35)!;
-    final hairpinPaint = Paint()
-      ..color = crestInk.withValues(alpha: dark ? 0.88 : 0.82)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.15
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final hairpinFine = Paint()
-      ..color = crestInk.withValues(alpha: dark ? 0.72 : 0.66)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..strokeCap = StrokeCap.round;
-
-    // Left 干 hairpin-clip (leaning ever so gently inward).
-    canvas.drawPath(
-      Path()
-        ..moveTo(22.0, 24.4)
-        ..quadraticBezierTo(24.6, 23.8, 27.3, 24.3)
-        ..moveTo(21.1, 27.3)
-        ..quadraticBezierTo(24.6, 26.8, 28.1, 27.2),
-      hairpinFine,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(24.7, 23.3)
-        ..lineTo(24.5, 29.0),
-      hairpinPaint,
-    );
-
-    // Right 干 hairpin-clip (mirrored gently inward).
-    canvas.drawPath(
-      Path()
-        ..moveTo(34.7, 24.3)
-        ..quadraticBezierTo(37.4, 23.8, 40.0, 24.4)
-        ..moveTo(33.9, 27.2)
-        ..quadraticBezierTo(37.4, 26.8, 40.9, 27.3),
-      hairpinFine,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(37.3, 23.3)
-        ..lineTo(37.5, 29.0),
-      hairpinPaint,
-    );
-
-    // Subtle gold-stitched 木 ribbon trim hugging the lower belly & swallowtail hem.
-    final ribbonPaint = Paint()
-      ..color = crestInk.withValues(alpha: dark ? 0.56 : 0.48)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.95
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    // Gentle waist stitch (一)
-    canvas.drawPath(
-      Path()
-        ..moveTo(21.4, 44.3)
-        ..quadraticBezierTo(31.0, 45.3, 40.6, 44.3),
-      ribbonPaint,
-    );
-    // Vertical silk seam (丨) descending into the swallowtail notch
-    canvas.drawPath(
-      Path()
-        ..moveTo(31.0, 44.8)
-        ..lineTo(31.0, 51.0),
-      ribbonPaint,
-    );
-    // Flared stitched legs (八) curving toward the swallowtail feet
-    canvas.drawPath(
-      Path()
-        ..moveTo(31.0, 45.1)
-        ..quadraticBezierTo(26.8, 49.0, 22.8, 52.2)
-        ..moveTo(31.0, 45.1)
-        ..quadraticBezierTo(35.2, 49.0, 39.2, 52.2),
-      Paint()
-        ..color = crestInk.withValues(alpha: dark ? 0.46 : 0.38)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.85
-        ..strokeCap = StrokeCap.round,
-    );
-    // Tiny diamond knot clasp at the center of 木
-    canvas.drawPath(
-      Path()
-        ..moveTo(31.0, 43.3)
-        ..lineTo(32.3, 44.8)
-        ..lineTo(31.0, 46.3)
-        ..lineTo(29.7, 44.8)
-        ..close(),
-      Paint()..color = gold.withValues(alpha: dark ? 0.92 : 0.86),
-    );
-
-    canvas.restore();
-
-    // Crisp warm rim echoing ShioriBookmark.
+    // Soft cel-shaded gradient fill — clean, warm, and uncluttered.
     canvas.drawPath(
       body,
       Paint()
-        ..color = stroke.withValues(alpha: dark ? 0.90 : 0.82)
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [topFill, bottomFill],
+        ).createShader(const Rect.fromLTWH(10, 21, 44, 35)),
+    );
+
+    // Single crisp gloss highlight pill on the upper-right dome.
+    canvas.save();
+    canvas.clipPath(body);
+    canvas.save();
+    canvas.translate(41.5, 28.5);
+    canvas.rotate(0.55);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset.zero, width: 9.5, height: 3.6),
+        const Radius.circular(2),
+      ),
+      Paint()..color = Colors.white.withValues(alpha: dark ? 0.16 : 0.62),
+    );
+    canvas.restore();
+    // Very soft lower bounce glow along the base rim.
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(32, 54), width: 42, height: 8),
+      Paint()..color = Colors.white.withValues(alpha: dark ? 0.08 : 0.28),
+    );
+    canvas.restore();
+
+    // Crisp, friendly rounded mascot outline.
+    canvas.drawPath(
+      body,
+      Paint()
+        ..color = stroke.withValues(alpha: dark ? 0.92 : 0.88)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
+        ..strokeWidth = 1.9
         ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round,
     );
 
-    // Rosy oval blushes.
+    // One signature side accessory: a chunky, glossy dual-petal botanical clip
+    // tucked softly on the upper-left temple (like an iconic anime hair-clip).
+    canvas.save();
+    canvas.translate(18.6, 26.2);
+    canvas.rotate(-0.42);
+    final upperCharm = Path()
+      ..moveTo(0, 0)
+      ..cubicTo(-3.4, -7.2, -9.8, -8.8, -12.0, -5.0)
+      ..cubicTo(-13.2, -2.0, -6.2, 2.2, 0, 0)
+      ..close();
+    final lowerCharm = Path()
+      ..moveTo(0, 0.8)
+      ..cubicTo(-6.2, 0.4, -10.8, 3.6, -9.6, 7.2)
+      ..cubicTo(-8.2, 10.2, -2.4, 7.0, 0, 0.8)
+      ..close();
+    final charmStroke = Paint()
+      ..color = stroke.withValues(alpha: dark ? 0.88 : 0.82)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.45
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(lowerCharm, Paint()..color = spark);
+    canvas.drawPath(lowerCharm, charmStroke);
+    canvas.drawPath(upperCharm, Paint()..color = leafPrimary);
+    canvas.drawPath(upperCharm, charmStroke);
+    canvas.drawCircle(
+      const Offset(-0.2, 0.4),
+      1.7,
+      Paint()..color = dark ? Colors.white.withValues(alpha: 0.9) : topFill,
+    );
+    canvas.drawCircle(
+      const Offset(-0.2, 0.4),
+      1.7,
+      Paint()
+        ..color = stroke.withValues(alpha: dark ? 0.88 : 0.82)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2,
+    );
+    canvas.restore();
+
+    // Minimalist, ultra-expressive low-set face (zero clutter!).
     final blushPaint = Paint()..color = blush;
     canvas.drawOval(
       Rect.fromCenter(
-        center: const Offset(20.6, 39.8),
-        width: 6.8,
+        center: const Offset(19.2, 43.2),
+        width: 7.4,
         height: 3.8,
       ),
       blushPaint,
     );
     canvas.drawOval(
       Rect.fromCenter(
-        center: const Offset(41.4, 39.8),
-        width: 6.8,
+        center: const Offset(44.8, 43.2),
+        width: 7.4,
         height: 3.8,
       ),
       blushPaint,
     );
 
-    // Expressive eyes.
     final eyeFill = Paint()..color = ink;
     final eyeStroke = Paint()
       ..color = ink
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.9
-      ..strokeCap = StrokeCap.round;
+      ..strokeWidth = 2.05
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
     final catchlight = Paint()..color = Colors.white;
+
+    void drawSqueezeEye(Offset c, {required bool left}) {
+      final dir = left ? 1.0 : -1.0;
+      canvas.drawPath(
+        Path()
+          ..moveTo(c.dx - 3.6 * dir, c.dy - 2.6)
+          ..lineTo(c.dx + 2.8 * dir, c.dy)
+          ..lineTo(c.dx - 3.6 * dir, c.dy + 2.6),
+        eyeStroke,
+      );
+    }
 
     void drawHappyArc(Offset c) {
       canvas.drawPath(
         Path()
-          ..moveTo(c.dx - 2.9, c.dy + 0.9)
-          ..quadraticBezierTo(c.dx, c.dy - 2.6, c.dx + 2.9, c.dy + 0.9),
+          ..moveTo(c.dx - 3.2, c.dy + 1.0)
+          ..quadraticBezierTo(c.dx, c.dy - 2.8, c.dx + 3.2, c.dy + 1.0),
         eyeStroke,
       );
     }
@@ -1579,8 +1538,8 @@ class _BookmarkMascotPainter extends CustomPainter {
       canvas.drawOval(
         Rect.fromCenter(
           center: c,
-          width: star ? 5.2 : 4.5,
-          height: star ? 5.2 : 5.7,
+          width: star ? 5.6 : 4.8,
+          height: star ? 5.6 : 5.8,
         ),
         eyeFill,
       );
@@ -1588,136 +1547,73 @@ class _BookmarkMascotPainter extends CustomPainter {
         _drawStar(
           canvas,
           Offset(c.dx - 0.7, c.dy - 0.8),
-          1.75,
-          0.6,
+          1.9,
+          0.65,
           catchlight,
         );
       } else {
-        canvas.drawCircle(Offset(c.dx - 0.85, c.dy - 1.1), 0.95, catchlight);
-        canvas.drawCircle(Offset(c.dx + 0.85, c.dy + 1.05), 0.45, catchlight);
+        canvas.drawCircle(Offset(c.dx - 0.9, c.dy - 1.2), 1.15, catchlight);
+        canvas.drawCircle(Offset(c.dx + 0.95, c.dy + 1.1), 0.5, catchlight);
       }
     }
 
-    const leftEye = Offset(24.3, 36.0);
-    const rightEye = Offset(37.7, 36.0);
-    if (mood == NouveauMascotMood.cozy || mood == NouveauMascotMood.nostalgic) {
+    const leftEye = Offset(24.0, 39.2);
+    const rightEye = Offset(40.0, 39.2);
+    if (winking) {
+      drawSqueezeEye(leftEye, left: true);
+      drawSqueezeEye(rightEye, left: false);
+    } else if (mood == NouveauMascotMood.cozy) {
       drawHappyArc(leftEye);
       drawHappyArc(rightEye);
+    } else if (mood == NouveauMascotMood.nostalgic) {
+      drawSqueezeEye(leftEye, left: true);
+      drawSqueezeEye(rightEye, left: false);
     } else if (mood == NouveauMascotMood.explorer) {
       drawRoundEye(leftEye, star: true);
-      if (winking) {
-        drawHappyArc(rightEye);
-      } else {
-        drawRoundEye(rightEye, star: true);
-      }
+      drawRoundEye(rightEye, star: true);
     } else {
       drawRoundEye(leftEye);
-      if (winking) {
-        drawHappyArc(rightEye);
-      } else {
-        drawRoundEye(rightEye);
-      }
+      drawRoundEye(rightEye);
     }
 
-    // Tiny cat-curl smile (ω).
+    // Tiny playful cat-curl mouth (ω) centered between the cheeks.
     canvas.drawPath(
       Path()
-        ..moveTo(28.6, 38.6)
-        ..quadraticBezierTo(29.85, 40.4, 31.0, 38.8)
-        ..quadraticBezierTo(32.15, 40.4, 33.4, 38.6),
+        ..moveTo(29.6, 42.6)
+        ..quadraticBezierTo(30.8, 44.3, 32.0, 42.7)
+        ..quadraticBezierTo(33.2, 44.3, 34.4, 42.6),
       Paint()
         ..color = ink
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.45
+        ..strokeWidth = 1.55
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
 
-    // Sprouting botanical shoot on the crown.
-    canvas.drawPath(
-      Path()
-        ..moveTo(32.4, 19.2)
-        ..cubicTo(32.4, 14.8, 34.0, 11.4, 36.6, 9.6),
-      Paint()
-        ..color = leafPrimary
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // Tender left bud leaf.
-    final leftLeaf = Path()
-      ..moveTo(34.2, 13.6)
-      ..cubicTo(31.2, 8.8, 26.8, 8.2, 24.4, 10.2)
-      ..cubicTo(27.0, 14.0, 31.2, 15.0, 34.2, 13.6)
-      ..close();
-    canvas.drawPath(leftLeaf, Paint()..color = leafSecondary);
-
-    // Main Art Nouveau leaf curving gracefully to the right.
-    final rightLeaf = Path()
-      ..moveTo(35.2, 12.6)
-      ..cubicTo(37.4, 6.2, 44.8, 4.2, 50.6, 6.0)
-      ..cubicTo(47.4, 12.8, 41.0, 15.2, 35.2, 12.6)
-      ..close();
-    canvas.drawPath(rightLeaf, Paint()..color = leafPrimary);
-    canvas.drawPath(
-      Path()
-        ..moveTo(36.2, 12.0)
-        ..quadraticBezierTo(42.0, 9.6, 47.4, 7.2),
-      Paint()
-        ..color = Colors.white.withValues(alpha: dark ? 0.34 : 0.48)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.9
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // Mood charm beside the shoot.
+    // Subtle tiny floating mood charm beside the upper-right dome.
     if (mood == NouveauMascotMood.explorer) {
       _drawStar(
         canvas,
-        const Offset(52.2, 12.0),
-        4.1,
-        1.3,
+        const Offset(53.0, 21.0),
+        3.8,
+        1.25,
         Paint()..color = spark,
       );
-      _drawStar(
-        canvas,
-        const Offset(20.6, 13.6),
-        2.3,
-        0.75,
-        Paint()..color = spark.withValues(alpha: 0.85),
-      );
     } else if (mood == NouveauMascotMood.nostalgic) {
-      const center = Offset(36.8, 8.4);
-      final petalPaint = Paint()..color = blossom.withValues(alpha: 0.95);
-      final outline = Paint()
-        ..color = gold.withValues(alpha: 0.85)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.85;
-      for (var i = 0; i < 3; i++) {
-        canvas.save();
-        canvas.translate(center.dx, center.dy);
-        canvas.rotate((i - 1) * 0.95);
-        final petal = Path()
-          ..moveTo(0, 0)
-          ..cubicTo(-3.2, -1.8, -2.5, -6.2, 0, -6.8)
-          ..cubicTo(2.5, -6.2, 3.2, -1.8, 0, 0)
-          ..close();
-        canvas.drawPath(petal, petalPaint);
-        canvas.drawPath(petal, outline);
-        canvas.restore();
-      }
-      canvas.drawCircle(center, 1.5, Paint()..color = spark);
-    } else {
-      canvas.drawCircle(const Offset(51.8, 12.6), 2.35, Paint()..color = spark);
       canvas.drawCircle(
-        const Offset(47.8, 16.5),
+        const Offset(52.2, 23.0),
+        2.1,
+        Paint()..color = blossom.withValues(alpha: 0.92),
+      );
+    } else {
+      canvas.drawCircle(const Offset(52.0, 22.8), 2.1, Paint()..color = spark);
+      canvas.drawCircle(
+        const Offset(48.6, 18.8),
         1.05,
-        Paint()..color = spark.withValues(alpha: 0.78),
+        Paint()..color = spark.withValues(alpha: 0.72),
       );
     }
 
-    canvas.restore();
     canvas.restore();
   }
 

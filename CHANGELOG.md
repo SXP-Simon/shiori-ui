@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0-pre.12
+
+- Simplify `NouveauBookmarkMascot` (栞灵) into a clean, modern squishy mochi/mendako-style bookmark blob with zero internal line clutter, a soft ruffled base, low-set expressive eyes (including cheeky `> <` squeeze eyes on tap/nostalgic), and one signature dual-petal botanical side clip.
+
 ## 0.3.0-pre.11
 
 - Restore the plump, rounded `NouveauBookmarkMascot` (栞灵) silhouette with stubby waving arms, swallowtail feet, and crown botanical sprout, while subtly weaving **栞** inside the body as twin rounded `干干` gold-foil hairpin clips (`幵`) on the forehead and a delicate gold-stitched `木` ribbon trim hugging the lower belly and swallowtail hem.
