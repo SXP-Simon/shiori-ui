@@ -43,6 +43,9 @@ Future<T?> showNouveauModalSheet<T>({
     isDismissible: isDismissible,
     useRootNavigator: useRootNavigator,
     routeSettings: routeSettings,
+    sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+        ? AnimationStyle.noAnimation
+        : null,
   );
 }
 

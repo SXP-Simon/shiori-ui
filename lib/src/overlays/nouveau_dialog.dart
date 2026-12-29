@@ -1,6 +1,32 @@
 import 'package:flutter/material.dart';
 
+import '../primitives/nouveau_button.dart';
 import '../theme/nouveau_labels.dart';
+
+/// Opens a custom dialog on the selected navigator. Keeps native barrier,
+/// focus traversal and restoration labels while honoring reduced motion.
+Future<T?> showNouveauDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+  String? barrierLabel,
+  bool useRootNavigator = true,
+  bool useSafeArea = true,
+  bool? requestFocus,
+  RouteSettings? routeSettings,
+}) => showDialog<T>(
+  context: context,
+  builder: builder,
+  barrierDismissible: barrierDismissible,
+  barrierLabel: barrierLabel,
+  useRootNavigator: useRootNavigator,
+  useSafeArea: useSafeArea,
+  requestFocus: requestFocus,
+  routeSettings: routeSettings,
+  animationStyle: MediaQuery.disableAnimationsOf(context)
+      ? AnimationStyle.noAnimation
+      : null,
+);
 
 /// A themed dialog with scrollable content, bounded desktop width and actions
 /// that wrap when the system text size increases. [content] should have an
@@ -63,7 +89,7 @@ Future<bool> showNouveauConfirmation({
     (message != null) != (content != null),
     'Provide exactly one of message and content.',
   );
-  final result = await showDialog<bool>(
+  final result = await showNouveauDialog<bool>(
     context: context,
     useRootNavigator: useRootNavigator,
     routeSettings: routeSettings,
@@ -76,19 +102,15 @@ Future<bool> showNouveauConfirmation({
             : Icon(icon, color: destructive ? scheme.error : scheme.primary),
         content: content ?? Text(message!),
         actions: [
-          TextButton(
+          NouveauButton(
+            variant: NouveauButtonVariant.text,
             onPressed: () => Navigator.pop(dialog, false),
-            child: Text(cancelLabel ?? dialog.nouveauText('取消', 'Cancel')),
+            label: Text(cancelLabel ?? dialog.nouveauText('取消', 'Cancel')),
           ),
-          FilledButton(
-            style: destructive
-                ? FilledButton.styleFrom(
-                    foregroundColor: scheme.onError,
-                    backgroundColor: scheme.error,
-                  )
-                : null,
+          NouveauButton(
+            destructive: destructive,
             onPressed: () => Navigator.pop(dialog, true),
-            child: Text(confirmLabel),
+            label: Text(confirmLabel),
           ),
         ],
       );
@@ -104,16 +126,17 @@ Future<void> showNouveauMessage({
   required String message,
   String? actionLabel,
   IconData? icon,
-}) => showDialog<void>(
+}) => showNouveauDialog<void>(
   context: context,
   builder: (dialog) => NouveauDialog(
     title: Text(title),
     content: Text(message),
     icon: icon == null ? null : Icon(icon),
     actions: [
-      TextButton(
+      NouveauButton(
+        variant: NouveauButtonVariant.text,
         onPressed: () => Navigator.pop(dialog),
-        child: Text(actionLabel ?? dialog.nouveauText('知道了', 'Got it')),
+        label: Text(actionLabel ?? dialog.nouveauText('知道了', 'Got it')),
       ),
     ],
   ),

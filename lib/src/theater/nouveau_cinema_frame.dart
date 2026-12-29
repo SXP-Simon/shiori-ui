@@ -1,9 +1,58 @@
+import 'dart:ui' as ui show Image;
+
 import 'package:flutter/material.dart';
 
 import '../primitives/nouveau_streaming_shimmer.dart';
 import '../primitives/prism_kits.dart';
 import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
+import 'nouveau_captions.dart';
+
+/// Draws the same image and optional subtitles for preview and export, at
+/// the frame's native resolution. The caller owns [image] and its lifetime.
+class NouveauCinemaFramePainter extends CustomPainter {
+  const NouveauCinemaFramePainter({
+    required this.image,
+    required this.style,
+    required this.direction,
+    required this.locale,
+    this.cue = '',
+  });
+
+  final ui.Image image;
+  final NouveauCaptionStyle style;
+  final String cue;
+  final TextDirection direction;
+  final Locale locale;
+
+  Size get frameSize => Size(image.width.toDouble(), image.height.toDouble());
+
+  /// Wrap the preview in a FittedBox or a [NouveauCinemaFrameDialog].
+  Widget preview() => CustomPaint(size: frameSize, painter: this);
+
+  /// Draw on a recorder at the native pixel size.
+  void render(Canvas canvas) {
+    canvas.drawImage(image, Offset.zero, Paint());
+    style.paint(canvas, frameSize, cue, direction, locale);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    canvas.save();
+    canvas.scale(size.width / image.width, size.height / image.height);
+    render(canvas);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(NouveauCinemaFramePainter oldDelegate) =>
+      image != oldDelegate.image ||
+      cue != oldDelegate.cue ||
+      style != oldDelegate.style ||
+      direction != oldDelegate.direction ||
+      locale != oldDelegate.locale;
+}
 
 /// Data for the currently selected frame variant. [preview] is painted in
 /// [size] coordinates and scaled to fit the zoomable viewport. The host owns
