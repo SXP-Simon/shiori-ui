@@ -417,12 +417,9 @@ class _PrivacySealPill extends StatelessWidget {
         vertical: compact ? 2 : 3.5,
       ),
       decoration: BoxDecoration(
-        color: palette.accentFill.withValues(alpha: 0.72),
+        color: palette.accentFill,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: palette.accentStroke.withValues(alpha: 0.7),
-          width: 0.8,
-        ),
+        border: Border.all(color: palette.accentStroke, width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -485,100 +482,77 @@ class NouveauTasteStrip extends StatelessWidget {
     final scheme = palette.scheme;
     final text = Theme.of(context).textTheme;
     final accent = tone?.accentIn(context) ?? palette.accentInk;
+    final hasSubtitle = subtitle != null && subtitle!.isNotEmpty;
+    final hasAction =
+        onAction != null && actionLabel != null && actionLabel!.isNotEmpty;
 
-    Widget summaryBody() => Row(
+    Widget headerSummary() => Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const ExcludeSemantics(child: ShioriCrest(size: 32)),
+        const ExcludeSemantics(child: ShioriCrest(size: 30)),
         const SizedBox(width: 10),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    title,
-                    style: text.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  if (recipeLabel != null && recipeLabel!.isNotEmpty)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.13),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        recipeLabel!,
-                        style: text.labelSmall?.copyWith(
-                          color: accent,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                          height: 1.1,
-                        ),
-                      ),
-                    ),
-                  if (privacyLabel != null && privacyLabel!.isNotEmpty)
-                    _PrivacySealPill(label: privacyLabel!, compact: true),
-                ],
+              Text(
+                title,
+                style: text.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurface,
+                ),
               ),
-              if (subtitle != null && subtitle!.isNotEmpty) ...[
-                const SizedBox(height: 3),
-                Text(
-                  subtitle!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    height: 1.35,
+              if (recipeLabel != null && recipeLabel!.isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.13),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    recipeLabel!,
+                    style: text.labelSmall?.copyWith(
+                      color: accent,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      height: 1.1,
+                    ),
                   ),
                 ),
-              ],
+              if (privacyLabel != null && privacyLabel!.isNotEmpty)
+                _PrivacySealPill(label: privacyLabel!, compact: true),
             ],
           ),
         ),
       ],
     );
 
-    final summary = onTap == null
-        ? summaryBody()
+    Widget wrapTap(Widget child) => onTap == null
+        ? child
         : PrismPress(
             onTap: onTap,
             borderRadius: BorderRadius.circular(14),
             scaleDown: 0.99,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
-              child: summaryBody(),
+              child: child,
             ),
           );
-
-    final hasAction =
-        onAction != null && actionLabel != null && actionLabel!.isNotEmpty;
 
     return NouveauVineCard(
       radius: 20,
       showVine: true,
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-      color: Color.alphaBlend(
-        palette.accentFill.withValues(
-          alpha: palette.brightness == Brightness.dark ? 0.18 : 0.24,
-        ),
-        scheme.surfaceContainerLow,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+      color: Color.alphaBlend(palette.accentFill, scheme.surfaceContainerLow),
       child: LayoutBuilder(
         builder: (context, bounds) {
           final stack =
-              bounds.maxWidth < 340 ||
+              bounds.maxWidth < 330 ||
               MediaQuery.textScalerOf(context).scale(14) > 19;
           final actionButton = hasAction
               ? NouveauButton(
@@ -589,13 +563,41 @@ class NouveauTasteStrip extends StatelessWidget {
                   label: Text(actionLabel!),
                 )
               : null;
-          if (!hasAction) return summary;
+          final subtitleLine = hasSubtitle
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    subtitle!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      height: 1.38,
+                    ),
+                  ),
+                )
+              : null;
+          if (!hasAction) {
+            return wrapTap(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [headerSummary(), ?subtitleLine],
+              ),
+            );
+          }
           if (stack) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                summary,
+                wrapTap(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [headerSummary(), ?subtitleLine],
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
@@ -604,11 +606,19 @@ class NouveauTasteStrip extends StatelessWidget {
               ],
             );
           }
-          return Row(
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(child: summary),
-              const SizedBox(width: 10),
-              actionButton!,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(child: wrapTap(headerSummary())),
+                  const SizedBox(width: 10),
+                  actionButton!,
+                ],
+              ),
+              if (subtitleLine != null) wrapTap(subtitleLine),
             ],
           );
         },
@@ -815,10 +825,7 @@ class NouveauTasteGuideBanner extends StatelessWidget {
     final scheme = palette.scheme;
     final text = Theme.of(context).textTheme;
     final dark = palette.brightness == Brightness.dark;
-    final bg = Color.alphaBlend(
-      palette.accentFill.withValues(alpha: dark ? 0.34 : 0.42),
-      scheme.surfaceContainerLow,
-    );
+    final bg = Color.alphaBlend(palette.accentFill, scheme.surfaceContainerLow);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
