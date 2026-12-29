@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0-pre.8
+
+- Add `NouveauMascotMood` and interactive `NouveauBookmarkMascot` bookmark-sprout spirit evolved from `ShioriBookmark`.
+- Add interactive `NouveauCompositionRing` cradling `NouveauBookmarkMascot` with rounded 1/3/6 arcs and botanical petal-pip ingredient pills.
+- Redesign `NouveauTasteMap` into a weighted organic river-pebble mosaic (Laguerre–Voronoi Power Diagram packed inside a rounded superellipse cushion with pressed botanical watermarks and zero left colored stripes), falling back cleanly to wrapping organic capsules on narrow screens or large text.
+- Upgrade `NouveauTasteShareCard` to feature `NouveauBookmarkMascot`, the organic `NouveauTasteMap` mosaic, and a compact `NouveauCompositionRing`.
+
 ## 0.3.0-pre.7
 
 - Add 1/3/6 semantic composition getters (`compositionAnchor`, `compositionMomentum`, `compositionSupport`, `compositionSpark`) on `NouveauPalette` and align `NouveauVitalityTone` with the active botanical palette plus warm brass spark.

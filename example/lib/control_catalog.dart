@@ -319,8 +319,17 @@ class _ControlCatalogState extends State<ControlCatalog> {
           ),
         ),
         const SizedBox(height: 12),
-        NouveauCompositionMeter(
+        NouveauCompositionRing(
           semanticsLabel: _tr('推荐比例', 'Pick mix'),
+          title: _tr('常看科幻与悬疑', 'Sci-Fi & Mystery'),
+          subtitle: _tr(
+            '这段时间点开科幻和悬疑最多。',
+            'Lately opening Sci-Fi and Mystery most.',
+          ),
+          center: const NouveauBookmarkMascot(
+            size: 58,
+            mood: NouveauMascotMood.balanced,
+          ),
           slices: slices,
         ),
         const SizedBox(height: 14),
@@ -526,7 +535,8 @@ class _ControlCatalogState extends State<ControlCatalog> {
       ),
       (
         name: _tr('口味画像与成分', 'Taste portrait'),
-        types: 'NouveauCompositionMeter · NouveauVitalityRow',
+        types:
+            'NouveauCompositionRing · NouveauBookmarkMascot · NouveauTasteMap',
         preview: _portrait,
         sample: '''NouveauVitalityRow(
   label: 'Sci-Fi',

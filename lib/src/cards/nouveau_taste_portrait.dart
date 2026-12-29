@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../primitives/nouveau_button.dart';
 import '../primitives/nouveau_chip.dart';
@@ -1032,7 +1035,9 @@ class NouveauTasteShareCard extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          const ExcludeSemantics(child: ShioriCrest(size: 38)),
+                          const ExcludeSemantics(
+                            child: NouveauBookmarkMascot(size: 46),
+                          ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -1099,65 +1104,22 @@ class NouveauTasteShareCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 10),
                         ],
-                        for (final facet in facets.take(5))
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 13),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        facet.label,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: text.titleSmall?.copyWith(
-                                          color: scheme.onSurface,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: facet.tone.surfaceIn(context),
-                                        borderRadius: BorderRadius.circular(
-                                          999,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        facet.stageLabel,
-                                        style: text.labelSmall?.copyWith(
-                                          color: facet.tone.accentIn(context),
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.w600,
-                                          height: 1.1,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                NouveauProgressBar(
-                                  value: facet.strength.isFinite
-                                      ? facet.strength.clamp(0.0, 1.0)
-                                      : 0.0,
-                                  height: 6,
-                                  color: facet.tone.accentIn(context),
-                                  backgroundColor:
-                                      scheme.surfaceContainerHighest,
-                                ),
-                              ],
-                            ),
-                          ),
+                        NouveauTasteMap(
+                          interactive: false,
+                          spacing: 6.5,
+                          tiles: [
+                            for (final facet in facets.take(6))
+                              NouveauTasteTileData(
+                                label: facet.label,
+                                stageLabel: facet.stageLabel,
+                                tone: facet.tone,
+                                strength: facet.strength,
+                              ),
+                          ],
+                        ),
                       ],
                       if (slices.isNotEmpty) ...[
-                        SizedBox(height: facets.isNotEmpty ? 10 : 14),
+                        SizedBox(height: facets.isNotEmpty ? 16 : 14),
                         if (compositionTitle != null &&
                             compositionTitle!.isNotEmpty) ...[
                           Text(
@@ -1170,7 +1132,13 @@ class NouveauTasteShareCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                         ],
-                        NouveauCompositionMeter(slices: slices, height: 8),
+                        NouveauCompositionRing(
+                          slices: slices,
+                          ringSize: 68,
+                          strokeWidth: 7.5,
+                          interactive: false,
+                          center: const ShioriCrest(size: 30),
+                        ),
                       ],
                       if (brand != null || hasRightFooter) ...[
                         const SizedBox(height: 18),
@@ -1237,7 +1205,877 @@ class NouveauTasteShareCard extends StatelessWidget {
   }
 }
 
-/// User override state displayed by [NouveauTasteMap] tiles and
+/// Expression and botanical sprout charm displayed by [NouveauBookmarkMascot].
+enum NouveauMascotMood { curious, cozy, balanced, explorer, nostalgic }
+
+/// Cute interactive bookmark-sprout mascot evolved from [ShioriBookmark].
+///
+/// Tapping triggers a subtle squash-and-wink toggle so taste summaries and
+/// share posters feel lively while honoring reduced-motion preferences.
+class NouveauBookmarkMascot extends StatefulWidget {
+  const NouveauBookmarkMascot({
+    super.key,
+    this.mood = NouveauMascotMood.balanced,
+    this.size = 58,
+    this.semanticLabel,
+    this.onTap,
+  }) : assert(size >= 24);
+
+  final NouveauMascotMood mood;
+  final double size;
+  final String? semanticLabel;
+  final VoidCallback? onTap;
+
+  @override
+  State<NouveauBookmarkMascot> createState() => _NouveauBookmarkMascotState();
+}
+
+class _NouveauBookmarkMascotState extends State<NouveauBookmarkMascot> {
+  bool _winking = false;
+
+  void _handleTap() {
+    setState(() => _winking = !_winking);
+    widget.onTap?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final dark = palette.brightness == Brightness.dark;
+    final topColor = Color.alphaBlend(
+      palette.accentFill.withValues(alpha: dark ? 0.55 : 0.72),
+      dark ? scheme.surfaceContainerHigh : scheme.surface,
+    );
+    final bottomColor = Color.alphaBlend(
+      palette.accentHighlight.withValues(alpha: dark ? 0.30 : 0.52),
+      scheme.surface,
+    );
+    final strokeColor = Color.lerp(scheme.primary, palette.goldStroke, 0.28)!;
+    final inkColor = Color.lerp(scheme.onSurface, palette.accentInk, 0.25)!;
+    final blushColor = Color.lerp(
+      palette.blossomFill,
+      const Color(0xFFF48FB1),
+      0.38,
+    )!.withValues(alpha: dark ? 0.52 : 0.68);
+    final auraColor = palette.accentFill.withValues(alpha: dark ? 0.26 : 0.34);
+
+    final art = SizedBox(
+      width: widget.size,
+      height: widget.size * (68 / 64),
+      child: CustomPaint(
+        painter: _BookmarkMascotPainter(
+          mood: widget.mood,
+          winking: _winking,
+          dark: dark,
+          topFill: topColor,
+          bottomFill: bottomColor,
+          stroke: strokeColor,
+          ink: inkColor,
+          blush: blushColor,
+          aura: auraColor,
+          leafPrimary: palette.compositionAnchor,
+          leafSecondary: palette.compositionMomentum,
+          spark: palette.compositionSpark,
+          blossom: palette.blossomFill,
+          gold: palette.goldStroke,
+        ),
+      ),
+    );
+
+    final interactive = PrismPress(
+      onTap: _handleTap,
+      scaleDown: 0.90,
+      borderRadius: BorderRadius.circular(widget.size * 0.6),
+      child: art,
+    );
+
+    if (widget.semanticLabel != null && widget.semanticLabel!.isNotEmpty) {
+      return Semantics(
+        button: true,
+        label: widget.semanticLabel,
+        excludeSemantics: true,
+        child: interactive,
+      );
+    }
+    return ExcludeSemantics(child: interactive);
+  }
+}
+
+class _BookmarkMascotPainter extends CustomPainter {
+  const _BookmarkMascotPainter({
+    required this.mood,
+    required this.winking,
+    required this.dark,
+    required this.topFill,
+    required this.bottomFill,
+    required this.stroke,
+    required this.ink,
+    required this.blush,
+    required this.aura,
+    required this.leafPrimary,
+    required this.leafSecondary,
+    required this.spark,
+    required this.blossom,
+    required this.gold,
+  });
+
+  final NouveauMascotMood mood;
+  final bool winking;
+  final bool dark;
+  final Color topFill;
+  final Color bottomFill;
+  final Color stroke;
+  final Color ink;
+  final Color blush;
+  final Color aura;
+  final Color leafPrimary;
+  final Color leafSecondary;
+  final Color spark;
+  final Color blossom;
+  final Color gold;
+
+  void _drawStar(
+    Canvas canvas,
+    Offset center,
+    double outer,
+    double inner,
+    Paint paint,
+  ) {
+    final path = Path();
+    for (var i = 0; i < 8; i++) {
+      final angle = -math.pi / 2 + i * (math.pi / 4);
+      final r = i.isEven ? outer : inner;
+      final pt = Offset(
+        center.dx + math.cos(angle) * r,
+        center.dy + math.sin(angle) * r,
+      );
+      if (i == 0) {
+        path.moveTo(pt.dx, pt.dy);
+      } else {
+        path.lineTo(pt.dx, pt.dy);
+      }
+    }
+    path.close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 64.0, size.height / 68.0);
+
+    // Soft botanical glow beneath the floating bookmark spirit.
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(31, 41), width: 52, height: 48),
+      Paint()
+        ..shader = RadialGradient(colors: [aura, aura.withValues(alpha: 0)])
+            .createShader(
+              Rect.fromCenter(
+                center: const Offset(31, 41),
+                width: 54,
+                height: 50,
+              ),
+            ),
+    );
+
+    // Tilt the plump glass-vellum bookmark gently for warmth and life.
+    canvas.save();
+    canvas.translate(31, 39);
+    canvas.rotate(-0.065);
+    canvas.translate(-31, -39);
+
+    // Plump arched bookmark body with tiny waving ribbon arms & swallowtail feet.
+    final body = Path()
+      ..moveTo(31, 18.5)
+      ..cubicTo(43.5, 18.5, 48.2, 24.0, 48.4, 31.8)
+      ..quadraticBezierTo(48.6, 35.6, 48.9, 38.6)
+      ..quadraticBezierTo(53.2, 40.4, 52.8, 43.2)
+      ..quadraticBezierTo(52.4, 45.6, 48.1, 44.6)
+      ..cubicTo(47.7, 49.4, 46.8, 54.0, 44.6, 56.6)
+      ..quadraticBezierTo(42.5, 58.6, 39.2, 56.2)
+      ..quadraticBezierTo(34.8, 52.8, 31, 51.0)
+      ..quadraticBezierTo(27.2, 52.8, 22.8, 56.2)
+      ..quadraticBezierTo(19.5, 58.6, 17.4, 56.6)
+      ..cubicTo(15.2, 54.0, 14.3, 49.4, 13.9, 44.6)
+      ..quadraticBezierTo(9.6, 45.6, 9.2, 43.2)
+      ..quadraticBezierTo(8.8, 40.4, 13.1, 38.6)
+      ..quadraticBezierTo(13.4, 35.6, 13.6, 31.8)
+      ..cubicTo(13.8, 24.0, 18.5, 18.5, 31, 18.5)
+      ..close();
+
+    // Subtle grounded drop shadow beneath the bookmark ribbon.
+    canvas.drawPath(
+      body.shift(const Offset(0, 2.0)),
+      Paint()
+        ..color = Colors.black.withValues(alpha: dark ? 0.28 : 0.08)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+    );
+
+    final fillPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [topFill, bottomFill],
+      ).createShader(const Rect.fromLTWH(9, 18, 45, 42));
+    canvas.drawPath(body, fillPaint);
+
+    // Inner glass crescent highlight on the upper-left forehead.
+    canvas.save();
+    canvas.clipPath(body);
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(23.5, 25.5), width: 17, height: 10),
+      Paint()..color = Colors.white.withValues(alpha: dark ? 0.16 : 0.62),
+    );
+    canvas.restore();
+
+    // Crisp warm rim echoing ShioriBookmark.
+    canvas.drawPath(
+      body,
+      Paint()
+        ..color = stroke.withValues(alpha: dark ? 0.90 : 0.82)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Rosy oval blushes.
+    final blushPaint = Paint()..color = blush;
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: const Offset(20.6, 40.6),
+        width: 6.8,
+        height: 3.8,
+      ),
+      blushPaint,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: const Offset(41.4, 40.6),
+        width: 6.8,
+        height: 3.8,
+      ),
+      blushPaint,
+    );
+
+    // Expressive eyes.
+    final eyeFill = Paint()..color = ink;
+    final eyeStroke = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.9
+      ..strokeCap = StrokeCap.round;
+    final catchlight = Paint()..color = Colors.white;
+
+    void drawHappyArc(Offset c) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(c.dx - 2.9, c.dy + 0.9)
+          ..quadraticBezierTo(c.dx, c.dy - 2.6, c.dx + 2.9, c.dy + 0.9),
+        eyeStroke,
+      );
+    }
+
+    void drawRoundEye(Offset c, {bool star = false}) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: c,
+          width: star ? 5.2 : 4.5,
+          height: star ? 5.2 : 5.7,
+        ),
+        eyeFill,
+      );
+      if (star) {
+        _drawStar(
+          canvas,
+          Offset(c.dx - 0.7, c.dy - 0.8),
+          1.75,
+          0.6,
+          catchlight,
+        );
+      } else {
+        canvas.drawCircle(Offset(c.dx - 0.85, c.dy - 1.1), 0.95, catchlight);
+        canvas.drawCircle(Offset(c.dx + 0.85, c.dy + 1.05), 0.45, catchlight);
+      }
+    }
+
+    final leftEye = const Offset(24.3, 36.8);
+    final rightEye = const Offset(37.7, 36.8);
+    if (mood == NouveauMascotMood.cozy || mood == NouveauMascotMood.nostalgic) {
+      drawHappyArc(leftEye);
+      drawHappyArc(rightEye);
+    } else if (mood == NouveauMascotMood.explorer) {
+      drawRoundEye(leftEye, star: true);
+      if (winking) {
+        drawHappyArc(rightEye);
+      } else {
+        drawRoundEye(rightEye, star: true);
+      }
+    } else {
+      drawRoundEye(leftEye);
+      if (winking) {
+        drawHappyArc(rightEye);
+      } else {
+        drawRoundEye(rightEye);
+      }
+    }
+
+    // Tiny cat-curl smile (ω).
+    canvas.drawPath(
+      Path()
+        ..moveTo(28.6, 39.4)
+        ..quadraticBezierTo(29.85, 41.2, 31.0, 39.6)
+        ..quadraticBezierTo(32.15, 41.2, 33.4, 39.4),
+      Paint()
+        ..color = ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.45
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // Sprouting botanical shoot on the crown.
+    canvas.drawPath(
+      Path()
+        ..moveTo(32.4, 19.2)
+        ..cubicTo(32.4, 14.8, 34.0, 11.4, 36.6, 9.6),
+      Paint()
+        ..color = leafPrimary
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Tender left bud leaf.
+    final leftLeaf = Path()
+      ..moveTo(34.2, 13.6)
+      ..cubicTo(31.2, 8.8, 26.8, 8.2, 24.4, 10.2)
+      ..cubicTo(27.0, 14.0, 31.2, 15.0, 34.2, 13.6)
+      ..close();
+    canvas.drawPath(leftLeaf, Paint()..color = leafSecondary);
+
+    // Main Art Nouveau leaf curving gracefully to the right.
+    final rightLeaf = Path()
+      ..moveTo(35.2, 12.6)
+      ..cubicTo(37.4, 6.2, 44.8, 4.2, 50.6, 6.0)
+      ..cubicTo(47.4, 12.8, 41.0, 15.2, 35.2, 12.6)
+      ..close();
+    canvas.drawPath(rightLeaf, Paint()..color = leafPrimary);
+    canvas.drawPath(
+      Path()
+        ..moveTo(36.2, 12.0)
+        ..quadraticBezierTo(42.0, 9.6, 47.4, 7.2),
+      Paint()
+        ..color = Colors.white.withValues(alpha: dark ? 0.34 : 0.48)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.9
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Mood charm beside the shoot.
+    if (mood == NouveauMascotMood.explorer) {
+      _drawStar(
+        canvas,
+        const Offset(52.2, 12.0),
+        4.1,
+        1.3,
+        Paint()..color = spark,
+      );
+      _drawStar(
+        canvas,
+        const Offset(20.6, 13.6),
+        2.3,
+        0.75,
+        Paint()..color = spark.withValues(alpha: 0.85),
+      );
+    } else if (mood == NouveauMascotMood.nostalgic) {
+      const center = Offset(36.8, 8.4);
+      final petalPaint = Paint()..color = blossom.withValues(alpha: 0.95);
+      final outline = Paint()
+        ..color = gold.withValues(alpha: 0.85)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.85;
+      for (var i = 0; i < 3; i++) {
+        canvas.save();
+        canvas.translate(center.dx, center.dy);
+        canvas.rotate((i - 1) * 0.95);
+        final petal = Path()
+          ..moveTo(0, 0)
+          ..cubicTo(-3.2, -1.8, -2.5, -6.2, 0, -6.8)
+          ..cubicTo(2.5, -6.2, 3.2, -1.8, 0, 0)
+          ..close();
+        canvas.drawPath(petal, petalPaint);
+        canvas.drawPath(petal, outline);
+        canvas.restore();
+      }
+      canvas.drawCircle(center, 1.5, Paint()..color = spark);
+    } else {
+      canvas.drawCircle(const Offset(51.8, 12.6), 2.35, Paint()..color = spark);
+      canvas.drawCircle(
+        const Offset(47.8, 16.5),
+        1.05,
+        Paint()..color = spark.withValues(alpha: 0.78),
+      );
+    }
+
+    canvas.restore();
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _BookmarkMascotPainter old) =>
+      old.mood != mood ||
+      old.winking != winking ||
+      old.dark != dark ||
+      old.topFill != topFill ||
+      old.bottomFill != bottomFill ||
+      old.stroke != stroke ||
+      old.ink != ink ||
+      old.blush != blush ||
+      old.aura != aura ||
+      old.leafPrimary != leafPrimary ||
+      old.leafSecondary != leafSecondary ||
+      old.spark != spark ||
+      old.blossom != blossom ||
+      old.gold != gold;
+}
+
+/// Interactive rounded-arc botanical composition ring cradling a central charm
+/// (defaulting to [NouveauBookmarkMascot]) and petal-pip ingredient pills.
+class NouveauCompositionRing extends StatefulWidget {
+  const NouveauCompositionRing({
+    super.key,
+    required this.slices,
+    this.title,
+    this.subtitle,
+    this.center,
+    this.ringSize = 104,
+    this.strokeWidth = 9.5,
+    this.interactive = true,
+    this.semanticsLabel,
+  }) : assert(ringSize >= 56),
+       assert(strokeWidth >= 4);
+
+  final List<NouveauCompositionSlice> slices;
+  final String? title;
+  final String? subtitle;
+  final Widget? center;
+  final double ringSize;
+  final double strokeWidth;
+  final bool interactive;
+  final String? semanticsLabel;
+
+  @override
+  State<NouveauCompositionRing> createState() => _NouveauCompositionRingState();
+}
+
+class _NouveauCompositionRingState extends State<NouveauCompositionRing> {
+  int? _activeIndex;
+
+  void _toggle(int index) {
+    if (!widget.interactive) return;
+    setState(() => _activeIndex = _activeIndex == index ? null : index);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final text = Theme.of(context).textTheme;
+    final dark = palette.brightness == Brightness.dark;
+    final hasHeading =
+        (widget.title != null && widget.title!.isNotEmpty) ||
+        (widget.subtitle != null && widget.subtitle!.isNotEmpty);
+
+    final summary =
+        widget.semanticsLabel ??
+        widget.slices
+            .map(
+              (s) =>
+                  s.valueLabel == null ? s.label : '${s.label} ${s.valueLabel}',
+            )
+            .join(', ');
+
+    final validEntries = <({int index, double fraction, Color color})>[];
+    for (var i = 0; i < widget.slices.length; i++) {
+      final s = widget.slices[i];
+      if (s.fraction.isFinite && s.fraction > 0) {
+        validEntries.add((
+          index: i,
+          fraction: s.fraction.clamp(0.0, 1.0),
+          color: s.color,
+        ));
+      }
+    }
+
+    final ringWidget = SizedBox(
+      width: widget.ringSize,
+      height: widget.ringSize,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: Semantics(
+              container: true,
+              label: summary,
+              excludeSemantics: true,
+              child: CustomPaint(
+                painter: _CompositionRingPainter(
+                  entries: validEntries,
+                  activeSliceIndex: _activeIndex,
+                  strokeWidth: widget.strokeWidth,
+                  trackColor: scheme.surfaceContainerHighest.withValues(
+                    alpha: dark ? 0.40 : 0.65,
+                  ),
+                  goldColor: palette.goldStroke.withValues(
+                    alpha: dark ? 0.25 : 0.36,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          widget.center ??
+              NouveauBookmarkMascot(
+                size: widget.ringSize * 0.56,
+                onTap: widget.interactive && _activeIndex != null
+                    ? () => setState(() => _activeIndex = null)
+                    : null,
+              ),
+        ],
+      ),
+    );
+
+    Widget buildPill(int index, NouveauCompositionSlice slice) {
+      final selected = _activeIndex == index;
+      final dimmed = _activeIndex != null && !selected;
+      final pill = AnimatedContainer(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : NouveauMotion.quick,
+        padding: EdgeInsets.symmetric(
+          horizontal: hasHeading ? 10 : 8.5,
+          vertical: hasHeading ? 5.5 : 4,
+        ),
+        decoration: BoxDecoration(
+          color: selected
+              ? slice.color.withValues(alpha: dark ? 0.20 : 0.13)
+              : (dark
+                    ? scheme.surfaceContainerLow
+                    : scheme.surfaceContainerLowest),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: selected
+                ? slice.color.withValues(alpha: 0.65)
+                : palette.hairline,
+            width: 1,
+          ),
+        ),
+        child: Opacity(
+          opacity: dimmed ? 0.55 : 1.0,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 10,
+                height: 10,
+                child: CustomPaint(painter: _PetalPipPainter(slice.color)),
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  slice.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.labelMedium?.copyWith(
+                    color: scheme.onSurface,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ),
+              if (slice.valueLabel != null) ...[
+                const SizedBox(width: 4),
+                Text(
+                  slice.valueLabel!,
+                  style: text.labelMedium?.copyWith(
+                    color: selected ? slice.color : scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+
+      if (!widget.interactive) return ExcludeSemantics(child: pill);
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: slice.valueLabel == null
+            ? slice.label
+            : '${slice.label} ${slice.valueLabel}',
+        excludeSemantics: true,
+        child: PrismPress(
+          onTap: () => _toggle(index),
+          borderRadius: BorderRadius.circular(999),
+          scaleDown: 0.96,
+          child: pill,
+        ),
+      );
+    }
+
+    final pillsWrap = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (var i = 0; i < widget.slices.length; i++)
+          buildPill(i, widget.slices[i]),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final stacked =
+            bounds.maxWidth < 310 ||
+            MediaQuery.textScalerOf(context).scale(14) > 19.5;
+        if (!hasHeading) {
+          if (stacked) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ringWidget,
+                if (widget.slices.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  pillsWrap,
+                ],
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              ringWidget,
+              if (widget.slices.isNotEmpty) ...[
+                const SizedBox(width: 14),
+                Expanded(child: pillsWrap),
+              ],
+            ],
+          );
+        }
+
+        final headingColumn = Column(
+          crossAxisAlignment: stacked
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.title != null && widget.title!.isNotEmpty)
+              Semantics(
+                header: true,
+                child: Text(
+                  widget.title!,
+                  textAlign: stacked ? TextAlign.center : TextAlign.start,
+                  style: text.headlineSmall?.copyWith(color: scheme.onSurface),
+                ),
+              ),
+            if (widget.subtitle != null && widget.subtitle!.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                widget.subtitle!,
+                textAlign: stacked ? TextAlign.center : TextAlign.start,
+                style: text.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
+        );
+
+        return Column(
+          crossAxisAlignment: stacked
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (stacked) ...[
+              ringWidget,
+              const SizedBox(height: 14),
+              headingColumn,
+            ] else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  ringWidget,
+                  const SizedBox(width: 18),
+                  Expanded(child: headingColumn),
+                ],
+              ),
+            if (widget.slices.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              pillsWrap,
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CompositionRingPainter extends CustomPainter {
+  const _CompositionRingPainter({
+    required this.entries,
+    required this.activeSliceIndex,
+    required this.strokeWidth,
+    required this.trackColor,
+    required this.goldColor,
+  });
+
+  final List<({int index, double fraction, Color color})> entries;
+  final int? activeSliceIndex;
+  final double strokeWidth;
+  final Color trackColor;
+  final Color goldColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (math.min(size.width, size.height) - strokeWidth - 5) / 2;
+    if (radius <= 0) return;
+
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = trackColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth * 0.72,
+    );
+
+    final innerRadius = radius - strokeWidth * 0.96;
+    if (innerRadius > 4) {
+      canvas.drawCircle(
+        center,
+        innerRadius,
+        Paint()
+          ..color = goldColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.85,
+      );
+    }
+
+    if (entries.isEmpty) return;
+    final total = entries.fold<double>(0, (sum, e) => sum + e.fraction);
+    if (total <= 0) return;
+
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    if (entries.length == 1) {
+      final only = entries.first;
+      canvas.drawArc(
+        rect,
+        0,
+        math.pi * 2,
+        false,
+        Paint()
+          ..color = only.color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeWidth,
+      );
+      return;
+    }
+
+    // Reserve enough angular gap so round end-caps always breathe cleanly.
+    final centerGap = math.min(
+      (math.pi * 2 * 0.36) / entries.length,
+      (strokeWidth / radius) + 0.068,
+    );
+    final available = math.pi * 2 - entries.length * centerGap;
+    var cursor = -math.pi / 2 + centerGap / 2;
+    for (final entry in entries) {
+      final sweep = math.max(0.03, available * (entry.fraction / total));
+      final isActive = activeSliceIndex == entry.index;
+      final isDimmed = activeSliceIndex != null && !isActive;
+
+      if (isActive) {
+        canvas.drawArc(
+          rect,
+          cursor,
+          sweep,
+          false,
+          Paint()
+            ..color = entry.color.withValues(alpha: 0.24)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = strokeWidth + 4.8
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+
+      canvas.drawArc(
+        rect,
+        cursor,
+        sweep,
+        false,
+        Paint()
+          ..color = isDimmed ? entry.color.withValues(alpha: 0.45) : entry.color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = isActive ? strokeWidth + 1.8 : strokeWidth
+          ..strokeCap = StrokeCap.round,
+      );
+      cursor += sweep + centerGap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CompositionRingPainter old) =>
+      old.activeSliceIndex != activeSliceIndex ||
+      old.strokeWidth != strokeWidth ||
+      old.trackColor != trackColor ||
+      old.goldColor != goldColor ||
+      old.entries.length != entries.length ||
+      _entriesChanged(old.entries, entries);
+
+  bool _entriesChanged(
+    List<({int index, double fraction, Color color})> a,
+    List<({int index, double fraction, Color color})> b,
+  ) {
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].index != b[i].index ||
+          a[i].fraction != b[i].fraction ||
+          a[i].color != b[i].color) {
+        return true;
+      }
+    }
+    return false;
+  }
+}
+
+class _PetalPipPainter extends CustomPainter {
+  const _PetalPipPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.rotate(-0.42);
+    final w = size.width;
+    final h = size.height;
+    final leaf = Path()
+      ..moveTo(0, h * 0.48)
+      ..cubicTo(w * 0.56, h * 0.16, w * 0.46, -h * 0.36, 0, -h * 0.48)
+      ..cubicTo(-w * 0.46, -h * 0.36, -w * 0.56, h * 0.16, 0, h * 0.48)
+      ..close();
+    canvas.drawPath(leaf, Paint()..color = color);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _PetalPipPainter old) => old.color != color;
+}
+
+/// User override state displayed by [NouveauTasteMap] stones and
 /// [NouveauTasteTagChip] tokens.
 enum NouveauTasteOverrideState { normal, boost, snooze }
 
@@ -1263,102 +2101,159 @@ class NouveauTasteTileData {
   final VoidCallback? onTap;
 }
 
-/// Responsive 2-column visual taste map whose tile background fills reflect
-/// each topic's relative strength without stacking full-width progress bars.
-class NouveauTasteMap extends StatelessWidget {
-  const NouveauTasteMap({super.key, required this.tiles, this.spacing = 10});
+/// Organic botanical pebble mosaic whose weighted stone areas directly express
+/// each topic's relative influence via a deterministic Power Diagram
+/// (Laguerre–Voronoi) packed inside a rounded superellipse cushion.
+///
+/// Falls back to soft wrapping organic capsules for single items, narrow
+/// panels, or large accessibility text scaling (`> 1.45×`).
+class NouveauTasteMap extends StatefulWidget {
+  const NouveauTasteMap({
+    super.key,
+    required this.tiles,
+    this.spacing = 7,
+    this.interactive = true,
+  });
 
   final List<NouveauTasteTileData> tiles;
   final double spacing;
+  final bool interactive;
+
+  @override
+  State<NouveauTasteMap> createState() => _NouveauTasteMapState();
+}
+
+class _NouveauTasteMapState extends State<NouveauTasteMap> {
+  int? _hoveredIndex;
+  int? _focusedIndex;
+  int? _pressedIndex;
 
   @override
   Widget build(BuildContext context) {
+    final tiles = widget.tiles;
     if (tiles.isEmpty) return const SizedBox.shrink();
+
     return LayoutBuilder(
       builder: (context, bounds) {
-        final twoColumns =
-            bounds.maxWidth >= 296 &&
-            MediaQuery.textScalerOf(context).scale(14) <= 22;
-        if (!twoColumns) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        final textScale = MediaQuery.textScalerOf(context).scale(14) / 14.0;
+        final useMosaic =
+            tiles.length >= 2 && bounds.maxWidth >= 288 && textScale <= 1.45;
+        if (!useMosaic) {
+          return Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              for (var i = 0; i < tiles.length; i++) ...[
-                if (i > 0) SizedBox(height: spacing),
-                _NouveauTasteTile(data: tiles[i]),
-              ],
+              for (final tile in tiles)
+                _OrganicTasteCapsule(
+                  data: tile,
+                  interactive: widget.interactive,
+                ),
             ],
           );
         }
-        final rows = <Widget>[];
-        for (var i = 0; i < tiles.length; i += 2) {
-          final hasSecond = i + 1 < tiles.length;
-          rows.add(
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: _NouveauTasteTile(data: tiles[i])),
-                  SizedBox(width: spacing),
-                  Expanded(
-                    child: hasSecond
-                        ? _NouveauTasteTile(data: tiles[i + 1])
-                        : const SizedBox.shrink(),
+
+        final items = tiles.take(8).toList(growable: false);
+        final width = bounds.maxWidth;
+        final height = items.length == 2
+            ? 114.0
+            : (items.length <= 4 ? 176.0 : (items.length <= 6 ? 228.0 : 254.0));
+        final cells = _computePebbleMosaic(
+          items,
+          width: width,
+          height: height,
+          gap: widget.spacing.clamp(4.0, 12.0),
+        );
+        final palette = context.nouveau;
+        final dark = palette.brightness == Brightness.dark;
+        final scheme = palette.scheme;
+        final text = Theme.of(context).textTheme;
+        final disableMotion = MediaQuery.disableAnimationsOf(context);
+
+        return SizedBox(
+          width: width,
+          height: height,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: ExcludeSemantics(
+                  child: CustomPaint(
+                    painter: _TastePebbleMosaicPainter(
+                      cells: cells,
+                      tiles: items,
+                      tones: [
+                        for (final item in items) item.tone.accentIn(context),
+                      ],
+                      surfaceBase: scheme.surfaceContainerLow,
+                      goldStroke: palette.goldStroke,
+                      dark: dark,
+                      hoveredIndex: _hoveredIndex,
+                      focusedIndex: _focusedIndex,
+                      pressedIndex: _pressedIndex,
+                    ),
                   ),
-                ],
+                ),
               ),
-            ),
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) SizedBox(height: spacing),
-              rows[i],
+              for (var i = 0; i < cells.length; i++)
+                _buildPebbleOverlay(
+                  context,
+                  index: i,
+                  cell: cells[i],
+                  data: items[i],
+                  text: text,
+                  scheme: scheme,
+                  dark: dark,
+                  disableMotion: disableMotion,
+                ),
             ],
-          ],
+          ),
         );
       },
     );
   }
-}
 
-class _NouveauTasteTile extends StatelessWidget {
-  const _NouveauTasteTile({required this.data});
-
-  final NouveauTasteTileData data;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.nouveau;
-    final scheme = palette.scheme;
-    final text = Theme.of(context).textTheme;
+  Widget _buildPebbleOverlay(
+    BuildContext context, {
+    required int index,
+    required _PebbleCell cell,
+    required NouveauTasteTileData data,
+    required TextTheme text,
+    required ColorScheme scheme,
+    required bool dark,
+    required bool disableMotion,
+  }) {
     final accent = data.tone.accentIn(context);
-    final fill = data.tone.surfaceIn(context);
-    final ratio = data.strength.isFinite ? data.strength.clamp(0.0, 1.0) : 0.0;
-    final widthFactor = (0.18 + 0.82 * ratio).clamp(0.18, 1.0);
+    final bounds = cell.path.getBounds();
+    if (bounds.isEmpty) return const SizedBox.shrink();
+
+    final localPath = cell.path.shift(-bounds.topLeft);
+    final safe = cell.safeRect;
+    final localSafe = safe.shift(-bounds.topLeft);
+    final enabled = widget.interactive && data.onTap != null;
+    final pressed = _pressedIndex == index;
     final overrideIcon = switch (data.overrideState) {
       NouveauTasteOverrideState.boost => Icons.north_rounded,
       NouveauTasteOverrideState.snooze => Icons.south_rounded,
       NouveauTasteOverrideState.normal => null,
     };
-    final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
 
-    final badge = Container(
+    final titleSize = index == 0 && safe.width >= 100
+        ? 16.5
+        : (safe.width >= 90 && safe.height >= 52 ? 14.5 : 12.8);
+    final inlineBadge = safe.height < 48 && safe.width >= 82;
+
+    final stageChip = Container(
       padding: const EdgeInsets.symmetric(horizontal: 6.5, vertical: 2),
       decoration: BoxDecoration(
-        color: accent.withValues(
-          alpha: palette.brightness == Brightness.dark ? 0.16 : 0.11,
-        ),
+        color: accent.withValues(alpha: dark ? 0.18 : 0.12),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (overrideIcon != null) ...[
-            Icon(overrideIcon, size: 11.5, color: accent),
-            const SizedBox(width: 2),
+            Icon(overrideIcon, size: 10.5, color: accent),
+            const SizedBox(width: 1.5),
           ],
           Text(
             data.stageLabel,
@@ -1366,98 +2261,803 @@ class _NouveauTasteTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: text.labelSmall?.copyWith(
               color: accent,
-              fontSize: 10.5,
+              fontSize: 10,
               fontWeight: FontWeight.w600,
-              height: 1.1,
+              height: 1.05,
             ),
           ),
         ],
       ),
     );
 
-    return Semantics(
-      button: data.onTap != null,
-      label: data.semanticLabel ?? '${data.label}, ${data.stageLabel}',
-      excludeSemantics: true,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(14),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: data.overrideState == NouveauTasteOverrideState.boost
-                  ? accent.withValues(alpha: 0.42)
-                  : palette.hairline,
-              width: 1,
-            ),
-          ),
-          child: PrismPress(
-            onTap: data.onTap,
-            borderRadius: BorderRadius.circular(14),
-            scaleDown: 0.985,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: FractionallySizedBox(
-                    alignment: AlignmentDirectional.centerStart,
-                    widthFactor: widthFactor,
-                    child: ColoredBox(color: fill),
-                  ),
-                ),
-                PositionedDirectional(
-                  start: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: 3,
-                  child: ColoredBox(color: accent),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(13, 12, 11, 12),
-                  child: largeText
-                      ? Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              data.label,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.titleSmall?.copyWith(
-                                color: scheme.onSurface,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            badge,
-                          ],
-                        )
-                      : Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                data.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: text.titleSmall?.copyWith(
-                                  color: scheme.onSurface,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            badge,
-                          ],
-                        ),
-                ),
-              ],
+    final titleText = Text(
+      data.label,
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: text.titleSmall?.copyWith(
+        color: scheme.onSurface,
+        fontSize: titleSize,
+        fontWeight: index == 0 ? FontWeight.w700 : FontWeight.w600,
+        height: 1.15,
+      ),
+    );
+
+    final labelContent = inlineBadge
+        ? Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: titleText),
+              const SizedBox(width: 4),
+              stageChip,
+            ],
+          )
+        : Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              titleText,
+              if (safe.height >= 36) ...[const SizedBox(height: 4), stageChip],
+            ],
+          );
+
+    final inner = Stack(
+      children: [
+        Positioned.fromRect(
+          rect: localSafe,
+          child: Center(child: labelContent),
+        ),
+      ],
+    );
+
+    final visual = AnimatedScale(
+      scale: pressed ? 0.968 : 1.0,
+      duration: disableMotion ? Duration.zero : NouveauMotion.quick,
+      curve: NouveauMotion.curve,
+      child: SizedBox(width: bounds.width, height: bounds.height, child: inner),
+    );
+
+    if (!enabled) {
+      return Positioned.fromRect(
+        rect: bounds,
+        child: Semantics(
+          label: data.semanticLabel ?? '${data.label}, ${data.stageLabel}',
+          excludeSemantics: true,
+          child: visual,
+        ),
+      );
+    }
+
+    return Positioned.fromRect(
+      rect: bounds,
+      child: Semantics(
+        button: true,
+        label: data.semanticLabel ?? '${data.label}, ${data.stageLabel}',
+        excludeSemantics: true,
+        child: ClipPath(
+          clipper: _SinglePebbleClipper(localPath),
+          child: FocusableActionDetector(
+            mouseCursor: SystemMouseCursors.click,
+            onShowHoverHighlight: (hover) =>
+                setState(() => _hoveredIndex = hover ? index : null),
+            onShowFocusHighlight: (focus) =>
+                setState(() => _focusedIndex = focus ? index : null),
+            shortcuts: const {
+              SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+              SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+            },
+            actions: {
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (_) {
+                  data.onTap?.call();
+                  return null;
+                },
+              ),
+            },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: data.onTap,
+              onTapDown: (_) => setState(() => _pressedIndex = index),
+              onTapUp: (_) {
+                if (_pressedIndex == index) {
+                  setState(() => _pressedIndex = null);
+                }
+              },
+              onTapCancel: () {
+                if (_pressedIndex == index) {
+                  setState(() => _pressedIndex = null);
+                }
+              },
+              child: visual,
             ),
           ),
         ),
       ),
     );
   }
+}
+
+class _OrganicTasteCapsule extends StatelessWidget {
+  const _OrganicTasteCapsule({required this.data, required this.interactive});
+
+  final NouveauTasteTileData data;
+  final bool interactive;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final text = Theme.of(context).textTheme;
+    final dark = palette.brightness == Brightness.dark;
+    final accent = data.tone.accentIn(context);
+    final overrideIcon = switch (data.overrideState) {
+      NouveauTasteOverrideState.boost => Icons.north_rounded,
+      NouveauTasteOverrideState.snooze => Icons.south_rounded,
+      NouveauTasteOverrideState.normal => null,
+    };
+    final strength = data.strength.isFinite
+        ? data.strength.clamp(0.0, 1.0)
+        : 0.3;
+
+    final capsule = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(
+              accent.withValues(alpha: (dark ? 0.19 : 0.13) + strength * 0.10),
+              scheme.surfaceContainerLow,
+            ),
+            Color.alphaBlend(
+              accent.withValues(alpha: dark ? 0.08 : 0.05),
+              scheme.surfaceContainerLow,
+            ),
+          ],
+        ),
+        border: Border.all(
+          color: data.overrideState == NouveauTasteOverrideState.boost
+              ? palette.goldStroke.withValues(alpha: 0.80)
+              : accent.withValues(alpha: dark ? 0.38 : 0.28),
+          width: 1.15,
+        ),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: 13 + strength * 5,
+          vertical: 9 + strength * 2.5,
+        ),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              data.label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: text.titleSmall?.copyWith(
+                color: scheme.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6.5, vertical: 2),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: dark ? 0.18 : 0.12),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (overrideIcon != null) ...[
+                    Icon(overrideIcon, size: 11, color: accent),
+                    const SizedBox(width: 2),
+                  ],
+                  Text(
+                    data.stageLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.labelSmall?.copyWith(
+                      color: accent,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final enabled = interactive && data.onTap != null;
+    return Semantics(
+      button: enabled,
+      label: data.semanticLabel ?? '${data.label}, ${data.stageLabel}',
+      excludeSemantics: true,
+      child: enabled
+          ? PrismPress(
+              onTap: data.onTap,
+              borderRadius: BorderRadius.circular(22),
+              scaleDown: 0.97,
+              child: capsule,
+            )
+          : capsule,
+    );
+  }
+}
+
+class _PebbleCell {
+  const _PebbleCell({
+    required this.path,
+    required this.centroid,
+    required this.safeRect,
+    required this.area,
+  });
+
+  final Path path;
+  final Offset centroid;
+  final Rect safeRect;
+  final double area;
+}
+
+class _SinglePebbleClipper extends CustomClipper<Path> {
+  const _SinglePebbleClipper(this.path);
+
+  final Path path;
+
+  @override
+  Path getClip(Size size) => path;
+
+  @override
+  bool shouldReclip(covariant _SinglePebbleClipper old) => old.path != path;
+}
+
+double _polygonAreaAndCentroid(
+  List<Offset> poly, {
+  required Offset fallback,
+  required ValueSetter<Offset> onCentroid,
+}) {
+  if (poly.length < 3) {
+    onCentroid(fallback);
+    return 0;
+  }
+  var signed = 0.0;
+  var cx = 0.0;
+  var cy = 0.0;
+  for (var i = 0; i < poly.length; i++) {
+    final a = poly[i];
+    final b = poly[(i + 1) % poly.length];
+    final cross = a.dx * b.dy - b.dx * a.dy;
+    signed += cross;
+    cx += (a.dx + b.dx) * cross;
+    cy += (a.dy + b.dy) * cross;
+  }
+  final area = signed * 0.5;
+  if (area.abs() < 1e-4) {
+    onCentroid(fallback);
+    return 0;
+  }
+  onCentroid(Offset(cx / (6 * area), cy / (6 * area)));
+  return area.abs();
+}
+
+List<Offset> _clipConvexHalfPlane(
+  List<Offset> poly,
+  Offset normal,
+  double maxDot,
+) {
+  if (poly.isEmpty) return const [];
+  final out = <Offset>[];
+  var prev = poly.last;
+  var prevDist = prev.dx * normal.dx + prev.dy * normal.dy - maxDot;
+  var prevInside = prevDist <= 1e-6;
+  for (final curr in poly) {
+    final currDist = curr.dx * normal.dx + curr.dy * normal.dy - maxDot;
+    final currInside = currDist <= 1e-6;
+    if (currInside != prevInside) {
+      final denom = prevDist - currDist;
+      final t = denom.abs() < 1e-9 ? 0.5 : (prevDist / denom).clamp(0.0, 1.0);
+      out.add(Offset.lerp(prev, curr, t)!);
+    }
+    if (currInside) out.add(curr);
+    prev = curr;
+    prevDist = currDist;
+    prevInside = currInside;
+  }
+  return out;
+}
+
+List<Offset> _simplifyShortEdges(List<Offset> poly, {double minEdge = 6.5}) {
+  if (poly.length <= 3) return poly;
+  final out = List<Offset>.from(poly);
+  var changed = true;
+  while (changed && out.length > 3) {
+    changed = false;
+    for (var i = 0; i < out.length; i++) {
+      final next = (i + 1) % out.length;
+      if ((out[next] - out[i]).distance < minEdge) {
+        out[i] = Offset.lerp(out[i], out[next], 0.5)!;
+        out.removeAt(next);
+        changed = true;
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+Path _roundedPebblePath(List<Offset> poly) {
+  final path = Path();
+  final count = poly.length;
+  if (count < 3) return path;
+
+  final enters = List<Offset>.filled(count, Offset.zero);
+  final exits = List<Offset>.filled(count, Offset.zero);
+  for (var i = 0; i < count; i++) {
+    final prev = poly[(i - 1 + count) % count];
+    final curr = poly[i];
+    final next = poly[(i + 1) % count];
+    final dPrev = (prev - curr).distance;
+    final dNext = (next - curr).distance;
+    final r = math.min(24.0, 0.42 * math.min(dPrev, dNext));
+    enters[i] = dPrev > 1e-4 ? curr + (prev - curr) * (r / dPrev) : curr;
+    exits[i] = dNext > 1e-4 ? curr + (next - curr) * (r / dNext) : curr;
+  }
+
+  path.moveTo(exits[0].dx, exits[0].dy);
+  for (var i = 1; i <= count; i++) {
+    final idx = i % count;
+    final v = poly[idx];
+    final enter = enters[idx];
+    final exit = exits[idx];
+    path.lineTo(enter.dx, enter.dy);
+    final c1 = Offset.lerp(enter, v, 0.60)!;
+    final c2 = Offset.lerp(exit, v, 0.60)!;
+    path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, exit.dx, exit.dy);
+  }
+  path.close();
+  return path;
+}
+
+(double, double)? _scanlineXSpan(List<Offset> poly, double y) {
+  var minX = double.infinity;
+  var maxX = double.negativeInfinity;
+  for (var i = 0; i < poly.length; i++) {
+    final a = poly[i];
+    final b = poly[(i + 1) % poly.length];
+    if ((a.dy <= y && b.dy >= y) || (b.dy <= y && a.dy >= y)) {
+      final dy = b.dy - a.dy;
+      if (dy.abs() < 1e-6) {
+        minX = math.min(minX, math.min(a.dx, b.dx));
+        maxX = math.max(maxX, math.max(a.dx, b.dx));
+      } else {
+        final t = ((y - a.dy) / dy).clamp(0.0, 1.0);
+        final x = a.dx + (b.dx - a.dx) * t;
+        minX = math.min(minX, x);
+        maxX = math.max(maxX, x);
+      }
+    }
+  }
+  if (!minX.isFinite || !maxX.isFinite || maxX <= minX) return null;
+  return (minX, maxX);
+}
+
+(double, double)? _scanlineYSpan(List<Offset> poly, double x) {
+  var minY = double.infinity;
+  var maxY = double.negativeInfinity;
+  for (var i = 0; i < poly.length; i++) {
+    final a = poly[i];
+    final b = poly[(i + 1) % poly.length];
+    if ((a.dx <= x && b.dx >= x) || (b.dx <= x && a.dx >= x)) {
+      final dx = b.dx - a.dx;
+      if (dx.abs() < 1e-6) {
+        minY = math.min(minY, math.min(a.dy, b.dy));
+        maxY = math.max(maxY, math.max(a.dy, b.dy));
+      } else {
+        final t = ((x - a.dx) / dx).clamp(0.0, 1.0);
+        final y = a.dy + (b.dy - a.dy) * t;
+        minY = math.min(minY, y);
+        maxY = math.max(maxY, y);
+      }
+    }
+  }
+  if (!minY.isFinite || !maxY.isFinite || maxY <= minY) return null;
+  return (minY, maxY);
+}
+
+Rect _safeInscribedRect(List<Offset> poly, Offset centroid) {
+  if (poly.length < 3) {
+    return Rect.fromCenter(center: centroid, width: 48, height: 28);
+  }
+  var minY = double.infinity;
+  var maxY = double.negativeInfinity;
+  for (final p in poly) {
+    if (p.dy < minY) minY = p.dy;
+    if (p.dy > maxY) maxY = p.dy;
+  }
+  final midY = (minY + maxY) * 0.5;
+  final candidates = <double>[
+    centroid.dy - 14,
+    centroid.dy - 7,
+    centroid.dy,
+    centroid.dy + 7,
+    centroid.dy + 14,
+    midY,
+  ];
+  var bestScore = -1.0;
+  var bestRect = Rect.fromCenter(center: centroid, width: 40, height: 24);
+  for (final y in candidates) {
+    final topSpan = _scanlineXSpan(poly, y - 12);
+    final midSpan = _scanlineXSpan(poly, y);
+    final botSpan = _scanlineXSpan(poly, y + 12);
+    if (midSpan == null) continue;
+    final left = math.max(
+      midSpan.$1,
+      math.max(topSpan?.$1 ?? midSpan.$1, botSpan?.$1 ?? midSpan.$1),
+    );
+    final right = math.min(
+      midSpan.$2,
+      math.min(topSpan?.$2 ?? midSpan.$2, botSpan?.$2 ?? midSpan.$2),
+    );
+    final spanW = right - left;
+    if (spanW <= 10) continue;
+    final cx = (left + right) * 0.5;
+    final vSpan = _scanlineYSpan(poly, cx);
+    final spanH = vSpan == null ? 28.0 : (vSpan.$2 - vSpan.$1);
+    final safeW = math.max(12.0, spanW - 14);
+    final safeH = math.max(12.0, spanH - 12);
+    final score = safeW * math.min(safeH, 58.0);
+    if (score > bestScore) {
+      bestScore = score;
+      final cy = vSpan == null ? y : (vSpan.$1 + vSpan.$2) * 0.5;
+      bestRect = Rect.fromCenter(
+        center: Offset(cx, cy),
+        width: safeW,
+        height: safeH,
+      );
+    }
+  }
+  return bestRect;
+}
+
+List<_PebbleCell> _computePebbleMosaic(
+  List<NouveauTasteTileData> items, {
+  required double width,
+  required double height,
+  required double gap,
+}) {
+  final n = items.length;
+  const vertexCount = 24;
+  const exp = 3.4;
+  final cx = width * 0.5;
+  final cy = height * 0.5;
+  final rx = math.max(20.0, cx - 2.0);
+  final ry = math.max(20.0, cy - 2.0);
+  final cushion = <Offset>[];
+  for (var m = 0; m < vertexCount; m++) {
+    final t = (math.pi * 2 * m) / vertexCount;
+    final c = math.cos(t);
+    final s = math.sin(t);
+    final sx = c.sign * math.pow(c.abs(), 2.0 / exp).toDouble();
+    final sy = s.sign * math.pow(s.abs(), 2.0 / exp).toDouble();
+    cushion.add(Offset(cx + rx * sx, cy + ry * sy));
+  }
+  var dummyCentroid = Offset(cx, cy);
+  final totalArea = math.max(
+    1.0,
+    _polygonAreaAndCentroid(
+      cushion,
+      fallback: Offset(cx, cy),
+      onCentroid: (v) => dummyCentroid = v,
+    ),
+  );
+  assert(dummyCentroid.dx.isFinite);
+
+  // Compute high-contrast target area shares so leading tastes visibly anchor
+  // the mosaic while corner pebbles stay readable.
+  final raw = <double>[];
+  for (var i = 0; i < n; i++) {
+    final s = items[i].strength.isFinite
+        ? items[i].strength.clamp(0.08, 1.0)
+        : 0.25;
+    raw.add(math.pow(s, 2.0).toDouble() * (1.0 + 0.14 * (n - 1 - i)));
+  }
+  final rawSum = raw.fold<double>(0, (a, b) => a + b);
+  final minShare = math.min(0.092, 0.68 / n);
+  final targets = <double>[
+    for (final v in raw) math.max(minShare, rawSum > 0 ? v / rawSum : 1.0 / n),
+  ];
+  final tSum = targets.fold<double>(0, (a, b) => a + b);
+  for (var i = 0; i < n; i++) {
+    targets[i] /= tSum;
+  }
+
+  // Deterministic golden-angle spiral seeding around the hero stone.
+  final sites = <Offset>[];
+  final psi = List<double>.filled(n, 0.0);
+  for (var i = 0; i < n; i++) {
+    if (i == 0) {
+      sites.add(Offset(width * 0.35, height * 0.43));
+    } else {
+      final theta = -0.58 + i * 2.39996323;
+      final r = 0.23 + 0.22 * math.sqrt(i / n);
+      sites.add(
+        Offset(
+          (width * (0.5 + r * math.cos(theta))).clamp(
+            width * 0.12,
+            width * 0.88,
+          ),
+          (height * (0.5 + r * math.sin(theta))).clamp(
+            height * 0.14,
+            height * 0.86,
+          ),
+        ),
+      );
+    }
+  }
+
+  List<Offset> buildCell(int i, {double halfGap = 0}) {
+    var poly = cushion;
+    final pi = sites[i];
+    final wi = psi[i];
+    for (var j = 0; j < n; j++) {
+      if (j == i) continue;
+      final pj = sites[j];
+      final diff = pj - pi;
+      final len = diff.distance;
+      if (len < 1e-4) continue;
+      final unit = Offset(diff.dx / len, diff.dy / len);
+      final mid = (pi + pj) * 0.5;
+      final c =
+          unit.dx * mid.dx +
+          unit.dy * mid.dy +
+          (wi - psi[j]) / (2.0 * len) -
+          halfGap;
+      poly = _clipConvexHalfPlane(poly, unit, c);
+      if (poly.length < 3) break;
+    }
+    return poly;
+  }
+
+  // Capacity-relaxed Laguerre–Voronoi Lloyd iterations.
+  for (var iter = 0; iter < 18; iter++) {
+    final areas = List<double>.filled(n, 0.0);
+    final centroids = List<Offset>.filled(n, Offset(cx, cy));
+    for (var i = 0; i < n; i++) {
+      final poly = buildCell(i);
+      var c = sites[i];
+      final area = _polygonAreaAndCentroid(
+        poly,
+        fallback: sites[i],
+        onCentroid: (v) => c = v,
+      );
+      areas[i] = area;
+      centroids[i] = c;
+    }
+    var maxPsi = psi[0];
+    for (final v in psi) {
+      if (v > maxPsi) maxPsi = v;
+    }
+    for (var i = 0; i < n; i++) {
+      if (areas[i] < totalArea * 0.01) {
+        psi[i] = maxPsi + 180.0;
+        final away = sites[i] - Offset(cx, cy);
+        sites[i] = Offset.lerp(
+          sites[i],
+          Offset(cx + away.dx * 0.85, cy + away.dy * 0.85),
+          0.35,
+        )!;
+      } else {
+        sites[i] = Offset.lerp(sites[i], centroids[i], 0.50)!;
+        psi[i] += 0.36 * (targets[i] * totalArea - areas[i]);
+      }
+    }
+    final meanPsi = psi.fold<double>(0, (a, b) => a + b) / n;
+    for (var i = 0; i < n; i++) {
+      psi[i] -= meanPsi;
+    }
+  }
+
+  final halfGap = gap * 0.5;
+  final result = <_PebbleCell>[];
+  for (var i = 0; i < n; i++) {
+    var poly = buildCell(i, halfGap: halfGap);
+    if (poly.length < 3) {
+      poly = buildCell(i, halfGap: 1.0);
+    }
+    poly = _simplifyShortEdges(poly, minEdge: 6.5);
+    var centroid = sites[i];
+    final area = _polygonAreaAndCentroid(
+      poly,
+      fallback: sites[i],
+      onCentroid: (v) => centroid = v,
+    );
+    final path = _roundedPebblePath(poly);
+    final safeRect = _safeInscribedRect(poly, centroid);
+    result.add(
+      _PebbleCell(
+        path: path,
+        centroid: centroid,
+        safeRect: safeRect,
+        area: area,
+      ),
+    );
+  }
+  return result;
+}
+
+class _TastePebbleMosaicPainter extends CustomPainter {
+  const _TastePebbleMosaicPainter({
+    required this.cells,
+    required this.tiles,
+    required this.tones,
+    required this.surfaceBase,
+    required this.goldStroke,
+    required this.dark,
+    required this.hoveredIndex,
+    required this.focusedIndex,
+    required this.pressedIndex,
+  });
+
+  final List<_PebbleCell> cells;
+  final List<NouveauTasteTileData> tiles;
+  final List<Color> tones;
+  final Color surfaceBase;
+  final Color goldStroke;
+  final bool dark;
+  final int? hoveredIndex;
+  final int? focusedIndex;
+  final int? pressedIndex;
+
+  void _drawBlossomWatermark(Canvas canvas, Rect rect, Color color) {
+    final cx = rect.right - rect.width * 0.22;
+    final cy = rect.bottom - rect.height * 0.26;
+    final r = math.min(rect.width, rect.height) * 0.22;
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.05
+      ..strokeCap = StrokeCap.round;
+    final fill = Paint()..color = color.withValues(alpha: color.a * 0.48);
+
+    canvas.save();
+    canvas.translate(cx, cy);
+    canvas.rotate(-0.35);
+    for (var i = 0; i < 3; i++) {
+      canvas.rotate(math.pi * 2 / 3);
+      final petal = Path()
+        ..moveTo(0, 0)
+        ..cubicTo(-r * 0.55, -r * 0.35, -r * 0.35, -r * 1.1, 0, -r * 1.2)
+        ..cubicTo(r * 0.35, -r * 1.1, r * 0.55, -r * 0.35, 0, 0)
+        ..close();
+      canvas.drawPath(petal, fill);
+      canvas.drawPath(petal, stroke);
+    }
+    canvas.drawCircle(Offset.zero, r * 0.16, Paint()..color = color);
+    canvas.restore();
+  }
+
+  void _drawLeafWatermark(Canvas canvas, Rect rect, Color color) {
+    final cx = rect.right - rect.width * 0.24;
+    final cy = rect.bottom - rect.height * 0.26;
+    final s = math.min(rect.width, rect.height) * 0.28;
+    canvas.save();
+    canvas.translate(cx, cy);
+    canvas.rotate(0.55);
+    final leaf = Path()
+      ..moveTo(0, s * 0.8)
+      ..cubicTo(s * 0.75, s * 0.2, s * 0.55, -s * 0.65, 0, -s * 0.9)
+      ..cubicTo(-s * 0.55, -s * 0.65, -s * 0.75, s * 0.2, 0, s * 0.8)
+      ..close();
+    canvas.drawPath(
+      leaf,
+      Paint()..color = color.withValues(alpha: color.a * 0.45),
+    );
+    canvas.drawPath(
+      leaf,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.05,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, s * 0.7)
+        ..quadraticBezierTo(s * 0.10, -s * 0.1, 0, -s * 0.65),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.9,
+    );
+    canvas.restore();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < cells.length; i++) {
+      final cell = cells[i];
+      final data = tiles[i];
+      final accent = tones[i];
+      final rect = cell.path.getBounds();
+      if (rect.isEmpty) continue;
+
+      final active =
+          hoveredIndex == i || focusedIndex == i || pressedIndex == i;
+      final boost = data.overrideState == NouveauTasteOverrideState.boost;
+      final topAlpha = (dark ? 0.27 : 0.19) + (active ? 0.08 : 0.0);
+      final botAlpha = (dark ? 0.12 : 0.08) + (active ? 0.04 : 0.0);
+
+      final fill = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(accent.withValues(alpha: topAlpha), surfaceBase),
+            Color.alphaBlend(accent.withValues(alpha: botAlpha), surfaceBase),
+          ],
+        ).createShader(rect);
+      canvas.drawPath(cell.path, fill);
+
+      // Clip interior crescent glass highlight & pressed botanical watermarks.
+      canvas.save();
+      canvas.clipPath(cell.path);
+      final glint = Rect.fromLTWH(
+        rect.left - rect.width * 0.12,
+        rect.top - rect.height * 0.22,
+        rect.width * 0.78,
+        rect.height * 0.56,
+      );
+      canvas.drawOval(
+        glint,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              Colors.white.withValues(alpha: dark ? 0.10 : 0.42),
+              Colors.white.withValues(alpha: 0),
+            ],
+          ).createShader(glint),
+      );
+
+      final watermarkColor = accent.withValues(alpha: dark ? 0.17 : 0.15);
+      if (i == 0 && math.min(rect.width, rect.height) >= 68) {
+        _drawBlossomWatermark(canvas, rect, watermarkColor);
+      } else if (i == 1 && math.min(rect.width, rect.height) >= 58) {
+        _drawLeafWatermark(canvas, rect, watermarkColor);
+      }
+      canvas.restore();
+
+      final borderColor = boost
+          ? goldStroke.withValues(alpha: active ? 0.96 : 0.84)
+          : accent.withValues(
+              alpha: active ? (dark ? 0.72 : 0.62) : (dark ? 0.42 : 0.30),
+            );
+      canvas.drawPath(
+        cell.path,
+        Paint()
+          ..color = borderColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = active ? 1.85 : (boost ? 1.45 : 1.15)
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TastePebbleMosaicPainter old) =>
+      old.hoveredIndex != hoveredIndex ||
+      old.focusedIndex != focusedIndex ||
+      old.pressedIndex != pressedIndex ||
+      old.dark != dark ||
+      old.surfaceBase != surfaceBase ||
+      old.goldStroke != goldStroke ||
+      old.cells.length != cells.length ||
+      old.tiles != tiles;
 }
 
 /// Compact interactive tag token displaying neutral, boosted (`↑`), or

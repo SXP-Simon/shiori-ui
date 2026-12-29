@@ -508,4 +508,149 @@ void main() {
       expect((tileTaps, chipTaps), (1, 1));
     },
   );
+
+  testWidgets(
+    'NouveauBookmarkMascot renders every mood and toggles wink on tap',
+    (tester) async {
+      var taps = 0;
+      for (final mood in NouveauMascotMood.values) {
+        await tester.pumpWidget(
+          _wrap(
+            Center(
+              child: NouveauBookmarkMascot(
+                mood: mood,
+                size: 62,
+                semanticLabel: 'Shiori mascot ${mood.name}',
+                onTap: () => taps++,
+              ),
+            ),
+            palette: BotanicalPalette.coralRose,
+            brightness: mood.index.isEven ? Brightness.light : Brightness.dark,
+          ),
+        );
+        expect(
+          find.bySemanticsLabel('Shiori mascot ${mood.name}'),
+          findsOneWidget,
+        );
+        await tester.tap(find.byType(NouveauBookmarkMascot));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      }
+      expect(taps, NouveauMascotMood.values.length);
+    },
+  );
+
+  testWidgets(
+    'NouveauCompositionRing handles invalid fractions, pill toggle, and semantics',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const NouveauCompositionRing(
+            semanticsLabel: 'Recommendation mix',
+            title: '常看科幻与悬疑',
+            subtitle: '这段时间点开科幻和悬疑最多。',
+            slices: [
+              NouveauCompositionSlice(
+                label: '常看',
+                fraction: 0.42,
+                color: Colors.teal,
+                valueLabel: '42%',
+              ),
+              NouveauCompositionSlice(
+                label: '近期',
+                fraction: 0.24,
+                color: Colors.blue,
+                valueLabel: '24%',
+              ),
+              NouveauCompositionSlice(
+                label: '无效',
+                fraction: double.nan,
+                color: Colors.red,
+                valueLabel: '—',
+              ),
+              NouveauCompositionSlice(
+                label: '空项',
+                fraction: 0,
+                color: Colors.grey,
+                valueLabel: '0%',
+              ),
+            ],
+          ),
+          palette: BotanicalPalette.iris,
+          brightness: Brightness.dark,
+          width: 390,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel('Recommendation mix'), findsOneWidget);
+      expect(find.byType(NouveauBookmarkMascot), findsOneWidget);
+      await tester.tap(find.text('常看'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .getSemantics(find.bySemanticsLabel('常看 42%'))
+            .getSemanticsData()
+            .hasFlag(ui.SemanticsFlag.isSelected),
+        isTrue,
+      );
+      await tester.tap(find.text('常看'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'NouveauTasteMap organic pebble mosaic handles 2, 4, and 7 weighted stones and taps',
+    (tester) async {
+      final tapped = <String>[];
+      List<NouveauTasteTileData> makeTiles(int count) => [
+        for (var i = 0; i < count; i++)
+          NouveauTasteTileData(
+            label: ['科幻', '轻百', '智斗', '悬疑', '治愈', '时间循环', '日常'][i],
+            stageLabel: ['最近', '最近', '最近', '常看', '常看', '重温', '尝鲜'][i],
+            tone: [
+              NouveauVitalityTone.rising,
+              NouveauVitalityTone.rising,
+              NouveauVitalityTone.rising,
+              NouveauVitalityTone.core,
+              NouveauVitalityTone.core,
+              NouveauVitalityTone.reviving,
+              NouveauVitalityTone.sprouting,
+            ][i],
+            strength: [0.95, 0.72, 0.64, 0.56, 0.48, 0.40, 0.30][i],
+            overrideState: i == 0
+                ? NouveauTasteOverrideState.boost
+                : NouveauTasteOverrideState.normal,
+            onTap: () =>
+                tapped.add(['科幻', '轻百', '智斗', '悬疑', '治愈', '时间循环', '日常'][i]),
+          ),
+      ];
+
+      for (final count in [2, 4, 7]) {
+        tapped.clear();
+        await tester.pumpWidget(
+          _wrap(
+            NouveauTasteMap(tiles: makeTiles(count)),
+            palette: BotanicalPalette.iris,
+            brightness: Brightness.dark,
+            width: 404,
+            textScale: 1.0,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('科幻'), findsOneWidget);
+        await tester.tap(find.text('科幻'));
+        await tester.pump();
+        expect(tapped, ['科幻']);
+        expect(tester.takeException(), isNull);
+      }
+
+      // Tap last small pebble on the 7-stone mosaic as well.
+      await tester.tap(find.text('日常'));
+      await tester.pump();
+      expect(tapped, ['科幻', '日常']);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
