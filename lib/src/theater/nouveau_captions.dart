@@ -207,3 +207,109 @@ class NouveauCinemaCaption extends StatelessWidget {
     );
   }
 }
+
+/// Controlled caption settings with a live sample rendered by the same
+/// [NouveauCinemaCaption] as the player. All labels, including the sample,
+/// come from the host. [onReset] lets the host restore its own defaults.
+class NouveauCinemaCaptionEditor extends StatelessWidget {
+  const NouveauCinemaCaptionEditor({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.sample,
+    required this.font,
+    required this.sizeTitle,
+    required this.sizeLabels,
+    required this.background,
+    required this.resetLabel,
+    required this.onReset,
+  });
+
+  final NouveauCaptionStyle value;
+  final ValueChanged<NouveauCaptionStyle> onChanged;
+  final String sample;
+  final ({String title, String bundled, String system}) font;
+  final String sizeTitle;
+  final Map<NouveauCaptionSize, String> sizeLabels;
+  final ({String title, String backing, String outline}) background;
+  final String resetLabel;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget choices<T>(
+      String title,
+      Map<T, String> values,
+      T active,
+      ValueChanged<T> change,
+    ) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final entry in values.entries)
+                  ChoiceChip(
+                    label: Text(entry.value),
+                    selected: active == entry.key,
+                    onSelected: (_) => change(entry.key),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          height: 112,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF152B2E), Color(0xFF988B69)],
+            ),
+          ),
+          child: NouveauCinemaCaption(style: value, cue: sample),
+        ),
+
+        choices(
+          font.title,
+          {false: font.bundled, true: font.system},
+          value.systemFont,
+          (v) => onChanged(value.copyWith(systemFont: v)),
+        ),
+        choices(
+          sizeTitle,
+          sizeLabels,
+          value.size,
+          (v) => onChanged(value.copyWith(size: v)),
+        ),
+        choices(
+          background.title,
+          {true: background.backing, false: background.outline},
+          value.backdrop,
+          (v) => onChanged(value.copyWith(backdrop: v)),
+        ),
+        const SizedBox(height: 12),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            onPressed: onReset,
+            icon: const Icon(Icons.restart_alt_rounded),
+            label: Text(resetLabel),
+          ),
+        ),
+      ],
+    );
+  }
+}

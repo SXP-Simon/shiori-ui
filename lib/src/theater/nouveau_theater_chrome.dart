@@ -160,25 +160,49 @@ class NouveauTheaterConsoleRow extends StatelessWidget {
     final palette = context.nouveau;
     final textTheme = Theme.of(context).textTheme;
 
+    final title = Text(
+      label,
+      style: textTheme.bodyLarge?.copyWith(
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        color: palette.scheme.onSurface,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          PrismGlyphBadge(icon: icon),
-          const SizedBox(width: 12),
-          Text(
-            label,
-            style: textTheme.bodyLarge?.copyWith(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: palette.scheme.onSurface,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Align(alignment: Alignment.centerRight, child: trailing),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final stacked =
+              box.maxWidth < 250 ||
+              MediaQuery.textScalerOf(context).scale(15) > 18;
+          final heading = Row(
+            children: [
+              PrismGlyphBadge(icon: icon),
+              const SizedBox(width: 12),
+              if (stacked)
+                Expanded(child: title)
+              else ...[
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * .35),
+                  child: title,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: trailing,
+                  ),
+                ),
+              ],
+            ],
+          );
+          if (!stacked) return heading;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [heading, const SizedBox(height: 8), trailing],
+          );
+        },
       ),
     );
   }
@@ -509,12 +533,17 @@ class NouveauCinemaSkipButton extends StatelessWidget {
   const NouveauCinemaSkipButton({
     super.key,
     required this.onTap,
+    this.onLongPress,
     this.seconds = 85,
     this.label,
     this.tooltip,
   });
 
   final VoidCallback onTap;
+
+  /// Optional alternate action, e.g. editing the forward interval.
+  /// When present the tooltip leaves touch-and-hold to the action.
+  final VoidCallback? onLongPress;
   final int seconds;
   final String? label;
   final String? tooltip;
@@ -523,11 +552,13 @@ class NouveauCinemaSkipButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = label ?? '$seconds';
     return Tooltip(
+      triggerMode: onLongPress == null ? null : TooltipTriggerMode.manual,
       message:
           tooltip ??
           context.nouveauText('跳过片头 +${seconds}s', 'Skip intro (+${seconds}s)'),
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         borderRadius: BorderRadius.circular(999),
         child: SizedBox(
           width: 44,
@@ -1451,12 +1482,16 @@ class NouveauTheaterDesktopBar extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.onTitleTap,
     this.actions = const <Widget>[],
     this.padding = const EdgeInsets.fromLTRB(20, 4, 12, 14),
   });
 
   final String title;
   final String? subtitle;
+
+  /// Enables a details link and displays a disclosure icon by the title.
+  final VoidCallback? onTitleTap;
   final List<Widget> actions;
   final EdgeInsetsGeometry padding;
 
@@ -1464,49 +1499,86 @@ class NouveauTheaterDesktopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-
-    return Padding(
-      padding: padding,
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (title.isNotEmpty)
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: scheme.onSurface,
+    final heading = InkWell(
+      onTap: onTitleTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (title.isNotEmpty)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                if (title.isNotEmpty &&
-                    subtitle != null &&
-                    subtitle!.isNotEmpty)
-                  const SizedBox(height: 2),
-                if (subtitle != null && subtitle!.isNotEmpty)
-                  Text(
-                    subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelMedium?.copyWith(
+                  if (onTitleTap != null) ...[
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
                       color: scheme.onSurfaceVariant,
                     ),
-                  ),
-              ],
-            ),
-          ),
-          if (actions.isNotEmpty) const SizedBox(width: 12),
-          for (var i = 0; i < actions.length; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            actions[i],
+                  ],
+                ],
+              ),
+            if (title.isNotEmpty && subtitle?.isNotEmpty == true)
+              const SizedBox(height: 2),
+            if (subtitle?.isNotEmpty == true)
+              Text(
+                subtitle!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
           ],
-        ],
+        ),
+      ),
+    );
+    final controls = Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: actions,
+    );
+    return Padding(
+      padding: padding,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // A visible sidebar can leave less room than the window width
+          // suggests. Bound the Wrap itself so controls move to another line.
+          if (box.maxWidth < 350) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [heading, if (actions.isNotEmpty) controls],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: heading),
+              if (actions.isNotEmpty) ...[
+                const SizedBox(width: 12),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth - 124),
+                  child: controls,
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }

@@ -56,6 +56,8 @@ abstract final class NouveauColors {
   static const Color nightWine = Color(0xFF0A0A0D);
 
   // Theater HUD overlay tokens (extracted from TheaterScreen)
+  static const Color cinemaBackground = Colors.black;
+  static const Color cinemaForeground = Colors.white;
   static const Color cinemaPopup = Color(0xEE141418);
   static const Color cinemaGold = Color(0xFFE2BE53);
 }
