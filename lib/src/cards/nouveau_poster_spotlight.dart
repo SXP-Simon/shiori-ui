@@ -249,6 +249,7 @@ class _NouveauPosterSpotlightState extends State<NouveauPosterSpotlight> {
         ? original
         : widget.posterUrlForWidth?.call(original, pixels) ?? original;
     return Stack(
+      key: slide == null ? null : ValueKey(slide.id),
       fit: StackFit.expand,
       children: [
         ExcludeSemantics(

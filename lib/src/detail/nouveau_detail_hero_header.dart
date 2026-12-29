@@ -311,7 +311,7 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                               fraction: .62,
                               height: compact ? 19 : 26,
                             ),
-                          ] else
+                          ] else if (title.trim().isNotEmpty)
                             Semantics(
                               header: true,
                               child: Text(

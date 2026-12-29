@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.3.0-pre.3
 
 - Center empty states below variable-height headers with `NouveauCrestEmptyState.sliver` or wrap a custom notice in `NouveauSliverRemainingSpace`. Both keep the outer scroll view in charge of pull-to-refresh and large content.
 - Reserve the actual bottom obstruction with `NouveauAdaptiveShell.bottomInsetOf(context)`. Empty states now accept a `footer` and wrap long actions using `NouveauVineButton(maxLines: null)`.
+- Key `NouveauPosterSpotlight` panels by slide identity so replacing a slide mid-press cannot trigger the new slide's actions, and omit empty heading semantics in `NouveauDetailHeroHeader` when no title is shown.
 
 ## 0.3.0-pre.2
 

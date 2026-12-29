@@ -179,4 +179,30 @@ void main() {
     }
     expect(taps, 8);
   });
+
+  testWidgets('blank non-loading title omits empty heading semantics', (
+    tester,
+  ) async {
+    _setup(tester);
+    final handle = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        _page(const NouveauDetailHeroHeader(title: '   ')),
+      );
+      await tester.pumpAndSettle();
+      final emptyHeader = find.byWidgetPredicate(
+        (widget) => widget is Semantics && widget.properties.header == true,
+      );
+      expect(emptyHeader, findsNothing);
+
+      await tester.pumpWidget(
+        _page(const NouveauDetailHeroHeader(title: 'Sora')),
+      );
+      await tester.pumpAndSettle();
+      expect(emptyHeader, findsOneWidget);
+      expect(find.text('Sora'), findsOneWidget);
+    } finally {
+      handle.dispose();
+    }
+  });
 }

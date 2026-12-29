@@ -311,4 +311,46 @@ void main() {
       }
     }
   });
+
+  testWidgets(
+    'replacing a slide mid-press does not trigger the new slide actions',
+    (t) async {
+      final events = <String>[];
+      NouveauPosterSlide slide(int id) => NouveauPosterSlide(
+        id: id,
+        title: 'Story $id',
+        bookmarked: true,
+        bookmarkLabel: 'Remove bookmark',
+        onOpen: () => events.add('open:$id'),
+        onBookmark: () => events.add('bookmark:$id'),
+      );
+
+      Future<void> show(int id) => t.pumpWidget(
+        _app(NouveauPosterSpotlight(label: 'Featured', slides: [slide(id)])),
+      );
+
+      await show(1);
+      final bookmarkCenter = t.getCenter(find.byTooltip('Remove bookmark'));
+      final bookmarkPress = await t.startGesture(bookmarkCenter);
+      await t.pump();
+      await show(2);
+      await t.pump();
+      await bookmarkPress.up();
+      await t.pump();
+      expect(events, isEmpty);
+
+      final titleCenter = t.getCenter(find.text('Story 2'));
+      final titlePress = await t.startGesture(titleCenter);
+      await t.pump();
+      await show(3);
+      await t.pump();
+      await titlePress.up();
+      await t.pump();
+      expect(events, isEmpty);
+
+      await t.tap(find.byTooltip('Remove bookmark'));
+      await t.tap(find.text('Story 3'));
+      expect(events, ['bookmark:3', 'open:3']);
+    },
+  );
 }
