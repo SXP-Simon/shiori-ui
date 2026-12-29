@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-pre.4
+
+- Move `NouveauCinemaLayout.noticeInsets` to the bottom-left above the timeline and play/pause button, expose `noticeAlignment`, and add `captionBottomFor` so captions lift cleanly above active skip prompts.
+- Add `NouveauVitalityTone`, `NouveauCompositionSlice`, `NouveauCompositionMeter`, and `NouveauVitalityRow` for compositional score breakdowns and interactive taste portrait labs.
+
 ## 0.3.0-pre.3
 
 - Center empty states below variable-height headers with `NouveauCrestEmptyState.sliver` or wrap a custom notice in `NouveauSliverRemainingSpace`. Both keep the outer scroll view in charge of pull-to-refresh and large content.

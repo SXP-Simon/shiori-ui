@@ -43,9 +43,30 @@ void main() {
     expect(layout.railInsets.bottom, layout.gestureInsets.bottom);
     expect(layout.captionTop, 20 + layout.barHeight);
     expect(layout.captionBottom, greaterThan(layout.gestureInsets.bottom));
+    expect(layout.noticeAlignment, Alignment.bottomLeft);
     expect(
       layout.noticeInsets(barsVisible: true).right,
       greaterThan(layout.sideButtonSize),
+    );
+    expect(
+      layout.noticeInsets(barsVisible: true).bottom,
+      greaterThan(layout.controlsBottom),
+    );
+    expect(
+      layout.captionBottomFor(barsVisible: true, noticeVisible: true),
+      greaterThan(layout.noticeInsets(barsVisible: true).bottom + 40),
+    );
+    expect(
+      layout.captionBottomFor(barsVisible: false, noticeVisible: true),
+      greaterThan(layout.noticeInsets(barsVisible: false).bottom + 40),
+    );
+    expect(
+      layout.captionBottomFor(barsVisible: true, noticeVisible: false),
+      layout.captionBottom,
+    );
+    expect(
+      layout.captionBottomFor(barsVisible: false, noticeVisible: false),
+      0,
     );
     const inline = NouveauCinemaLayout(
       size: Size(320, 180),

@@ -73,7 +73,9 @@
 ///   [NouveauFactGrid], [NouveauColorSwatch], [nouveauContrastingInk]
 /// - **Credits**: [NouveauCredit], [NouveauCreditCard], [NouveauCastRail], [NouveauCastTile]
 /// - **Statistics**: [NouveauActivityCalendar], [NouveauDistributionRow],
-///   [NouveauStatusLegend], [NouveauStatusSegment]
+///   [NouveauStatusLegend], [NouveauStatusSegment],
+///   [NouveauVitalityTone], [NouveauCompositionSlice],
+///   [NouveauCompositionMeter], [NouveauVitalityRow]
 /// - **Search and identity**: [NouveauActiveFilter], [ShioriWordmarkButton]
 /// - **Detail**: [NouveauDetailHeroHeader], [NouveauSeasonItem],
 ///   [NouveauSeasonStrip], [NouveauExpandableText], [NouveauEpisodeItem],
@@ -147,6 +149,7 @@ export 'src/cards/nouveau_release_notes.dart';
 export 'src/cards/nouveau_share_card.dart';
 export 'src/cards/nouveau_share_dialog.dart';
 export 'src/cards/nouveau_share_panel.dart';
+export 'src/cards/nouveau_taste_portrait.dart';
 export 'src/cards/nouveau_thread_feed.dart';
 export 'src/cards/nouveau_vine_timeline.dart';
 export 'src/cards/resume_backdrop_card.dart';

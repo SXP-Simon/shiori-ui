@@ -68,12 +68,27 @@ class NouveauCinemaLayout {
     0,
   );
 
+  /// Preferred alignment for transient playback notices such as OP/ED skip prompts.
+  AlignmentGeometry get noticeAlignment => Alignment.bottomLeft;
+
   EdgeInsets noticeInsets({required bool barsVisible}) => EdgeInsets.fromLTRB(
-    safeArea.left + 10,
-    safeArea.top + 5 + (barsVisible ? barHeight : 0),
+    safeArea.left + (compact ? 10 : 14),
+    safeArea.top + (barsVisible ? barHeight + 6 : 10),
     safeArea.right + 10 + (barsVisible && !inline ? sideButtonSize + 12 : 0),
-    0,
+    barsVisible
+        ? controlsBottom + (compact ? 6 : 8)
+        : safeArea.bottom + (compact ? 14 : 20),
   );
+
+  /// Caption bottom clearance accounting for both the transport bar and an
+  /// active bottom-left playback notice.
+  double captionBottomFor({
+    required bool barsVisible,
+    bool noticeVisible = false,
+  }) {
+    if (!noticeVisible) return barsVisible ? captionBottom : 0;
+    return noticeInsets(barsVisible: barsVisible).bottom + 50;
+  }
 
   double get sideButtonSize => height < 190
       ? 30

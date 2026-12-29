@@ -25,6 +25,8 @@ class _ControlCatalogState extends State<ControlCatalog> {
   var _allowChanges = true;
   var _season = 0;
   var _pinned = false;
+  var _boosted = true;
+  var _snoozed = false;
 
   String _tr(String zh, String en) =>
       Localizations.localeOf(context).languageCode == 'zh' ? zh : en;
@@ -244,6 +246,76 @@ class _ControlCatalogState extends State<ControlCatalog> {
     ),
   );
 
+  Widget _portrait() {
+    final scheme = context.nouveau.scheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NouveauCompositionMeter(
+          semanticsLabel: _tr('推荐成分比例', 'Recommendation composition'),
+          slices: [
+            NouveauCompositionSlice(
+              label: _tr('偏好', 'Affinity'),
+              fraction: 0.40,
+              color: scheme.primary,
+              valueLabel: '40%',
+            ),
+            NouveauCompositionSlice(
+              label: _tr('活力', 'Vitality'),
+              fraction: 0.25,
+              color: scheme.tertiary,
+              valueLabel: '25%',
+            ),
+            NouveauCompositionSlice(
+              label: _tr('口碑', 'Quality'),
+              fraction: 0.20,
+              color: scheme.secondary,
+              valueLabel: '20%',
+            ),
+            NouveauCompositionSlice(
+              label: _tr('探索', 'Explore'),
+              fraction: 0.15,
+              color: scheme.outline,
+              valueLabel: '15%',
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        NouveauVitalityRow(
+          label: _tr('科幻', 'Sci-Fi'),
+          categoryLabel: _tr('题材', 'Genre'),
+          stageLabel: _tr('增长', 'Rising'),
+          tone: NouveauVitalityTone.rising,
+          strength: _boosted ? 0.82 : 0.62,
+          metricsLabel: _tr(
+            '曝光 24 · 点击 6 · 转化 3',
+            '24 shown · 6 clicks · 3 conv',
+          ),
+          conversionLabel: _tr('转化 18%', 'CVR 18%'),
+          boosted: _boosted,
+          boostTooltip: _tr('提升权重', 'Boost'),
+          onBoost: () => setState(() => _boosted = !_boosted),
+        ),
+        NouveauVitalityRow(
+          label: _tr('机战', 'Mecha'),
+          categoryLabel: _tr('题材', 'Genre'),
+          stageLabel: _snoozed ? _tr('冷却', 'Cooling') : _tr('回暖', 'Reviving'),
+          tone: _snoozed
+              ? NouveauVitalityTone.cooling
+              : NouveauVitalityTone.reviving,
+          strength: _snoozed ? 0.24 : 0.56,
+          metricsLabel: _tr(
+            '曝光 14 · 点击 2 · 转化 1',
+            '14 shown · 2 clicks · 1 conv',
+          ),
+          snoozed: _snoozed,
+          snoozeTooltip: _tr('暂时冷却', 'Snooze'),
+          onSnooze: () => setState(() => _snoozed = !_snoozed),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final entries = [
@@ -351,6 +423,19 @@ class _ControlCatalogState extends State<ControlCatalog> {
   onTap: open,
   secondaryActionLabel: 'Pin poster',
   onSecondaryAction: confirmPin,
+)''',
+      ),
+      (
+        name: _tr('口味画像与成分', 'Taste portrait'),
+        types: 'NouveauCompositionMeter · NouveauVitalityRow',
+        preview: _portrait,
+        sample: '''NouveauVitalityRow(
+  label: 'Sci-Fi',
+  stageLabel: 'Rising',
+  tone: NouveauVitalityTone.rising,
+  strength: 0.78,
+  metricsLabel: '24 shown · 6 clicks',
+  onBoost: toggleBoost,
 )''',
       ),
     ];
