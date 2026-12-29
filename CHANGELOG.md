@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-pre.13
+
+- Align `NouveauBookmarkMascot`'s dual-petal botanical side clip to the upper-right temple (matching `ShioriBookmark`'s signature upper-right leaf silhouette) and mirror the gloss highlight pill and floating mood charm to the upper-left.
+- Swap `NouveauTasteShareCard`'s footer so the prompt note (`footerNote` / `privacyBadge`) sits left-aligned and the `ShioriWordmark` anchors the bottom-right corner for stronger visual balance.
+
 ## 0.3.0-pre.12
 
 - Simplify `NouveauBookmarkMascot` (栞灵) into a clean, modern squishy mochi/mendako-style bookmark blob with zero internal line clutter, a soft ruffled base, low-set expressive eyes (including cheeky `> <` squeeze eyes on tap/nostalgic), and one signature dual-petal botanical side clip.

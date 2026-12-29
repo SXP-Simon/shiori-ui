@@ -1149,19 +1149,16 @@ class NouveauTasteShareCard extends StatelessWidget {
                         const SizedBox(height: 13),
                         if (!hasRightFooter)
                           Align(
-                            alignment: AlignmentDirectional.centerStart,
+                            alignment: AlignmentDirectional.centerEnd,
                             child: SizedBox(height: 29, child: brand),
                           )
                         else
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              if (brand != null)
-                                SizedBox(height: 29, child: brand),
-                              const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     if (hasPrivacy)
                                       _PrivacySealPill(
@@ -1172,7 +1169,7 @@ class NouveauTasteShareCard extends StatelessWidget {
                                       if (hasPrivacy) const SizedBox(height: 4),
                                       Text(
                                         footerNote!,
-                                        textAlign: TextAlign.end,
+                                        textAlign: TextAlign.start,
                                         style: text.labelMedium?.copyWith(
                                           color: scheme.onSurfaceVariant
                                               .withValues(alpha: 0.88),
@@ -1186,6 +1183,9 @@ class NouveauTasteShareCard extends StatelessWidget {
                                   ],
                                 ),
                               ),
+                              const SizedBox(width: 10),
+                              if (brand != null)
+                                SizedBox(height: 29, child: brand),
                             ],
                           ),
                       ],
@@ -1415,12 +1415,12 @@ class _BookmarkMascotPainter extends CustomPainter {
         ).createShader(const Rect.fromLTWH(10, 21, 44, 35)),
     );
 
-    // Single crisp gloss highlight pill on the upper-right dome.
+    // Single crisp gloss highlight pill on the upper-left dome.
     canvas.save();
     canvas.clipPath(body);
     canvas.save();
-    canvas.translate(41.5, 28.5);
-    canvas.rotate(0.55);
+    canvas.translate(22.5, 28.5);
+    canvas.rotate(-0.55);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromCenter(center: Offset.zero, width: 9.5, height: 3.6),
@@ -1448,19 +1448,19 @@ class _BookmarkMascotPainter extends CustomPainter {
     );
 
     // One signature side accessory: a chunky, glossy dual-petal botanical clip
-    // tucked softly on the upper-left temple (like an iconic anime hair-clip).
+    // tucked softly on the upper-right temple, matching ShioriBookmark's leaf.
     canvas.save();
-    canvas.translate(18.6, 26.2);
-    canvas.rotate(-0.42);
+    canvas.translate(45.4, 26.2);
+    canvas.rotate(0.42);
     final upperCharm = Path()
       ..moveTo(0, 0)
-      ..cubicTo(-3.4, -7.2, -9.8, -8.8, -12.0, -5.0)
-      ..cubicTo(-13.2, -2.0, -6.2, 2.2, 0, 0)
+      ..cubicTo(3.4, -7.2, 9.8, -8.8, 12.0, -5.0)
+      ..cubicTo(13.2, -2.0, 6.2, 2.2, 0, 0)
       ..close();
     final lowerCharm = Path()
       ..moveTo(0, 0.8)
-      ..cubicTo(-6.2, 0.4, -10.8, 3.6, -9.6, 7.2)
-      ..cubicTo(-8.2, 10.2, -2.4, 7.0, 0, 0.8)
+      ..cubicTo(6.2, 0.4, 10.8, 3.6, 9.6, 7.2)
+      ..cubicTo(8.2, 10.2, 2.4, 7.0, 0, 0.8)
       ..close();
     final charmStroke = Paint()
       ..color = stroke.withValues(alpha: dark ? 0.88 : 0.82)
@@ -1472,12 +1472,12 @@ class _BookmarkMascotPainter extends CustomPainter {
     canvas.drawPath(upperCharm, Paint()..color = leafPrimary);
     canvas.drawPath(upperCharm, charmStroke);
     canvas.drawCircle(
-      const Offset(-0.2, 0.4),
+      const Offset(0.2, 0.4),
       1.7,
       Paint()..color = dark ? Colors.white.withValues(alpha: 0.9) : topFill,
     );
     canvas.drawCircle(
-      const Offset(-0.2, 0.4),
+      const Offset(0.2, 0.4),
       1.7,
       Paint()
         ..color = stroke.withValues(alpha: dark ? 0.88 : 0.82)
@@ -1590,25 +1590,25 @@ class _BookmarkMascotPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
-    // Subtle tiny floating mood charm beside the upper-right dome.
+    // Subtle tiny floating mood charm beside the upper-left dome.
     if (mood == NouveauMascotMood.explorer) {
       _drawStar(
         canvas,
-        const Offset(53.0, 21.0),
+        const Offset(11.0, 21.0),
         3.8,
         1.25,
         Paint()..color = spark,
       );
     } else if (mood == NouveauMascotMood.nostalgic) {
       canvas.drawCircle(
-        const Offset(52.2, 23.0),
+        const Offset(11.8, 23.0),
         2.1,
         Paint()..color = blossom.withValues(alpha: 0.92),
       );
     } else {
-      canvas.drawCircle(const Offset(52.0, 22.8), 2.1, Paint()..color = spark);
+      canvas.drawCircle(const Offset(12.0, 22.8), 2.1, Paint()..color = spark);
       canvas.drawCircle(
-        const Offset(48.6, 18.8),
+        const Offset(15.4, 18.8),
         1.05,
         Paint()..color = spark.withValues(alpha: 0.72),
       );
