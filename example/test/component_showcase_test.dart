@@ -42,6 +42,36 @@ Future<void> _tap(WidgetTester t, Finder finder) async {
 }
 
 void main() {
+  testWidgets('catalog poster and adaptive segments have working actions', (
+    t,
+  ) async {
+    await _open(t, width: 320, systemScale: 2);
+    await _tap(t, find.byTooltip('查找与试用组件'));
+    final search = find.descendant(
+      of: find.byType(NouveauSearchBar),
+      matching: find.byType(TextField),
+    );
+    await t.enterText(search, 'PrismSegmentedPill');
+    await t.pumpAndSettle();
+    await _tap(t, find.text('夏季'));
+    await _tap(t, find.text('允许切换'));
+    final strip = t.widget<PrismSegmentedPill<int>>(
+      find.byType(PrismSegmentedPill<int>),
+    );
+    expect(strip.selected, 1);
+    expect(strip.enabled, isFalse);
+    await t.enterText(search, 'NouveauPosterCard');
+    await t.pumpAndSettle();
+    final card = find.byType(NouveauPosterCard);
+    await t.ensureVisible(card);
+    await t.pumpAndSettle();
+    await t.longPress(card);
+    await t.pumpAndSettle();
+    await _tap(t, find.widgetWithText(NouveauButton, '置顶海报'));
+    expect(t.widget<NouveauPosterCard>(card).secondaryActionLabel, '取消置顶');
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('catalog previews, source and search survive large text', (
     t,
   ) async {

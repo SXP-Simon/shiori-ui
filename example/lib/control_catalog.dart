@@ -21,6 +21,9 @@ class _ControlCatalogState extends State<ControlCatalog> {
   var _failure = true;
   var _saved = false;
   var _removable = true;
+  var _allowChanges = true;
+  var _season = 0;
+  var _pinned = false;
 
   String _tr(String zh, String en) =>
       Localizations.localeOf(context).languageCode == 'zh' ? zh : en;
@@ -86,6 +89,68 @@ class _ControlCatalogState extends State<ControlCatalog> {
         ),
     ],
   );
+
+  Widget _segments() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      NouveauSwitchTile(
+        title: Text(_tr('允许切换', 'Allow changes')),
+        value: _allowChanges,
+        onChanged: (value) => setState(() => _allowChanges = value),
+      ),
+      const SizedBox(height: 8),
+      PrismSegmentedPill<int>(
+        enabled: _allowChanges,
+        adaptToWidth: true,
+        selected: _season,
+        options: [
+          PillOption(value: 0, label: _tr('春季', 'Spring')),
+          PillOption(value: 1, label: _tr('夏季', 'Summer')),
+          PillOption(value: 2, label: _tr('秋季', 'Autumn')),
+          PillOption(value: 3, label: _tr('冬季', 'Winter')),
+        ],
+        onChanged: (value) => setState(() => _season = value),
+      ),
+    ],
+  );
+
+  Widget _poster() {
+    final title = _tr('海边来信', 'A Coastal Letter');
+    final action = _pinned ? _tr('取消置顶', 'Unpin') : _tr('置顶海报', 'Pin poster');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          _tr(
+            '长按、右键或按 Shift+F10 试试置顶。',
+            'Long press, right-click or press Shift+F10 to pin.',
+          ),
+          style: Theme.of(context).textTheme.helpParagraph,
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: 136,
+          child: NouveauPosterCard(
+            title: title,
+            placeholder: const NouveauBotanicalPlaceholder(),
+            badgeFallback: _pinned ? _tr('已置顶', 'Pinned') : null,
+            onTap: () =>
+                showNouveauToast(context, title, useRootOverlay: false),
+            secondaryActionLabel: action,
+            onSecondaryAction: () async {
+              final confirmed = await showNouveauConfirmation(
+                context: context,
+                title: action,
+                message: title,
+                confirmLabel: action,
+              );
+              if (confirmed && mounted) setState(() => _pinned = !_pinned);
+            },
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _editor() {
     final empty = _name.text.trim().isEmpty;
@@ -250,6 +315,30 @@ class _ControlCatalogState extends State<ControlCatalog> {
     key: ValueKey(items[i]),
     title: items[i],
   ),
+)''',
+      ),
+      (
+        name: _tr('分段选择与禁用', 'Segmented selection'),
+        types: 'PrismSegmentedPill · PillOption · NouveauSelectablePill',
+        preview: _segments,
+        sample: '''PrismSegmentedPill<int>(
+  options: options,
+  selected: season,
+  enabled: !saving,
+  adaptToWidth: true,
+  onChanged: (value) => setState(() => season = value),
+)''',
+      ),
+      (
+        name: _tr('海报与快捷操作', 'Poster actions'),
+        types: 'NouveauPosterCard · NouveauPosterLayout',
+        preview: _poster,
+        sample: '''NouveauPosterCard(
+  title: title,
+  posterUrl: image,
+  onTap: open,
+  secondaryActionLabel: 'Pin poster',
+  onSecondaryAction: confirmPin,
 )''',
       ),
     ];
