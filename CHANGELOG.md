@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0-pre.11
+
+- Restore the plump, rounded `NouveauBookmarkMascot` (栞灵) silhouette with stubby waving arms, swallowtail feet, and crown botanical sprout, while subtly weaving **栞** inside the body as twin rounded `干干` gold-foil hairpin clips (`幵`) on the forehead and a delicate gold-stitched `木` ribbon trim hugging the lower belly and swallowtail hem.
+
 ## 0.3.0-pre.10
 
 - Redesign `NouveauBookmarkMascot` (栞灵) directly from the calligraphy anatomy of **栞**: twin `干` hairpin-ears forming `幵` on top, a glass-vellum face window in the center, and the `木` horizontal arm-bar, central golden tassel stem, and flared brush-stroke feet below.
