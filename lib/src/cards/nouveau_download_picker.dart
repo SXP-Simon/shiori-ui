@@ -149,7 +149,10 @@ class NouveauDownloadTile extends StatelessWidget {
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     return SliverGridDelegateWithMaxCrossAxisExtent(
       maxCrossAxisExtent: 99 * scale.clamp(1.0, 2.0),
-      mainAxisExtent: 34 + 16 * scale,
+      mainAxisExtent: (34 + 16 * scale).clamp(
+        kMinInteractiveDimension,
+        double.infinity,
+      ),
       mainAxisSpacing: 8,
       crossAxisSpacing: 8,
     );
@@ -183,57 +186,81 @@ class NouveauDownloadTile extends StatelessWidget {
         : taskIcon ??
               (!available
                   ? Icons.remove_rounded
+                  : failed
+                  ? Icons.error_outline_rounded
                   : current
                   ? Icons.play_arrow_rounded
                   : null);
     const radius = BorderRadius.all(Radius.circular(14));
-    return PrismPress(
-      key: pressKey,
-      selected: selected,
-      borderRadius: radius,
-      onTap: available ? onTap : null,
-      child: Semantics(
-        label: semanticsLabel,
-        excludeSemantics: true,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: radius,
-            border: Border.all(color: border),
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (icon != null) ...[
-                        Icon(icon, size: 15, color: ink),
-                        const SizedBox(width: 4),
-                      ],
-                      Text(
-                        label,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: ink,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+    final enabled = available && onTap != null;
+    return MergeSemantics(
+      child: PrismPress(
+        key: pressKey,
+        selected: selected,
+        borderRadius: radius,
+        onTap: enabled ? onTap : null,
+        child: Semantics(
+          label: semanticsLabel,
+          enabled: enabled,
+          button: true,
+          excludeSemantics: true,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: kMinInteractiveDimension,
+              minWidth: kMinInteractiveDimension,
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: background,
+                borderRadius: radius,
+                border: Border.all(color: border),
               ),
-              if (progress != null)
-                Positioned(
-                  left: 12,
-                  right: 12,
-                  bottom: 6,
-                  child: NouveauProgressBar(value: progress, height: 3),
-                ),
-            ],
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: progress == null ? 6 : 11,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (icon != null) ...[
+                            Icon(icon, size: 15, color: ink),
+                            const SizedBox(width: 4),
+                          ],
+                          Text(
+                            label,
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  color: ink,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (progress != null)
+                    Positioned(
+                      left: 12,
+                      right: 12,
+                      bottom: 6,
+                      child: NouveauProgressBar(
+                        value: progress,
+                        height: 3,
+                        color: selected ? scheme.onPrimary : null,
+                        backgroundColor: selected
+                            ? scheme.onPrimary.withValues(alpha: .24)
+                            : null,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

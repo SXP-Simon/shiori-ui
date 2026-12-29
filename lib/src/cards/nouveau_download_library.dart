@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../primitives/nouveau_network_image.dart';
 import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
+import '../theme/nouveau_labels.dart';
 import '../theme/nouveau_theme.dart';
 import 'nouveau_poster_thumbnail.dart';
 
@@ -19,7 +20,7 @@ class NouveauDownloadCard extends StatelessWidget {
     this.onOpen,
     this.onPlay,
     this.playTooltip,
-  }) : assert(onPlay == null || playTooltip != null);
+  });
 
   final String title;
   final String subtitle;
@@ -28,7 +29,17 @@ class NouveauDownloadCard extends StatelessWidget {
   final Widget summary;
   final VoidCallback? onOpen;
   final VoidCallback? onPlay;
+
+  /// The quick-play button's accessible name. Defaults to localized text
+  /// including [title] to distinguish actions in a collection.
   final String? playTooltip;
+
+  String _playLabel(BuildContext context) {
+    final custom = playTooltip;
+    if (custom != null && custom.trim().isNotEmpty) return custom;
+    final action = context.nouveauText('离线播放', 'Play offline');
+    return title.trim().isEmpty ? action : '$action · $title';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,9 +51,13 @@ class NouveauDownloadCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: LayoutBuilder(
             builder: (context, box) {
-              final compact =
-                  box.maxWidth <
-                  106 + MediaQuery.textScalerOf(context).scale(12) * 14;
+              final textSize = MediaQuery.textScalerOf(context).scale(12);
+              final compact = box.maxWidth < 106 + textSize * 14;
+              // Leave room for a few readable title characters after the
+              // poster, chevron and optional play target in split panes.
+              final stackPlay =
+                  onPlay != null && box.maxWidth < 122 + textSize * 4;
+              final stackTitle = box.maxWidth < 74 + textSize * 4;
               final meta = [
                 Text(
                   subtitle,
@@ -51,66 +66,95 @@ class NouveauDownloadCard extends StatelessWidget {
                 const SizedBox(height: 3),
                 summary,
               ];
-              final about = Row(
-                children: [
-                  NouveauPosterThumbnail(
-                    size: const Size(48, 72),
-                    url: posterUrl,
-                    fallbackUrl: backdropUrl,
-                    placeholder: const NouveauBotanicalPlaceholder(),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: style.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        if (!compact) ...[const SizedBox(height: 3), ...meta],
-                      ],
-                    ),
-                  ),
-                  if (onOpen != null)
-                    Icon(
+              final artwork = NouveauPosterThumbnail(
+                size: const Size(48, 72),
+                url: posterUrl,
+                fallbackUrl: backdropUrl,
+                placeholder: const NouveauBotanicalPlaceholder(),
+              );
+              final heading = Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: style.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              );
+              final chevron = onOpen == null
+                  ? null
+                  : Icon(
                       Icons.chevron_right_rounded,
                       size: 16,
                       color: palette.scheme.onSurfaceVariant,
-                    ),
-                ],
-              );
+                    );
+              final about = stackTitle
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        artwork,
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Expanded(child: heading),
+                            ?chevron,
+                          ],
+                        ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        artwork,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              heading,
+                              if (!compact) ...[
+                                const SizedBox(height: 3),
+                                ...meta,
+                              ],
+                            ],
+                          ),
+                        ),
+                        ?chevron,
+                      ],
+                    );
+              final open = onOpen == null
+                  ? about
+                  : PrismPress(onTap: onOpen, child: about);
+              final playLabel = onPlay == null ? null : _playLabel(context);
+              final play = playLabel == null
+                  ? null
+                  : Tooltip(
+                      message: playLabel,
+                      excludeFromSemantics: true,
+                      child: IconButton.filledTonal(
+                        onPressed: onPlay,
+                        icon: Icon(
+                          Icons.play_arrow_rounded,
+                          semanticLabel: playLabel,
+                        ),
+                      ),
+                    );
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: onOpen == null
-                            ? about
-                            : PrismPress(onTap: onOpen, child: about),
-                      ),
-                      if (onPlay case final play?)
-                        Semantics(
-                          label: playTooltip,
-                          button: true,
-                          onTap: play,
-                          excludeSemantics: true,
-                          child: IconButton.filledTonal(
-                            tooltip: playTooltip,
-                            onPressed: play,
-                            icon: const Icon(Icons.play_arrow_rounded),
-                          ),
-                        ),
-                    ],
-                  ),
+                  if (stackPlay || play == null)
+                    open
+                  else
+                    Row(
+                      children: [
+                        Expanded(child: open),
+                        play,
+                      ],
+                    ),
                   if (compact) ...[const SizedBox(height: 8), ...meta],
+                  if (stackPlay)
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: play,
+                    ),
                 ],
               );
             },
@@ -178,7 +222,7 @@ class NouveauDownloadRow extends StatelessWidget {
     );
     const inset = EdgeInsets.symmetric(horizontal: 14, vertical: 12);
     if (playingLabel != null) return Padding(padding: inset, child: labels);
-    return PrismPress(
+    final row = PrismPress(
       selected: selected,
       onLongPress: onLongPress,
       onTap: onTap,
@@ -189,9 +233,13 @@ class NouveauDownloadRow extends StatelessWidget {
             if (selected != null) {
               return Row(
                 children: [
-                  Checkbox(
-                    value: selected,
-                    onChanged: onTap == null ? null : (_) => onTap!(),
+                  // The surrounding press target already handles Space and
+                  // Enter. Keep pointer activation on the checkbox itself.
+                  ExcludeFocus(
+                    child: Checkbox(
+                      value: selected,
+                      onChanged: onTap == null ? null : (_) => onTap!(),
+                    ),
                   ),
                   Expanded(child: labels),
                 ],
@@ -225,5 +273,6 @@ class NouveauDownloadRow extends StatelessWidget {
         ),
       ),
     );
+    return selected == null ? row : MergeSemantics(child: row);
   }
 }
