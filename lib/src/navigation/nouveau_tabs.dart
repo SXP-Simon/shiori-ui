@@ -121,7 +121,9 @@ class NouveauTabs<T> extends StatefulWidget {
     this.style = NouveauTabStyle.pills,
     this.padding = EdgeInsets.zero,
     this.compact = true,
-  });
+  }) : _heading = false,
+       shortLabels = null,
+       trailing = const [];
 
   const NouveauTabs.segmented({
     super.key,
@@ -130,7 +132,10 @@ class NouveauTabs<T> extends StatefulWidget {
     required this.onSelect,
     this.padding = EdgeInsets.zero,
     this.compact = true,
-  }) : style = NouveauTabStyle.segmented;
+  }) : style = NouveauTabStyle.segmented,
+       _heading = false,
+       shortLabels = null,
+       trailing = const [];
 
   const NouveauTabs.underlined({
     super.key,
@@ -139,8 +144,30 @@ class NouveauTabs<T> extends StatefulWidget {
     required this.onSelect,
     this.padding = EdgeInsets.zero,
   }) : style = NouveauTabStyle.underlined,
-       compact = true;
+       compact = true,
+       _heading = false,
+       shortLabels = null,
+       trailing = const [];
 
+  /// Headings with a short underline and optional shortcuts after the tabs.
+  ///
+  /// Pass [shortLabels] to use denser typography and shorter visible captions
+  /// on small screens. The full [options] labels remain available to readers.
+  const NouveauTabs.headings({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onSelect,
+    this.padding = EdgeInsets.zero,
+    this.shortLabels,
+    this.trailing = const [],
+  }) : style = NouveauTabStyle.underlined,
+       compact = shortLabels != null,
+       _heading = true;
+
+  final bool _heading;
+  final Map<T, String>? shortLabels;
+  final List<Widget> trailing;
   final NouveauTabStyle style;
   final Map<T, String> options;
   final T selected;
@@ -211,7 +238,9 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
       },
       child: NouveauScrollStrip(
         padding: widget.padding,
-        spacing: widget.style == NouveauTabStyle.pills ? 8 : 0,
+        spacing: widget._heading || widget.style == NouveauTabStyle.pills
+            ? 8
+            : 0,
         children: [
           if (widget.style == NouveauTabStyle.underlined)
             for (final entry in widget.options.entries)
@@ -240,10 +269,17 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
               onChanged: widget.onSelect,
               compact: widget.compact,
             ),
+          if (widget.trailing.isNotEmpty) ...[
+            if (widget.options.isNotEmpty)
+              const SizedBox(height: 18, child: VerticalDivider()),
+            ...widget.trailing,
+          ],
         ],
       ),
     );
-    if (widget.style != NouveauTabStyle.underlined) return strip;
+    if (widget._heading || widget.style != NouveauTabStyle.underlined) {
+      return strip;
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
@@ -257,38 +293,53 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
   Widget _underlineTab(BuildContext context, MapEntry<T, String> entry) {
     final scheme = context.nouveau.scheme;
     final active = entry.key == widget.selected;
+    final heading = widget._heading;
+    final ink = heading ? context.nouveau.accentInk : scheme.primary;
+    final text = Theme.of(context).textTheme;
+    final style = heading ? text.titleMedium : text.labelLarge;
+    final inset = widget.compact ? 2.0 : 5.0;
     return Semantics(
       key: active ? _key : null,
       selected: active,
       button: true,
       child: InkWell(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
+        borderRadius: heading
+            ? BorderRadius.circular(14)
+            : const BorderRadius.vertical(top: Radius.circular(10)),
         onTap: () {
           if (!active) widget.onSelect(entry.key);
         },
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
+          padding: heading
+              ? EdgeInsets.fromLTRB(inset, 10, inset, 5)
+              : const EdgeInsets.fromLTRB(10, 6, 10, 0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                entry.value,
+                widget.shortLabels?[entry.key] ?? entry.value,
+                semanticsLabel: heading ? entry.value : null,
                 maxLines: 1,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: active ? scheme.primary : scheme.onSurfaceVariant,
+                style: style?.copyWith(
+                  fontSize: heading && widget.compact ? 14 : null,
+                  color: active ? ink : scheme.onSurfaceVariant,
                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: heading ? 5 : 6),
               AnimatedContainer(
                 duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
                     : const Duration(milliseconds: 200),
                 curve: NouveauMotion.ease,
-                height: 2.5,
-                width: active ? 20 : 0,
+                height: heading ? 3 : 2.5,
+                width: heading
+                    ? 22
+                    : active
+                    ? 20
+                    : 0,
                 decoration: BoxDecoration(
-                  color: active ? scheme.primary : Colors.transparent,
+                  color: active ? ink : Colors.transparent,
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
