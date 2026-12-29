@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-pre.9
+
+- Prevent narrow boosted pebble overflow in `NouveauTasteMap` using `Flexible` stage chip labels and safe `FittedBox` scaling, and allow clean two-line wrapping for multi-word English labels inside taller stones.
+- Tighten `NouveauCompositionRing` ingredient pills so four slices fit on one row on 390–412px phones and arrange as a centered symmetrical 2×2 grid on stacked share posters.
+
 ## 0.3.0-pre.8
 
 - Add `NouveauMascotMood` and interactive `NouveauBookmarkMascot` bookmark-sprout spirit evolved from `ShioriBookmark`.

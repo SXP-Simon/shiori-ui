@@ -1027,7 +1027,7 @@ class NouveauTasteShareCard extends StatelessWidget {
                   ),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+                  padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1754,8 +1754,8 @@ class _NouveauCompositionRingState extends State<NouveauCompositionRing> {
             ? Duration.zero
             : NouveauMotion.quick,
         padding: EdgeInsets.symmetric(
-          horizontal: hasHeading ? 10 : 8.5,
-          vertical: hasHeading ? 5.5 : 4,
+          horizontal: hasHeading ? 7.5 : 8.0,
+          vertical: hasHeading ? 4.5 : 4.0,
         ),
         decoration: BoxDecoration(
           color: selected
@@ -1777,27 +1777,29 @@ class _NouveauCompositionRingState extends State<NouveauCompositionRing> {
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
-                width: 10,
-                height: 10,
+                width: 8.5,
+                height: 8.5,
                 child: CustomPaint(painter: _PetalPipPainter(slice.color)),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 4.5),
               Flexible(
                 child: Text(
                   slice.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: text.labelMedium?.copyWith(
+                    fontSize: 12.2,
                     color: scheme.onSurface,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
               ),
               if (slice.valueLabel != null) ...[
-                const SizedBox(width: 4),
+                const SizedBox(width: 3.0),
                 Text(
                   slice.valueLabel!,
                   style: text.labelMedium?.copyWith(
+                    fontSize: 12.2,
                     color: selected ? slice.color : scheme.onSurfaceVariant,
                     fontWeight: FontWeight.w700,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -1826,9 +1828,10 @@ class _NouveauCompositionRingState extends State<NouveauCompositionRing> {
       );
     }
 
-    final pillsWrap = Wrap(
-      spacing: 8,
-      runSpacing: 8,
+    Widget pillsWrap({bool center = false}) => Wrap(
+      alignment: center ? WrapAlignment.center : WrapAlignment.start,
+      spacing: 6,
+      runSpacing: 6,
       children: [
         for (var i = 0; i < widget.slices.length; i++)
           buildPill(i, widget.slices[i]),
@@ -1848,7 +1851,14 @@ class _NouveauCompositionRingState extends State<NouveauCompositionRing> {
                 ringWidget,
                 if (widget.slices.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  pillsWrap,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: widget.slices.length == 4
+                          ? 236
+                          : bounds.maxWidth,
+                    ),
+                    child: pillsWrap(center: true),
+                  ),
                 ],
               ],
             );
@@ -1859,7 +1869,7 @@ class _NouveauCompositionRingState extends State<NouveauCompositionRing> {
               ringWidget,
               if (widget.slices.isNotEmpty) ...[
                 const SizedBox(width: 14),
-                Expanded(child: pillsWrap),
+                Expanded(child: pillsWrap()),
               ],
             ],
           );
@@ -1914,7 +1924,7 @@ class _NouveauCompositionRingState extends State<NouveauCompositionRing> {
               ),
             if (widget.slices.isNotEmpty) ...[
               const SizedBox(height: 16),
-              pillsWrap,
+              pillsWrap(),
             ],
           ],
         );
@@ -2239,11 +2249,11 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
 
     final titleSize = index == 0 && safe.width >= 100
         ? 16.5
-        : (safe.width >= 90 && safe.height >= 52 ? 14.5 : 12.8);
+        : (safe.width >= 90 && safe.height >= 52 ? 14.2 : 12.0);
     final inlineBadge = safe.height < 48 && safe.width >= 82;
 
     final stageChip = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6.5, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: dark ? 0.18 : 0.12),
         borderRadius: BorderRadius.circular(999),
@@ -2252,18 +2262,20 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (overrideIcon != null) ...[
-            Icon(overrideIcon, size: 10.5, color: accent),
+            Icon(overrideIcon, size: 10.0, color: accent),
             const SizedBox(width: 1.5),
           ],
-          Text(
-            data.stageLabel,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: text.labelSmall?.copyWith(
-              color: accent,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              height: 1.05,
+          Flexible(
+            child: Text(
+              data.stageLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.labelSmall?.copyWith(
+                color: accent,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                height: 1.05,
+              ),
             ),
           ),
         ],
@@ -2273,13 +2285,13 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
     final titleText = Text(
       data.label,
       textAlign: TextAlign.center,
-      maxLines: 1,
+      maxLines: safe.height >= 50 ? 2 : 1,
       overflow: TextOverflow.ellipsis,
       style: text.titleSmall?.copyWith(
         color: scheme.onSurface,
         fontSize: titleSize,
         fontWeight: index == 0 ? FontWeight.w700 : FontWeight.w600,
-        height: 1.15,
+        height: 1.10,
       ),
     );
 
@@ -2290,7 +2302,7 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
             children: [
               Flexible(child: titleText),
               const SizedBox(width: 4),
-              stageChip,
+              Flexible(child: stageChip),
             ],
           )
         : Column(
@@ -2298,7 +2310,7 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
             mainAxisSize: MainAxisSize.min,
             children: [
               titleText,
-              if (safe.height >= 36) ...[const SizedBox(height: 4), stageChip],
+              if (safe.height >= 36) ...[const SizedBox(height: 3), stageChip],
             ],
           );
 
@@ -2306,7 +2318,17 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
       children: [
         Positioned.fromRect(
           rect: localSafe,
-          child: Center(child: labelContent),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: math.max(54.0, localSafe.width),
+                ),
+                child: labelContent,
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -2710,8 +2732,8 @@ Rect _safeInscribedRect(List<Offset> poly, Offset centroid) {
     final cx = (left + right) * 0.5;
     final vSpan = _scanlineYSpan(poly, cx);
     final spanH = vSpan == null ? 28.0 : (vSpan.$2 - vSpan.$1);
-    final safeW = math.max(12.0, spanW - 14);
-    final safeH = math.max(12.0, spanH - 12);
+    final safeW = math.max(12.0, spanW - 8);
+    final safeH = math.max(12.0, spanH - 10);
     final score = safeW * math.min(safeH, 58.0);
     if (score > bestScore) {
       bestScore = score;
