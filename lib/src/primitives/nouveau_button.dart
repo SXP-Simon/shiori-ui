@@ -51,16 +51,25 @@ class NouveauButton extends StatelessWidget {
     final density = size ?? metrics.controlSize;
     final muted = variant == NouveauButtonVariant.text;
     final scheme = Theme.of(context).colorScheme;
-    final (ink, fill) = !destructive
-        ? (color, null)
-        : switch (variant) {
-            NouveauButtonVariant.filled => (scheme.onError, scheme.error),
-            NouveauButtonVariant.tonal => (
-              scheme.onErrorContainer,
-              scheme.errorContainer,
-            ),
-            _ => (scheme.error, null),
-          };
+    // Material shares one theme between FilledButton and FilledButton.tonal.
+    // Keep the tonal wash for alternatives and a solid fill for primary actions.
+    final solid = variant == NouveauButtonVariant.filled;
+    final (ink, fill) = switch (variant) {
+      NouveauButtonVariant.filled when destructive => (
+        scheme.onError,
+        scheme.error,
+      ),
+      NouveauButtonVariant.tonal when destructive => (
+        scheme.onErrorContainer,
+        scheme.errorContainer,
+      ),
+      _ when destructive => (scheme.error, null),
+      NouveauButtonVariant.filled => (
+        color ?? scheme.onPrimary,
+        scheme.primary,
+      ),
+      _ => (color, null),
+    };
     WidgetStateProperty<Color?>? enabledColor(Color? value) => value == null
         ? null
         : WidgetStateProperty.resolveWith(
@@ -70,6 +79,13 @@ class NouveauButton extends StatelessWidget {
       alignment: alignment,
       foregroundColor: enabledColor(ink),
       backgroundColor: enabledColor(fill),
+      side: solid
+          ? WidgetStateProperty<BorderSide?>.fromMap({
+              WidgetState.disabled: null,
+              WidgetState.focused: BorderSide(color: ink!, width: 2),
+              WidgetState.any: BorderSide.none,
+            })
+          : null,
       visualDensity: density == NouveauControlSize.regular
           ? null
           : VisualDensity.compact,

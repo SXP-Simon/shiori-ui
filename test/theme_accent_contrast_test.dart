@@ -15,6 +15,69 @@ void _expectReadable(Color ink, Color background) {
 }
 
 void main() {
+  testWidgets(
+    'primary actions stand apart from tonal actions in every palette',
+    (t) async {
+      for (final kind in BotanicalPalette.values) {
+        for (final brightness in Brightness.values) {
+          final theme = buildNouveauTheme(kind, brightness);
+          await t.pumpWidget(
+            MaterialApp(
+              theme: theme,
+              themeAnimationDuration: Duration.zero,
+              home: NouveauPage(
+                body: Row(
+                  children: [
+                    for (final variant in [
+                      NouveauButtonVariant.filled,
+                      NouveauButtonVariant.tonal,
+                    ])
+                      NouveauButton(
+                        variant: variant,
+                        label: Text(variant.name),
+                        onPressed: () {},
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+          await t.pumpAndSettle();
+          Color materialColor(String label) => t
+              .widget<Material>(
+                find
+                    .ancestor(
+                      of: find.text(label),
+                      matching: find.byType(Material),
+                    )
+                    .first,
+              )
+              .color!;
+          final fill = materialColor('filled');
+          final tonal = materialColor('tonal');
+          expect(fill, theme.colorScheme.primary);
+          expect(tonal, isNot(fill));
+          final ink = DefaultTextStyle.of(
+            t.element(find.text('filled')),
+          ).style.color!;
+          expect(ink, theme.colorScheme.onPrimary);
+          _expectReadable(ink, fill);
+          final overlay = theme.filledButtonTheme.style!.overlayColor!;
+          for (final state in [
+            WidgetState.hovered,
+            WidgetState.pressed,
+            WidgetState.focused,
+          ]) {
+            final color = overlay.resolve({state});
+            if (color != null) {
+              _expectReadable(ink, Color.alphaBlend(color, fill));
+            }
+          }
+        }
+      }
+    },
+  );
+
   for (final brightness in Brightness.values) {
     test('Each $brightness palette retains its own tint and ink', () {
       final palettes = BotanicalPalette.values.map(
