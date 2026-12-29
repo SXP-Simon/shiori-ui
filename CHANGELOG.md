@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-pre.10
+
+- Redesign `NouveauBookmarkMascot` (栞灵) directly from the calligraphy anatomy of **栞**: twin `干` hairpin-ears forming `幵` on top, a glass-vellum face window in the center, and the `木` horizontal arm-bar, central golden tassel stem, and flared brush-stroke feet below.
+- Refine `NouveauTasteShareCard` bottom-right `footerNote` typography so short poster prompts visually balance `ShioriWordmark`.
+
 ## 0.3.0-pre.9
 
 - Prevent narrow boosted pebble overflow in `NouveauTasteMap` using `Flexible` stage chip labels and safe `FittedBox` scaling, and allow clean two-line wrapping for multi-word English labels inside taller stones.
