@@ -10,6 +10,7 @@ import '../primitives/prism_press.dart';
 import '../theme/nouveau_labels.dart';
 import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
+import 'nouveau_taste_portrait.dart';
 
 /// Shared spacing and two-line title height for the feed, library and skeletons.
 @immutable
@@ -104,6 +105,8 @@ class NouveauPosterCard extends StatefulWidget {
     this.subCount = 0,
     this.dubCount = 0,
     this.badgeFallback,
+    this.recommendationBadge,
+    this.recommendationTone,
     this.aspectRatio = 0.67,
     this.headers,
     this.placeholder,
@@ -126,6 +129,13 @@ class NouveauPosterCard extends StatefulWidget {
   final int subCount;
   final int dubCount;
   final String? badgeFallback;
+
+  /// Optional concise living recommendation pill shown at the top-start corner.
+  /// Rendered purely decoratively without adding extra focus stops.
+  final String? recommendationBadge;
+
+  /// Optional vitality accent dot paired with [recommendationBadge].
+  final NouveauVitalityTone? recommendationTone;
   final double aspectRatio;
   final Map<String, String>? headers;
   final Widget? placeholder;
@@ -265,6 +275,27 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
                           fit: BoxFit.cover,
                         ),
                       ),
+                      if (widget.recommendationBadge != null &&
+                          widget.recommendationBadge!.trim().isNotEmpty)
+                        PositionedDirectional(
+                          top: 8,
+                          start: 8,
+                          end: 8,
+                          child: IgnorePointer(
+                            child: ExcludeSemantics(
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: _RecommendationPill(
+                                    label: widget.recommendationBadge!.trim(),
+                                    tone: widget.recommendationTone,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       if (hasSub || hasDub || epFallback != null)
                         Positioned(
                           left: 8,
@@ -375,6 +406,61 @@ class NouveauAudioDualBadge extends StatelessWidget {
               maxLines: 1,
               style: baseStyle?.copyWith(color: NouveauColors.softIvory),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecommendationPill extends StatelessWidget {
+  const _RecommendationPill({required this.label, this.tone});
+
+  final String label;
+  final NouveauVitalityTone? tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final baseDot = switch (tone) {
+      NouveauVitalityTone.rising => const Color(0xFFFFB76B),
+      NouveauVitalityTone.reviving => const Color(0xFF9BE7CE),
+      NouveauVitalityTone.core => const Color(0xFFEBC87A),
+      NouveauVitalityTone.sprouting => const Color(0xFFA7D8F5),
+      NouveauVitalityTone.cooling => const Color(0xFFB7B7C2),
+      null => NouveauColors.gold,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
+      decoration: BoxDecoration(
+        color: const Color(0xD8111419),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white24, width: 0.8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.24),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: baseDot, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            maxLines: 1,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: NouveauColors.softIvory,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              height: 1.0,
+            ),
+          ),
         ],
       ),
     );

@@ -1,6 +1,8 @@
-import 'dart:ui' show SemanticsAction;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shiori_ui/shiori_ui.dart';
 
@@ -139,9 +141,207 @@ void main() {
         tester
             .getSemantics(find.byTooltip('Boost rising'))
             .getSemanticsData()
-            .hasAction(SemanticsAction.tap),
+            .hasAction(ui.SemanticsAction.tap),
         isTrue,
       );
+    },
+  );
+
+  testWidgets(
+    'taste strip, persona card, guide banner, and poster badge survive all palettes at 280px/2.0x',
+    (tester) async {
+      var stripTaps = 0;
+      var stripActions = 0;
+      var shareTaps = 0;
+      var copyTaps = 0;
+      var seedTaps = 0;
+      var guideActions = 0;
+      var dismisses = 0;
+
+      for (final palette in BotanicalPalette.values) {
+        for (final brightness in Brightness.values) {
+          await tester.pumpWidget(
+            _wrap(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  NouveauTasteStrip(
+                    title: '星海科幻守望者',
+                    subtitle: '近期正被治愈日常悄悄打动',
+                    recipeLabel: '均衡配方',
+                    privacyLabel: '纯本机 · 零上传',
+                    actionLabel: '分享图卡',
+                    tone: NouveauVitalityTone.rising,
+                    onTap: () => stripTaps++,
+                    onAction: () => stripActions++,
+                  ),
+                  const SizedBox(height: 12),
+                  NouveauTastePersonaCard(
+                    kicker: '本机口味画像',
+                    title: '星海科幻守望者',
+                    narrative: '偏好有呼吸感的幻想世界与温柔日常。',
+                    privacyLabel: '纯本机 · 零网络上传',
+                    badges: const ['均衡配方', '多样性 78%', '成长中'],
+                    shareLabel: '分享口味图卡',
+                    onShare: () => shareTaps++,
+                    copyLabel: '复制摘要',
+                    onCopy: () => copyTaps++,
+                  ),
+                  const SizedBox(height: 12),
+                  NouveauTasteGuideBanner(
+                    icon: Icons.spa_outlined,
+                    title: '点亮你喜欢的题材',
+                    message: '轻点几个题材即可在纯本机生成你的推荐画像。',
+                    privacyNote: '所有记录仅留存在本机，零上传',
+                    seeds: [
+                      NouveauTasteSeedOption(
+                        label: '科幻',
+                        selected: true,
+                        onTap: () => seedTaps++,
+                      ),
+                      NouveauTasteSeedOption(
+                        label: '治愈',
+                        selected: false,
+                        onTap: () => seedTaps++,
+                      ),
+                    ],
+                    actionLabel: '一键破圈呼吸',
+                    onAction: () => guideActions++,
+                    dismissTooltip: '关闭引导',
+                    onDismiss: () => dismisses++,
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: 140,
+                    child: NouveauPosterCard(
+                      title: '星海航迹录',
+                      recommendationBadge: '增长 · 科幻',
+                      recommendationTone: NouveauVitalityTone.rising,
+                      badgeFallback: '★ 8.6',
+                      placeholder: const NouveauBotanicalPlaceholder(),
+                      onTap: () {},
+                    ),
+                  ),
+                ],
+              ),
+              palette: palette,
+              brightness: brightness,
+              width: 280,
+              textScale: 2.0,
+              disableAnimations: true,
+            ),
+          );
+          expect(tester.takeException(), isNull);
+        }
+      }
+
+      // Exercise callbacks and keyboard focus
+      await tester.ensureVisible(find.text('星海科幻守望者').first);
+      await tester.tap(find.text('星海科幻守望者').first);
+      await tester.ensureVisible(find.text('分享图卡'));
+      await tester.tap(find.text('分享图卡'));
+      await tester.ensureVisible(find.text('分享口味图卡'));
+      await tester.tap(find.text('分享口味图卡'));
+      await tester.ensureVisible(find.text('复制摘要'));
+      await tester.tap(find.text('复制摘要'));
+      await tester.ensureVisible(find.text('治愈'));
+      await tester.tap(find.text('治愈'));
+      await tester.ensureVisible(find.text('一键破圈呼吸'));
+      await tester.tap(find.text('一键破圈呼吸'));
+      await tester.ensureVisible(find.byTooltip('关闭引导'));
+      await tester.tap(find.byTooltip('关闭引导'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+
+      expect(stripTaps, 1);
+      expect(stripActions, 1);
+      expect(shareTaps, 1);
+      expect(copyTaps, 1);
+      expect(seedTaps, 1);
+      expect(guideActions, 1);
+      expect(dismisses, 1);
+    },
+  );
+
+  testWidgets(
+    'NouveauTasteShareCard exports valid PNG bytes via RepaintBoundary',
+    (tester) async {
+      final captureKey = GlobalKey();
+      await tester.pumpWidget(
+        _wrap(
+          NouveauTasteShareCard(
+            captureKey: captureKey,
+            kicker: 'SHIORI 栞 · 口味书签',
+            title: '星海科幻守望者',
+            subtitle: '在宇宙与静谧日常之间保持好奇与克制。',
+            recipeLabel: '均衡配方',
+            privacyBadge: '纯本机画像 · 零上传',
+            compositionTitle: '推荐成分构成',
+            slices: const [
+              NouveauCompositionSlice(
+                label: '偏好',
+                fraction: 0.42,
+                color: Colors.pink,
+                valueLabel: '42%',
+              ),
+              NouveauCompositionSlice(
+                label: '活力',
+                fraction: 0.24,
+                color: Colors.teal,
+                valueLabel: '24%',
+              ),
+              NouveauCompositionSlice(
+                label: '口碑',
+                fraction: 0.20,
+                color: Colors.amber,
+                valueLabel: '20%',
+              ),
+              NouveauCompositionSlice(
+                label: '探索',
+                fraction: 0.14,
+                color: Colors.blueGrey,
+                valueLabel: '14%',
+              ),
+            ],
+            facetsTitle: '此刻鲜活的口味维度',
+            facets: const [
+              NouveauTasteFacetSummary(
+                label: '科幻',
+                stageLabel: '增长',
+                tone: NouveauVitalityTone.rising,
+                strength: 0.88,
+              ),
+              NouveauTasteFacetSummary(
+                label: '治愈',
+                stageLabel: '回暖',
+                tone: NouveauVitalityTone.reviving,
+                strength: 0.72,
+              ),
+            ],
+            footerNote: '仅在本机生成 · 不含账号或私密观看记录',
+          ),
+          palette: BotanicalPalette.coralRose,
+          brightness: Brightness.light,
+          width: 420,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final boundary =
+          captureKey.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
+      final bytes = await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 2.0);
+        try {
+          final data = await image.toByteData(format: ui.ImageByteFormat.png);
+          return data?.buffer.asUint8List();
+        } finally {
+          image.dispose();
+        }
+      });
+      expect(bytes, isNotNull);
+      expect(bytes!.length, greaterThan(5000));
+      expect(tester.takeException(), isNull);
     },
   );
 }

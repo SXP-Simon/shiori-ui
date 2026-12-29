@@ -248,37 +248,136 @@ class _ControlCatalogState extends State<ControlCatalog> {
 
   Widget _portrait() {
     final scheme = context.nouveau.scheme;
+    final slices = [
+      NouveauCompositionSlice(
+        label: _tr('偏好', 'Affinity'),
+        fraction: 0.40,
+        color: scheme.primary,
+        valueLabel: '40%',
+      ),
+      NouveauCompositionSlice(
+        label: _tr('活力', 'Vitality'),
+        fraction: 0.25,
+        color: scheme.tertiary,
+        valueLabel: '25%',
+      ),
+      NouveauCompositionSlice(
+        label: _tr('口碑', 'Quality'),
+        fraction: 0.20,
+        color: scheme.secondary,
+        valueLabel: '20%',
+      ),
+      NouveauCompositionSlice(
+        label: _tr('探索', 'Explore'),
+        fraction: 0.15,
+        color: scheme.outline,
+        valueLabel: '15%',
+      ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        NouveauCompositionMeter(
-          semanticsLabel: _tr('推荐成分比例', 'Recommendation composition'),
-          slices: [
-            NouveauCompositionSlice(
-              label: _tr('偏好', 'Affinity'),
-              fraction: 0.40,
-              color: scheme.primary,
-              valueLabel: '40%',
+        NouveauTasteStrip(
+          title: _tr('星海科幻守望者', 'Sci-Fi Horizon Keeper'),
+          subtitle: _tr(
+            '近期正在被治愈日常悄悄打动',
+            'Warming up to gentle slice-of-life picks',
+          ),
+          recipeLabel: _tr('均衡配方', 'Balanced'),
+          privacyLabel: _tr('纯本机 · 零上传', 'On-device'),
+          actionLabel: _tr('分享图卡', 'Share card'),
+          onTap: () => showNouveauToast(
+            context,
+            _tr('打开口味画像', 'Open taste portrait'),
+            useRootOverlay: false,
+          ),
+          onAction: () => showNouveauDialog<void>(
+            context: context,
+            builder: (dialogCtx) => NouveauShareDialog(
+              dismissLabel: _tr('返回', 'Back'),
+              onDismiss: () => Navigator.of(dialogCtx).pop(),
+              actionLabel: _tr('完成', 'Done'),
+              onAction: () => Navigator.of(dialogCtx).pop(),
+              child: NouveauTasteShareCard(
+                kicker: _tr('SHIORI 栞 · 口味书签', 'SHIORI · TASTE BOOKPLATE'),
+                title: _tr('星海科幻守望者', 'Sci-Fi Horizon Keeper'),
+                subtitle: _tr(
+                  '偏好宏大宇宙与静谧日常之间的温柔平衡。',
+                  'Drawn to quiet warmth amidst vast starlit worlds.',
+                ),
+                recipeLabel: _tr('均衡配方', 'Balanced recipe'),
+                privacyBadge: _tr('纯本机画像 · 零上传', '100% On-Device'),
+                compositionTitle: _tr('推荐成分构成', 'Recipe mix'),
+                slices: slices,
+                facetsTitle: _tr('核心维度', 'Signature facets'),
+                facets: [
+                  NouveauTasteFacetSummary(
+                    label: _tr('科幻', 'Sci-Fi'),
+                    stageLabel: _tr('增长', 'Rising'),
+                    tone: NouveauVitalityTone.rising,
+                    strength: 0.86,
+                  ),
+                  NouveauTasteFacetSummary(
+                    label: _tr('治愈', 'Healing'),
+                    stageLabel: _tr('回暖', 'Reviving'),
+                    tone: NouveauVitalityTone.reviving,
+                    strength: 0.68,
+                  ),
+                ],
+                footerNote: _tr(
+                  '仅在本机生成，不含账号信息',
+                  'Generated locally · no account data',
+                ),
+              ),
             ),
-            NouveauCompositionSlice(
-              label: _tr('活力', 'Vitality'),
-              fraction: 0.25,
-              color: scheme.tertiary,
-              valueLabel: '25%',
+          ),
+        ),
+        const SizedBox(height: 12),
+        NouveauTastePersonaCard(
+          kicker: _tr('本机口味画像', 'LOCAL TASTE PERSONA'),
+          title: _tr('星海科幻守望者', 'Sci-Fi Horizon Keeper'),
+          narrative: _tr(
+            '喜欢有秩序感的幻想设定，同时对节奏舒缓的日常与推理小品保持好奇。',
+            'Drawn to structured sci-fi worlds with a soft spot for calm daily stories.',
+          ),
+          privacyLabel: _tr('纯本机 · 零网络上传', 'On-device · Never uploaded'),
+          badges: [_tr('均衡配方', 'Balanced'), _tr('多样性 78%', 'Diversity 78%')],
+          shareLabel: _tr('分享口味图卡', 'Share taste card'),
+          onShare: () => showNouveauToast(
+            context,
+            _tr('生成图卡预览', 'Share card ready'),
+            useRootOverlay: false,
+          ),
+        ),
+        const SizedBox(height: 12),
+        NouveauTasteGuideBanner(
+          icon: Icons.spa_outlined,
+          title: _tr('点亮你喜欢的题材', 'Pick a few starter genres'),
+          message: _tr(
+            '轻点 2–3 个常看题材，Shiori 立刻在本机为你培育第一份口味画像。',
+            'Tap a couple of favorite genres to awaken your local portrait.',
+          ),
+          privacyNote: _tr(
+            '所有偏好仅留存在本机',
+            'Everything stays strictly on this device',
+          ),
+          seeds: [
+            NouveauTasteSeedOption(
+              label: _tr('科幻', 'Sci-Fi'),
+              selected: _boosted,
+              onTap: () => setState(() => _boosted = !_boosted),
             ),
-            NouveauCompositionSlice(
-              label: _tr('口碑', 'Quality'),
-              fraction: 0.20,
-              color: scheme.secondary,
-              valueLabel: '20%',
-            ),
-            NouveauCompositionSlice(
-              label: _tr('探索', 'Explore'),
-              fraction: 0.15,
-              color: scheme.outline,
-              valueLabel: '15%',
+            NouveauTasteSeedOption(
+              label: _tr('悬疑', 'Mystery'),
+              selected: _snoozed,
+              onTap: () => setState(() => _snoozed = !_snoozed),
             ),
           ],
+        ),
+        const SizedBox(height: 12),
+        NouveauCompositionMeter(
+          semanticsLabel: _tr('推荐成分比例', 'Recommendation composition'),
+          slices: slices,
         ),
         const SizedBox(height: 12),
         NouveauVitalityRow(

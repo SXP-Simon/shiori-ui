@@ -72,10 +72,13 @@
 /// - **Profiles**: [NouveauAvatar], [NouveauIdentityCard], [NouveauProfileHeader],
 ///   [NouveauFactGrid], [NouveauColorSwatch], [nouveauContrastingInk]
 /// - **Credits**: [NouveauCredit], [NouveauCreditCard], [NouveauCastRail], [NouveauCastTile]
-/// - **Statistics**: [NouveauActivityCalendar], [NouveauDistributionRow],
+/// - **Statistics & Taste**: [NouveauActivityCalendar], [NouveauDistributionRow],
 ///   [NouveauStatusLegend], [NouveauStatusSegment],
 ///   [NouveauVitalityTone], [NouveauCompositionSlice],
-///   [NouveauCompositionMeter], [NouveauVitalityRow]
+///   [NouveauCompositionMeter], [NouveauVitalityRow],
+///   [NouveauTasteStrip], [NouveauTastePersonaCard],
+///   [NouveauTasteSeedOption], [NouveauTasteGuideBanner],
+///   [NouveauTasteFacetSummary], [NouveauTasteShareCard]
 /// - **Search and identity**: [NouveauActiveFilter], [ShioriWordmarkButton]
 /// - **Detail**: [NouveauDetailHeroHeader], [NouveauSeasonItem],
 ///   [NouveauSeasonStrip], [NouveauExpandableText], [NouveauEpisodeItem],

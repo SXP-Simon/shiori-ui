@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-pre.5
+
+- Add `NouveauTasteStrip`, `NouveauTastePersonaCard`, `NouveauTasteSeedOption`, `NouveauTasteGuideBanner`, `NouveauTasteFacetSummary`, and `NouveauTasteShareCard` for poetic on-device taste personas, cold-start starter seeding, guardrail recovery banners, and PNG-exportable botanical bookplate share posters.
+- Add optional decorative `recommendationBadge` and `recommendationTone` overlays to `NouveauPosterCard` without adding focus stops.
+
 ## 0.3.0-pre.4
 
 - Move `NouveauCinemaLayout.noticeInsets` to the bottom-left above the timeline and play/pause button, expose `noticeAlignment`, and add `captionBottomFor` so captions lift cleanly above active skip prompts.
