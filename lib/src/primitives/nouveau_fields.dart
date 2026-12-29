@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/nouveau_metrics.dart';
+import '../theme/nouveau_theme.dart';
 
 /// Embedded fields use an enclosing editor or pill surface. The enclosing
 /// surface owns padding, fill and outline even while the field is disabled.
@@ -25,6 +26,7 @@ class NouveauTextField extends StatelessWidget {
     this.variant = NouveauFieldStyle.standard,
     this.size,
     this.style,
+    this.monospace = false,
     this.hintStyle,
     this.hintMaxLines,
     this.floatLabel = false,
@@ -62,6 +64,10 @@ class NouveauTextField extends StatelessWidget {
   final NouveauFieldStyle variant;
   final NouveauControlSize? size;
   final TextStyle? style, hintStyle;
+
+  /// Use a code face for snippets, keys and structured input. The bundled
+  /// CJK font stays available for mixed-language content.
+  final bool monospace;
   final int? hintMaxLines;
   final bool floatLabel, showCounter;
   final TextInputType? keyboardType;
@@ -109,7 +115,13 @@ class NouveauTextField extends StatelessWidget {
       autofillHints: autofillHints,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
-      style: style,
+      style: monospace
+          ? (style ?? Theme.of(context).textTheme.bodySmall)?.copyWith(
+              fontFamily: 'monospace',
+              fontFamilyFallback: kNouveauCjkFallback,
+              height: 1.38,
+            )
+          : style,
       textAlign: textAlign,
       textAlignVertical: textAlignVertical,
       maxLength: maxLength,

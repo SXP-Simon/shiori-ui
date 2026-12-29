@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -91,10 +92,26 @@ SystemUiOverlayStyle nouveauSystemBars(Brightness surfaceBrightness) {
   );
 }
 
+/// Platform transitions used for Shiori routes, including Android predictive
+/// back and the interactive back gesture on Apple platforms.
+const nouveauPageTransitions = PageTransitionsTheme(
+  builders: {
+    TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+    TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+    TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+    TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+    TargetPlatform.fuchsia: FadeForwardsPageTransitionsBuilder(),
+  },
+);
+
+/// Build a complete theme. Hosts can tune geometry and route transitions
+/// without copying palette, component or typography configuration.
 ThemeData buildNouveauTheme(
   BotanicalPalette palette,
   Brightness brightness, {
   NouveauMetrics metrics = const NouveauMetrics(),
+  PageTransitionsTheme pageTransitions = nouveauPageTransitions,
 }) {
   final p = NouveauPalette.of(palette, brightness);
   final scheme = p.scheme;
@@ -219,6 +236,7 @@ ThemeData buildNouveauTheme(
 
   return ThemeData(
     useMaterial3: true,
+    pageTransitionsTheme: pageTransitions,
     fontFamily: cjkFont,
     fontFamilyFallback: cjkFallback,
     brightness: brightness,
