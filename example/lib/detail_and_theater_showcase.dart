@@ -24,27 +24,43 @@ class ShowcaseDetailScreen extends StatefulWidget {
 class _ShowcaseDetailScreenState extends State<ShowcaseDetailScreen> {
   late bool _useJapanese = widget.useJapanese;
   bool _bookmarked = true;
-  int _currentEpisode = 4;
-  final Set<int> _watched = <int>{1, 2, 3, 4};
-
-  late final List<NouveauEpisodeItem> _episodes =
+  int _season = 0;
+  final _current = [4, 1, 1];
+  final _watchedBySeason = <Set<int>>[
+    {1, 2, 3, 4},
+    {},
+    {},
+  ];
+  final _seasons = [
+    for (final length in [64, 12, 1])
       List<NouveauEpisodeItem>.generate(
-        64,
+        length,
         (index) => NouveauEpisodeItem(
           number: index + 1,
           title: 'Chapter ${index + 1}',
         ),
-      );
+      ),
+  ];
+  int get _currentEpisode => _current[_season];
+  Set<int> get _watched => _watchedBySeason[_season];
+  List<NouveauEpisodeItem> get _episodes => _seasons[_season];
+  String get _suffix => const ['', ' S2', ' · OVA'][_season];
+
+  void _remember(int number) {
+    setState(() {
+      _current[_season] = number;
+      _watched.add(number);
+    });
+  }
 
   void _openTheater(int episodeNumber) {
-    setState(() {
-      _currentEpisode = episodeNumber;
-      _watched.add(episodeNumber);
-    });
+    _remember(episodeNumber);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ShowcaseTheaterScreen(
           show: widget.show,
+          seasonSuffix: _suffix,
+          onEpisodeChanged: _remember,
           useJapanese: _useJapanese,
           initialEpisode: episodeNumber,
           episodes: _episodes,
@@ -69,7 +85,7 @@ class _ShowcaseDetailScreenState extends State<ShowcaseDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 NouveauDetailHeroHeader(
-                  title: show.titleFor(_useJapanese),
+                  title: show.titleFor(_useJapanese) + _suffix,
                   backdropPlaceholder: BotanicalPosterArt(
                     show: show,
                     landscape: true,
@@ -124,11 +140,12 @@ class _ShowcaseDetailScreenState extends State<ShowcaseDetailScreen> {
                               order: 1,
                               title: show.enTitle,
                               caption: show.year,
-                              isCurrent: true,
+                              isCurrent: _season == 0,
                               placeholder: BotanicalPosterArt(show: show),
                             ),
                             NouveauSeasonItem(
                               order: 2,
+                              isCurrent: _season == 1,
                               title: '${show.enTitle} S2',
                               caption: '2026',
                               placeholder: BotanicalPosterArt(
@@ -140,6 +157,7 @@ class _ShowcaseDetailScreenState extends State<ShowcaseDetailScreen> {
                             ),
                             NouveauSeasonItem(
                               order: 3,
+                              isCurrent: _season == 2,
                               title: 'OVA Special',
                               caption: 'OVA',
                               placeholder: BotanicalPosterArt(
@@ -150,7 +168,7 @@ class _ShowcaseDetailScreenState extends State<ShowcaseDetailScreen> {
                               ),
                             ),
                           ],
-                          onSelect: (_) {},
+                          onSelect: (index) => setState(() => _season = index),
                         ),
                         Padding(
                           padding: EdgeInsets.symmetric(
@@ -181,6 +199,7 @@ class _ShowcaseDetailScreenState extends State<ShowcaseDetailScreen> {
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: hPad),
                           child: NouveauEpisodePillGrid(
+                            key: ValueKey(_season),
                             episodes: _episodes,
                             currentEpisodeNumber: _currentEpisode,
                             watchedEpisodes: _watched,
@@ -211,6 +230,8 @@ class ShowcaseTheaterScreen extends StatefulWidget {
     required this.initialEpisode,
     required this.episodes,
     required this.watchedEpisodes,
+    this.seasonSuffix = '',
+    this.onEpisodeChanged,
   });
 
   final SampleShow show;
@@ -218,6 +239,8 @@ class ShowcaseTheaterScreen extends StatefulWidget {
   final int initialEpisode;
   final List<NouveauEpisodeItem> episodes;
   final Set<int> watchedEpisodes;
+  final String seasonSuffix;
+  final ValueChanged<int>? onEpisodeChanged;
 
   @override
   State<ShowcaseTheaterScreen> createState() => _ShowcaseTheaterScreenState();
@@ -233,6 +256,8 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
   bool _loading = false;
   bool _error = false;
   bool _sidebarOpen = true;
+  static const _duration = Duration(minutes: 24, seconds: 10);
+  Duration _position = const Duration(minutes: 8, seconds: 42);
 
   static const List<NouveauCinemaSubtitleTrack> _subtitles = [
     NouveauCinemaSubtitleTrack(label: 'English [CC]', lang: 'en'),
@@ -271,91 +296,120 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
     }
   }
 
+  bool get _hasNext => _episode < widget.episodes.length;
+
   void _nextEpisode() {
-    if (_episode < widget.episodes.length) {
-      setState(() {
-        _episode++;
-        _watched.add(_episode);
-      });
-    }
+    if (_hasNext) _selectEpisode(_episode + 1);
+  }
+
+  void _selectEpisode(int number) {
+    if (number == _episode) return;
+    setState(() {
+      _episode = number;
+      _watched.add(number);
+      _position = Duration.zero;
+    });
+    widget.onEpisodeChanged?.call(number);
+  }
+
+  void _seek(Duration target) => setState(() {
+    _position = target > _duration ? _duration : target;
+  });
+
+  String _clock(Duration value) {
+    String pair(int n) => n.toString().padLeft(2, '0');
+    return '${pair(value.inMinutes)}:${pair(value.inSeconds % 60)}';
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final title = widget.show.titleFor(widget.useJapanese);
+    final title =
+        widget.show.titleFor(widget.useJapanese) + widget.seasonSuffix;
+    final style = NouveauCinemaControlsStyle.of(context);
+    const breakpoint = 860.0;
+    final viewport = MediaQuery.sizeOf(context);
+    final hasSidebar =
+        viewport.width >= breakpoint && viewport.width > viewport.height * .95;
 
-    final stage = Stack(
-      fit: StackFit.expand,
-      children: [
-        BotanicalPosterArt(show: widget.show, landscape: true),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0x99000000),
-                Colors.transparent,
-                Color(0xBB000000),
-              ],
-              stops: [0.0, 0.5, 1.0],
+    final stage = LayoutBuilder(
+      builder: (context, box) {
+        final layout = NouveauCinemaLayout(
+          size: box.biggest,
+          desktop: hasSidebar,
+        );
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            BotanicalPosterArt(show: widget.show, landscape: true),
+            NouveauCinemaBars(
+              visible: true,
+              layout: layout,
+              top: NouveauCinemaTopBar(
+                title: '$title · EP $_episode',
+                onBack: () => Navigator.of(context).maybePop(),
+                trailing: [
+                  if (hasSidebar)
+                    NouveauCinemaIconButton(
+                      tooltip: _sidebarOpen ? '收起侧栏' : '展开侧栏',
+                      icon: _sidebarOpen
+                          ? Icons.view_sidebar_rounded
+                          : Icons.view_sidebar_outlined,
+                      iconSize: 20,
+                      onPressed: () =>
+                          setState(() => _sidebarOpen = !_sidebarOpen),
+                    ),
+                ],
+              ),
+              timeline: NouveauCinemaSeekBar(
+                key: ValueKey(_episode),
+                position: _position,
+                duration: _duration,
+                onSeek: _seek,
+                desktop: layout.desktop,
+                height: layout.seekHeight,
+              ),
+              bottom: Row(
+                children: [
+                  Expanded(
+                    child: FittedBox(
+                      alignment: AlignmentDirectional.centerStart,
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${_clock(_position)} / ${_clock(_duration)}',
+                        style: style.timeStyle,
+                      ),
+                    ),
+                  ),
+                  if (_position < _duration)
+                    NouveauCinemaSkipButton(
+                      onTap: () =>
+                          _seek(_position + const Duration(seconds: 85)),
+                    ),
+                  NouveauCinemaSpeedPopupButton(
+                    currentRate: _rate,
+                    onSelected: (rate) => setState(() => _rate = rate),
+                  ),
+                  NouveauCinemaSubtitlePopupButton(
+                    tracks: _subtitles,
+                    activeIndex: _subtitleIndex,
+                    onSelected: (idx) => setState(() => _subtitleIndex = idx),
+                  ),
+                  if (_hasNext)
+                    NouveauCinemaNextButton(onPressed: _nextEpisode),
+                ],
+              ),
             ),
-          ),
-        ),
-        Positioned(
-          top: 4,
-          left: 4,
-          right: 8,
-          child: NouveauCinemaTopBar(
-            title: '$title · EP $_episode',
-            onBack: () => Navigator.of(context).maybePop(),
-            trailing: [
-              IconButton(
-                tooltip: _sidebarOpen ? '收起侧栏' : '展开侧栏',
-                icon: Icon(
-                  _sidebarOpen
-                      ? Icons.view_sidebar_rounded
-                      : Icons.view_sidebar_outlined,
-                  color: Colors.white,
-                  size: 20,
-                ),
-                onPressed: () => setState(() => _sidebarOpen = !_sidebarOpen),
+            if (_loading)
+              const NouveauCinemaLoadingOverlay()
+            else if (_error)
+              NouveauCinemaRetryPill(
+                onTap: () => setState(() => _error = false),
               ),
-            ],
-          ),
-        ),
-        if (_loading)
-          const NouveauCinemaLoadingOverlay()
-        else if (_error)
-          NouveauCinemaRetryPill(onTap: () => setState(() => _error = false)),
-        Positioned(
-          left: 12,
-          right: 12,
-          bottom: 6,
-          child: Row(
-            children: [
-              Text(
-                '08:42 / 24:10',
-                style: textTheme.labelSmall?.copyWith(color: Colors.white70),
-              ),
-              const Spacer(),
-              NouveauCinemaSkipButton(onTap: () {}),
-              NouveauCinemaSpeedPopupButton(
-                currentRate: _rate,
-                onSelected: (rate) => setState(() => _rate = rate),
-              ),
-              NouveauCinemaSubtitlePopupButton(
-                tracks: _subtitles,
-                activeIndex: _subtitleIndex,
-                onSelected: (idx) => setState(() => _subtitleIndex = idx),
-              ),
-              NouveauCinemaNextButton(onPressed: _nextEpisode),
-            ],
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
 
     final sidebar = SingleChildScrollView(
@@ -414,10 +468,11 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
                       label: '$_route ▾',
                       onTap: _openRouteSheet,
                     ),
-                    NouveauTheaterPrimaryPill(
-                      label: '下一集',
-                      onTap: _nextEpisode,
-                    ),
+                    if (_hasNext)
+                      NouveauTheaterPrimaryPill(
+                        label: '下一集',
+                        onTap: _nextEpisode,
+                      ),
                   ],
                 ),
               ),
@@ -453,16 +508,14 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
             episodes: widget.episodes,
             currentEpisodeNumber: _episode,
             watchedEpisodes: _watched,
-            onSelectEpisode: (ep) => setState(() {
-              _episode = ep.number;
-              _watched.add(ep.number);
-            }),
+            onSelectEpisode: (ep) => _selectEpisode(ep.number),
           ),
         ],
       ),
     );
 
     return NouveauTheaterWorkbench(
+      landscapeBreakpoint: breakpoint,
       stage: stage,
       consoleSidebar: sidebar,
       sidebarOpen: _sidebarOpen,
@@ -495,7 +548,8 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
                 ],
               ),
             ),
-            NouveauTheaterPrimaryPill(label: '下一集', onTap: _nextEpisode),
+            if (_hasNext)
+              NouveauTheaterPrimaryPill(label: '下一集', onTap: _nextEpisode),
           ],
         ),
       ),

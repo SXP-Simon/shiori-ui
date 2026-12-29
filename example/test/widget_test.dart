@@ -48,6 +48,16 @@ void main() {
       final theme = Theme.of(tester.element(find.byWidget(scaffold)));
       expect(theme.scaffoldBackgroundColor, NouveauColors.obsidian);
 
+      await tester.tap(find.text('空态与骨架'));
+      await pumpFrames();
+      await tester.tap(find.text('前往探索'));
+      await pumpFrames();
+      expect(find.text('题材'), findsOneWidget);
+      await tester.tap(find.text('书签匣'));
+      await pumpFrames();
+      await tester.tap(find.text('偏好与弹层'));
+      await pumpFrames();
+
       // Open Detail -> Theater on wide viewport
       tester.view.physicalSize = const Size(1280, 800);
       await pumpFrames(400);
@@ -59,12 +69,61 @@ void main() {
       expect(find.byType(NouveauArchFrame), findsOneWidget);
       expect(find.text('选集列表'), findsOneWidget);
 
+      final seasons = find.byType(NouveauSeasonStrip);
+      await tester.ensureVisible(seasons);
+      await pumpFrames();
+      Future<void> season(String caption, int length) async {
+        await tester.tap(
+          find.descendant(of: seasons, matching: find.text(caption)),
+        );
+        await pumpFrames();
+        final grid = tester.widget<NouveauEpisodePillGrid>(
+          find.byType(NouveauEpisodePillGrid),
+        );
+        expect(grid.episodes, hasLength(length));
+      }
+
+      await season('2026', 12);
+      await season('OVA', 1);
+      await season('2023', 64);
+
       await tester.ensureVisible(find.text('继续观看 · EP 4'));
       await tester.pump();
       await tester.tap(find.text('继续观看 · EP 4'));
       await pumpFrames();
 
       expect(find.byType(NouveauTheaterWorkbench), findsOneWidget);
+      expect(find.byType(NouveauCinemaBars), findsOneWidget);
+      await tester.tap(find.byTooltip('收起侧栏'));
+      await pumpFrames();
+      expect(find.byType(NouveauTheaterConsoleCard), findsNothing);
+      await tester.tap(find.byTooltip('展开侧栏'));
+      await pumpFrames();
+      expect(find.byType(NouveauTheaterConsoleCard), findsOneWidget);
+
+      await tester.tap(find.byType(NouveauCinemaSkipButton));
+      await pumpFrames();
+      expect(find.text('10:07 / 24:10'), findsOneWidget);
+      final timeline = find.byType(NouveauCinemaSeekBar);
+      await tester.tap(timeline);
+      await pumpFrames();
+      expect(
+        tester.widget<NouveauCinemaSeekBar>(timeline).position.inSeconds,
+        closeTo(725, 1),
+      );
+      await tester.tap(find.byType(NouveauCinemaNextButton));
+      await pumpFrames();
+      expect(
+        tester.widget<NouveauCinemaSeekBar>(timeline).position,
+        Duration.zero,
+      );
+      tester.view.physicalSize = const Size(320, 720);
+      await pumpFrames();
+      expect(find.text('00:00 / 24:10'), findsOneWidget);
+      expect(find.byTooltip('收起侧栏'), findsNothing);
+      await tester.tap(find.byTooltip('返回'));
+      await pumpFrames();
+      expect(find.text('继续观看 · EP 5'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

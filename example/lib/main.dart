@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shiori_ui/shiori_ui.dart';
 
+import 'component_showcase.dart';
 import 'detail_and_theater_showcase.dart';
 import 'sample_data.dart';
 
@@ -29,7 +30,7 @@ class _ShioriShowcaseAppState extends State<ShioriShowcaseApp> {
     return MaterialApp(
       title: 'Shiori UI Showcase',
       locale: const Locale('zh'),
-      supportedLocales: const [Locale('zh')],
+      supportedLocales: const [Locale('zh'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       debugShowCheckedModeBanner: false,
       theme: buildNouveauTheme(_palette, Brightness.light),
@@ -113,6 +114,7 @@ class _ShowcaseHomeShell extends StatelessWidget {
           onOpenDetail: (show) => _openDetail(context, show),
         ),
         _ShelfShowcaseTab(
+          onDiscover: () => onSelectTab(2),
           palette: palette,
           themeMode: themeMode,
           useJapanese: useJapanese,
@@ -184,7 +186,45 @@ class _HomeShowcaseTabState extends State<_HomeShowcaseTab> {
           physics: const BouncingScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
-              child: SizedBox(height: MediaQuery.paddingOf(context).top + 12),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  hPad,
+                  MediaQuery.paddingOf(context).top + 8,
+                  hPad,
+                  12,
+                ),
+                child: Row(
+                  children: [
+                    if (MediaQuery.sizeOf(context).width <
+                        NouveauAdaptiveShell.railBreakpoint)
+                      const Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: ShioriWordmark(),
+                        ),
+                      )
+                    else
+                      const Spacer(),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: NouveauButton(
+                          size: NouveauControlSize.compact,
+                          variant: NouveauButtonVariant.tonal,
+                          label: const Text('组件体验'),
+                          icon: const Icon(Icons.widgets_outlined),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const ComponentShowcase(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
             SliverToBoxAdapter(
               child: Padding(
@@ -632,6 +672,7 @@ class _DiscoverShowcaseTabState extends State<_DiscoverShowcaseTab>
 
 class _ShelfShowcaseTab extends StatefulWidget {
   const _ShelfShowcaseTab({
+    required this.onDiscover,
     required this.palette,
     required this.themeMode,
     required this.useJapanese,
@@ -641,6 +682,7 @@ class _ShelfShowcaseTab extends StatefulWidget {
     required this.onOpenDetail,
   });
 
+  final VoidCallback onDiscover;
   final BotanicalPalette palette;
   final ThemeMode themeMode;
   final bool useJapanese;
@@ -678,21 +720,14 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
         children: [
           NouveauEditorSurface(
             height: 140,
-            child: TextField(
+            child: NouveauTextField(
+              variant: NouveauFieldStyle.embedded,
               controller: _editorController,
               maxLines: null,
               expands: true,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontFamily: 'monospace',
                 fontSize: 12,
-              ),
-              decoration: const InputDecoration(
-                isDense: true,
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
               ),
             ),
           ),
@@ -825,7 +860,7 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    '完整提取自 SXP-Simon/shiori，零视觉改动。',
+                                    '本地体验书签、详情与剧场，支持切换主题和配色。',
                                     style: Theme.of(
                                       context,
                                     ).textTheme.bodyMedium,
@@ -888,7 +923,7 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
                           actionLabel: '前往探索',
                           actionIcon: Icons.explore_rounded,
                           bottomPadding: 24,
-                          onAction: () {},
+                          onAction: widget.onDiscover,
                         )
                       else if (_statePreview == 1)
                         const NouveauHomeSkeleton(shrinkWrap: true)
