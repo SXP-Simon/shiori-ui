@@ -340,6 +340,16 @@ ThemeData buildNouveauTheme(
       }),
     ),
     popupMenuTheme: PopupMenuThemeData(color: modalSurface),
+    tooltipTheme: TooltipThemeData(
+      constraints: const BoxConstraints(maxWidth: 360, minHeight: 30),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      textStyle: textTheme.labelMedium?.copyWith(color: scheme.onSurface),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(metrics.fieldRadius),
+        border: Border.all(color: p.hairline),
+        color: Color.alphaBlend(scheme.surfaceContainerHigh, scheme.surface),
+      ),
+    ),
     dropdownMenuTheme: DropdownMenuThemeData(
       textStyle: textTheme.bodyLarge,
       menuStyle: MenuStyle(

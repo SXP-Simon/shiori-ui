@@ -188,6 +188,7 @@ class NouveauNoticeBanner extends StatelessWidget {
     this.title,
     this.icon = Icons.info_outline_rounded,
     this.leading,
+    this.showLeading = true,
     this.iconColor,
     this.actionLabel,
     this.trailingIcon,
@@ -206,6 +207,9 @@ class NouveauNoticeBanner extends StatelessWidget {
   final String? title;
   final IconData icon;
   final Widget? leading;
+
+  /// Omit the illustration and its spacing for a short, text-only notice.
+  final bool showLeading;
   final Color? iconColor;
   final String? actionLabel;
   final IconData? trailingIcon;
@@ -319,8 +323,10 @@ class NouveauNoticeBanner extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              leading ?? Icon(icon, size: 19, color: tint),
-              const SizedBox(width: 10),
+              if (showLeading) ...[
+                leading ?? Icon(icon, size: 19, color: tint),
+                const SizedBox(width: 10),
+              ],
               Expanded(child: body(compact)),
               if (action != null) ...[const SizedBox(width: 10), action],
             ],

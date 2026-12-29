@@ -94,25 +94,11 @@ class NouveauTooltip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (message.trim().isEmpty) return child;
-    final theme = Theme.of(context);
-    final palette = context.nouveau;
     final width = (MediaQuery.sizeOf(context).width - 32).clamp(0.0, 360.0);
     return Tooltip(
       message: message,
       excludeFromSemantics: excludeFromSemantics,
       constraints: BoxConstraints(maxWidth: width, minHeight: 30),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      textStyle: theme.textTheme.labelMedium?.copyWith(
-        color: palette.scheme.onSurface,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(context.nouveauMetrics.fieldRadius),
-        border: Border.all(color: palette.hairline),
-        color: Color.alphaBlend(
-          palette.scheme.surfaceContainerHigh,
-          palette.scheme.surface,
-        ),
-      ),
       child: child,
     );
   }

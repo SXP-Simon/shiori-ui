@@ -163,6 +163,41 @@ void main() {
     expect(calls, 2);
   });
 
+  testWidgets('text-only notices wrap and expose a single retry target', (
+    tester,
+  ) async {
+    var calls = 0;
+    const message = 'Showing saved results. Try again later.';
+    await tester.pumpWidget(
+      _host(
+        NouveauNoticeBanner(
+          showLeading: false,
+          message: message,
+          actionTooltip: 'Retry',
+          onTap: () => calls++,
+        ),
+        scale: 2,
+      ),
+    );
+    expect(find.byIcon(Icons.info_outline_rounded), findsNothing);
+    expect(tester.getTopLeft(find.text(message)).dx, 12);
+    expect(
+      tester
+          .renderObject<RenderParagraph>(find.text(message))
+          .didExceedMaxLines,
+      isFalse,
+    );
+    final retry = find.byTooltip('Retry');
+    final node = tester.getSemantics(find.text(message));
+    expect(tester.getSemantics(retry).id, node.id);
+    expect(node.flagsCollection.isButton, isTrue);
+    await tester.tap(retry);
+    expect(calls, 1);
+    await tester.tap(find.text(message));
+    expect(calls, 2);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('select pill has no enabled action with an empty option list', (
     tester,
   ) async {
