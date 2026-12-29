@@ -60,6 +60,7 @@ export 'src/detail/nouveau_episode_pill_grid.dart';
 export 'src/detail/nouveau_expandable_text.dart';
 export 'src/detail/nouveau_season_strip.dart';
 export 'src/navigation/nouveau_adaptive_shell.dart';
+export 'src/navigation/nouveau_option_picker.dart';
 export 'src/navigation/nouveau_tabs.dart';
 export 'src/overlays/nouveau_dialog.dart';
 export 'src/overlays/nouveau_image_gallery.dart';

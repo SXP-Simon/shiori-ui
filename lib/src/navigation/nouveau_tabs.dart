@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../primitives/nouveau_drag_scroll.dart';
+import '../primitives/nouveau_pills.dart';
 import '../primitives/prism_segmented_pill.dart';
 import '../theme/nouveau_theme.dart';
 
@@ -103,8 +104,25 @@ class _NouveauScrollStripState extends State<NouveauScrollStrip> {
   }
 }
 
+/// Pick the treatment independently of how tab selection is stored.
+enum NouveauTabStyle { pills, segmented, underlined }
+
 /// Scrollable tabs that reveal the selected item without moving a parent list.
+///
+/// [options] is displayed in iteration order. Its keys are stable identifiers,
+/// so changing locale doesn't move the user's selection. Manual scrolling
+/// doesn't change the selection or snap back to it.
 class NouveauTabs<T> extends StatefulWidget {
+  const NouveauTabs({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onSelect,
+    this.style = NouveauTabStyle.pills,
+    this.padding = EdgeInsets.zero,
+    this.compact = true,
+  });
+
   const NouveauTabs.segmented({
     super.key,
     required this.options,
@@ -112,7 +130,7 @@ class NouveauTabs<T> extends StatefulWidget {
     required this.onSelect,
     this.padding = EdgeInsets.zero,
     this.compact = true,
-  }) : _underline = false;
+  }) : style = NouveauTabStyle.segmented;
 
   const NouveauTabs.underlined({
     super.key,
@@ -120,10 +138,10 @@ class NouveauTabs<T> extends StatefulWidget {
     required this.selected,
     required this.onSelect,
     this.padding = EdgeInsets.zero,
-  }) : _underline = true,
+  }) : style = NouveauTabStyle.underlined,
        compact = true;
 
-  final bool _underline;
+  final NouveauTabStyle style;
   final Map<T, String> options;
   final T selected;
   final ValueChanged<T> onSelect;
@@ -135,6 +153,7 @@ class NouveauTabs<T> extends StatefulWidget {
 
 class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
   final _key = GlobalKey();
+  bool _pendingReveal = false;
   @override
   void initState() {
     super.initState();
@@ -147,18 +166,32 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
     if (old.selected != widget.selected) {
       _reveal(true);
     } else if (old.options.length != widget.options.length ||
-        old._underline != widget._underline) {
+        old.style != widget.style) {
       _reveal(false);
     }
   }
 
   void _reveal(bool animate) {
+    if (_pendingReveal) return;
+    _pendingReveal = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pendingReveal = false;
       if (!mounted) return;
       final c = _key.currentContext;
       final render = c?.findRenderObject();
-      if (c == null || render == null || !render.attached) return;
-      Scrollable.maybeOf(c, axis: Axis.horizontal)?.position.ensureVisible(
+      final viewport = context.findRenderObject();
+      if (c == null ||
+          render is! RenderBox ||
+          !render.attached ||
+          viewport is! RenderBox ||
+          !viewport.attached) {
+        return;
+      }
+      final left = render.localToGlobal(Offset.zero, ancestor: viewport).dx;
+      if (left >= 0 && left + render.size.width <= viewport.size.width) return;
+      final position = Scrollable.maybeOf(c, axis: Axis.horizontal)?.position;
+      if (position == null || !position.hasContentDimensions) return;
+      position.ensureVisible(
         render,
         alignment: .5,
         duration: animate && !MediaQuery.disableAnimationsOf(c)
@@ -171,30 +204,46 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final strip = NouveauScrollStrip(
-      padding: widget.padding,
-      spacing: 0,
-      children: [
-        if (widget._underline)
-          for (final entry in widget.options.entries)
-            _underlineTab(context, entry)
-        else
-          PrismSegmentedPill<T>(
-            options: [
-              for (final option in widget.options.entries)
-                PillOption<T>(
-                  value: option.key,
-                  label: option.value,
-                  key: option.key == widget.selected ? _key : null,
-                ),
-            ],
-            selected: widget.selected,
-            onChanged: widget.onSelect,
-            compact: widget.compact,
-          ),
-      ],
+    final strip = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (event) {
+        if (event.depth == 0) _reveal(false);
+        return false;
+      },
+      child: NouveauScrollStrip(
+        padding: widget.padding,
+        spacing: widget.style == NouveauTabStyle.pills ? 8 : 0,
+        children: [
+          if (widget.style == NouveauTabStyle.underlined)
+            for (final entry in widget.options.entries)
+              _underlineTab(context, entry)
+          else if (widget.style == NouveauTabStyle.pills)
+            for (final entry in widget.options.entries)
+              NouveauSelectablePill(
+                key: entry.key == widget.selected ? _key : null,
+                label: entry.value,
+                selected: entry.key == widget.selected,
+                onTap: () {
+                  if (entry.key != widget.selected) widget.onSelect(entry.key);
+                },
+              )
+          else if (widget.options.isNotEmpty)
+            PrismSegmentedPill<T>(
+              options: [
+                for (final option in widget.options.entries)
+                  PillOption<T>(
+                    value: option.key,
+                    label: option.value,
+                    key: option.key == widget.selected ? _key : null,
+                  ),
+              ],
+              selected: widget.selected,
+              onChanged: widget.onSelect,
+              compact: widget.compact,
+            ),
+        ],
+      ),
     );
-    if (!widget._underline) return strip;
+    if (widget.style != NouveauTabStyle.underlined) return strip;
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
