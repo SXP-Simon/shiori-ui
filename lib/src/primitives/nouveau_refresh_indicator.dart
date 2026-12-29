@@ -81,6 +81,16 @@ class NouveauRefreshIndicatorState extends State<NouveauRefreshIndicator> {
   Completer<void>? _running;
   Completer<void>? _showing;
   bool _visible = false;
+  late bool _reduced;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduced = MediaQuery.disableAnimationsOf(context);
+    // Only noSpinner reports a canceled drag. When switching to the native
+    // spinner mid-pull, discard that preview but preserve any active request.
+    if (!_reduced && _running == null) _visible = false;
+  }
 
   /// Starts the same operation as a pull, or joins the existing request.
   ///
@@ -135,7 +145,7 @@ class NouveauRefreshIndicatorState extends State<NouveauRefreshIndicator> {
         try {
           await report(error, stack);
         } catch (failure, trace) {
-          _report(failure, trace);
+          if (mounted) _report(failure, trace);
         }
       }
     } finally {
@@ -201,8 +211,7 @@ class NouveauRefreshIndicatorState extends State<NouveauRefreshIndicator> {
       if (widget.semanticsValue?.trim().isNotEmpty == true)
         widget.semanticsValue!,
     ].join(', ');
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    final indicator = reduced
+    final indicator = _reduced
         ? RefreshIndicator.noSpinner(
             key: _indicator,
             onRefresh: _start,
@@ -249,7 +258,7 @@ class NouveauRefreshIndicatorState extends State<NouveauRefreshIndicator> {
             child: Stack(
               children: [
                 indicator,
-                if (reduced && _visible) _staticIndicator(colors, label),
+                if (_reduced && _visible) _staticIndicator(colors, label),
               ],
             ),
           ),

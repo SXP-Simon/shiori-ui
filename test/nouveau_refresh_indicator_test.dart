@@ -551,4 +551,75 @@ void main() {
     await t.pumpAndSettle();
     expect(calls, 1);
   });
+
+  testWidgets(
+    'canceling a pull after a motion change restores screen reader actions',
+    (t) async {
+      var calls = 0;
+      Widget page(bool reduced) => _app(
+        NouveauRefreshIndicator(
+          onRefresh: () async {
+            calls++;
+          },
+          child: _list(),
+        ),
+        reduced: reduced,
+      );
+      await t.pumpWidget(page(true));
+      final region = find.byType(NouveauRefreshIndicator);
+      final action = t
+          .getSemantics(region)
+          .getSemanticsData()
+          .customSemanticsActionIds!
+          .single;
+      final gesture = await t.startGesture(t.getCenter(find.byType(ListView)));
+      await gesture.moveBy(const Offset(0, 22));
+      await t.pump();
+      await gesture.moveBy(const Offset(0, 52));
+      await t.pump();
+      expect(find.byType(NouveauSpinner), findsOneWidget);
+      await t.pumpWidget(page(false));
+      await gesture.moveBy(const Offset(0, -32));
+      await t.pump();
+      await gesture.up();
+      await t.pumpAndSettle();
+      expect(calls, 0);
+      expect(
+        t.getSemantics(region).getSemanticsData().customSemanticsActionIds,
+        contains(action),
+      );
+      await t.pumpWidget(page(true));
+      expect(find.byType(NouveauSpinner), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a late failure in the async error handler is ignored after disposal',
+    (t) async {
+      final key = GlobalKey<NouveauRefreshIndicatorState>();
+      final handling = Completer<void>();
+      var handled = false;
+      await t.pumpWidget(
+        _app(
+          NouveauRefreshIndicator(
+            key: key,
+            onRefresh: () => Future<void>.error(Exception('expired')),
+            onError: (_, _) {
+              handled = true;
+              return handling.future;
+            },
+            child: _list(),
+          ),
+        ),
+      );
+      final request = key.currentState!.show();
+      await _snap(t);
+      expect(handled, isTrue);
+      await t.pumpWidget(const SizedBox.shrink());
+      await request;
+      handling.completeError(Exception('detached'));
+      await t.pump();
+      expect(t.takeException(), isNull);
+    },
+  );
 }
