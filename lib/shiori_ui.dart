@@ -91,6 +91,7 @@ export 'src/primitives/nouveau_button.dart';
 export 'src/primitives/nouveau_choice_card.dart';
 export 'src/primitives/nouveau_content_blocks.dart';
 export 'src/primitives/nouveau_drag_scroll.dart';
+export 'src/primitives/nouveau_fields.dart';
 export 'src/primitives/nouveau_feedback_controls.dart';
 export 'src/primitives/nouveau_inline_image.dart';
 export 'src/primitives/nouveau_network_image.dart';
