@@ -1,19 +1,35 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'package:flutter/services.dart';
 
 import '../primitives/nouveau_network_image.dart';
 import '../primitives/prism_press.dart';
+import '../theme/nouveau_labels.dart';
 import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 
 /// Shared spacing and two-line title height for the feed, library and skeletons.
 @immutable
 class NouveauPosterLayout {
-  const NouveauPosterLayout._(this.padding, this.grid);
+  const NouveauPosterLayout._(
+    this.padding,
+    this.contentWidth,
+    this.cardWidth,
+    this.grid,
+  );
 
   static const double maxContentWidth = 1200;
   final double padding;
+
+  /// Available width after applying [padding] to both sides.
+  final double contentWidth;
+
+  /// Width of a single grid tile, useful for selecting a poster resolution.
+  final double cardWidth;
+
   final SliverGridDelegateWithFixedCrossAxisCount grid;
 
   static double inset(double width) =>
@@ -24,11 +40,16 @@ class NouveauPosterLayout {
   static bool stackSpotlightActions(double contentWidth, TextScaler scaler) =>
       scaler.scale(14) > 22 && contentWidth < scaler.scale(14) * 11.5;
 
+  /// Height shared by the hero carousel and its loading placeholder.
+  ///
+  /// Pass the width of the carousel itself, such as [contentWidth] for an
+  /// inset feed. Leave room for a second action row at large text sizes.
   static double spotlightHeight(
     double width, {
     TextScaler textScaler = TextScaler.noScaling,
   }) {
     if (width >= 620) return (width * .34).clamp(300.0, 376.0);
+    if (textScaler.scale(14) <= 18) return (width * .72).clamp(248.0, 284.0);
     final regular = (width + 14).clamp(260.0, 334.0);
     if (!stackSpotlightActions(width - 40, textScaler)) return regular;
     // Two title lines, one badge, one subtitle, two actions and their gaps.
@@ -58,6 +79,8 @@ class NouveauPosterLayout {
     final tile = (available - gap * (columns - 1)) / columns;
     return NouveauPosterLayout._(
       padding,
+      available,
+      tile,
       SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: columns,
         crossAxisSpacing: gap,
@@ -74,6 +97,8 @@ class NouveauPosterCard extends StatefulWidget {
     super.key,
     required this.title,
     required this.onTap,
+    this.onSecondaryAction,
+    this.secondaryActionLabel,
     this.posterUrl = '',
     this.fallbackUrl = '',
     this.subCount = 0,
@@ -86,6 +111,16 @@ class NouveauPosterCard extends StatefulWidget {
 
   final String title;
   final VoidCallback onTap;
+
+  /// Optional action for long press, right-click, Shift+F10, the context menu
+  /// key and the screen reader's long-press gesture. Enter and Space still
+  /// trigger [onTap]. Return the menu's future to prevent duplicate openings.
+  final FutureOr<void> Function()? onSecondaryAction;
+
+  /// Accessible action name, for example "Recommendation preferences".
+  /// Defaults to the locale's "More actions" when [onSecondaryAction] is set.
+  final String? secondaryActionLabel;
+
   final String posterUrl;
   final String fallbackUrl;
   final int subCount;
@@ -104,6 +139,67 @@ typedef AnimePosterCard = NouveauPosterCard;
 
 class _NouveauPosterCardState extends State<NouveauPosterCard> {
   bool _hovered = false;
+  bool _secondaryPending = false;
+
+  Future<void> _invokeSecondary() async {
+    final action = widget.onSecondaryAction;
+    if (action == null || _secondaryPending) return;
+    _secondaryPending = true;
+    try {
+      await action();
+    } finally {
+      _secondaryPending = false;
+    }
+  }
+
+  Widget _button(BuildContext context, {required Widget child}) {
+    final secondary = widget.onSecondaryAction == null
+        ? null
+        : _invokeSecondary;
+    final primary = PrismPress(
+      onTap: widget.onTap,
+      onLongPress: secondary,
+      scaleDown: 0.972,
+      child: child,
+    );
+    // Keep the ancestry of the focusable button stable when filtering a
+    // recommendation adds or removes the menu on an already focused tile.
+    final label = widget.secondaryActionLabel?.trim() ?? '';
+    final name = secondary == null
+        ? null
+        : label.isNotEmpty
+        ? label
+        : context.nouveauText('更多操作', 'More actions');
+    // Android can name the standard long-press gesture. VoiceOver ignores
+    // hint overrides, so expose a named action on the other platforms.
+    final useHint = Theme.of(context).platform == TargetPlatform.android;
+    return CallbackShortcuts(
+      bindings: secondary == null
+          ? const {}
+          : {
+              const SingleActivator(
+                LogicalKeyboardKey.f10,
+                shift: true,
+                includeRepeats: false,
+              ): secondary,
+              const SingleActivator(
+                LogicalKeyboardKey.contextMenu,
+                includeRepeats: false,
+              ): secondary,
+            },
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        onSecondaryTap: secondary,
+        child: Semantics(
+          onLongPressHint: useHint ? name : null,
+          customSemanticsActions: useHint || secondary == null || name == null
+              ? null
+              : {CustomSemanticsAction(label: name): secondary},
+          child: primary,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -121,9 +217,8 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: PrismPress(
-        onTap: widget.onTap,
-        scaleDown: 0.972,
+      child: _button(
+        context,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
