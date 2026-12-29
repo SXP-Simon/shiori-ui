@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../primitives/nouveau_content_blocks.dart';
+import '../primitives/nouveau_text.dart';
 import '../primitives/prism_press.dart';
 import '../theme/nouveau_labels.dart';
 import '../theme/nouveau_theme.dart';
@@ -156,7 +157,7 @@ class NouveauArticle extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: children,
       );
-      return preview ? body : SelectionArea(child: body);
+      return NouveauSelectionArea(enabled: !preview, child: body);
     },
   );
 

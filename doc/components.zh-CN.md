@@ -10,6 +10,10 @@
 
 ## 设计公开 API
 
+组件从 `Theme.of(context).textTheme` 取得文字样式。`NouveauTypography` 在其上提供 `sectionHeading`、`groupHeading`、`itemTitle`、`inlineAction`、`metadataLabel`、`metadataValue` 和 `helpParagraph`。保留宿主指定的字体、基础字号和前景色。表单校验走 `NouveauFormMessage.error`，避免额外包一层重复读屏通知。
+
+单个字符串用 `NouveauSelectableText`。跨段落选择时将 `NouveauSelectionArea` 放在文章外层，预览或需要排除的子控件可用 `enabled: false`。清除选区的回调值统一为 `null`。宿主不要记录用户选中的文字。
+
 - 单一职责，按需要提供命名构造函数。`NouveauButton.variant` 表达操作层级，`NouveauChip.choice` 表达选择，`NouveauPage.settings` 表达阅读列宽。复用受控值及回调，避免大量相互矛盾的布尔参数。必需参数用 `required`。能常量构造的组件接受 `const` 和 `super.key`。
 - 值由调用方持有。区分“没有选择”“已选择但选项失效”“不可用”“正在执行”。禁用时回调可以为 `null`，键盘和语义动作也要禁用。失效选择保留空态，禁止自行写回第一项。
 - 列表和菜单使用稳定的键与真实 ID。切换语言、滚动、刷新、排序和窗口变化后保留选中项及焦点。异步菜单关闭时复核组件仍挂载，且目标选项仍存在、可用。外部传入的控制器或焦点节点由创建方释放。

@@ -72,6 +72,9 @@ void main() {
     expect(find.textContaining('没有匹配'), findsOneWidget);
     await query('进度');
     expect(find.byType(NouveauSlider), findsOneWidget);
+    await query('NouveauSelectionArea');
+    expect(find.textContaining('跨段落选择'), findsOneWidget);
+    expect(find.byType(NouveauSelectionArea), findsOneWidget);
     await query('Toast');
     await _tap(t, find.byTooltip('移除标签'));
     expect(find.text('已移除标签'), findsOneWidget);

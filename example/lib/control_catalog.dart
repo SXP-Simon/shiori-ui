@@ -216,6 +216,27 @@ class _ControlCatalogState extends State<ControlCatalog> {
 )''',
       ),
       (
+        name: _tr('跨段选择', 'Paragraph selection'),
+        types: 'NouveauSelectionArea · NouveauSelectableText',
+        preview: () => NouveauSelectionArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(_tr('试试长按并拖动，跨段落选择。', 'Press and drag across paragraphs.')),
+              Text(
+                _tr('也可以用键盘全选。', 'You can also select all with the keyboard.'),
+              ),
+            ],
+          ),
+        ),
+        sample: '''const NouveauSelectionArea(
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [Text('First'), Text('Second')],
+  ),
+)''',
+      ),
+      (
         name: _tr('列表排序与刷新', 'Reorder and refresh'),
         types:
             'NouveauReorderableList · NouveauReorderableRow · NouveauRefreshIndicator',
@@ -280,7 +301,7 @@ class _ControlCatalogState extends State<ControlCatalog> {
                               header: true,
                               child: Text(
                                 item.name,
-                                style: theme.textTheme.titleMedium,
+                                style: theme.textTheme.sectionHeading,
                               ),
                             ),
                             const SizedBox(height: 4),

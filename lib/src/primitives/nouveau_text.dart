@@ -4,6 +4,47 @@ import 'package:flutter/material.dart';
 /// but stays selectable. The host decides whether to offer a separate action.
 enum NouveauTextRole { body, detail, title, link, path, code }
 
+/// Allows one continuous selection across text, links and paragraph widgets.
+///
+/// Use a single region for a whole document. For an individual string with
+/// opinionated typography, use [NouveauSelectableText]. When [enabled] is
+/// false the child keeps its own gestures, but ancestors cannot select its
+/// contents. This is useful for controls or previews within a longer article.
+///
+/// [focusNode] belongs to the caller. [onSelectionChanged] receives the
+/// selected plain text, or null after clearing. The component never copies
+/// text without the platform's usual copy action.
+class NouveauSelectionArea extends StatelessWidget {
+  const NouveauSelectionArea({
+    super.key,
+    required this.child,
+    this.enabled = true,
+    this.focusNode,
+    this.onSelectionChanged,
+  });
+
+  final Widget child;
+  final bool enabled;
+  final FocusNode? focusNode;
+  final ValueChanged<String?>? onSelectionChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!enabled) return SelectionContainer.disabled(child: child);
+    final changed = onSelectionChanged;
+    return SelectionArea(
+      focusNode: focusNode,
+      onSelectionChanged: changed == null
+          ? null
+          : (content) {
+              final text = content?.plainText;
+              changed(text == null || text.isEmpty ? null : text);
+            },
+      child: child,
+    );
+  }
+}
+
 /// Native selection handles, copying and text scaling with Shiori typography.
 ///
 /// Use [NouveauTextRole.path] for left-to-right file paths in any locale.

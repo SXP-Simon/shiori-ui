@@ -76,6 +76,40 @@ extension NouveauContextX on BuildContext {
   }
 }
 
+/// Shared text roles for composing a page with the current [TextTheme].
+///
+/// These roles retain the host's locale, font family, spacing and contrast.
+/// For example, set a section title's style to
+/// `Theme.of(context).textTheme.sectionHeading`. Apply a semantic color at the
+/// point of use when the same role appears on a different surface.
+extension NouveauTypography on TextTheme {
+  /// A title for an independent section or a sheet.
+  TextStyle? get sectionHeading =>
+      titleMedium?.copyWith(fontWeight: FontWeight.w700);
+
+  /// A compact heading over a group of rows.
+  TextStyle? get groupHeading =>
+      titleSmall?.copyWith(fontWeight: FontWeight.w700);
+
+  /// A row title under a group heading.
+  TextStyle? get itemTitle => titleSmall?.copyWith(fontWeight: FontWeight.w600);
+
+  /// A short, actionable label inside continuous text.
+  TextStyle? get inlineAction =>
+      labelLarge?.copyWith(fontWeight: FontWeight.w700);
+
+  /// A small label such as a count or a metadata heading.
+  TextStyle? get metadataLabel =>
+      labelSmall?.copyWith(fontWeight: FontWeight.w600);
+
+  /// The value aligned to the label in a row of metadata.
+  TextStyle? get metadataValue =>
+      bodyMedium?.copyWith(fontWeight: FontWeight.w500, height: 1.35);
+
+  /// Multi-line instructions for fields and pickers.
+  TextStyle? get helpParagraph => bodySmall?.copyWith(height: 1.5);
+}
+
 /// Transparent system bars over the actual surface, including dark media
 /// surfaces inside a light app. iOS expects the background brightness, while
 /// Android expects the icon brightness for each bar.

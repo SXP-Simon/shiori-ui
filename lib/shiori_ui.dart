@@ -4,7 +4,8 @@
 /// for bookmark editing, feedback, artwork export and a media-free player.
 ///
 /// - **Theme & Palettes**: [BotanicalPalette], [NouveauColors], [NouveauPalette],
-///   [NouveauMotion], [NouveauThemeExtension], [NouveauContextX], [buildNouveauTheme]
+///   [NouveauMotion], [NouveauThemeExtension], [NouveauContextX],
+///   [NouveauTypography], [buildNouveauTheme]
 /// - **Metrics and surfaces**: [NouveauMetrics], [NouveauControlSize],
 ///   [NouveauMetricsContext], [NouveauPage], [NouveauAppBar], [NouveauCard],
 ///   [NouveauDivider], [nouveauSystemBars], [nouveauPageTransitions]
@@ -12,7 +13,8 @@
 ///   [NouveauTooltip], [NouveauBadge], [NouveauMenu], [NouveauMenuItem],
 ///   [NouveauActionButtons], [NouveauHeadingBar]
 /// - **Forms and rows**: [NouveauTextField], [NouveauFieldStyle],
-///   [NouveauFormMessage], [NouveauSelectableText], [NouveauTextRole],
+///   [NouveauFormMessage], [NouveauSelectableText], [NouveauSelectionArea],
+///   [NouveauTextRole],
 ///   [NouveauDropdown], [NouveauChip], [NouveauListTile], [NouveauSwitch],
 ///   [NouveauSwitchTile], [NouveauCheckboxTile], [NouveauExpansionTile],
 ///   [NouveauSlider], [NouveauProgressBar], [NouveauSpinner]

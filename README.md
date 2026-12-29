@@ -77,8 +77,8 @@ Read `context.nouveau` inside a themed widget. Use `accentFill` and `accentStrok
 | Category | Exports |
 | --- | --- |
 | **Pages and actions** | `NouveauPage`, `NouveauAppBar`, `NouveauButton`, `NouveauButtonVariant`, `NouveauIconButton`, `NouveauMenu`, `NouveauMenuItem`, `NouveauTooltip`, `NouveauBadge`, `NouveauLicensePage` |
-| **Metrics** | `NouveauMetrics`, `NouveauControlSize`, `buildNouveauTheme`, `nouveauSystemBars`, `nouveauPageTransitions` |
-| **Input** | `NouveauTextField`, `NouveauFieldStyle`, `NouveauDropdown`, `NouveauSelectableText`, `NouveauTextRole`, `NouveauFormMessage`, `NouveauSlider` |
+| **Metrics** | `NouveauMetrics`, `NouveauTypography`, `NouveauControlSize`, `buildNouveauTheme`, `nouveauSystemBars`, `nouveauPageTransitions` |
+| **Input** | `NouveauTextField`, `NouveauFieldStyle`, `NouveauDropdown`, `NouveauSelectableText`, `NouveauSelectionArea`, `NouveauTextRole`, `NouveauFormMessage`, `NouveauSlider` |
 | **Rows** | `NouveauCard`, `NouveauListTile`, `NouveauExpansionTile`, `NouveauCheckboxTile`, `NouveauSwitch`, `NouveauSwitchTile`, `NouveauChip`, `NouveauDivider`, `NouveauReorderableList`, `NouveauReorderableRow` |
 | **Tabs and actions** | `NouveauTabs`, `NouveauHeadingBar`, `NouveauActionButtons`, `NouveauScrollStrip`, `NouveauSelectPill`, `NouveauOptionPicker`, `NouveauRefreshIndicator` |
 | **Feedback** | `NouveauProgressBar`, `NouveauSpinner`, `NouveauToast`, `showNouveauToast`, `dismissNouveauToast`, `NouveauDialog`, `showNouveauConfirmation`, `showNouveauMessage`, `NouveauChoiceCard` |

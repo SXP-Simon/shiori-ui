@@ -20,12 +20,7 @@ class NouveauThreadToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final heading = Semantics(
       header: true,
-      child: Text(
-        title,
-        style: Theme.of(
-          context,
-        ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-      ),
+      child: Text(title, style: Theme.of(context).textTheme.groupHeading),
     );
     final buttons = Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -94,9 +89,7 @@ class NouveauThreadSummary extends StatelessWidget {
           if (title != null && title!.isNotEmpty) ...[
             Text(
               title!,
-              style: highlighted
-                  ? text.titleSmall?.copyWith(fontWeight: FontWeight.w700)
-                  : text.titleSmall,
+              style: highlighted ? text.groupHeading : text.titleSmall,
             ),
             SizedBox(height: highlighted ? 4 : 6),
           ],

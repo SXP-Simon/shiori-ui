@@ -421,7 +421,7 @@ class _FormattedNoticeState extends State<_FormattedNotice> {
       final paragraphs = snapshot.requireData;
       if (paragraphs.isEmpty) return const _EmptyNotice();
       return LayoutBuilder(
-        builder: (context, constraints) => SelectionArea(
+        builder: (context, constraints) => NouveauSelectionArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

@@ -76,7 +76,7 @@ class NouveauDownloadCard extends StatelessWidget {
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: style.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                style: style.groupHeading,
               );
               final chevron = onOpen == null
                   ? null

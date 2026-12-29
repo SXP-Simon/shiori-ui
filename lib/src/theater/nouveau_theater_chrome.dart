@@ -1517,9 +1517,7 @@ class NouveauTheaterDesktopBar extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: textTheme.sectionHeading,
                     ),
                   ),
                   if (onTitleTap != null) ...[

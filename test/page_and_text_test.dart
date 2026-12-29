@@ -20,6 +20,101 @@ Widget _host(
 );
 
 void main() {
+  test('semantic text roles keep the active font, size and palette', () {
+    for (final brightness in Brightness.values) {
+      final text = buildNouveauTheme(
+        BotanicalPalette.coralRose,
+        brightness,
+      ).textTheme.apply(fontFamily: 'Reader');
+      for (final (role, source) in [
+        (text.sectionHeading, text.titleMedium),
+        (text.groupHeading, text.titleSmall),
+        (text.itemTitle, text.titleSmall),
+        (text.inlineAction, text.labelLarge),
+        (text.metadataLabel, text.labelSmall),
+        (text.metadataValue, text.bodyMedium),
+        (text.helpParagraph, text.bodySmall),
+      ]) {
+        expect(role, isNotNull);
+        expect(role!.fontFamily, 'Reader');
+        expect(role.color, source!.color);
+        expect(role.fontSize, source.fontSize);
+      }
+      expect(
+        text.groupHeading!.fontWeight!.index,
+        greaterThan(text.itemTitle!.fontWeight!.index),
+      );
+    }
+  });
+
+  testWidgets('one keyboard selection spans paragraphs and skips controls', (
+    t,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    String? selection;
+    await t.pumpWidget(
+      _host(
+        NouveauSelectionArea(
+          focusNode: focus,
+          onSelectionChanged: (plainText) => selection = plainText,
+          child: const Column(
+            children: [
+              Text('First paragraph'),
+              NouveauSelectionArea(enabled: false, child: Text('Action')),
+              Text('第二段'),
+            ],
+          ),
+        ),
+        scale: 2,
+        brightness: Brightness.dark,
+      ),
+    );
+    expect(find.byType(SelectionArea), findsOneWidget);
+    focus.requestFocus();
+    await t.pump();
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await t.pump();
+    expect(selection, contains('First paragraph'));
+    expect(selection, contains('第二段'));
+    expect(selection, isNot(contains('Action')));
+    await t.tap(find.text('第二段'));
+    await t.pump();
+    expect(selection, isNull);
+    await t.pumpWidget(const SizedBox());
+    expect(focus.hasFocus, isFalse);
+    expect(focus.parent, isNull);
+    await t.pumpWidget(
+      _host(Focus(focusNode: focus, child: const Text('Next'))),
+    );
+    focus.requestFocus();
+    await t.pump();
+    expect(focus.hasPrimaryFocus, isTrue);
+  });
+
+  testWidgets('selection can be disabled without swallowing link actions', (
+    t,
+  ) async {
+    var taps = 0;
+    await t.pumpWidget(
+      _host(
+        NouveauSelectionArea(
+          enabled: false,
+          child: NouveauButton(
+            label: const Text('Open source'),
+            onPressed: () => taps++,
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(SelectionArea), findsNothing);
+    await t.tap(find.text('Open source'));
+    await t.pumpAndSettle();
+    expect(taps, 1);
+  });
+
   testWidgets(
     'settings center only the reading column and respond to resizing',
     (t) async {

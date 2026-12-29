@@ -199,10 +199,7 @@ class NouveauPostCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (title != null)
-          DefaultTextStyle.merge(
-            style: type.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-            child: title!,
-          ),
+          DefaultTextStyle.merge(style: type.sectionHeading, child: title!),
         if (body != null) ...[
           if (title != null) const SizedBox(height: 6),
           body!,

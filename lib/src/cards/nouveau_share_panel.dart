@@ -57,12 +57,7 @@ class NouveauSharePreview extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          content.title,
-                          style: theme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                        Text(content.title, style: theme.sectionHeading),
                         if (content.subtitle.isNotEmpty)
                           Text(content.subtitle, style: secondary),
                         if (content.metadata.isNotEmpty) ...[
