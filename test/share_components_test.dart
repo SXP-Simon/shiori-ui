@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shiori_ui/shiori_ui.dart';
 
@@ -31,6 +33,48 @@ Widget _app(
 );
 
 void main() {
+  testWidgets('a fitted artwork fades to paper without a dark bottom seam', (
+    t,
+  ) async {
+    final preview = GlobalKey();
+    const width = 358.0; // A 390 dp screen, inset by 16 dp on each side.
+    await t.pumpWidget(
+      _app(
+        RepaintBoundary(
+          key: preview,
+          child: const SizedBox(
+            width: width,
+            child: NouveauShareCard(
+              content: NouveauShareContent(title: 'A'),
+              cover: SizedBox(),
+              backdrop: ColoredBox(color: Colors.black),
+            ),
+          ),
+        ),
+      ),
+    );
+    final boundary = t.renderObject<RenderRepaintBoundary>(find.byKey(preview));
+    await t.runAsync(() async {
+      const ratio = 3.0;
+      final image = await boundary.toImage(pixelRatio: ratio);
+      try {
+        final rgba = (await image.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
+        ))!;
+        // Read in the empty margin outside the illustration, near its fade.
+        int red(int y) =>
+            rgba.getUint8((y * image.width + image.width - 30) * 4);
+        final edge = (166 * width / 360 * ratio).floor();
+        final paper = red(edge + 4);
+        for (var y = edge - 2; y <= edge + 2; y++) {
+          expect(red(y), closeTo(paper, 2), reason: 'artwork edge at row $y');
+        }
+      } finally {
+        image.dispose();
+      }
+    });
+  });
+
   testWidgets('text preview reflows and the final unpaired command expands', (
     t,
   ) async {

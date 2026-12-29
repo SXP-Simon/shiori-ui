@@ -290,7 +290,13 @@ class _Backdrop extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: [
-      ExcludeSemantics(child: child),
+      // Keep the artwork inside the opaque end of the gradient. When a
+      // preview scales by a fractional factor, anti-aliasing both bottom
+      // edges on the same row would let a hairline of artwork show through.
+      Padding(
+        padding: const EdgeInsets.only(bottom: 2),
+        child: ClipRect(child: ExcludeSemantics(child: child)),
+      ),
       DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -302,7 +308,7 @@ class _Backdrop extends StatelessWidget {
               paper.withValues(alpha: .94),
               paper,
             ],
-            stops: const [0, .38, .73, 1],
+            stops: const [0, .38, .73, .98],
           ),
         ),
       ),
