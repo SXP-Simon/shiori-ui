@@ -74,6 +74,32 @@ MaterialApp(
 
 Read `context.nouveau` inside a themed widget. Use `accentFill` and `accentStroke` for a selected control, `accentInk` for its text and icon, and `accentHighlight` while pressed. Use the opaque `scheme.primaryContainer` over artwork. For theme pickers, pass `NouveauPalette.of(kind, brightness).swatchColor` to each `NouveauBotanicalOrb`.
 
+## Empty lists and retries
+
+Place `NouveauCrestEmptyState.sliver` last in a vertical `CustomScrollView`. It centers the crest, message, action and optional `footer` together below the header. On short screens the whole page scrolls. In the example, open **书签匣 → 空态与骨架 → 预览加载失败** and tap retry or pull down to return.
+
+```dart
+Widget emptyShelf(BuildContext context, Widget header, VoidCallback browse) {
+  return CustomScrollView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    slivers: [
+      SliverToBoxAdapter(child: header),
+      NouveauCrestEmptyState.sliver(
+        title: 'No bookmarks yet',
+        subtitle: 'Use the bookmark on a show to save it here.',
+        actionLabel: 'Explore',
+        onAction: browse,
+        bottomPadding: NouveauAdaptiveShell.bottomInsetOf(context),
+      ),
+    ],
+  );
+}
+```
+
+Read the inset inside the shell page. It includes the space covered by the dock and the remaining bottom safe area. If the enclosing layout already reserves this space, leave the sliver’s `bottomPadding` at zero. Regular lists and grids can use `NouveauAdaptiveShell.scrollPaddingOf(context)` for the inset plus 24 logical pixels of spacing.
+
+Use `NouveauSliverRemainingSpace(child: notice)` for a custom notice. In a card or bounded panel, use the box constructor `NouveauCrestEmptyState`. Its original bottom allowance is 96 logical pixels, so set `bottomPadding: 0` inside an already padded card.
+
 ## Component Catalog
 
 | Category | Exports |
@@ -95,7 +121,7 @@ Read `context.nouveau` inside a themed widget. Use `accentFill` and `accentStrok
 | **Navigation & Search** | `NouveauAdaptiveShell`, `NouveauSearchBar`, `NouveauCapsuleIconButton`, `NouveauFilterCapsuleButton`, `NouveauGoldSpinActionButton`, `NouveauFilterOption`, `NouveauFilterGroupData`, `NouveauLabeledFilterRow`, `NouveauFilterPanel` |
 | **Cards & Timeline** | `NouveauPosterLayout`, `NouveauPosterCard` (`AnimePosterCard`), `NouveauAudioDualBadge`, `ResumeBackdropCard` (`NouveauResumeCard`), `NouveauHeroSlide`, `NouveauHeroSpotlightCarousel`, `RankMedallion`, `NouveauRankingRowCard`, `NouveauVineTimelineRow` |
 | **Detail** | `NouveauDetailHeroHeader`, `NouveauSeasonItem`, `NouveauSeasonStrip`, `NouveauExpandableText`, `NouveauEpisodeItem`, `NouveauEpisodePillGrid` |
-| **Overlays & States** | `NouveauGlassBottomSheet`, `showNouveauGlassBottomSheet`, `NouveauEditorSurface`, `NouveauPillFieldSurface`, `NouveauSelectOption`, `NouveauSelectOptionTile`, `showNouveauSelectOptionSheet`, `NouveauCrestEmptyState`, `NouveauHomeSkeleton`, `NouveauPosterGridSkeleton`, `NouveauTimelineSkeleton` |
+| **Overlays & States** | `NouveauGlassBottomSheet`, `showNouveauGlassBottomSheet`, `NouveauEditorSurface`, `NouveauPillFieldSurface`, `NouveauSelectOption`, `NouveauSelectOptionTile`, `showNouveauSelectOptionSheet`, `NouveauCrestEmptyState`, `NouveauSliverRemainingSpace`, `NouveauHomeSkeleton`, `NouveauPosterGridSkeleton`, `NouveauTimelineSkeleton` |
 | **Theater Chrome** | `NouveauTheaterWorkbench`, `NouveauTheaterConsoleCard`, `NouveauTheaterConsoleRow`, `NouveauTheaterRoutePill`, `NouveauTheaterPrimaryPill`, `NouveauCinemaTopBar`, `NouveauCinemaSkipButton`, `NouveauCinemaSpeedPopupButton`, `NouveauCinemaSubtitleTrack`, `NouveauCinemaSubtitlePopupButton`, `NouveauCinemaNextButton`, `NouveauCinemaLoadingOverlay`, `NouveauCinemaRetryPill`, `NouveauCinemaSeekHud` |
 
 Wrap the navigator in `NouveauNetworkImageScope` to customize loading for selected hosts. Return the original provider for other images. Thumbnails, fallback artwork and Hero transitions use the same resolver.

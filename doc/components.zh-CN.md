@@ -80,6 +80,16 @@ Widget refreshable(List<String> titles, Future<void> Function() reload) {
 }
 ```
 
+### 空态与滚动区域
+
+- 纵向列表的标题、同步入口、提示卡等各自占用实际高度，末尾直接放 `NouveauCrestEmptyState.sliver`。有自定义提示栏或加载内容时用 `NouveauSliverRemainingSpace(child: ...)`。两者都以视口高度减去前置内容的滚动范围为最小高度，组内上下各保留至少 28 逻辑像素。避免嵌套滚动和依赖固有高度的测量，让包含 `LayoutBuilder` 的操作区也能使用。
+- 在页面内部读取 `NouveauAdaptiveShell.bottomInsetOf(context)`，一次性传给 `bottomPadding`。侧栏、键盘和底部安全区发生变化时，导航壳负责更新遮挡量。外层已避让就使用 sliver 的默认值 0。普通列表或网格用 `NouveauAdaptiveShell.scrollPaddingOf(context)` 另留 24 逻辑像素。
+- 剩余区域较矮且宽度充足时，徽记、文案和主操作会自动并排，附加操作仍在下一行。放大文字后恢复纵向阅读，让页面自然滚动，避免缩字、固定屏幕比例或裁掉操作。
+- 辅助入口放进 `footer`，多个操作可用 `Wrap`。长主操作使用 `NouveauVineButton(maxLines: null, ...)` 完整换行。卡片内用普通构造并按需设 `bottomPadding: 0`，无界高度下随内容自然收缩。
+- 验证页头高度变化、超长页头、窄屏双倍字号和横屏。检查主操作和辅助入口可滚动到无遮挡区域，仍可下拉刷新和使用键盘。交互示例见[书签匣的空态与骨架](../example/lib/main.dart)。
+
+### 排序与反馈
+
 拖动排序使用 `NouveauReorderableList` 和带唯一键的 `NouveauReorderableRow`。`onMove(from, to)` 中的目标下标是移动后的最终位置，调用方可以执行 `items.insert(to, items.removeAt(from))`。手柄与上下移动按钮共享同一操作。
 
 `showNouveauToast` 用于可消失的结果提示。提示覆盖层随主题变化，含行动的提示留出操作时间。错误需要持续显示时使用 `NouveauFormMessage.error` 或 `NouveauNoticeBanner`。回调中的异步判断、是否可撤销和最终内容由宿主提供。

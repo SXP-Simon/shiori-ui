@@ -29,6 +29,10 @@
 ///   [PlayingWaveBars], [NouveauDragScroll], [NouveauNetworkImage], [NouveauStreamingShimmer],
 ///   [NouveauSkeletonLine], [NouveauImageReveal], [NouveauEmptyImageFrame], [NouveauBotanicalPlaceholder]
 /// - **Refresh**: [NouveauRefreshIndicator], [NouveauRefreshIndicatorState]
+/// - **Empty lists**: Use [NouveauCrestEmptyState.sliver] or
+///   [NouveauSliverRemainingSpace] after the header. Pass
+///   [NouveauAdaptiveShell.bottomInsetOf] as the reserved bottom space.
+///   Use [NouveauAdaptiveShell.scrollPaddingOf] for lists without end padding.
 /// - **Reordering**: [NouveauReorderableList], [NouveauReorderableRow]
 /// - **Pills**: [NouveauTokenPill], [NouveauFactPill], [NouveauSectionLinkPill],
 ///   [NouveauSelectablePill], [NouveauDayPillItem], [NouveauDayPillStrip]

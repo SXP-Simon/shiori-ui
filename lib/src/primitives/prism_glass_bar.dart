@@ -8,6 +8,8 @@ import 'prism_press.dart';
 import 'prism_selection.dart';
 
 class PrismGlassSurface extends StatelessWidget {
+  static const _borderExtent = 1.0;
+
   const PrismGlassSurface({
     super.key,
     required this.child,
@@ -48,7 +50,10 @@ class PrismGlassSurface extends StatelessWidget {
             decoration: BoxDecoration(
               color: palette.glassFill,
               borderRadius: radius,
-              border: Border.all(color: palette.glassBorder, width: 1),
+              border: Border.all(
+                color: palette.glassBorder,
+                width: _borderExtent,
+              ),
             ),
             child: child,
           ),
@@ -60,6 +65,15 @@ class PrismGlassSurface extends StatelessWidget {
 
 /// Floating mobile and tablet navigation, or a labelled rail inside a sidebar.
 class PrismGlassDock extends StatelessWidget {
+  static const _inset = 5.0;
+  static const _rowHeight = 54.0;
+
+  /// Total height of the horizontal dock, including the glass border.
+  /// For a page in the adaptive shell, use the shell's `bottomInsetOf`
+  /// instead to also account for placement and the system safe area.
+  static const horizontalExtent =
+      _rowHeight + 2 * (_inset + PrismGlassSurface._borderExtent);
+
   const PrismGlassDock({
     super.key,
     required this.selectedIndex,
@@ -165,11 +179,11 @@ class PrismGlassDock extends StatelessWidget {
     if (rail) return SizedBox(width: 160, height: count * 56.0, child: strip);
     return PrismGlassSurface(
       borderRadius: BorderRadius.circular(32),
-      padding: const EdgeInsets.all(5),
+      padding: const EdgeInsets.all(_inset),
       blur: 20,
       child: SizedBox(
         width: vertical ? 60 : count * 72.0,
-        height: vertical ? count * 60.0 : 54,
+        height: vertical ? count * 60.0 : _rowHeight,
         child: strip,
       ),
     );

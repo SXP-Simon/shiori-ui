@@ -24,6 +24,24 @@ class NouveauAdaptiveShell extends StatelessWidget {
   static const double railBreakpoint = 1100;
   static const double _railWidth = 188;
 
+  /// The portion of a page covered by the bottom dock and system safe area.
+  ///
+  /// Use this as the reserved bottom space for an empty state or add it to a
+  /// list's own end padding. The value tracks the actual shell constraints,
+  /// including custom breakpoints. Outside the shell and on a side rail,
+  /// only the remaining safe area applies. A keyboard already consumes its
+  /// own space in the active page.
+  static double bottomInsetOf(BuildContext context) {
+    final dock = context.dependOnInheritedWidgetOfExactType<_DockInset>();
+    return (dock?.extent ?? 0) + MediaQuery.paddingOf(context).bottom;
+  }
+
+  /// End padding for vertical lists and grids, including room above the dock.
+  /// Use [bottomInsetOf] alone for surfaces with their own end spacing, such
+  /// as a full-page empty state.
+  static double scrollPaddingOf(BuildContext context) =>
+      bottomInsetOf(context) + 24;
+
   final int selectedIndex;
   final ValueChanged<int> onSelect;
   final List<Widget> pages;
@@ -56,6 +74,7 @@ class NouveauAdaptiveShell extends StatelessWidget {
         builder: (context, constraints) {
           final wide = constraints.maxWidth >= wideBreakpoint;
           final visibleHeight = constraints.maxHeight - keyboardInset;
+          final bottomDock = !wide && icons.isNotEmpty;
           final expanded =
               wide &&
               railHeader != null &&
@@ -84,6 +103,10 @@ class NouveauAdaptiveShell extends StatelessWidget {
                   index: pages.isEmpty ? null : safeIndex,
                   children: List.generate(pages.length, (index) {
                     final active = index == safeIndex;
+                    // The keyboard affects only the active page. Hidden pages
+                    // keep their scroll geometry until the user returns.
+                    final reserveDock =
+                        bottomDock && (!active || keyboardInset == 0);
                     return ExcludeFocus(
                       excluding: !active,
                       child: TickerMode(
@@ -99,7 +122,13 @@ class NouveauAdaptiveShell extends StatelessWidget {
                             child: MediaQuery.removeViewInsets(
                               context: context,
                               removeBottom: true,
-                              child: pages[index],
+                              child: _DockInset(
+                                extent: reserveDock
+                                    ? dockBottomInset +
+                                          PrismGlassDock.horizontalExtent
+                                    : 0,
+                                child: pages[index],
+                              ),
                             ),
                           ),
                         ),
@@ -164,7 +193,7 @@ class NouveauAdaptiveShell extends StatelessWidget {
                   bottom: 12 + keyboardInset,
                   child: SafeArea(child: Center(child: dock)),
                 )
-              else if (keyboardInset == 0)
+              else if (bottomDock && keyboardInset == 0)
                 Positioned(
                   left: 12,
                   right: 12,
@@ -177,4 +206,13 @@ class NouveauAdaptiveShell extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DockInset extends InheritedWidget {
+  const _DockInset({required this.extent, required super.child});
+
+  final double extent;
+
+  @override
+  bool updateShouldNotify(_DockInset oldWidget) => oldWidget.extent != extent;
 }

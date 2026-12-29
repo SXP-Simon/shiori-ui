@@ -50,6 +50,18 @@ void main() {
 
       await tester.tap(find.text('空态与骨架'));
       await pumpFrames();
+      expect(find.byType(NouveauSliverRemainingSpace), findsOneWidget);
+      final preview = find.text('预览加载失败');
+      expect(preview.hitTestable(), findsOneWidget);
+      final inset = NouveauAdaptiveShell.bottomInsetOf(tester.element(preview));
+      expect(inset, greaterThan(0));
+      expect(tester.getBottomLeft(preview).dy, lessThan(844 - inset));
+      await tester.tap(preview);
+      await pumpFrames();
+      expect(find.textContaining('模拟加载失败'), findsOneWidget);
+      await tester.tap(find.text('重试'));
+      await pumpFrames();
+      expect(find.text('暂无追番收藏'), findsOneWidget);
       await tester.tap(find.text('前往探索'));
       await pumpFrames();
       expect(find.text('题材'), findsOneWidget);

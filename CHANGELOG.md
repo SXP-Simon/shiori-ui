@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Center empty states below variable-height headers with `NouveauCrestEmptyState.sliver` or wrap a custom notice in `NouveauSliverRemainingSpace`. Both keep the outer scroll view in charge of pull-to-refresh and large content.
+- Reserve the actual bottom obstruction with `NouveauAdaptiveShell.bottomInsetOf(context)`. Empty states now accept a `footer` and wrap long actions using `NouveauVineButton(maxLines: null)`.
+
 ## 0.3.0-pre.2
 
 - Align poster placeholders with loaded carousels and make poster menus accessible to keyboard and screen reader users. Preserve focus when an action changes.

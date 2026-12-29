@@ -5,9 +5,107 @@ import '../cards/nouveau_poster_card.dart';
 import '../cards/nouveau_vine_timeline.dart';
 import '../primitives/nouveau_network_image.dart';
 import '../theme/nouveau_ornaments.dart';
+import '../theme/nouveau_theme.dart';
 
-/// Crest-crowned empty / error state extracted from HomeScreen & ShelfScreen.
+const _emptyAlignment = Alignment(0, -.06);
+const _emptyGap = 28.0;
+
+// Keep a short, wide panel's primary action in the same reading line. Large
+// text needs the full line width, even when the device is in landscape.
+bool _useInlineAction(BuildContext context, double width, double height) =>
+    width.isFinite &&
+    width >= 504 &&
+    height < 292 &&
+    MediaQuery.textScalerOf(context).scale(16) <= 20;
+
+/// A final vertical sliver that centers a custom message, notice or other
+/// non-scrolling [child] in the space left by the preceding slivers.
+///
+/// The group has at least 28 logical pixels above and below it. If the header
+/// or group is taller than the viewport, the parent [CustomScrollView] scrolls
+/// them together. The child can use [LayoutBuilder] and does not need to
+/// support intrinsic measurements. For the standard crest and actions, use
+/// [NouveauCrestEmptyState.sliver] directly.
+class NouveauSliverRemainingSpace extends StatelessWidget {
+  const NouveauSliverRemainingSpace({
+    super.key,
+    required this.child,
+    this.bottomPadding = 0,
+    this.horizontalPadding = 0,
+  }) : assert(bottomPadding >= 0),
+       assert(horizontalPadding >= 0);
+
+  /// A box widget with a natural height. Supply its own readable width limit.
+  final Widget child;
+
+  /// Additional reserved space for overlaid navigation, in logical pixels.
+  final double bottomPadding;
+
+  /// Logical pixels of padding on each side of the child.
+  final double horizontalPadding;
+
+  @override
+  Widget build(BuildContext context) => _remainingSliver(
+    horizontalPadding: horizontalPadding,
+    bottomPadding: bottomPadding,
+    child: child,
+  );
+}
+
+Widget _remainingSliver({
+  required double horizontalPadding,
+  required double bottomPadding,
+  required Widget child,
+  Widget? horizontal,
+}) => SliverLayoutBuilder(
+  builder: (context, constraints) {
+    assert(constraints.axis == Axis.vertical);
+    // Base the minimum extent on the original viewport. The remaining
+    // paint extent changes while scrolling and would move the group.
+    final remaining =
+        constraints.viewportMainAxisExtent - constraints.precedingScrollExtent;
+    final inline =
+        horizontal != null &&
+        _useInlineAction(
+          context,
+          constraints.crossAxisExtent - 2 * horizontalPadding,
+          remaining - bottomPadding,
+        );
+    return SliverToBoxAdapter(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: remaining.isFinite && remaining > 0 ? remaining : 0,
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            _emptyGap,
+            horizontalPadding,
+            _emptyGap + bottomPadding,
+          ),
+          child: Align(
+            alignment: _emptyAlignment,
+            heightFactor: 1,
+            child: inline ? horizontal : child,
+          ),
+        ),
+      ),
+    );
+  },
+);
+
+/// A crest, message, primary action and optional [footer] arranged as a group.
+///
+/// In a short, wide panel the crest, message and action share a row. Narrow
+/// panels and enlarged text keep the stacked layout and can scroll.
+///
+/// Use the default constructor in a box or an inline list item. In a vertical
+/// [CustomScrollView], use [NouveauCrestEmptyState.sliver] as the last sliver
+/// to center the whole group below preceding sections.
 class NouveauCrestEmptyState extends StatelessWidget {
+  /// Centers within a bounded panel, scrolling on short screens. An inline
+  /// state takes its content height plus [bottomPadding]. Set that to zero
+  /// when the surrounding card or list already provides spacing.
   const NouveauCrestEmptyState({
     super.key,
     required this.title,
@@ -17,73 +115,206 @@ class NouveauCrestEmptyState extends StatelessWidget {
     this.actionIcon,
     this.onAction,
     this.secondaryAction = false,
+    this.footer,
     this.horizontalPadding = 28,
     this.bottomPadding = 96,
-  });
+  }) : _sliver = false;
 
+  /// Fills the remaining vertical viewport after headers and other slivers.
+  ///
+  /// The parent handles all scrolling, including pull-to-refresh. Tall content
+  /// follows the header naturally, with at least 28 logical pixels above and
+  /// below the group. Reserve any overlaid navigation in [bottomPadding] once.
+  /// Place this directly in the slivers list. Wrapping a box containing a
+  /// [LayoutBuilder] in a [SliverFillRemaining] that requests intrinsic height
+  /// would require measuring the footer before its constraints are known.
+  ///
+  /// ```dart
+  /// CustomScrollView(
+  ///   physics: const AlwaysScrollableScrollPhysics(),
+  ///   slivers: [
+  ///     const SliverToBoxAdapter(child: Text('Bookmarks')),
+  ///     NouveauCrestEmptyState.sliver(
+  ///       title: 'No bookmarks yet',
+  ///       actionLabel: 'Explore',
+  ///       onAction: openCatalog,
+  ///       bottomPadding: NouveauAdaptiveShell.bottomInsetOf(context),
+  ///     ),
+  ///   ],
+  /// )
+  /// ```
+  const NouveauCrestEmptyState.sliver({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.crestSize = 84,
+    this.actionLabel,
+    this.actionIcon,
+    this.onAction,
+    this.secondaryAction = false,
+    this.footer,
+    this.horizontalPadding = 28,
+    this.bottomPadding = 0,
+  }) : _sliver = true;
+
+  final bool _sliver;
+
+  /// Short, localized heading announced separately from the actions.
   final String title;
+
+  /// Optional explanation, allowed to wrap at the system text scale.
   final String? subtitle;
+
+  /// Preferred side length of the decorative crest, in logical pixels.
   final double crestSize;
+
+  /// Localized primary action, shown when [onAction] is supplied.
   final String? actionLabel;
   final IconData? actionIcon;
   final VoidCallback? onAction;
   final bool secondaryAction;
+
+  /// Additional content below the message and action. A [Wrap] works well
+  /// for secondary links that may need multiple rows at large text sizes.
+  final Widget? footer;
+
+  /// Space on either side of the group, in logical pixels.
   final double horizontalPadding;
+
+  /// Reserved space below the usable area, such as a floating navigation bar.
+  /// Defaults to 96 for the original box and zero for the sliver.
   final double bottomPadding;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final content = _CrestContent(state: this);
+    if (_sliver) {
+      return _remainingSliver(
+        horizontalPadding: horizontalPadding,
+        bottomPadding: bottomPadding,
+        child: content,
+        horizontal: _CrestContent(state: this, inline: true),
+      );
+    }
 
-    return Center(
-      child: SingleChildScrollView(
-        primary: false,
-        padding: EdgeInsets.fromLTRB(
-          horizontalPadding,
-          0,
-          horizontalPadding,
-          bottomPadding,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final panel = constraints.hasBoundedHeight;
+        final gap = panel ? _emptyGap : 0.0;
+        final inline =
+            panel &&
+            _useInlineAction(
+              context,
+              constraints.maxWidth - 2 * horizontalPadding,
+              constraints.maxHeight - bottomPadding,
+            );
+        final padded = Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            gap,
+            horizontalPadding,
+            gap + bottomPadding,
+          ),
+          child: inline ? _CrestContent(state: this, inline: true) : content,
+        );
+        return Align(
+          alignment: _emptyAlignment,
+          child: panel
+              ? SingleChildScrollView(primary: false, child: padded)
+              : padded,
+        );
+      },
+    );
+  }
+}
+
+class _CrestContent extends StatelessWidget {
+  const _CrestContent({required this.state, this.inline = false});
+
+  final NouveauCrestEmptyState state;
+  final bool inline;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final text = theme.textTheme;
+    final align = inline ? TextAlign.start : TextAlign.center;
+    final crest = ExcludeSemantics(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ShioriCrest(
+          size: inline && state.crestSize > 64 ? 64 : state.crestSize,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ShioriCrest(size: crestSize),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: textTheme.titleMedium?.copyWith(
-                color: subtitle != null
-                    ? scheme.onSurface
-                    : scheme.onSurfaceVariant,
-                fontWeight: subtitle != null ? FontWeight.w600 : null,
-              ),
-            ),
-            if (subtitle != null && subtitle!.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                subtitle!,
-                textAlign: TextAlign.center,
-                style: textTheme.bodyMedium?.copyWith(
-                  fontSize: 13.5,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-            if (onAction != null &&
-                actionLabel != null &&
-                actionLabel!.isNotEmpty) ...[
-              const SizedBox(height: 20),
-              NouveauVineButton(
-                onPressed: onAction,
-                icon: actionIcon,
-                label: actionLabel!,
-                secondary: secondaryAction,
-              ),
-            ],
+      ),
+    );
+    final message = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: inline
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            state.title,
+            textAlign: align,
+            style: text.sectionHeading?.copyWith(color: scheme.onSurface),
+          ),
+        ),
+        if (state.subtitle?.trim().isNotEmpty ?? false) ...[
+          const SizedBox(height: 8),
+          Text(
+            state.subtitle!,
+            textAlign: align,
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
+      ],
+    );
+    final action =
+        state.onAction != null &&
+            (state.actionLabel?.trim().isNotEmpty ?? false)
+        ? NouveauVineButton(
+            onPressed: state.onAction,
+            icon: state.actionIcon,
+            label: state.actionLabel!,
+            secondary: state.secondaryAction,
+            maxLines: null,
+          )
+        : null;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: inline ? 608 : 480),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (inline)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                crest,
+                const SizedBox(width: 20),
+                Flexible(child: message),
+                if (action != null) ...[
+                  const SizedBox(width: 20),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 180),
+                    child: action,
+                  ),
+                ],
+              ],
+            )
+          else ...[
+            crest,
+            const SizedBox(height: 18),
+            message,
+            if (action != null) ...[const SizedBox(height: 22), action],
           ],
-        ),
+          if (state.footer != null) ...[
+            const SizedBox(height: 12),
+            state.footer!,
+          ],
+        ],
       ),
     );
   }

@@ -423,12 +423,18 @@ class NouveauVineButton extends StatelessWidget {
     required this.label,
     this.icon,
     this.secondary = false,
-  });
+    this.maxLines = 1,
+  }) : assert(maxLines == null || maxLines > 0);
 
   final VoidCallback? onPressed;
   final String label;
   final IconData? icon;
   final bool secondary;
+
+  /// Maximum label lines. Pass null to wrap the entire localized action.
+  /// Multiline buttons keep at least a 48 logical pixel target and cap the
+  /// corner radius so glyphs near the first and last lines stay visible.
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -439,7 +445,8 @@ class NouveauVineButton extends StatelessWidget {
     final primary = enabled && !secondary;
     final dark = palette.brightness == Brightness.dark;
     final fgColor = enabled ? palette.accentInk : scheme.onSurfaceVariant;
-    final radius = BorderRadius.circular(999);
+    final multiline = maxLines != 1;
+    final radius = BorderRadius.circular(multiline ? 26 : 999);
 
     return PrismPress(
       onTap: onPressed,
@@ -449,6 +456,9 @@ class NouveauVineButton extends StatelessWidget {
         key: ValueKey(palette.brightness),
         duration: disableMotion ? Duration.zero : NouveauMotion.quick,
         curve: NouveauMotion.curve,
+        constraints: multiline
+            ? const BoxConstraints(minHeight: 48, minWidth: 48)
+            : null,
         padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
         decoration: BoxDecoration(
           color: enabled ? null : scheme.surfaceContainerHigh,
@@ -477,8 +487,11 @@ class NouveauVineButton extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: maxLines,
+                textAlign: multiline ? TextAlign.center : null,
+                overflow: maxLines == null
+                    ? TextOverflow.clip
+                    : TextOverflow.ellipsis,
                 style: Theme.of(
                   context,
                 ).textTheme.labelMedium?.copyWith(color: fgColor, fontSize: 13),

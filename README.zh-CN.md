@@ -74,6 +74,32 @@ MaterialApp(
 
 在组件内从 `context.nouveau` 读取当前主题。选中时用 `accentFill` 着色，`accentStroke` 描边，文字与图标使用 `accentInk`，按下时用 `accentHighlight`。叠在图片上时，使用不透明的 `scheme.primaryContainer` 保证可读。主题选择器中的每个 `NouveauBotanicalOrb` 用 `NouveauPalette.of(kind, brightness).swatchColor` 取色。
 
+## 空列表与重试
+
+把 `NouveauCrestEmptyState.sliver` 放在纵向 `CustomScrollView` 的末尾。徽记、标题、说明、主操作和可选的 `footer` 会在页头下方的剩余空间里整体居中。空间不足时整页一起滚动。打开示例的**书签匣 → 空态与骨架 → 预览加载失败**，点按重试或下拉即可返回。
+
+```dart
+Widget emptyShelf(BuildContext context, Widget header, VoidCallback browse) {
+  return CustomScrollView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    slivers: [
+      SliverToBoxAdapter(child: header),
+      NouveauCrestEmptyState.sliver(
+        title: '暂无追番收藏',
+        subtitle: '在番剧详情页点击书签按钮即可加入',
+        actionLabel: '前往探索',
+        onAction: browse,
+        bottomPadding: NouveauAdaptiveShell.bottomInsetOf(context),
+      ),
+    ],
+  );
+}
+```
+
+在导航壳内的页面读取底部遮挡高度，返回值已包含浮动底栏和剩余安全区。外层已经避让时，保留 sliver 的默认值 `bottomPadding: 0`。普通列表和网格可用 `NouveauAdaptiveShell.scrollPaddingOf(context)`，在遮挡高度之上再留 24 逻辑像素。
+
+自定义提示栏用 `NouveauSliverRemainingSpace(child: notice)`。卡片或固定高度面板内用普通构造 `NouveauCrestEmptyState`。它沿用原有的 96 逻辑像素底部预留，卡片已有留白时传 `bottomPadding: 0`。
+
 ## 组件一览
 
 | 需求 | 常用入口 |
@@ -96,7 +122,7 @@ MaterialApp(
 - **导航与搜索筛选**：`NouveauAdaptiveShell`、`NouveauSearchBar`、`NouveauCapsuleIconButton`、`NouveauFilterCapsuleButton`、`NouveauGoldSpinActionButton`、`NouveauFilterOption`、`NouveauFilterGroupData`、`NouveauLabeledFilterRow`、`NouveauFilterPanel`
 - **卡片、榜单与时间轴**：`NouveauPosterLayout`、`NouveauPosterCard`（别名 `AnimePosterCard`）、`NouveauAudioDualBadge`、`ResumeBackdropCard`（别名 `NouveauResumeCard`）、`NouveauHeroSlide`、`NouveauHeroSpotlightCarousel`、`RankMedallion`、`NouveauRankingRowCard`、`NouveauVineTimelineRow`
 - **详情页组件**：`NouveauDetailHeroHeader`、`NouveauSeasonItem`、`NouveauSeasonStrip`、`NouveauExpandableText`、`NouveauEpisodeItem`、`NouveauEpisodePillGrid`
-- **玻璃弹层与状态页**：`NouveauGlassBottomSheet`、`showNouveauGlassBottomSheet`、`NouveauEditorSurface`、`NouveauPillFieldSurface`、`NouveauSelectOption`、`NouveauSelectOptionTile`、`showNouveauSelectOptionSheet`、`NouveauCrestEmptyState`、`NouveauHomeSkeleton`、`NouveauPosterGridSkeleton`、`NouveauTimelineSkeleton`
+- **玻璃弹层与状态页**：`NouveauGlassBottomSheet`、`showNouveauGlassBottomSheet`、`NouveauEditorSurface`、`NouveauPillFieldSurface`、`NouveauSelectOption`、`NouveauSelectOptionTile`、`showNouveauSelectOptionSheet`、`NouveauCrestEmptyState`、`NouveauSliverRemainingSpace`、`NouveauHomeSkeleton`、`NouveauPosterGridSkeleton`、`NouveauTimelineSkeleton`
 - **剧场工作台与播放器 HUD**：`NouveauTheaterWorkbench`、`NouveauTheaterConsoleCard`、`NouveauTheaterConsoleRow`、`NouveauTheaterRoutePill`、`NouveauTheaterPrimaryPill`、`NouveauCinemaTopBar`、`NouveauCinemaSkipButton`、`NouveauCinemaSpeedPopupButton`、`NouveauCinemaSubtitleTrack`、`NouveauCinemaSubtitlePopupButton`、`NouveauCinemaNextButton`、`NouveauCinemaLoadingOverlay`、`NouveauCinemaRetryPill`、`NouveauCinemaSeekHud`
 
 在导航器外包裹 `NouveauNetworkImageScope`，可以按域名定制图片加载方式。其余图片直接返回原来的提供者。缩略图、备用图片和 Hero 转场共用这一设置。

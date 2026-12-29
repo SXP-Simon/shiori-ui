@@ -383,7 +383,11 @@ class _HomeShowcaseTabState extends State<_HomeShowcaseTab> {
                 },
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 112)),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: NouveauAdaptiveShell.scrollPaddingOf(context),
+              ),
+            ),
           ],
         );
       },
@@ -450,7 +454,12 @@ class _ScheduleShowcaseTabState extends State<_ScheduleShowcaseTab> {
               constraints: const BoxConstraints(maxWidth: 880),
               child: ListView.builder(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  8,
+                  16,
+                  NouveauAdaptiveShell.scrollPaddingOf(context),
+                ),
                 itemCount: kSampleShows.length,
                 itemBuilder: (context, index) {
                   final show =
@@ -626,6 +635,9 @@ class _DiscoverShowcaseTabState extends State<_DiscoverShowcaseTab>
               child: matches.isEmpty
                   ? NouveauCrestEmptyState(
                       title: '没有匹配的番剧',
+                      bottomPadding: NouveauAdaptiveShell.bottomInsetOf(
+                        context,
+                      ),
                       subtitle: '尝试清除搜索词或减少筛选条件',
                       actionLabel: '重置筛选',
                       actionIcon: Icons.restart_alt_rounded,
@@ -640,7 +652,12 @@ class _DiscoverShowcaseTabState extends State<_DiscoverShowcaseTab>
                         constraints: const BoxConstraints(maxWidth: 1180),
                         child: GridView.builder(
                           physics: const BouncingScrollPhysics(),
-                          padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 112),
+                          padding: EdgeInsets.fromLTRB(
+                            hPad,
+                            8,
+                            hPad,
+                            NouveauAdaptiveShell.scrollPaddingOf(context),
+                          ),
                           itemCount: matches.length,
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
@@ -698,6 +715,7 @@ class _ShelfShowcaseTab extends StatefulWidget {
 class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
   int _pane = 2;
   int _statePreview = 0;
+  bool _offlinePreview = false;
   String _selectedRule = '内置源';
   final TextEditingController _editorController = TextEditingController(
     text: '{\n  "name": "Example Rule",\n  "baseURL": "https://example.org"\n}',
@@ -795,6 +813,84 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
     }
   }
 
+  Widget _stateExamples() {
+    final inset = NouveauAdaptiveShell.bottomInsetOf(context);
+    Future<void> retry() async => setState(() => _offlinePreview = false);
+    return NouveauRefreshIndicator(
+      onRefresh: _statePreview == 0 ? retry : null,
+      child: CustomScrollView(
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Center(
+                child: PrismSegmentedPill<int>(
+                  compact: true,
+                  selected: _statePreview,
+                  onChanged: (value) => setState(() {
+                    _statePreview = value;
+                    _offlinePreview = false;
+                  }),
+                  options: const [
+                    PillOption(value: 0, label: '空状态'),
+                    PillOption(value: 1, label: '首页骨架'),
+                    PillOption(value: 2, label: '网格骨架'),
+                    PillOption(value: 3, label: '时间轴骨架'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (_statePreview == 0 && _offlinePreview)
+            NouveauSliverRemainingSpace(
+              horizontalPadding: 16,
+              bottomPadding: inset,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: NouveauNoticeBanner(
+                  icon: Icons.cloud_off_rounded,
+                  message: '模拟加载失败，点按重试或下拉可返回空状态。',
+                  actionLabel: '重试',
+                  onTap: retry,
+                ),
+              ),
+            )
+          else if (_statePreview == 0)
+            NouveauCrestEmptyState.sliver(
+              title: '暂无追番收藏',
+              subtitle: '在番剧详情页点击书签按钮即可加入',
+              actionLabel: '前往探索',
+              actionIcon: Icons.explore_rounded,
+              bottomPadding: inset,
+              onAction: widget.onDiscover,
+              footer: NouveauButton(
+                variant: NouveauButtonVariant.text,
+                label: const Text('预览加载失败'),
+                onPressed: () => setState(() => _offlinePreview = true),
+              ),
+            )
+          else
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 20, 16, inset),
+                child: switch (_statePreview) {
+                  1 => const NouveauHomeSkeleton(shrinkWrap: true),
+                  2 => const NouveauPosterGridSkeleton(shrinkWrap: true),
+                  _ => const NouveauTimelineSkeleton(
+                    itemCount: 4,
+                    shrinkWrap: true,
+                  ),
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
@@ -841,7 +937,12 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
                   constraints: const BoxConstraints(maxWidth: 760),
                   child: ListView(
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      8,
+                      16,
+                      NouveauAdaptiveShell.scrollPaddingOf(context),
+                    ),
                     children: [
                       NouveauVineCard(
                         child: Row(
@@ -898,44 +999,7 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 880),
-                  child: ListView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
-                    children: [
-                      Center(
-                        child: PrismSegmentedPill<int>(
-                          compact: true,
-                          selected: _statePreview,
-                          onChanged: (v) => setState(() => _statePreview = v),
-                          options: const [
-                            PillOption(value: 0, label: '空状态'),
-                            PillOption(value: 1, label: '首页骨架'),
-                            PillOption(value: 2, label: '网格骨架'),
-                            PillOption(value: 3, label: '时间轴骨架'),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      if (_statePreview == 0)
-                        NouveauCrestEmptyState(
-                          title: '暂无追番收藏',
-                          subtitle: '在番剧详情页点击书签按钮即可加入',
-                          actionLabel: '前往探索',
-                          actionIcon: Icons.explore_rounded,
-                          bottomPadding: 24,
-                          onAction: widget.onDiscover,
-                        )
-                      else if (_statePreview == 1)
-                        const NouveauHomeSkeleton(shrinkWrap: true)
-                      else if (_statePreview == 2)
-                        const NouveauPosterGridSkeleton(shrinkWrap: true)
-                      else
-                        const NouveauTimelineSkeleton(
-                          itemCount: 4,
-                          shrinkWrap: true,
-                        ),
-                    ],
-                  ),
+                  child: _stateExamples(),
                 ),
               ),
               // Pane 2: Theme orbs, settings rows & modal sheet triggers
@@ -944,7 +1008,12 @@ class _ShelfShowcaseTabState extends State<_ShelfShowcaseTab> {
                   constraints: const BoxConstraints(maxWidth: 760),
                   child: ListView(
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      8,
+                      16,
+                      NouveauAdaptiveShell.scrollPaddingOf(context),
+                    ),
                     children: [
                       PrismGroupedCard(
                         header: const PrismSectionHeader(
