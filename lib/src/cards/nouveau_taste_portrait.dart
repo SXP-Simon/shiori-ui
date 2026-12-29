@@ -13,6 +13,7 @@ import '../theme/nouveau_metrics.dart';
 import '../theme/nouveau_ornaments.dart';
 import '../theme/nouveau_signature.dart';
 import '../theme/nouveau_theme.dart';
+import 'nouveau_repo_attribution.dart';
 
 /// Semantic vitality tone mapping to the five living recommendation phases.
 enum NouveauVitalityTone {
@@ -962,6 +963,7 @@ class NouveauTasteShareCard extends StatelessWidget {
     this.facets = const [],
     this.privacyBadge,
     this.footerNote,
+    this.footerLink,
     this.brand = const ShioriWordmark(),
     this.captureKey,
     this.width = 360,
@@ -977,6 +979,9 @@ class NouveauTasteShareCard extends StatelessWidget {
   final String? facetsTitle;
   final List<NouveauTasteFacetSummary> facets;
   final String? footerNote;
+
+  /// Optional repository address shown with a GitHub mark beneath [footerNote].
+  final String? footerLink;
   final Widget? brand;
   final GlobalKey? captureKey;
   final double width;
@@ -996,7 +1001,8 @@ class NouveauTasteShareCard extends StatelessWidget {
     final hasSubtitle = subtitle != null && subtitle!.isNotEmpty;
     final hasPrivacy = privacyBadge != null && privacyBadge!.isNotEmpty;
     final hasFooterNote = footerNote != null && footerNote!.isNotEmpty;
-    final hasRightFooter = hasPrivacy || hasFooterNote;
+    final hasFooterLink = footerLink != null && footerLink!.isNotEmpty;
+    final hasRightFooter = hasPrivacy || hasFooterNote || hasFooterLink;
 
     final poster = SizedBox(
       width: width,
@@ -1172,12 +1178,24 @@ class NouveauTasteShareCard extends StatelessWidget {
                                         textAlign: TextAlign.start,
                                         style: text.labelMedium?.copyWith(
                                           color: scheme.onSurfaceVariant
-                                              .withValues(alpha: 0.88),
-                                          fontSize: 11.5,
+                                              .withValues(alpha: 0.86),
+                                          fontSize: 10.5,
                                           fontWeight: FontWeight.w500,
-                                          letterSpacing: 0.3,
+                                          letterSpacing: 0.25,
                                           height: 1.25,
                                         ),
+                                      ),
+                                    ],
+                                    if (hasFooterLink) ...[
+                                      if (hasPrivacy || hasFooterNote)
+                                        const SizedBox(height: 5),
+                                      NouveauRepoAttribution(
+                                        label: footerLink!,
+                                        color: scheme.onSurfaceVariant
+                                            .withValues(alpha: 0.78),
+                                        iconSize: 11,
+                                        fontSize: 9.8,
+                                        gap: 4.5,
                                       ),
                                     ],
                                   ],

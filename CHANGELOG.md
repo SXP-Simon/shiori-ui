@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-pre.14
+
+- Make `NouveauMatrixCode` alpha-transparent and theme-synced by default (with a subtle rounded hairline quiet-zone frame and crisp high-contrast module ink), with optional color overrides for opaque exports.
+- Add optional `repoLabel` (monochrome GitHub icon + repository link beneath the brand mark) and `codeCaption` (clear source label beneath the QR code) on `NouveauShareCard`, and default `codeSize` to `60`.
+- Add optional `footerLink` on `NouveauTasteShareCard` and refine `footerNote` sizing with clean vertical breathing room above the GitHub link.
+
 ## 0.3.0-pre.13
 
 - Align `NouveauBookmarkMascot`'s dual-petal botanical side clip to the upper-right temple (matching `ShioriBookmark`'s signature upper-right leaf silhouette) and mirror the gloss highlight pill and floating mood charm to the upper-left.

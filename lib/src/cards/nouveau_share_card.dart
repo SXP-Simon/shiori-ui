@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nouveau_signature.dart';
 import '../theme/nouveau_theme.dart';
+import 'nouveau_repo_attribution.dart';
 
 /// Localized, display-ready text shared by a preview and its export.
 ///
@@ -63,9 +64,11 @@ class NouveauShareCard extends StatelessWidget {
     this.cover,
     this.backdrop,
     this.brand = const ShioriWordmark(),
+    this.repoLabel,
     this.code,
+    this.codeCaption,
     this.width = 360,
-    this.codeSize = 66,
+    this.codeSize = 60,
   }) : assert(width >= 240 && width < double.infinity),
        assert(codeSize > 0 && codeSize <= width / 2);
 
@@ -84,8 +87,16 @@ class NouveauShareCard extends StatelessWidget {
   /// Signature above the link. Pass null to omit the signature.
   final Widget? brand;
 
+  /// Optional repository address shown with a GitHub mark beneath [brand].
+  /// When omitted, falls back to [NouveauShareContent.linkLabel].
+  final String? repoLabel;
+
   /// Optional square footer slot, typically a [NouveauMatrixCode].
   final Widget? code;
+
+  /// Optional concise caption centered beneath [code] (for example, `Bangumi`
+  /// or `AniList`) so viewers immediately recognize what the QR code opens.
+  final String? codeCaption;
 
   /// Logical canvas width, at least 240. The onscreen preview can be smaller.
   final double width;
@@ -192,7 +203,10 @@ class NouveauShareCard extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
     final heading = _heading(context);
     final hasFooter =
-        brand != null || content.linkLabel.isNotEmpty || code != null;
+        brand != null ||
+        (repoLabel != null && repoLabel!.isNotEmpty) ||
+        content.linkLabel.isNotEmpty ||
+        code != null;
     return Padding(
       padding: EdgeInsets.fromLTRB(22, cover == null ? 28 : 64, 22, 18),
       child: Column(
@@ -248,21 +262,33 @@ class NouveauShareCard extends StatelessWidget {
   }
 
   Widget _footer(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
     final style = Theme.of(context).textTheme.labelMedium;
+    final hasRepo = repoLabel != null && repoLabel!.isNotEmpty;
+    final hasCodeCaption = codeCaption != null && codeCaption!.isNotEmpty;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (brand != null) SizedBox(height: 31, child: brand),
-              if (content.linkLabel.isNotEmpty) ...[
+              if (hasRepo) ...[
+                if (brand != null) const SizedBox(height: 6),
+                NouveauRepoAttribution(
+                  label: repoLabel!,
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.84),
+                  iconSize: 12,
+                  fontSize: 10.5,
+                  gap: 5,
+                ),
+              ] else if (content.linkLabel.isNotEmpty) ...[
                 if (brand != null) const SizedBox(height: 4),
                 Text(
                   content.linkLabel,
-                  style: style?.copyWith(
-                    color: context.nouveau.scheme.onSurfaceVariant,
-                  ),
+                  style: style?.copyWith(color: scheme.onSurfaceVariant),
                 ),
               ],
             ],
@@ -270,9 +296,28 @@ class NouveauShareCard extends StatelessWidget {
         ),
         if (code != null) ...[
           const SizedBox(width: 14),
-          SizedBox.square(
-            dimension: codeSize,
-            child: RepaintBoundary(child: code),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SizedBox.square(
+                dimension: codeSize,
+                child: RepaintBoundary(child: code),
+              ),
+              if (hasCodeCaption) ...[
+                const SizedBox(height: 4),
+                Text(
+                  codeCaption!,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.84),
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.2,
+                    height: 1.1,
+                  ),
+                ),
+              ],
+            ],
           ),
         ],
       ],
@@ -364,17 +409,22 @@ class _Cover extends StatelessWidget {
   );
 }
 
-/// Paints an already encoded square matrix on an opaque white background.
+/// Paints an already encoded square matrix with an alpha-transparent,
+/// theme-synced appearance by default.
 ///
 /// Supply the encoder's [moduleCount] and [isDark] method. This widget never
-/// reads or encodes a payload. It reserves four empty modules on every side
-/// and leaves the ink edges unfiltered, including in high-resolution exports.
+/// reads or encodes a payload. It reserves a quiet zone on every side and
+/// leaves the ink edges unfiltered, including in high-resolution exports.
 /// Use square constraints and provide a human-readable label beside the code.
 class NouveauMatrixCode extends StatelessWidget {
   const NouveauMatrixCode({
     super.key,
     required this.moduleCount,
     required this.isDark,
+    this.transparent = true,
+    this.foregroundColor,
+    this.backgroundColor,
+    this.borderColor,
   }) : assert(moduleCount > 0);
 
   /// Number of rows and columns before adding the quiet zone.
@@ -384,35 +434,87 @@ class NouveauMatrixCode extends StatelessWidget {
   /// when the encoded content changes.
   final bool Function(int row, int column) isDark;
 
+  /// When true (the default), omits the opaque white card backing and adapts
+  /// the module ink and hairline frame to the active [NouveauPalette].
+  final bool transparent;
+
+  /// Optional override for the dark-module ink color.
+  final Color? foregroundColor;
+
+  /// Optional override for the quiet-zone fill color.
+  final Color? backgroundColor;
+
+  /// Optional override for the subtle rounded border around the quiet zone.
+  final Color? borderColor;
+
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: const Size.square(66),
-    painter: _MatrixPainter(moduleCount, isDark),
-  );
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
+    final dark = palette.brightness == Brightness.dark;
+    final fg =
+        foregroundColor ??
+        (transparent
+            ? Color.lerp(scheme.onSurface, palette.accentInk, dark ? .28 : .40)!
+            : const Color(0xFF19171A));
+    final bg =
+        backgroundColor ?? (transparent ? Colors.transparent : Colors.white);
+    final border =
+        borderColor ??
+        (transparent ? palette.accentInk.withValues(alpha: .28) : null);
+    return CustomPaint(
+      size: const Size.square(60),
+      painter: _MatrixPainter(
+        moduleCount,
+        isDark,
+        foreground: fg,
+        background: bg,
+        border: border,
+      ),
+    );
+  }
 }
 
 class _MatrixPainter extends CustomPainter {
-  const _MatrixPainter(this.count, this.isDark);
+  const _MatrixPainter(
+    this.count,
+    this.isDark, {
+    required this.foreground,
+    required this.background,
+    this.border,
+  });
 
   final int count;
   final bool Function(int, int) isDark;
+  final Color foreground;
+  final Color background;
+  final Color? border;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const margin = 4;
+    const margin = 3;
     final side = size.shortestSide;
     final pitch = side / (count + margin * 2);
     final origin = size.center(Offset.zero) - Offset(side / 2, side / 2);
     final bounds = origin & Size.square(side);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        bounds,
-        Radius.circular((pitch * margin).clamp(0.0, 6.0)),
-      ),
-      Paint()..color = Colors.white,
+    final rrect = RRect.fromRectAndRadius(
+      bounds,
+      Radius.circular((pitch * margin * 1.15).clamp(4.0, 9.0)),
     );
+    if (background.a > 0) {
+      canvas.drawRRect(rrect, Paint()..color = background);
+    }
+    if (border != null && border!.a > 0) {
+      canvas.drawRRect(
+        rrect.deflate(0.5),
+        Paint()
+          ..color = border!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.0,
+      );
+    }
     final ink = Paint()
-      ..color = const Color(0xFF19171A)
+      ..color = foreground
       ..isAntiAlias = false;
     for (var row = 0; row < count; row++) {
       for (var column = 0; column < count; column++) {
@@ -433,5 +535,9 @@ class _MatrixPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MatrixPainter oldDelegate) =>
-      oldDelegate.count != count || oldDelegate.isDark != isDark;
+      oldDelegate.count != count ||
+      oldDelegate.isDark != isDark ||
+      oldDelegate.foreground != foreground ||
+      oldDelegate.background != background ||
+      oldDelegate.border != border;
 }
