@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-pre.15
+
+- Add optional `brightness`, `onBrightnessChanged`, `lightLabel`, and `darkLabel` parameters to `NouveauShareDialog` so users can switch between light and dark artwork previews and export the selected appearance directly. The toggle disables automatically while `busy`.
+- Upgrade `NouveauBookmarkMascot` with a lively mochi squash-stretch-hop-wobble animation on tap and mood changes, subtle haptic feedback, automatic wink reset after the bounce (so tapping never leaves the mascot stuck on `> <`), and reduced-motion support.
+
 ## 0.3.0-pre.14
 
 - Make `NouveauMatrixCode` alpha-transparent and theme-synced by default (with a subtle rounded hairline quiet-zone frame and crisp high-contrast module ink), with optional color overrides for opaque exports.

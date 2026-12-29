@@ -1251,11 +1251,53 @@ class NouveauBookmarkMascot extends StatefulWidget {
   State<NouveauBookmarkMascot> createState() => _NouveauBookmarkMascotState();
 }
 
-class _NouveauBookmarkMascotState extends State<NouveauBookmarkMascot> {
+class _NouveauBookmarkMascotState extends State<NouveauBookmarkMascot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _bounce = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  );
   bool _winking = false;
+  bool _tiltRight = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _bounce.addStatusListener((status) {
+      if (status == AnimationStatus.completed && mounted && _winking) {
+        setState(() => _winking = false);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant NouveauBookmarkMascot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.mood != widget.mood) {
+      _winking = false;
+      if (!MediaQuery.disableAnimationsOf(context)) {
+        _tiltRight = !_tiltRight;
+        _bounce.forward(from: 0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _bounce.dispose();
+    super.dispose();
+  }
 
   void _handleTap() {
-    setState(() => _winking = !_winking);
+    HapticFeedback.lightImpact();
+    _tiltRight = !_tiltRight;
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    if (reduced) {
+      setState(() => _winking = !_winking);
+    } else {
+      setState(() => _winking = true);
+      _bounce.forward(from: 0);
+    }
     widget.onTap?.call();
   }
 
@@ -1304,11 +1346,61 @@ class _NouveauBookmarkMascotState extends State<NouveauBookmarkMascot> {
       ),
     );
 
+    final bouncy = AnimatedBuilder(
+      animation: _bounce,
+      builder: (context, child) {
+        final t = _bounce.value;
+        if (t <= 0 || t >= 1) return child!;
+        // Lively mochi physics: squash wide -> hop tall with playful tilt -> rebound.
+        double sx = 1.0, sy = 1.0, dy = 0.0, rot = 0.0;
+        final dir = _tiltRight ? 1.0 : -1.0;
+        if (t < 0.20) {
+          final u = Curves.easeOut.transform(t / 0.20);
+          sx = 1.0 + 0.16 * u;
+          sy = 1.0 - 0.16 * u;
+          dy = 2.0 * u;
+          rot = -0.04 * dir * u;
+        } else if (t < 0.52) {
+          final u = Curves.easeOutCubic.transform((t - 0.20) / 0.32);
+          sx = 1.16 - 0.24 * u;
+          sy = 0.84 + 0.28 * u;
+          dy = 2.0 - 9.0 * u;
+          rot = (-0.04 + 0.12 * u) * dir;
+        } else if (t < 0.78) {
+          final u = Curves.easeInOut.transform((t - 0.52) / 0.26);
+          sx = 0.92 + 0.16 * u;
+          sy = 1.12 - 0.19 * u;
+          dy = -7.0 + 8.0 * u;
+          rot = (0.08 - 0.12 * u) * dir;
+        } else {
+          final u = Curves.easeOutBack.transform((t - 0.78) / 0.22);
+          sx = 1.08 - 0.08 * u;
+          sy = 0.93 + 0.07 * u;
+          dy = 1.0 * (1.0 - u);
+          rot = -0.04 * dir * (1.0 - u);
+        }
+        return Transform.translate(
+          offset: Offset(0, dy),
+          child: Transform.rotate(
+            angle: rot,
+            alignment: Alignment.bottomCenter,
+            child: Transform.scale(
+              scaleX: sx,
+              scaleY: sy,
+              alignment: Alignment.bottomCenter,
+              child: child,
+            ),
+          ),
+        );
+      },
+      child: art,
+    );
+
     final interactive = PrismPress(
       onTap: _handleTap,
-      scaleDown: 0.90,
+      scaleDown: 0.92,
       borderRadius: BorderRadius.circular(widget.size * 0.6),
-      child: art,
+      child: bouncy,
     );
 
     if (widget.semanticLabel != null && widget.semanticLabel!.isNotEmpty) {

@@ -356,4 +356,56 @@ void main() {
     expect(dismissals, 1);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets(
+    'NouveauShareDialog switches child brightness preview and locks while busy',
+    (t) async {
+      final capture = GlobalKey();
+      var selected = Brightness.dark;
+      var busy = false;
+      late StateSetter outerSet;
+      await t.pumpWidget(
+        _app(
+          StatefulBuilder(
+            builder: (context, setState) {
+              outerSet = setState;
+              return NouveauShareDialog(
+                dismissLabel: 'Back',
+                onDismiss: () {},
+                actionLabel: 'Share',
+                onAction: () {},
+                busy: busy,
+                brightness: selected,
+                onBrightnessChanged: (value) {
+                  setState(() => selected = value);
+                },
+                lightLabel: 'Light',
+                darkLabel: 'Dark',
+                child: NouveauShareCard(content: _content, captureKey: capture),
+              );
+            },
+          ),
+          brightness: Brightness.dark,
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(
+        Theme.of(t.element(find.byKey(capture))).brightness,
+        Brightness.dark,
+      );
+      await t.tap(find.text('Light'));
+      await t.pumpAndSettle();
+      expect(selected, Brightness.light);
+      expect(
+        Theme.of(t.element(find.byKey(capture))).brightness,
+        Brightness.light,
+      );
+      outerSet(() => busy = true);
+      await t.pump();
+      await t.tap(find.text('Dark'));
+      await t.pump();
+      expect(selected, Brightness.light);
+      expect(t.takeException(), isNull);
+    },
+  );
 }
