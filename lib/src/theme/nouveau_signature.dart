@@ -1,9 +1,69 @@
 import 'dart:math' as math;
+import 'dart:ui' show PointMode;
 
 import 'package:flutter/material.dart';
 
 import 'nouveau_palette.dart';
 import 'nouveau_theme.dart';
+
+/// The Shiori ribbon mark, with the same 34 × 40 design grid at every size.
+///
+/// The regular mark uses the wordmark's calligraphic glyph. [ShioriBookmark.launch]
+/// draws every stroke as a vector, so the first frame needs no fonts or assets.
+class ShioriBookmark extends StatelessWidget {
+  const ShioriBookmark({super.key, this.height = 40})
+    : _launch = false,
+      assert(height > 0);
+
+  const ShioriBookmark.launch({super.key, this.height = 80})
+    : _launch = true,
+      assert(height > 0);
+
+  final double height;
+  final bool _launch;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.nouveau;
+    return SizedBox(
+      width: height * 34 / 40,
+      height: height,
+      child: FittedBox(
+        child: CustomPaint(
+          size: const Size(34, 40),
+          painter: _BookmarkPainter(
+            fill: palette.accentFill,
+            highlight: palette.accentHighlight,
+            edge: palette.scheme.primary,
+            launch: _launch,
+          ),
+          child: _launch
+              ? null
+              : SizedBox(
+                  width: 34,
+                  height: 40,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 2),
+                      child: Text(
+                        '栞',
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(
+                          fontFamily: kNouveauCjkFont,
+                          color: palette.accentInk,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 21,
+                          height: 1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
 
 /// A glass bookmark and matching wordmark for the masthead and navigation rail.
 class ShioriWordmark extends StatelessWidget {
@@ -23,33 +83,7 @@ class ShioriWordmark extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           textDirection: TextDirection.ltr,
           children: [
-            CustomPaint(
-              painter: _BookmarkPainter(
-                fill: palette.accentFill,
-                highlight: palette.accentHighlight,
-                edge: palette.scheme.primary,
-              ),
-              child: SizedBox(
-                width: 34,
-                height: 40,
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 2),
-                    child: Text(
-                      '栞',
-                      textScaler: TextScaler.noScaling,
-                      style: TextStyle(
-                        fontFamily: kNouveauCjkFont,
-                        color: ink,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 21,
-                        height: 1,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            const ShioriBookmark(),
             const SizedBox(width: 7),
             CustomPaint(
               painter: _ShioriScriptPainter(
@@ -209,11 +243,13 @@ class _BookmarkPainter extends CustomPainter {
     required this.fill,
     required this.highlight,
     required this.edge,
+    required this.launch,
   });
 
   final Color fill;
   final Color highlight;
   final Color edge;
+  final bool launch;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -227,39 +263,71 @@ class _BookmarkPainter extends CustomPainter {
       ..quadraticBezierTo(21.8, 33.7, 27.6, 37)
       ..quadraticBezierTo(30.6, 38.5, 30.3, 35.6)
       ..quadraticBezierTo(29.5, 28, 29.5, 13);
-    canvas.drawPath(
-      ribbon,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [fill.withValues(alpha: .04), fill, highlight],
-        ).createShader(Offset.zero & size),
-    );
-    canvas.drawPath(
-      ribbon,
-      Paint()
-        ..color = edge.withValues(alpha: .72)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round,
-    );
+    final paper = Paint();
+    if (launch) {
+      paper.color = edge.withValues(alpha: .10);
+    } else {
+      paper.shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [fill.withValues(alpha: .04), fill, highlight],
+      ).createShader(Offset.zero & size);
+    }
+    final ink = Paint()
+      ..color = launch ? edge : edge.withValues(alpha: .72)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = launch ? 1.35 : 1.4
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(ribbon, paper);
+    canvas.drawPath(ribbon, ink);
 
     final leaf = Path()
       ..moveTo(22.5, 9.5)
       ..cubicTo(22.9, 4.7, 27.1, 2, 33, 1.5)
       ..cubicTo(31.6, 7.1, 28.5, 9.5, 22.5, 9.5);
-    canvas.drawPath(leaf, Paint()..color = edge.withValues(alpha: .86));
+    canvas.drawPath(
+      leaf,
+      Paint()..color = launch ? edge : edge.withValues(alpha: .86),
+    );
     canvas.drawCircle(
       const Offset(32, 10.5),
       1.35,
-      Paint()..color = NouveauColors.gold,
+      Paint()..color = launch ? const Color(0xFFE6B569) : NouveauColors.gold,
+    );
+    if (!launch) return;
+    // Match the native launch drawable without decoding the CJK font.
+    canvas.drawPoints(PointMode.lines, const [
+      Offset(8, 11.5),
+      Offset(14, 11.5),
+      Offset(18, 11.5),
+      Offset(24, 11.5),
+      Offset(7, 15.5),
+      Offset(15, 15.5),
+      Offset(17, 15.5),
+      Offset(25, 15.5),
+      Offset(11, 12),
+      Offset(11, 18),
+      Offset(21, 12),
+      Offset(21, 18),
+      Offset(7, 21),
+      Offset(25, 21),
+      Offset(16, 18),
+      Offset(16, 29.5),
+    ], ink);
+    canvas.drawPath(
+      Path()
+        ..moveTo(15.5, 21)
+        ..quadraticBezierTo(12, 25, 7, 27)
+        ..moveTo(16.5, 21)
+        ..quadraticBezierTo(20, 25, 25, 27),
+      ink,
     );
   }
 
   @override
   bool shouldRepaint(_BookmarkPainter oldDelegate) =>
+      launch != oldDelegate.launch ||
       fill != oldDelegate.fill ||
       highlight != oldDelegate.highlight ||
       edge != oldDelegate.edge;

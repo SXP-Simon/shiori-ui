@@ -62,6 +62,8 @@ export 'src/overlays/nouveau_image_gallery.dart';
 export 'src/overlays/nouveau_sheets.dart';
 export 'src/overlays/nouveau_states.dart';
 export 'src/overlays/nouveau_toast.dart';
+export 'src/overlays/shiori_launch_screen.dart';
+export 'src/primitives/nouveau_brand_icon.dart';
 export 'src/primitives/nouveau_choice_card.dart';
 export 'src/primitives/nouveau_drag_scroll.dart';
 export 'src/primitives/nouveau_inline_image.dart';
