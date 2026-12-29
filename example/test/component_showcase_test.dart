@@ -60,6 +60,19 @@ void main() {
     );
     expect(strip.selected, 1);
     expect(strip.enabled, isFalse);
+    await t.enterText(search, 'sensitive');
+    await t.pumpAndSettle();
+    await _tap(t, find.text('关闭键盘学习'));
+    expect(
+      t
+          .widgetList<TextField>(find.byType(TextField))
+          .any(
+            (field) =>
+                !field.enableIMEPersonalizedLearning &&
+                field.controller?.text == 'Shiori',
+          ),
+      isTrue,
+    );
     await t.enterText(search, 'NouveauPosterCard');
     await t.pumpAndSettle();
     final card = find.byType(NouveauPosterCard);

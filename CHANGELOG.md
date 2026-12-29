@@ -2,6 +2,10 @@
 
 ## 0.3.0-pre.2
 
+- Align poster placeholders with loaded carousels and make poster menus accessible to keyboard and screen reader users. Preserve focus when an action changes.
+- Disable pending selections consistently in wide and wrapped controls. Protect pasteable text entry with `NouveauTextField.sensitive` and keep normal Android paste behavior.
+- Add `NouveauTypography` roles and `NouveauSelectionArea` for multi-paragraph selections, with keyboard and large-text examples.
+
 - Use the public barrel for shared pages, metrics, buttons, accessible form fields, validations, badges, menus and dialogs. Supply custom metrics to `buildNouveauTheme` and preserve platform transitions or replace them with `pageTransitions`.
 - Keep header actions reachable as titles, locale, zoom and rail width change. Add controlled reorderable rows, scoped refresh and keyboard actions, and a searchable license page.
 - Reuse branded launches, artwork previews, export cards, the gallery and same-theme toasts. Actionable notices retain keyboard focus and provide result feedback in a single overlay.

@@ -14,6 +14,8 @@ Shiori UI pairs a hand-lettered wordmark with botanical line art, translucent se
 
 - `NouveauAdaptiveShell` moves navigation from a floating dock to a compact rail or an expanded sidebar as the window grows.
 - `NouveauPosterLayout` keeps grids and loading placeholders aligned. The spotlight switches between portrait and landscape art.
+- `NouveauPosterCard.onSecondaryAction` handles long press, right-click, the menu key, Shift+F10 and screen readers. Return the dialog future to avoid opening it twice.
+- Set `enabled: false` on a segmented control during an update. For pasteable tokens, `NouveauTextField(sensitive: true)` requests no autocorrection, autofill or keyboard learning. Android keeps the standard keyboard for visible text. Use `obscureText` separately for masking.
 - Keyboard focus, mouse dragging and reduced motion work across controls and carousels.
 - Built-in labels and tooltips follow the host’s Flutter locale. Chinese locales use Simplified Chinese, with English as the default. Pass a label explicitly to keep it unchanged when the locale switches.
 - The library bundles Playfair Display and [Shiori Text](https://github.com/SXP-Simon/shiori-ui/blob/main/assets/fonts/README.md), derived from LXGW WenKai Lite. Its only runtime dependency is the Flutter SDK.

@@ -14,6 +14,8 @@
 
 - `NouveauAdaptiveShell` 根据窗口宽度切换悬浮导航栏、紧凑侧栏和宽屏侧栏。
 - `NouveauPosterLayout` 让海报网格和加载占位保持对齐，推荐区根据布局选择竖图或横图。
+- 通过 `NouveauPosterCard.onSecondaryAction` 统一处理长按、右键、菜单键、Shift+F10 和读屏操作。回调返回弹层的 Future，防止重复打开。
+- 保存期间给分段选项传 `enabled: false`。可粘贴的令牌用 `NouveauTextField(sensitive: true)`，请求关闭纠错、自动填充和输入法学习。Android 的可见文本保留普通键盘。遮罩由 `obscureText` 单独控制。
 - 组件支持键盘聚焦、鼠标拖动和系统减少动态效果设置。
 - 控件的默认标签和提示跟随宿主的 Flutter 语言设置。中文环境使用简体中文，其他环境默认使用英文。调用方传入的文字会原样保留。
 - 组件库内置 Playfair Display 和基于霞鹜文楷轻便版制作的 [Shiori Text](assets/fonts/README.md)，运行时只依赖 Flutter SDK。

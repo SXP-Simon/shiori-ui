@@ -14,6 +14,10 @@
 
 单个字符串用 `NouveauSelectableText`。跨段落选择时将 `NouveauSelectionArea` 放在文章外层，预览或需要排除的子控件可用 `enabled: false`。清除选区的回调值统一为 `null`。宿主不要记录用户选中的文字。
 
+可粘贴的令牌输入使用 `NouveauTextField(sensitive: true, keyboardType: TextInputType.text)`。组件关闭自动填充、自动纠错和输入法个性化学习。Flutter 在 Android 上把禁用建议的文字框标记为可见密码，部分输入法会切换到无法粘贴的安全键盘。因此 Android 原生的可见输入框保留普通键盘建议。输入法能否遵循这些请求取决于系统。`sensitive` 不负责遮罩、清空值或安全存储，遮罩由 `obscureText` 控制，数据生命周期由宿主管理。
+
+`PrismSegmentedPill` 和 `NouveauSelectablePill` 进入忙碌状态时传 `enabled: false`。禁用要覆盖换行布局、快捷键和无障碍操作，并验证按住期间变为禁用不会触发回调。`NouveauPosterCard` 的 `onSecondaryAction` 同时服务长按、右键、菜单键、Shift+F10 和读屏，传入本地化的 `secondaryActionLabel`，返回弹层的 Future，避免同时打开两层菜单。骨架和轮播共用 `NouveauPosterLayout.spotlightHeight`。
+
 - 单一职责，按需要提供命名构造函数。`NouveauButton.variant` 表达操作层级，`NouveauChip.choice` 表达选择，`NouveauPage.settings` 表达阅读列宽。复用受控值及回调，避免大量相互矛盾的布尔参数。必需参数用 `required`。能常量构造的组件接受 `const` 和 `super.key`。
 - 值由调用方持有。区分“没有选择”“已选择但选项失效”“不可用”“正在执行”。禁用时回调可以为 `null`，键盘和语义动作也要禁用。失效选择保留空态，禁止自行写回第一项。
 - 列表和菜单使用稳定的键与真实 ID。切换语言、滚动、刷新、排序和窗口变化后保留选中项及焦点。异步菜单关闭时复核组件仍挂载，且目标选项仍存在、可用。外部传入的控制器或焦点节点由创建方释放。

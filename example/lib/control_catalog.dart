@@ -20,6 +20,7 @@ class _ControlCatalogState extends State<ControlCatalog> {
   var _progress = .4;
   var _failure = true;
   var _saved = false;
+  var _sensitive = false;
   var _removable = true;
   var _allowChanges = true;
   var _season = 0;
@@ -158,12 +159,20 @@ class _ControlCatalogState extends State<ControlCatalog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         NouveauTextField(
+          key: ValueKey(_sensitive),
           controller: _name,
+          sensitive: _sensitive,
+          keyboardType: TextInputType.text,
           label: _tr('名称', 'Name'),
           error: empty ? _tr('请输入名称', 'Enter a name') : null,
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 12),
+        NouveauSwitchTile(
+          title: Text(_tr('关闭键盘学习', 'Disable keyboard learning')),
+          value: _sensitive,
+          onChanged: (value) => setState(() => _sensitive = value),
+        ),
         NouveauSwitchTile(
           title: Text(_tr('保留这项选择', 'Keep this choice')),
           value: _saved,
@@ -251,10 +260,13 @@ class _ControlCatalogState extends State<ControlCatalog> {
       ),
       (
         name: _tr('输入与校验', 'Input and validation'),
-        types: 'NouveauTextField · NouveauSwitchTile',
+        types: 'NouveauTextField.sensitive · NouveauSwitchTile',
         preview: _editor,
         sample: '''NouveauTextField(
+  key: ValueKey(sensitive),
   controller: name,
+  sensitive: sensitive,
+  keyboardType: TextInputType.text,
   label: 'Name',
   error: empty ? 'Enter a name' : null,
   onChanged: (_) => setState(() {}),

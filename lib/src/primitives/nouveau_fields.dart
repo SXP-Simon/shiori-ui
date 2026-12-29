@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -41,6 +42,7 @@ class NouveauTextField extends StatelessWidget {
     this.autocorrect = true,
     this.enableSuggestions = true,
     this.enableIMEPersonalizedLearning = true,
+    this.sensitive = false,
     this.obscureText = false,
     this.autofillHints = const [],
     this.maxLength,
@@ -77,6 +79,21 @@ class NouveauTextField extends StatelessWidget {
   final bool? enabled;
   final bool readOnly, autofocus, autocorrect, enableSuggestions;
   final bool enableIMEPersonalizedLearning, obscureText, expands;
+
+  /// Use for sensitive, pasteable text such as an access token. Defaults to
+  /// false. This does not mask the value. Set [obscureText] for masking.
+  ///
+  /// Overrides [autocorrect], [autofillHints] and
+  /// [enableIMEPersonalizedLearning] to disable correction, autofill and
+  /// personalized learning. These are requests to the platform keyboard.
+  /// Suggestions are disabled except for visible input on native Android,
+  /// where Flutter otherwise requests a password keyboard that may block
+  /// paste. Use [TextInputType.text] for an ordinary, single-line keyboard.
+  ///
+  /// Use distinct keys for ordinary and sensitive editors in the same form
+  /// slot. Flutter can otherwise reuse an active keyboard connection with
+  /// the previous editor's input settings.
+  final bool sensitive;
   final Iterable<String>? autofillHints;
   final int? maxLength, minLines, maxLines;
   final List<TextInputFormatter>? inputFormatters;
@@ -87,6 +104,11 @@ class NouveauTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final embedded = variant == NouveauFieldStyle.embedded;
     final editor = variant == NouveauFieldStyle.editor;
+    final suggestions = sensitive
+        ? !obscureText &&
+              !kIsWeb &&
+              defaultTargetPlatform == TargetPlatform.android
+        : enableSuggestions;
     final density = size ?? context.nouveauMetrics.controlSize;
     final compact = density != NouveauControlSize.regular;
     final border = embedded ? InputBorder.none : null;
@@ -108,11 +130,12 @@ class NouveauTextField extends StatelessWidget {
       enabled: enabled,
       readOnly: readOnly,
       autofocus: autofocus,
-      autocorrect: autocorrect,
-      enableSuggestions: enableSuggestions,
-      enableIMEPersonalizedLearning: enableIMEPersonalizedLearning,
+      autocorrect: !sensitive && autocorrect,
+      enableSuggestions: suggestions,
+      enableIMEPersonalizedLearning:
+          !sensitive && enableIMEPersonalizedLearning,
       obscureText: obscureText,
-      autofillHints: autofillHints,
+      autofillHints: sensitive ? null : autofillHints,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       style: monospace
