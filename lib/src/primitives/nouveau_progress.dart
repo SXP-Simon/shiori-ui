@@ -25,6 +25,9 @@ class NouveauProgressBar extends StatelessWidget {
   final Color? color;
   final Color? backgroundColor;
   final String? semanticsLabel;
+
+  /// A localized description, e.g. “4 of 12 episodes”. This is announced
+  /// with the label so the progress role can retain its native numeric value.
   final String? semanticsValue;
 
   @override
@@ -34,20 +37,24 @@ class NouveauProgressBar extends StatelessWidget {
     final progress = value?.isFinite == true ? value!.clamp(0.0, 1.0) : null;
     final stationary =
         progress == null && MediaQuery.disableAnimationsOf(context);
+    final description = [
+      if (semanticsLabel?.trim().isNotEmpty ?? false) semanticsLabel!,
+      if (semanticsValue?.trim().isNotEmpty ?? false) semanticsValue!,
+    ].join(', ');
     final track = LinearProgressIndicator(
       value: stationary ? .35 : progress,
       minHeight: thickness,
       borderRadius: BorderRadius.circular(thickness / 2),
       color: color ?? palette.accentInk,
       backgroundColor: backgroundColor ?? palette.accentFill,
-      semanticsLabel: semanticsLabel,
-      semanticsValue: semanticsValue,
+      semanticsLabel: description.isEmpty ? null : description,
     );
     if (!stationary) return track;
     return Semantics(
       excludeSemantics: true,
-      label: semanticsLabel ?? context.nouveauText('加载中', 'Loading'),
-      value: semanticsValue,
+      label: description.isEmpty
+          ? context.nouveauText('加载中', 'Loading')
+          : description,
       child: track,
     );
   }

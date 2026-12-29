@@ -21,6 +21,8 @@ enum NouveauToastPosition {
 typedef NouveauToastAction = ({String label, VoidCallback onTap});
 
 /// Shows one message above the root navigator of this window.
+/// Set [useRootOverlay] to false to keep it in a nested navigator or an
+/// independently themed overlay. Each overlay has its own active toast.
 ///
 /// New messages replace the current one. Repeating the same message without an
 /// action restarts its timeout without repeating the entrance or announcement.
@@ -50,11 +52,12 @@ void showNouveauToast(
   NouveauToastAction? action,
   Duration? duration,
   NouveauToastPosition position = NouveauToastPosition.auto,
+  bool useRootOverlay = true,
 }) {
   assert(duration == null || duration > Duration.zero);
   if (!context.mounted || message.trim().isEmpty) return;
   _outsideBuild(() {
-    final overlay = _rootOverlay(context);
+    final overlay = _findOverlay(context, useRootOverlay);
     if (overlay == null) return;
     final route = ModalRoute.of(context);
     // A sheet may call back into the page behind it.
@@ -86,18 +89,18 @@ void showNouveauToast(
   });
 }
 
-/// Immediately removes this window's active toast, if any.
-void dismissNouveauToast(BuildContext context) {
+/// Immediately removes the active toast on the chosen overlay, if any.
+void dismissNouveauToast(BuildContext context, {bool useRootOverlay = true}) {
   _outsideBuild(() {
-    final overlay = _rootOverlay(context);
+    final overlay = _findOverlay(context, useRootOverlay);
     if (overlay != null) _active[overlay]?.remove();
   });
 }
 
-OverlayState? _rootOverlay(BuildContext context) {
+OverlayState? _findOverlay(BuildContext context, bool useRootOverlay) {
   if (!context.mounted) return null;
-  return Overlay.maybeOf(context, rootOverlay: true) ??
-      Navigator.maybeOf(context, rootNavigator: true)?.overlay;
+  return Overlay.maybeOf(context, rootOverlay: useRootOverlay) ??
+      Navigator.maybeOf(context, rootNavigator: useRootOverlay)?.overlay;
 }
 
 // Defer both operations together to preserve show/dismiss order during build.

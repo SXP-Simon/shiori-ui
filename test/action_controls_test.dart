@@ -26,6 +26,24 @@ Widget _host(
 );
 
 void main() {
+  testWidgets('Episode descriptions keep the native progress role numeric', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      _host(
+        const NouveauProgressBar(
+          value: 4 / 12,
+          semanticsLabel: '播放进度',
+          semanticsValue: '已看 4 / 12 集',
+        ),
+      ),
+    );
+    final node = t.getSemantics(find.byType(NouveauProgressBar));
+    expect(node.label, contains('已看 4 / 12 集'));
+    expect(node.value, anyOf('33', '33%'));
+    expect(t.takeException(), isNull);
+  });
+
   for (final variant in NouveauButtonVariant.values) {
     for (final withIcon in [false, true]) {
       testWidgets(

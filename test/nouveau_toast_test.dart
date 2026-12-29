@@ -314,6 +314,44 @@ void main() {
     expect(surface, findsNothing);
   });
 
+  testWidgets('local overlays keep their own theme and dismissal scope', (
+    t,
+  ) async {
+    late BuildContext inner;
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildNouveauTheme(BotanicalPalette.coralRose, Brightness.light),
+        home: Theme(
+          data: buildNouveauTheme(BotanicalPalette.azure, Brightness.dark),
+          child: Navigator(
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (context) {
+                inner = context;
+                return const Scaffold();
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    showNouveauToast(inner, 'Window');
+    showNouveauToast(inner, 'Pane', useRootOverlay: false);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(
+      Theme.of(t.element(find.text('Window'))).brightness,
+      Brightness.light,
+    );
+    expect(Theme.of(t.element(find.text('Pane'))).brightness, Brightness.dark);
+    dismissNouveauToast(inner, useRootOverlay: false);
+    await t.pump();
+    expect(find.text('Window'), findsOneWidget);
+    expect(find.text('Pane'), findsNothing);
+    dismissNouveauToast(inner);
+    await t.pump();
+    expect(find.byType(NouveauToast), findsNothing);
+  });
+
   testWidgets('an opaque overlay cannot resurrect a stale action', (t) async {
     final context = await _open(t);
     var tapped = false;
