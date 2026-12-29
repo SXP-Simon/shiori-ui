@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shiori_ui/shiori_ui.dart';
 
@@ -256,6 +258,8 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
   bool _loading = false;
   bool _error = false;
   bool _sidebarOpen = true;
+  bool _fullscreen = false;
+  Timer? _playback;
   static const _duration = Duration(minutes: 24, seconds: 10);
   Duration _position = const Duration(minutes: 8, seconds: 42);
 
@@ -298,6 +302,29 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
 
   bool get _hasNext => _episode < widget.episodes.length;
 
+  bool get _playing => _playback?.isActive ?? false;
+
+  // Drive the offline preview with a clock instead of a media dependency.
+  void _togglePlayback() => setState(() {
+    if (_playing) {
+      _playback!.cancel();
+      return;
+    }
+    if (_position == _duration) _position = Duration.zero;
+    const tick = Duration(seconds: 1);
+    _playback = Timer.periodic(tick, (_) {
+      if (!_loading && !_error) _seek(_position + tick * _rate);
+    });
+  });
+
+  void _toggleFullscreen() => setState(() => _fullscreen = !_fullscreen);
+
+  @override
+  void dispose() {
+    _playback?.cancel();
+    super.dispose();
+  }
+
   void _nextEpisode() {
     if (_hasNext) _selectEpisode(_episode + 1);
   }
@@ -314,12 +341,8 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
 
   void _seek(Duration target) => setState(() {
     _position = target > _duration ? _duration : target;
+    if (_position == _duration) _playback?.cancel();
   });
-
-  String _clock(Duration value) {
-    String pair(int n) => n.toString().padLeft(2, '0');
-    return '${pair(value.inMinutes)}:${pair(value.inSeconds % 60)}';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -338,6 +361,9 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
         final layout = NouveauCinemaLayout(
           size: box.biggest,
           desktop: hasSidebar,
+          safeArea: _fullscreen
+              ? MediaQuery.paddingOf(context)
+              : EdgeInsets.zero,
         );
         return Stack(
           fit: StackFit.expand,
@@ -348,9 +374,16 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
               layout: layout,
               top: NouveauCinemaTopBar(
                 title: '$title · EP $_episode',
-                onBack: () => Navigator.of(context).maybePop(),
+                onBack: _fullscreen
+                    ? _toggleFullscreen
+                    : () => Navigator.of(context).maybePop(),
                 trailing: [
-                  if (hasSidebar)
+                  if (_position < _duration)
+                    NouveauCinemaSkipButton(
+                      onTap: () =>
+                          _seek(_position + const Duration(seconds: 85)),
+                    ),
+                  if (hasSidebar && !_fullscreen)
                     NouveauCinemaIconButton(
                       tooltip: _sidebarOpen ? '收起侧栏' : '展开侧栏',
                       icon: _sidebarOpen
@@ -366,39 +399,37 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
                 key: ValueKey(_episode),
                 position: _position,
                 duration: _duration,
+                buffered: _position + const Duration(seconds: 45),
                 onSeek: _seek,
                 desktop: layout.desktop,
                 height: layout.seekHeight,
               ),
-              bottom: Row(
-                children: [
-                  Expanded(
-                    child: FittedBox(
-                      alignment: AlignmentDirectional.centerStart,
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '${_clock(_position)} / ${_clock(_duration)}',
-                        style: style.timeStyle,
-                      ),
-                    ),
-                  ),
-                  if (_position < _duration)
-                    NouveauCinemaSkipButton(
-                      onTap: () =>
-                          _seek(_position + const Duration(seconds: 85)),
-                    ),
-                  NouveauCinemaSpeedPopupButton(
-                    currentRate: _rate,
-                    onSelected: (rate) => setState(() => _rate = rate),
-                  ),
-                  NouveauCinemaSubtitlePopupButton(
-                    tracks: _subtitles,
-                    activeIndex: _subtitleIndex,
-                    onSelected: (idx) => setState(() => _subtitleIndex = idx),
-                  ),
-                  if (_hasNext)
-                    NouveauCinemaNextButton(onPressed: _nextEpisode),
-                ],
+              bottom: NouveauCinemaTransport(
+                playPause: NouveauCinemaPlayPauseButton(
+                  playing: _playing,
+                  onPressed: _togglePlayback,
+                ),
+                next: _hasNext
+                    ? NouveauCinemaNextButton(onPressed: _nextEpisode)
+                    : null,
+                position: NouveauCinemaPositionIndicator(
+                  position: _position,
+                  duration: _duration,
+                  style: style,
+                ),
+                speed: NouveauCinemaSpeedPopupButton(
+                  currentRate: _rate,
+                  onSelected: (rate) => setState(() => _rate = rate),
+                ),
+                subtitles: NouveauCinemaSubtitlePopupButton(
+                  tracks: _subtitles,
+                  activeIndex: _subtitleIndex,
+                  onSelected: (idx) => setState(() => _subtitleIndex = idx),
+                ),
+                fullscreen: NouveauCinemaFullscreenButton(
+                  fullscreen: _fullscreen,
+                  onPressed: _toggleFullscreen,
+                ),
               ),
             ),
             if (_loading)
@@ -412,7 +443,21 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
       },
     );
 
+    if (_fullscreen) {
+      return PopScope<void>(
+        canPop: false,
+        onPopInvokedWithResult: (popped, _) {
+          if (!popped) _toggleFullscreen();
+        },
+        child: Scaffold(
+          backgroundColor: NouveauColors.cinemaBackground,
+          body: stage,
+        ),
+      );
+    }
+
     final sidebar = SingleChildScrollView(
+      key: const PageStorageKey('theater-console'),
       physics: const BouncingScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
         20,

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../theme/nouveau_labels.dart';
 import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 
@@ -337,6 +338,122 @@ class NouveauCinemaIconButton extends StatelessWidget {
     icon: Icon(icon, size: iconSize),
     onPressed: onPressed,
   );
+}
+
+/// Play/pause action driven by the player's confirmed [playing] state.
+/// Pass a null [onPressed] while unavailable. The default tooltip describes
+/// the next action and follows the nearest locale.
+class NouveauCinemaPlayPauseButton extends StatelessWidget {
+  const NouveauCinemaPlayPauseButton({
+    super.key,
+    required this.playing,
+    required this.onPressed,
+    this.tooltip,
+    this.style,
+  });
+
+  final bool playing;
+  final VoidCallback? onPressed;
+  final String? tooltip;
+  final NouveauCinemaControlsStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = playing ? 1.0 : 0.0;
+    return IconButton(
+      tooltip:
+          tooltip ??
+          (playing
+              ? context.nouveauText('暂停', 'Pause')
+              : context.nouveauText('播放', 'Play')),
+      onPressed: onPressed,
+      color: NouveauColors.cinemaForeground,
+      iconSize: (style ?? NouveauCinemaControlsStyle.of(context)).playIconSize,
+      icon: TweenAnimationBuilder<double>(
+        tween: Tween(begin: progress, end: progress),
+        duration: NouveauCinemaControlsStyle.transitionDuration(context),
+        builder: (_, value, _) => AnimatedIcon(
+          icon: AnimatedIcons.play_pause,
+          progress: AlwaysStoppedAnimation(value),
+          textDirection: TextDirection.ltr,
+        ),
+      ),
+    );
+  }
+}
+
+/// Fullscreen action for a video surface. The host owns route changes and
+/// reports the current [fullscreen] state, including external exits.
+class NouveauCinemaFullscreenButton extends StatelessWidget {
+  const NouveauCinemaFullscreenButton({
+    super.key,
+    required this.fullscreen,
+    required this.onPressed,
+    this.tooltip,
+    this.style,
+  });
+
+  final bool fullscreen;
+  final VoidCallback? onPressed;
+  final String? tooltip;
+  final NouveauCinemaControlsStyle? style;
+
+  @override
+  Widget build(BuildContext context) => NouveauCinemaIconButton(
+    icon: fullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
+    iconSize:
+        (style ?? NouveauCinemaControlsStyle.of(context)).fullscreenIconSize,
+    tooltip:
+        tooltip ??
+        (fullscreen
+            ? context.nouveauText('退出全屏', 'Exit fullscreen')
+            : context.nouveauText('全屏', 'Fullscreen')),
+    onPressed: onPressed,
+  );
+}
+
+/// Elapsed and total time on one line. Both clocks use the same number of
+/// fields so their width stays stable as playback crosses an hour or a day.
+/// Supply [semanticLabel] to describe the times in the host's own words.
+class NouveauCinemaPositionIndicator extends StatelessWidget {
+  const NouveauCinemaPositionIndicator({
+    super.key,
+    required this.position,
+    required this.duration,
+    this.semanticLabel,
+    this.style,
+  });
+
+  final Duration position;
+  final Duration duration;
+  final String? semanticLabel;
+  final NouveauCinemaControlsStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final longest = position > duration ? position : duration;
+    final days = longest > const Duration(days: 1);
+    final hours = longest > const Duration(hours: 1);
+    String clock(Duration time) {
+      final value = time.isNegative ? Duration.zero : time;
+      String pair(int n) => n.toString().padLeft(2, '0');
+      return [
+        if (days) value.inDays.toString().padLeft(3, '0'),
+        if (hours) pair(days ? value.inHours % 24 : value.inHours),
+        pair(hours ? value.inMinutes % 60 : value.inMinutes),
+        pair(value.inSeconds % 60),
+      ].join(':');
+    }
+
+    return Text(
+      '${clock(position)} / ${clock(duration)}',
+      semanticsLabel: semanticLabel,
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+      softWrap: false,
+      style: (style ?? NouveauCinemaControlsStyle.of(context)).timeStyle,
+    );
+  }
 }
 
 /// Desktop volume in percent. Focus and hover both reveal the slider.

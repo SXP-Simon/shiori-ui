@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsAction;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -130,9 +132,15 @@ void main() {
               child: SizedBox(
                 height: layout.barHeight,
                 child: NouveauCinemaTransport(
-                  playPause: const Icon(Icons.play_arrow),
+                  playPause: NouveauCinemaPlayPauseButton(
+                    playing: false,
+                    onPressed: () {},
+                  ),
                   next: NouveauCinemaNextButton(onPressed: () => next++),
-                  position: const Text('01:15:19 / 02:54:03'),
+                  position: const NouveauCinemaPositionIndicator(
+                    position: Duration(hours: 1, minutes: 15, seconds: 19),
+                    duration: Duration(hours: 2, minutes: 54, seconds: 3),
+                  ),
                   volume: layout.volumeInTopBar
                       ? null
                       : const SizedBox(width: 134),
@@ -147,7 +155,10 @@ void main() {
                   iconOnlyEpisodes: layout.iconOnlyEpisodes,
                   speed: const SizedBox(width: 56),
                   subtitles: const SizedBox(width: 44),
-                  fullscreen: const Icon(Icons.fullscreen),
+                  fullscreen: NouveauCinemaFullscreenButton(
+                    fullscreen: false,
+                    onPressed: () {},
+                  ),
                 ),
               ),
             ),
@@ -156,7 +167,7 @@ void main() {
           ),
         );
         final controls = [
-          find.byIcon(Icons.play_arrow),
+          find.byType(NouveauCinemaPlayPauseButton),
           find.byIcon(Icons.skip_next_rounded),
           find.text('01:15:19 / 02:54:03'),
           find.byType(NouveauCinemaEpisodesButton),
@@ -174,6 +185,109 @@ void main() {
       expect(next, 6);
     },
   );
+
+  testWidgets('playback and fullscreen actions are controlled and localized', (
+    tester,
+  ) async {
+    var playback = 0;
+    var fullscreen = 0;
+    Widget actions({
+      bool active = false,
+      bool enabled = true,
+      String locale = 'en',
+    }) => _stage(
+      Builder(
+        builder: (context) => Localizations.override(
+          context: context,
+          locale: Locale(locale),
+          child: Row(
+            children: [
+              NouveauCinemaPlayPauseButton(
+                playing: active,
+                onPressed: enabled ? () => playback++ : null,
+              ),
+              NouveauCinemaFullscreenButton(
+                fullscreen: active,
+                onPressed: enabled ? () => fullscreen++ : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+      disableAnimations: true,
+    );
+    final play = find.byType(NouveauCinemaPlayPauseButton);
+    final full = find.byType(NouveauCinemaFullscreenButton);
+    double progress() =>
+        tester.widget<AnimatedIcon>(find.byType(AnimatedIcon)).progress.value;
+    await tester.pumpWidget(actions());
+    expect(progress(), 0);
+    await tester.tap(find.byTooltip('Play'));
+    await tester.tap(find.byTooltip('Fullscreen'));
+    await tester.pump();
+    expect((playback, fullscreen), (1, 1));
+    expect(progress(), 0);
+    expect(find.byIcon(Icons.fullscreen), findsOneWidget);
+    await tester.pumpWidget(actions(active: true, locale: 'zh'));
+    await tester.pump();
+    expect(progress(), 1);
+    expect(find.byTooltip('暂停'), findsOneWidget);
+    expect(find.byTooltip('退出全屏'), findsOneWidget);
+    expect(find.byIcon(Icons.fullscreen_exit), findsOneWidget);
+    await tester.pumpWidget(actions(enabled: false));
+    await tester.tap(play);
+    await tester.tap(full);
+    expect((playback, fullscreen), (1, 1));
+    expect(
+      tester
+          .getSemantics(play)
+          .getSemanticsData()
+          .hasAction(SemanticsAction.tap),
+      isFalse,
+    );
+    expect(
+      tester
+          .getSemantics(full)
+          .getSemanticsData()
+          .hasAction(SemanticsAction.tap),
+      isFalse,
+    );
+  });
+
+  testWidgets('clock keeps field widths stable and supports a spoken label', (
+    tester,
+  ) async {
+    for (final (position, duration, label) in [
+      (const Duration(seconds: -1), Duration.zero, '00:00 / 00:00'),
+      (
+        const Duration(seconds: 65),
+        const Duration(minutes: 25),
+        '01:05 / 25:00',
+      ),
+      (
+        const Duration(seconds: 5),
+        const Duration(hours: 2),
+        '00:00:05 / 02:00:00',
+      ),
+      (
+        const Duration(days: 1),
+        const Duration(hours: 29),
+        '001:00:00:00 / 001:05:00:00',
+      ),
+    ]) {
+      await tester.pumpWidget(
+        _stage(
+          NouveauCinemaPositionIndicator(
+            position: position,
+            duration: duration,
+            semanticLabel: 'Elapsed and total time',
+          ),
+        ),
+      );
+      expect(find.text(label), findsOneWidget);
+      expect(find.bySemanticsLabel('Elapsed and total time'), findsOneWidget);
+    }
+  });
 
   testWidgets('skip interval has independent tap and long press callbacks', (
     tester,

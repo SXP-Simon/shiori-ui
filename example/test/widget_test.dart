@@ -105,6 +105,33 @@ void main() {
       await pumpFrames();
       expect(find.text('10:07 / 24:10'), findsOneWidget);
       final timeline = find.byType(NouveauCinemaSeekBar);
+      final playback = find.byType(NouveauCinemaPlayPauseButton);
+      final fullscreen = find.byType(NouveauCinemaFullscreenButton);
+      await tester.tap(playback);
+      await pumpFrames(2150);
+      expect(find.text('10:09 / 24:10'), findsOneWidget);
+      expect(
+        tester.widget<NouveauCinemaPlayPauseButton>(playback).playing,
+        isTrue,
+      );
+      await tester.tap(playback);
+      await pumpFrames(1250);
+      expect(find.text('10:09 / 24:10'), findsOneWidget);
+      await tester.tap(fullscreen);
+      await pumpFrames();
+      expect(
+        tester.widget<NouveauCinemaFullscreenButton>(fullscreen).fullscreen,
+        isTrue,
+      );
+      expect(find.byType(NouveauTheaterConsoleCard), findsNothing);
+      expect(
+        tester.getSize(find.byType(NouveauCinemaBars)),
+        const Size(1280, 800),
+      );
+      await tester.tap(fullscreen);
+      await pumpFrames();
+      expect(find.byType(NouveauTheaterConsoleCard), findsOneWidget);
+      expect(find.text('10:09 / 24:10'), findsOneWidget);
       await tester.tap(timeline);
       await pumpFrames();
       expect(
@@ -121,6 +148,16 @@ void main() {
       await pumpFrames();
       expect(find.text('00:00 / 24:10'), findsOneWidget);
       expect(find.byTooltip('收起侧栏'), findsNothing);
+      await tester.tap(fullscreen);
+      await pumpFrames();
+      expect(
+        tester.getSize(find.byType(NouveauCinemaBars)),
+        const Size(320, 720),
+      );
+      await tester.binding.handlePopRoute();
+      await pumpFrames();
+      expect(find.byType(NouveauTheaterConsoleCard), findsOneWidget);
+      expect(find.text('00:00 / 24:10'), findsOneWidget);
       await tester.tap(find.byTooltip('返回'));
       await pumpFrames();
       expect(find.text('继续观看 · EP 5'), findsOneWidget);
