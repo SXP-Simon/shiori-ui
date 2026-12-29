@@ -60,6 +60,7 @@ export 'src/navigation/nouveau_tabs.dart';
 export 'src/overlays/nouveau_dialog.dart';
 export 'src/overlays/nouveau_sheets.dart';
 export 'src/overlays/nouveau_states.dart';
+export 'src/overlays/nouveau_toast.dart';
 export 'src/primitives/nouveau_choice_card.dart';
 export 'src/primitives/nouveau_drag_scroll.dart';
 export 'src/primitives/nouveau_network_image.dart';

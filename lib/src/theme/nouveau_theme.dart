@@ -99,6 +99,12 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     scheme.surfaceContainerLow,
     scheme.surface,
   );
+  // Keep framework snack bars and NouveauToast legible over photos and video.
+  final dark = brightness == Brightness.dark;
+  final noticeSurface = Color.alphaBlend(
+    scheme.primary.withValues(alpha: dark ? .05 : .035),
+    (dark ? scheme.surfaceContainerHigh : scheme.surface).withValues(alpha: 1),
+  );
 
   const displayFont = kNouveauDisplayFont;
   const cjkFont = kNouveauCjkFont;
@@ -392,11 +398,17 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     dividerTheme: DividerThemeData(color: p.hairline, thickness: 1, space: 1),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: scheme.inverseSurface,
-      contentTextStyle: textTheme.labelMedium?.copyWith(
-        color: scheme.onInverseSurface,
+      backgroundColor: noticeSurface,
+      contentTextStyle: textTheme.bodyMedium?.copyWith(
+        color: scheme.onSurface,
+        fontWeight: FontWeight.w600,
       ),
-      shape: const StadiumBorder(),
+      actionTextColor: p.accentInk,
+      closeIconColor: scheme.onSurfaceVariant,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: scheme.primary.withValues(alpha: .22)),
+      ),
     ),
   );
 }
