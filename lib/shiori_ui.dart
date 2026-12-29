@@ -117,6 +117,7 @@ export 'src/theater/nouveau_cinema_hud.dart';
 export 'src/theater/nouveau_cinema_inputs.dart';
 export 'src/theater/nouveau_cinema_number.dart';
 export 'src/theater/nouveau_cinema_panel.dart';
+export 'src/theater/nouveau_cinema_seek_bar.dart';
 export 'src/theater/nouveau_cinema_seek_hud.dart';
 export 'src/theater/nouveau_theater_chrome.dart';
 export 'src/theater/nouveau_theater_console.dart';
