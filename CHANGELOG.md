@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.3.0-pre.2
+
+- Use the public barrel for shared pages, metrics, buttons, accessible form fields, validations, badges, menus and dialogs. Supply custom metrics to `buildNouveauTheme` and preserve platform transitions or replace them with `pageTransitions`.
+- Keep header actions reachable as titles, locale, zoom and rail width change. Add controlled reorderable rows, scoped refresh and keyboard actions, and a searchable license page.
+- Reuse branded launches, artwork previews, export cards, the gallery and same-theme toasts. Actionable notices retain keyboard focus and provide result feedback in a single overlay.
+- Build media controls without a backend dependency. Use controlled time, seek, playback and fullscreen buttons, episodes, source choices, shortcut and caption editors, and download rows.
+- Use the interactive example to search controls and inspect Dart usage. Try disabled and busy states, undo, theme and density changes, sharing and an offline playback clock.
+- Link the component development guide from the repository instructions and run library and example checks on pull requests.
 
 - Use `NouveauNetworkImageScope` to customize loading by host across artwork, thumbnails, fallbacks and Hero transitions.
 - Show the direction, number of seconds and target time in `NouveauCinemaSeekHud`. Swiping up previews cancellation.

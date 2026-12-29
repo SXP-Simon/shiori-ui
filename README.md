@@ -2,9 +2,13 @@
 
 > The Flutter component library for [Shiori](https://github.com/SXP-Simon/shiori). Mobile and desktop layouts share the same palette and controls.
 
-**English** · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
+**English** · [简体中文](https://github.com/SXP-Simon/shiori-ui/blob/main/README.zh-CN.md) · [Changelog](https://github.com/SXP-Simon/shiori-ui/blob/main/CHANGELOG.md) · [MIT License](https://github.com/SXP-Simon/shiori-ui/blob/main/LICENSE)
 
 ---
+
+**For contributors** · [Repository guidance](https://github.com/SXP-Simon/shiori-ui/blob/main/AGENTS.md) · [Component standards](https://github.com/SXP-Simon/shiori-ui/blob/main/doc/components.zh-CN.md) · [Offline showcase](https://github.com/SXP-Simon/shiori-ui/blob/main/example/lib/main.dart) · [All exports](https://github.com/SXP-Simon/shiori-ui/blob/main/lib/shiori_ui.dart)
+
+Open “组件体验” from the example home page. Select English and try the four palettes, light or dark mode, larger text and compact density. Open **Try controls** to find a widget by name, change its state and expand **Show usage** for selectable Dart snippets. Bookmark data, reorderable items and the playback clock are simulated locally.
 
 Shiori UI pairs a hand-lettered wordmark with botanical line art, translucent selections and four palettes. The host app supplies navigation, data, media playback and storage.
 
@@ -12,24 +16,24 @@ Shiori UI pairs a hand-lettered wordmark with botanical line art, translucent se
 - `NouveauPosterLayout` keeps grids and loading placeholders aligned. The spotlight switches between portrait and landscape art.
 - Keyboard focus, mouse dragging and reduced motion work across controls and carousels.
 - Built-in labels and tooltips follow the host’s Flutter locale. Chinese locales use Simplified Chinese, with English as the default. Pass a label explicitly to keep it unchanged when the locale switches.
-- The library bundles Playfair Display and [Shiori Text](assets/fonts/README.md), derived from LXGW WenKai Lite. Its only runtime dependency is the Flutter SDK.
+- The library bundles Playfair Display and [Shiori Text](https://github.com/SXP-Simon/shiori-ui/blob/main/assets/fonts/README.md), derived from LXGW WenKai Lite. Its only runtime dependency is the Flutter SDK.
 
 ## Installation
 
-See [pubspec.yaml](pubspec.yaml) for the supported SDKs.
+See [pubspec.yaml](https://github.com/SXP-Simon/shiori-ui/blob/main/pubspec.yaml) for the supported SDKs.
 
-```yaml
-dependencies:
-  shiori_ui:
-    git:
-      url: https://github.com/SXP-Simon/shiori-ui.git
-      ref: main
+In the host Flutter project, resolve the current main commit once. Review and commit the resulting `pubspec.yaml` and `pubspec.lock` with the same full Git revision.
+
+```sh
+repo=https://github.com/SXP-Simon/shiori-ui.git
+rev=$(git ls-remote --exit-code "$repo" refs/heads/main | cut -f1)
+test -n "$rev" && flutter pub add "shiori_ui@{git: {url: $repo, ref: '$rev'}}"
 ```
 
-For a local checkout use a relative path.
+For local development only, add this to the host’s untracked `pubspec_overrides.yaml`. Restore the previous overrides before testing the pinned Git version.
 
 ```yaml
-dependencies:
+dependency_overrides:
   shiori_ui:
     path: ../shiori-ui
 ```
@@ -72,6 +76,16 @@ Read `context.nouveau` inside a themed widget. Use `accentFill` and `accentStrok
 
 | Category | Exports |
 | --- | --- |
+| **Pages and actions** | `NouveauPage`, `NouveauAppBar`, `NouveauButton`, `NouveauButtonVariant`, `NouveauIconButton`, `NouveauMenu`, `NouveauMenuItem`, `NouveauTooltip`, `NouveauBadge`, `NouveauLicensePage` |
+| **Metrics** | `NouveauMetrics`, `NouveauControlSize`, `buildNouveauTheme`, `nouveauSystemBars`, `nouveauPageTransitions` |
+| **Input** | `NouveauTextField`, `NouveauFieldStyle`, `NouveauDropdown`, `NouveauSelectableText`, `NouveauTextRole`, `NouveauFormMessage`, `NouveauSlider` |
+| **Rows** | `NouveauCard`, `NouveauListTile`, `NouveauExpansionTile`, `NouveauCheckboxTile`, `NouveauSwitch`, `NouveauSwitchTile`, `NouveauChip`, `NouveauDivider`, `NouveauReorderableList`, `NouveauReorderableRow` |
+| **Tabs and actions** | `NouveauTabs`, `NouveauHeadingBar`, `NouveauActionButtons`, `NouveauScrollStrip`, `NouveauSelectPill`, `NouveauOptionPicker`, `NouveauRefreshIndicator` |
+| **Feedback** | `NouveauProgressBar`, `NouveauSpinner`, `NouveauToast`, `showNouveauToast`, `dismissNouveauToast`, `NouveauDialog`, `showNouveauConfirmation`, `showNouveauMessage`, `NouveauChoiceCard` |
+| **Sharing** | `ShioriBookmark`, `ShioriLaunchScreen`, `NouveauBrandIcon`, `NouveauShareContent`, `NouveauSharePanel`, `NouveauSharePreview`, `NouveauShareDialog`, `NouveauShareCard`, `NouveauMatrixCode` |
+| **Catalog and downloads** | `NouveauHistoryCard`, `NouveauPosterSpotlight`, `NouveauDownloadPanel`, `NouveauDownloadTile`, `NouveauDownloadCard`, `NouveauDownloadRow`, `NouveauReleaseNotes` |
+| **Profiles and discussion** | `NouveauAvatar`, `NouveauProfileHeader`, `NouveauIdentityCard`, `NouveauPostCard`, `NouveauThreadFeed`, `NouveauActivityCalendar`, `NouveauDistributionRow`, `NouveauCastRail`, `NouveauCreditCard` |
+| **Playback** | `NouveauCinemaTransport`, `NouveauCinemaSeekBar`, `NouveauCinemaPositionIndicator`, `NouveauCinemaPlayPauseButton`, `NouveauCinemaFullscreenButton`, `NouveauCinemaCaption`, `NouveauCinemaCaptionEditor`, `NouveauCinemaShortcutEditor` |
 | **Theme & Palettes** | `BotanicalPalette`, `BotanicalPaletteLabelX`, `NouveauColors`, `NouveauPalette`, `NouveauMotion`, `NouveauThemeExtension`, `NouveauContextX`, `buildNouveauTheme`, `kNouveauDisplayFont`, `kNouveauCjkFont`, `kNouveauCjkFallback` |
 | **Botanical Ornaments** | `NouveauWaveDivider`, `NouveauArchFrame`, `NouveauVineCard`, `NouveauVineButton`, `ShioriCrest`, `ShioriCrestPainter`, `NouveauBotanicalOrb`, `ShioriWordmark`, `NouveauSprig` |
 | **Prism Primitives** | `PrismPress`, `PrismGlassSurface`, `PrismGlassDock`, `NouveauGlassCircleButton`, `PillOption`, `PrismSegmentedPill`, `PrismGlyphBadge`, `PrismSectionHeader`, `PrismGroupedCard`, `PrismListRow`, `PlayingWaveBars`, `NouveauDragScroll`, `NouveauNetworkImage`, `NouveauNetworkImageScope`, `NouveauStreamingShimmer`, `NouveauEmptyImageFrame`, `NouveauBotanicalPlaceholder` |

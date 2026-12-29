@@ -6,6 +6,10 @@
 
 ---
 
+**开发入口** · [工作约定](AGENTS.md) · [组件开发规范](doc/components.zh-CN.md) · [离线示例](example/lib/main.dart) · [全部导出](lib/shiori_ui.dart)
+
+在示例首页打开“组件体验”，可切换语言、四套色板、明暗、大字号与密度。点击右上方组件图标查找常用控件，试用忙碌和禁用状态、错误重试、带撤销的提示、排序与刷新，展开“查看用法”选取示例代码。列表、书签和播放进度均在本机模拟。
+
 手写字标、植物线稿和半透明选中态随四套主题变化。宿主应用负责导航、数据、播放和存储。
 
 - `NouveauAdaptiveShell` 根据窗口宽度切换悬浮导航栏、紧凑侧栏和宽屏侧栏。
@@ -18,18 +22,18 @@
 
 支持的开发环境见 [pubspec.yaml](pubspec.yaml)。
 
-```yaml
-dependencies:
-  shiori_ui:
-    git:
-      url: https://github.com/SXP-Simon/shiori-ui.git
-      ref: main
+在宿主 Flutter 项目根目录执行下面的命令。安装时读取主干当前提交，并把完整哈希写入依赖声明。检查并提交宿主的 `pubspec.yaml` 与 `pubspec.lock`。
+
+```sh
+repo=https://github.com/SXP-Simon/shiori-ui.git
+rev=$(git ls-remote --exit-code "$repo" refs/heads/main | cut -f1)
+test -n "$rev" && flutter pub add "shiori_ui@{git: {url: $repo, ref: '$rev'}}"
 ```
 
-或本地路径引用：
+本地联调时，在宿主未跟踪的 `pubspec_overrides.yaml` 中使用下列内容。联调结束后恢复原有配置，再用锁定的远程版本验证。
 
 ```yaml
-dependencies:
+dependency_overrides:
   shiori_ui:
     path: ../shiori-ui
 ```
@@ -69,6 +73,19 @@ MaterialApp(
 在组件内从 `context.nouveau` 读取当前主题。选中时用 `accentFill` 着色，`accentStroke` 描边，文字与图标使用 `accentInk`，按下时用 `accentHighlight`。叠在图片上时，使用不透明的 `scheme.primaryContainer` 保证可读。主题选择器中的每个 `NouveauBotanicalOrb` 用 `NouveauPalette.of(kind, brightness).swatchColor` 取色。
 
 ## 组件一览
+
+| 需求 | 常用入口 |
+| --- | --- |
+| **页面与操作** | `NouveauPage`、`NouveauAppBar`、`NouveauButton`、`NouveauButtonVariant`、`NouveauIconButton`、`NouveauMenu`、`NouveauMenuItem`、`NouveauTooltip`、`NouveauBadge`、`NouveauLicensePage` |
+| **主题与密度** | `NouveauMetrics`、`NouveauControlSize`、`buildNouveauTheme`、`nouveauSystemBars`、`nouveauPageTransitions` |
+| **输入与表单** | `NouveauTextField`、`NouveauFieldStyle`、`NouveauDropdown`、`NouveauSelectableText`、`NouveauTextRole`、`NouveauFormMessage`、`NouveauSlider` |
+| **卡片与列表** | `NouveauCard`、`NouveauListTile`、`NouveauExpansionTile`、`NouveauCheckboxTile`、`NouveauSwitch`、`NouveauSwitchTile`、`NouveauChip`、`NouveauDivider`、`NouveauReorderableList`、`NouveauReorderableRow` |
+| **导航与操作栏** | `NouveauTabs`、`NouveauHeadingBar`、`NouveauActionButtons`、`NouveauScrollStrip`、`NouveauSelectPill`、`NouveauOptionPicker`、`NouveauRefreshIndicator` |
+| **反馈与对话框** | `NouveauProgressBar`、`NouveauSpinner`、`NouveauToast`、`showNouveauToast`、`dismissNouveauToast`、`NouveauDialog`、`showNouveauConfirmation`、`showNouveauMessage`、`NouveauChoiceCard` |
+| **品牌与分享** | `ShioriBookmark`、`ShioriLaunchScreen`、`NouveauBrandIcon`、`NouveauShareContent`、`NouveauSharePanel`、`NouveauSharePreview`、`NouveauShareDialog`、`NouveauShareCard`、`NouveauMatrixCode` |
+| **收藏与目录** | `NouveauHistoryCard`、`NouveauPosterSpotlight`、`NouveauDownloadPanel`、`NouveauDownloadTile`、`NouveauDownloadCard`、`NouveauDownloadRow`、`NouveauReleaseNotes` |
+| **个人主页与讨论** | `NouveauAvatar`、`NouveauProfileHeader`、`NouveauIdentityCard`、`NouveauPostCard`、`NouveauThreadFeed`、`NouveauActivityCalendar`、`NouveauDistributionRow`、`NouveauCastRail`、`NouveauCreditCard` |
+| **播放与字幕** | `NouveauCinemaTransport`、`NouveauCinemaSeekBar`、`NouveauCinemaPositionIndicator`、`NouveauCinemaPlayPauseButton`、`NouveauCinemaFullscreenButton`、`NouveauCinemaCaption`、`NouveauCinemaCaptionEditor`、`NouveauCinemaShortcutEditor` |
 
 - **主题与色板**：`BotanicalPalette`、`NouveauColors`、`NouveauPalette`、`NouveauMotion`、`NouveauThemeExtension`、`NouveauContextX`、`buildNouveauTheme`
 - **装饰与品牌纹章**：`NouveauWaveDivider`、`NouveauArchFrame`、`NouveauVineCard`、`NouveauVineButton`、`ShioriCrest`、`ShioriCrestPainter`、`NouveauBotanicalOrb`、`ShioriWordmark`、`NouveauSprig`
