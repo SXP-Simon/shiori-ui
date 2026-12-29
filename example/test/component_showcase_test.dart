@@ -42,6 +42,74 @@ Future<void> _tap(WidgetTester t, Finder finder) async {
 }
 
 void main() {
+  testWidgets('catalog previews, source and search survive large text', (
+    t,
+  ) async {
+    await _open(t, width: 320, systemScale: 2);
+    await _tap(t, find.byTooltip('查找与试用组件'));
+    final search = find.descendant(
+      of: find.byType(NouveauSearchBar),
+      matching: find.byType(TextField),
+    );
+    expect(search, findsOneWidget);
+    Future<void> query(String text) async {
+      await t.enterText(search, text);
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+    }
+
+    await query('BUTTON');
+    await _tap(t, find.text('禁用'));
+    final button = find.widgetWithText(NouveauButton, 'tonal');
+    expect(t.widget<NouveauButton>(button).onPressed, isNull);
+    await _tap(t, find.text('忙碌'));
+    expect(t.widget<NouveauButton>(button).loading, isTrue);
+    await _tap(t, find.text('可用'));
+    await _tap(t, find.text('查看用法'));
+    expect(find.byType(NouveauCodeBlock), findsOneWidget);
+    expect(find.textContaining('NouveauButtonVariant.tonal'), findsOneWidget);
+    await query('empty list');
+    expect(find.textContaining('没有匹配'), findsOneWidget);
+    await query('进度');
+    expect(find.byType(NouveauSlider), findsOneWidget);
+    await query('Toast');
+    await _tap(t, find.byTooltip('移除标签'));
+    expect(find.text('已移除标签'), findsOneWidget);
+    await _tap(t, find.text('撤销'));
+    expect(find.byTooltip('移除标签'), findsOneWidget);
+    await _tap(t, find.byTooltip('重试'));
+    expect(find.textContaining('加载成功'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('try reordering, refresh the original order and return', (
+    t,
+  ) async {
+    await _open(t);
+    await _tap(t, find.text('English'));
+    await _tap(t, find.byTooltip('Try controls'));
+    final search = find.descendant(
+      of: find.byType(NouveauSearchBar),
+      matching: find.byType(TextField),
+    );
+    await t.enterText(search, 'reorder');
+    await t.pumpAndSettle();
+    await _tap(t, find.text('Try reordering and refresh'));
+    final first = find.text('Episode 1');
+    final second = find.text('Episode 2');
+    await _tap(t, find.byTooltip('Move Episode 1 down'));
+    expect(t.getTopLeft(first).dy, greaterThan(t.getTopLeft(second).dy));
+    await t.drag(second, const Offset(0, 420));
+    await t.pumpAndSettle();
+    await t.pump(const Duration(milliseconds: 520));
+    await t.pumpAndSettle();
+    expect(t.getTopLeft(first).dy, lessThan(t.getTopLeft(second).dy));
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('reorder'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('home opens the editor and back restores the original shell', (
     t,
   ) async {

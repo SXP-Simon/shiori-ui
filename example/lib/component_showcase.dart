@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:shiori_ui/shiori_ui.dart';
 
+import 'control_catalog.dart';
 import 'sample_data.dart';
 
 /// A local, interactive example. The editor, picker, dialogs and feedback
@@ -182,7 +183,7 @@ class _BookmarkEditorState extends State<_BookmarkEditor> {
     useRootNavigator: false,
     builder: (dialog) => NouveauDialog(
       title: Text(_tr('本页使用的组件', 'Components on this page')),
-      content: const SelectableText(
+      content: const NouveauSelectableText(
         'NouveauMetrics · NouveauTabs · NouveauOptionPicker\n\n'
         'NouveauTextField · NouveauDropdown · NouveauProgressBar\n\n'
         'NouveauIconButton · NouveauButton · NouveauChoiceCard\n\n'
@@ -214,6 +215,13 @@ class _BookmarkEditorState extends State<_BookmarkEditor> {
             child: Semantics(
               header: true,
               child: Text(_tr('组件体验', 'Components'), style: type.titleLarge),
+            ),
+          ),
+          NouveauIconButton(
+            tooltip: _tr('查找与试用组件', 'Try controls'),
+            icon: const Icon(Icons.widgets_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ControlCatalog()),
             ),
           ),
           NouveauIconButton(
@@ -473,7 +481,7 @@ class _BookmarkEditorState extends State<_BookmarkEditor> {
         ],
       ],
     );
-    return Scaffold(
+    return NouveauPage(
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

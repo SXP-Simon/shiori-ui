@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Typography for user-selectable content. A link is styled for recognition
 /// but stays selectable. The host decides whether to offer a separate action.
-enum NouveauTextRole { body, detail, title, link, path }
+enum NouveauTextRole { body, detail, title, link, path, code }
 
 /// Native selection handles, copying and text scaling with Shiori typography.
 ///
@@ -44,6 +44,9 @@ class NouveauSelectableText extends StatelessWidget {
         ),
         NouveauTextRole.path => type.bodySmall?.copyWith(
           color: scheme.onSurfaceVariant,
+        ),
+        NouveauTextRole.code => type.bodySmall?.copyWith(
+          fontFamily: 'monospace',
         ),
       },
     );

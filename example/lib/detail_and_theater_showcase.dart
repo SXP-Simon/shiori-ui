@@ -77,7 +77,7 @@ class _ShowcaseDetailScreenState extends State<ShowcaseDetailScreen> {
     final show = widget.show;
     final palette = context.nouveau;
 
-    return Scaffold(
+    return NouveauPage(
       body: LayoutBuilder(
         builder: (context, constraints) {
           final hPad = constraints.maxWidth >= 820 ? 28.0 : 16.0;
@@ -449,10 +449,7 @@ class _ShowcaseTheaterScreenState extends State<ShowcaseTheaterScreen> {
         onPopInvokedWithResult: (popped, _) {
           if (!popped) _toggleFullscreen();
         },
-        child: Scaffold(
-          backgroundColor: NouveauColors.cinemaBackground,
-          body: stage,
-        ),
+        child: NouveauPage.cinema(body: stage),
       );
     }
 

@@ -1,0 +1,365 @@
+import 'package:flutter/material.dart';
+import 'package:shiori_ui/shiori_ui.dart';
+
+/// Interactive, offline examples with local state. The surrounding showcase
+/// supplies the active palette, locale, density and text scale.
+class ControlCatalog extends StatefulWidget {
+  const ControlCatalog({super.key});
+
+  @override
+  State<ControlCatalog> createState() => _ControlCatalogState();
+}
+
+enum _ButtonState { normal, disabled, busy }
+
+class _ControlCatalogState extends State<ControlCatalog> {
+  final _query = TextEditingController();
+  final _name = TextEditingController(text: 'Shiori');
+  final _scroll = ScrollController();
+  var _state = _ButtonState.normal;
+  var _progress = .4;
+  var _failure = true;
+  var _saved = false;
+  var _removable = true;
+
+  String _tr(String zh, String en) =>
+      Localizations.localeOf(context).languageCode == 'zh' ? zh : en;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _query.dispose();
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _filter(String _) {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    setState(() {});
+  }
+
+  void _remove() {
+    setState(() => _removable = false);
+    showNouveauToast(
+      context,
+      _tr('已移除标签', 'Tag removed'),
+      useRootOverlay: false,
+      tone: NouveauToastTone.success,
+      action: (
+        label: _tr('撤销', 'Undo'),
+        onTap: () {
+          if (mounted) setState(() => _removable = true);
+        },
+      ),
+    );
+  }
+
+  Widget _buttons() => Wrap(
+    spacing: 8,
+    runSpacing: 10,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      for (final mode in _ButtonState.values)
+        NouveauChip.choice(
+          label: Text(switch (mode) {
+            _ButtonState.normal => _tr('可用', 'Enabled'),
+            _ButtonState.disabled => _tr('禁用', 'Disabled'),
+            _ButtonState.busy => _tr('忙碌', 'Busy'),
+          }),
+          selected: _state == mode,
+          onSelected: (_) => setState(() => _state = mode),
+        ),
+      const SizedBox(width: double.infinity),
+      for (final variant in NouveauButtonVariant.values)
+        NouveauButton(
+          label: Text(variant.name),
+          variant: variant,
+          loading: _state == _ButtonState.busy,
+          loadingLabel: _tr('处理中', 'Working'),
+          onPressed: _state == _ButtonState.normal
+              ? () => showNouveauToast(
+                  context,
+                  variant.name,
+                  useRootOverlay: false,
+                )
+              : null,
+        ),
+    ],
+  );
+
+  Widget _editor() {
+    final empty = _name.text.trim().isEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NouveauTextField(
+          controller: _name,
+          label: _tr('名称', 'Name'),
+          error: empty ? _tr('请输入名称', 'Enter a name') : null,
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 12),
+        NouveauSwitchTile(
+          title: Text(_tr('保留这项选择', 'Keep this choice')),
+          value: _saved,
+          onChanged: empty ? null : (value) => setState(() => _saved = value),
+        ),
+      ],
+    );
+  }
+
+  Widget _feedback() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      NouveauNoticeBanner(
+        message: _failure
+            ? _tr('加载失败，点此重试', 'Could not load. Tap to retry.')
+            : _tr('加载成功，点此模拟失败', 'Ready. Tap to simulate a failure.'),
+        icon: _failure ? Icons.cloud_off_rounded : Icons.cloud_done_rounded,
+        actionTooltip: _failure
+            ? _tr('重试', 'Retry')
+            : _tr('模拟失败', 'Simulate failure'),
+        onTap: () => setState(() => _failure = !_failure),
+      ),
+      const SizedBox(height: 10),
+      if (_removable)
+        NouveauChip.input(
+          label: Text(_tr('试着移除我', 'Remove me')),
+          deleteTooltip: _tr('移除标签', 'Remove tag'),
+          onDeleted: _remove,
+        )
+      else
+        NouveauButton(
+          variant: NouveauButtonVariant.text,
+          label: Text(_tr('重新添加标签', 'Add tag again')),
+          onPressed: () {
+            dismissNouveauToast(context, useRootOverlay: false);
+            setState(() => _removable = true);
+          },
+        ),
+    ],
+  );
+
+  Widget _slider() {
+    final percent = '${(_progress * 100).round()}%';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(percent),
+        NouveauSlider(
+          value: _progress,
+          divisions: 10,
+          label: percent,
+          onChanged: (next) => setState(() => _progress = next),
+        ),
+        NouveauProgressBar(
+          value: _progress,
+          semanticsLabel: _tr('进度', 'Progress'),
+        ),
+      ],
+    );
+  }
+
+  Widget _sorting() => NouveauButton(
+    variant: NouveauButtonVariant.outlined,
+    label: Text(_tr('试用排序与刷新', 'Try reordering and refresh')),
+    icon: const Icon(Icons.reorder_rounded),
+    onPressed: () => Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const _SortExample()),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = [
+      (
+        name: _tr('按钮与状态', 'Button states'),
+        types: 'NouveauButton · NouveauButtonVariant · NouveauChip.choice',
+        preview: _buttons,
+        sample: '''NouveauButton(
+  label: const Text('Save'),
+  variant: NouveauButtonVariant.tonal,
+  loading: saving,
+  onPressed: saving ? null : save,
+)''',
+      ),
+      (
+        name: _tr('输入与校验', 'Input and validation'),
+        types: 'NouveauTextField · NouveauSwitchTile',
+        preview: _editor,
+        sample: '''NouveauTextField(
+  controller: name,
+  label: 'Name',
+  error: empty ? 'Enter a name' : null,
+  onChanged: (_) => setState(() {}),
+)''',
+      ),
+      (
+        name: _tr('反馈与撤销', 'Feedback and undo'),
+        types: 'NouveauNoticeBanner · NouveauChip.input · showNouveauToast',
+        preview: _feedback,
+        sample: '''showNouveauToast(
+  context,
+  'Removed',
+  tone: NouveauToastTone.success,
+  action: (label: 'Undo', onTap: undo),
+);''',
+      ),
+      (
+        name: _tr('滑块与进度', 'Slider and progress'),
+        types: 'NouveauSlider · NouveauProgressBar',
+        preview: _slider,
+        sample: '''NouveauProgressBar(
+  value: fraction,
+  semanticsLabel: 'Progress',
+)''',
+      ),
+      (
+        name: _tr('列表排序与刷新', 'Reorder and refresh'),
+        types:
+            'NouveauReorderableList · NouveauReorderableRow · NouveauRefreshIndicator',
+        preview: _sorting,
+        sample: '''NouveauReorderableList(
+  itemCount: items.length,
+  onMove: (from, to) => setState(() {
+    items.insert(to, items.removeAt(from));
+  }),
+  itemBuilder: (_, i) => NouveauReorderableRow(
+    key: ValueKey(items[i]),
+    title: items[i],
+  ),
+)''',
+      ),
+    ];
+    final key = _query.text.trim().toLowerCase();
+    final results = entries
+        .where(
+          (item) => '${item.name} ${item.types}'.toLowerCase().contains(key),
+        )
+        .toList();
+    final theme = Theme.of(context);
+    return NouveauPage.settings(
+      appBar: NouveauAppBar(title: Text(_tr('查找与试用组件', 'Try controls'))),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: NouveauSearchBar(
+                controller: _query,
+                hintText: _tr('按名称或用途查找', 'Search by name or use'),
+                onChanged: _filter,
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                controller: _scroll,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+                children: [
+                  if (results.isEmpty)
+                    NouveauNoticeBanner(
+                      message: _tr(
+                        '没有匹配的组件，试试 Button 或 Toast。',
+                        'No matches. Try Button or Toast.',
+                      ),
+                    ),
+                  for (final item in results)
+                    Padding(
+                      key: ValueKey(item.types),
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: NouveauCard(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                item.name,
+                                style: theme.textTheme.titleMedium,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              item.types,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            item.preview(),
+                            const SizedBox(height: 12),
+                            NouveauExpansionTile(
+                              tilePadding: EdgeInsets.zero,
+                              title: Text(_tr('查看用法', 'Show usage')),
+                              leading: const Icon(Icons.code_rounded),
+                              children: [
+                                NouveauCodeBlock(
+                                  child: NouveauSelectableText(
+                                    item.sample,
+                                    role: NouveauTextRole.code,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SortExample extends StatefulWidget {
+  const _SortExample();
+
+  @override
+  State<_SortExample> createState() => _SortExampleState();
+}
+
+class _SortExampleState extends State<_SortExample> {
+  final _items = [1, 2, 3, 4];
+
+  @override
+  Widget build(BuildContext context) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    return NouveauPage.settings(
+      appBar: NouveauAppBar(title: Text(zh ? '调整顺序' : 'Reorder')),
+      body: SafeArea(
+        child: NouveauRefreshIndicator(
+          onRefresh: () async {
+            await Future<void>.delayed(const Duration(milliseconds: 420));
+            if (mounted) setState(() => _items.sort());
+          },
+          child: NouveauReorderableList(
+            physics: const AlwaysScrollableScrollPhysics(),
+            description: zh
+                ? '用手柄或箭头调整顺序，下拉刷新可恢复原顺序。'
+                : 'Use the handles or arrows. Pull to refresh to restore the original order.',
+            itemCount: _items.length,
+            onMove: (from, to) => setState(() {
+              _items.insert(to, _items.removeAt(from));
+            }),
+            itemBuilder: (_, i) {
+              final id = _items[i];
+              return NouveauReorderableRow(
+                key: ValueKey(id),
+                title: zh ? '第 $id 集' : 'Episode $id',
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
