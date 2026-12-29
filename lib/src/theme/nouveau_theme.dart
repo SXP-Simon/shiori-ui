@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'nouveau_palette.dart';
+import 'nouveau_metrics.dart';
 
 /// Bundled package font family for Latin display serif (`PlayfairDisplay`).
 ///
@@ -90,7 +91,11 @@ SystemUiOverlayStyle nouveauSystemBars(Brightness surfaceBrightness) {
   );
 }
 
-ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
+ThemeData buildNouveauTheme(
+  BotanicalPalette palette,
+  Brightness brightness, {
+  NouveauMetrics metrics = const NouveauMetrics(),
+}) {
   final p = NouveauPalette.of(palette, brightness);
   final scheme = p.scheme;
   // Standard Material overlays have no backdrop blur. Composite the card
@@ -177,7 +182,7 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     ),
   );
 
-  const inputRadius = BorderRadius.all(Radius.circular(16));
+  final inputRadius = BorderRadius.circular(metrics.fieldRadius);
   const inputGapPadding = 4.0;
   final inputBorder = OutlineInputBorder(
     borderRadius: inputRadius,
@@ -200,7 +205,7 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
       FilledButton.styleFrom(
         shape: const StadiumBorder(),
         textStyle: textTheme.labelMedium,
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        padding: metrics.actionPadding,
         backgroundColor: p.accentFill,
         foregroundColor: p.accentInk,
         shadowColor: p.shadowColor,
@@ -220,7 +225,10 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     colorScheme: scheme,
     scaffoldBackgroundColor: scheme.surface,
     textTheme: textTheme,
-    extensions: [NouveauThemeExtension(palette: p, kind: palette)],
+    extensions: [
+      NouveauThemeExtension(palette: p, kind: palette),
+      metrics,
+    ],
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
       // A transparent app bar cannot infer the paper color underneath it.
@@ -237,7 +245,7 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
       shadowColor: p.shadowColor,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(metrics.cardRadius),
         side: BorderSide(color: p.hairline, width: 1),
       ),
     ),
@@ -273,7 +281,7 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: scheme.surfaceContainerLow,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      contentPadding: metrics.fieldPadding,
       border: inputBorder,
       enabledBorder: inputBorder,
       disabledBorder: OutlineInputBorder(
@@ -329,14 +337,16 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
     dialogTheme: DialogThemeData(
       backgroundColor: modalSurface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(metrics.modalRadius),
         side: BorderSide(color: p.hairline, width: 1),
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: modalSurface,
       shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(metrics.modalRadius),
+        ),
         side: BorderSide(color: p.hairline, width: 1),
       ),
     ),
@@ -351,7 +361,7 @@ ThemeData buildNouveauTheme(BotanicalPalette palette, Brightness brightness) {
         side: BorderSide(color: p.hairline, width: 1),
         foregroundColor: p.accentInk,
         textStyle: textTheme.labelMedium,
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        padding: metrics.actionPadding,
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
