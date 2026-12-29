@@ -7,6 +7,45 @@ import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
 import '../theme/nouveau_theme.dart';
 
+/// How [showNouveauModalSheet] frames its body.
+enum NouveauSheetSurface {
+  /// The body owns its surface, e.g. a [NouveauGlassBottomSheet].
+  custom,
+
+  /// A themed modal surface with a drag handle, for plain content.
+  standard,
+}
+
+/// Shared sheet route for forms that manage their own state and scrolling.
+/// Use [showNouveauGlassBottomSheet] for simple content with a title or footer.
+Future<T?> showNouveauModalSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  NouveauSheetSurface surface = NouveauSheetSurface.custom,
+  BoxConstraints? constraints,
+  bool isScrollControlled = true,
+  bool useSafeArea = true,
+  bool enableDrag = true,
+  bool isDismissible = true,
+  bool useRootNavigator = false,
+  RouteSettings? routeSettings,
+}) {
+  final standard = surface == NouveauSheetSurface.standard;
+  return showModalBottomSheet<T>(
+    context: context,
+    builder: builder,
+    showDragHandle: standard && enableDrag,
+    backgroundColor: standard ? null : Colors.transparent,
+    constraints: constraints,
+    isScrollControlled: isScrollControlled,
+    useSafeArea: useSafeArea,
+    enableDrag: enableDrag,
+    isDismissible: isDismissible,
+    useRootNavigator: useRootNavigator,
+    routeSettings: routeSettings,
+  );
+}
+
 /// Frosted glass modal bottom sheet container extracted from ShelfScreen's rule editor sheet.
 class NouveauGlassBottomSheet extends StatelessWidget {
   const NouveauGlassBottomSheet({
@@ -131,11 +170,10 @@ Future<T?> showNouveauGlassBottomSheet<T>({
   bool isScrollControlled = true,
   bool useSafeArea = true,
 }) {
-  return showModalBottomSheet<T>(
+  return showNouveauModalSheet<T>(
     context: context,
     isScrollControlled: isScrollControlled,
     useSafeArea: useSafeArea,
-    backgroundColor: Colors.transparent,
     builder: (_) => NouveauGlassBottomSheet(
       title: title,
       titleIcon: titleIcon,
@@ -383,11 +421,8 @@ Future<T?> showNouveauSelectOptionSheet<T>({
   IconData titleIcon = Icons.dns_rounded,
   String? badgeText,
 }) {
-  return showModalBottomSheet<T>(
+  return showNouveauModalSheet<T>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
     builder: (sheetCtx) {
       final palette = sheetCtx.nouveau;
       final scheme = palette.scheme;
