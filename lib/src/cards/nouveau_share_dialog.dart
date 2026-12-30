@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../primitives/prism_segmented_pill.dart';
 import '../theme/nouveau_labels.dart';
+import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_theme.dart';
 
 /// A preview dialog with a dismiss command, optional light/dark export preview
@@ -27,6 +28,7 @@ class NouveauShareDialog extends StatelessWidget {
     this.onBrightnessChanged,
     this.lightLabel,
     this.darkLabel,
+    this.previewControls,
   });
 
   final Widget child;
@@ -55,13 +57,29 @@ class NouveauShareDialog extends StatelessWidget {
   /// Custom label for the dark option; defaults to a localized label.
   final String? darkLabel;
 
+  /// Optional extra controls shown between the artwork preview and the
+  /// appearance switch.
+  final Widget? previewControls;
+
   @override
   Widget build(BuildContext context) {
     final currentBrightness = brightness;
+    final palette = context.nouveau;
+    final preset = NouveauPalette.of(context.nouveauKind, palette.brightness);
+    final isCustomSeeds =
+        palette.tokens.primarySeed != preset.tokens.primarySeed ||
+        palette.tokens.secondarySeed != preset.tokens.secondarySeed;
     final preview = currentBrightness == null
         ? child
         : Theme(
-            data: buildNouveauTheme(context.nouveauKind, currentBrightness),
+            data: isCustomSeeds
+                ? buildNouveauThemeFromSeeds(
+                    primary: palette.tokens.primarySeed,
+                    secondary: palette.tokens.secondarySeed,
+                    brightness: currentBrightness,
+                    kind: context.nouveauKind,
+                  )
+                : buildNouveauTheme(context.nouveauKind, currentBrightness),
             child: child,
           );
     final showToggle = currentBrightness != null && onBrightnessChanged != null;
@@ -87,6 +105,10 @@ class NouveauShareDialog extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (previewControls != null) ...[
+                        Center(child: previewControls!),
+                        const SizedBox(height: 10),
+                      ],
                       if (showToggle) ...[
                         Center(
                           child: PrismSegmentedPill<Brightness>(

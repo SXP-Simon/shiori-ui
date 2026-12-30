@@ -13,12 +13,16 @@ class PrismGlyphBadge extends StatelessWidget {
     super.key,
     required this.icon,
     this.color,
+    this.secondary = false,
     this.size = 32,
     this.iconSize = 17,
   });
 
   final IconData icon;
   final Color? color;
+
+  /// Uses the fused secondary companion token for auxiliary/exploratory rows.
+  final bool secondary;
   final double size;
   final double iconSize;
 
@@ -27,23 +31,25 @@ class PrismGlyphBadge extends StatelessWidget {
     final palette = context.nouveau;
     final dark = palette.brightness == Brightness.dark;
     final tint = color == NouveauColors.gold ? palette.brassInk : color;
+    final defaultFill = secondary ? palette.companionFill : palette.accentFill;
+    final defaultStroke = secondary
+        ? palette.companionStroke
+        : palette.accentStroke;
+    final defaultInk = secondary ? palette.companionInk : palette.accentInk;
 
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color:
-            tint?.withValues(alpha: dark ? 0.13 : 0.08) ?? palette.accentFill,
+        color: tint?.withValues(alpha: dark ? 0.13 : 0.08) ?? defaultFill,
         borderRadius: BorderRadius.circular(size * 0.31),
         border: Border.all(
-          color:
-              tint?.withValues(alpha: dark ? 0.22 : 0.14) ??
-              palette.accentStroke,
+          color: tint?.withValues(alpha: dark ? 0.22 : 0.14) ?? defaultStroke,
           width: 0.9,
         ),
       ),
       child: Center(
-        child: Icon(icon, size: iconSize, color: tint ?? palette.accentInk),
+        child: Icon(icon, size: iconSize, color: tint ?? defaultInk),
       ),
     );
   }
@@ -82,16 +88,16 @@ class PrismSectionHeader extends StatelessWidget {
     final badgeChip = (badge?.isNotEmpty ?? false)
         ? DecoratedBox(
             decoration: BoxDecoration(
-              color: palette.accentFill,
+              color: palette.companionFill,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: palette.accentStroke, width: 0.8),
+              border: Border.all(color: palette.companionStroke, width: 0.8),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               child: Text(
                 badge!,
                 style: type.labelMedium?.copyWith(
-                  color: palette.accentInk,
+                  color: palette.companionInk,
                   fontSize: 12,
                   height: 1.15,
                 ),

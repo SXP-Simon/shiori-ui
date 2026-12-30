@@ -653,4 +653,311 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  test(
+    'NouveauOklch and NouveauDualTokenScale guarantee gamut safety, low-chroma soft surfaces, and WCAG contrast for presets and arbitrary seeds',
+    () {
+      // Complementary blend avoids crossing grey center and preserves chroma.
+      final red = NouveauOklch.fromColor(const Color(0xFFD63B3B));
+      final cyan = NouveauOklch.fromColor(const Color(0xFF2AA8A8));
+      final fused = NouveauOklch.blend(red, cyan, 0.32);
+      expect(fused.c, greaterThan(0.08));
+
+      // All 4 built-in botanical palettes in both light & dark modes.
+      for (final kind in BotanicalPalette.values) {
+        for (final brightness in Brightness.values) {
+          final p = NouveauPalette.of(kind, brightness);
+          final t = p.tokens;
+          expect(t.series.length, 7);
+          expect(t.seriesSofts.length, 7);
+          expect(t.seriesInks.length, 7);
+          expect(t.seriesLines.length, 7);
+          expect(t.glazeFills.length, 7);
+          expect(t.glazeInks.length, 7);
+          expect(t.glazeLines.length, 7);
+          for (final soft in t.seriesSofts) {
+            expect(
+              NouveauOklch.fromColor(soft).c,
+              lessThanOrEqualTo(0.064),
+              reason: '$kind/$brightness soft tile chroma exceeded 1/3/6 cap',
+            );
+          }
+          expect(
+            NouveauOklch.contrastRatio(t.controlStart, t.controlForeground),
+            greaterThanOrEqualTo(4.5),
+          );
+          expect(
+            NouveauOklch.contrastRatio(t.controlEnd, t.controlForeground),
+            greaterThanOrEqualTo(4.5),
+          );
+          for (var i = 0; i < t.series.length; i++) {
+            expect(
+              NouveauOklch.contrastRatio(t.seriesInks[i], t.seriesSofts[i]),
+              greaterThanOrEqualTo(4.5),
+            );
+            expect(
+              NouveauOklch.contrastRatio(t.glazeInks[i], t.glazeFills[i]),
+              greaterThanOrEqualTo(4.5),
+            );
+          }
+        }
+      }
+
+      // Arbitrary dual-token pairs: close-analogous, complementary, warm/cool, neutral.
+      const pairs = <(Color, Color)>[
+        (Color(0xFF3C96CA), Color(0xFF2F86BD)), // near-monochrome blue pair
+        (Color(0xFFD94A5A), Color(0xFF2E8B6E)), // complementary rose + emerald
+        (Color(0xFFC98A2E), Color(0xFF47579E)), // amber + indigo
+        (Color(0xFF6B7280), Color(0xFF9D5B8B)), // neutral slate + plum
+      ];
+      for (final (primary, secondary) in pairs) {
+        for (final brightness in Brightness.values) {
+          final p = NouveauPalette.fromSeeds(
+            primary: primary,
+            secondary: secondary,
+            brightness: brightness,
+          );
+          final t = p.tokens;
+          expect(
+            NouveauOklch.contrastRatio(t.controlStart, t.controlForeground),
+            greaterThanOrEqualTo(4.5),
+          );
+          expect(
+            NouveauOklch.contrastRatio(t.primaryInk, t.primarySoft),
+            greaterThanOrEqualTo(4.5),
+          );
+          expect(
+            NouveauOklch.contrastRatio(t.secondaryInk, t.secondarySoft),
+            greaterThanOrEqualTo(4.5),
+          );
+          expect(
+            NouveauOklch.contrastRatio(t.series[0], p.scheme.surface),
+            greaterThanOrEqualTo(3.0),
+          );
+          expect(
+            NouveauOklch.contrastRatio(t.series[1], p.scheme.surface),
+            greaterThanOrEqualTo(3.0),
+          );
+          for (var i = 0; i < t.glazeFills.length; i++) {
+            expect(
+              NouveauOklch.contrastRatio(t.glazeInks[i], t.glazeFills[i]),
+              greaterThanOrEqualTo(4.5),
+            );
+          }
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'NouveauTasteShareCard renders cleanly with custom dual-token buildNouveauThemeFromSeeds',
+    (tester) async {
+      for (final brightness in Brightness.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildNouveauThemeFromSeeds(
+              primary: const Color(0xFF3C96CA),
+              secondary: const Color(0xFFB35C7E),
+              brightness: brightness,
+            ),
+            home: Scaffold(
+              body: Center(
+                child: Builder(
+                  builder: (context) {
+                    final p = context.nouveau;
+                    return NouveauTasteShareCard(
+                      title: '常看日常与治愈',
+                      slices: [
+                        NouveauCompositionSlice(
+                          label: '常看',
+                          fraction: 0.76,
+                          color: p.compositionAnchor,
+                          valueLabel: '76%',
+                        ),
+                        NouveauCompositionSlice(
+                          label: '近期',
+                          fraction: 0.03,
+                          color: p.compositionMomentum,
+                          valueLabel: '3%',
+                        ),
+                        NouveauCompositionSlice(
+                          label: '口碑',
+                          fraction: 0.20,
+                          color: p.compositionSupport,
+                          valueLabel: '20%',
+                        ),
+                        NouveauCompositionSlice(
+                          label: '尝鲜',
+                          fraction: 0.02,
+                          color: p.compositionSpark,
+                          valueLabel: '2%',
+                        ),
+                      ],
+                      facets: const [
+                        NouveauTasteFacetSummary(
+                          label: '日常',
+                          stageLabel: '重温',
+                          tone: NouveauVitalityTone.reviving,
+                          strength: 0.95,
+                        ),
+                        NouveauTasteFacetSummary(
+                          label: '治愈',
+                          stageLabel: '重温',
+                          tone: NouveauVitalityTone.reviving,
+                          strength: 0.85,
+                        ),
+                        NouveauTasteFacetSummary(
+                          label: '百合',
+                          stageLabel: '重温',
+                          tone: NouveauVitalityTone.reviving,
+                          strength: 0.70,
+                        ),
+                      ],
+                      footerNote: '来查查最近你的成分',
+                      footerLink: 'github.com/SXP-Simon/shiori',
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('常看日常与治愈'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  testWidgets(
+    'NouveauDualTokenEditor swaps, edits primary/secondary tokens, and resets cleanly',
+    (tester) async {
+      var primary = const Color(0xFF356EA8);
+      var secondary = const Color(0xFFC47A38);
+      var resetCount = 0;
+
+      for (final brightness in Brightness.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildNouveauTheme(BotanicalPalette.azure, brightness),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: StatefulBuilder(
+                  builder: (context, setState) => Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: NouveauDualTokenEditor(
+                      primary: primary,
+                      secondary: secondary,
+                      isCustom: true,
+                      onChanged: (p, s) => setState(() {
+                        primary = p;
+                        secondary = s;
+                      }),
+                      onReset: () => resetCount++,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+
+      final beforePrimary = primary;
+      final beforeSecondary = secondary;
+      await tester.tap(find.byIcon(Icons.swap_horiz_rounded));
+      await tester.pumpAndSettle();
+      expect(primary, beforeSecondary);
+      expect(secondary, beforePrimary);
+
+      await tester.tap(find.byIcon(Icons.restart_alt_rounded));
+      await tester.pumpAndSettle();
+      expect(resetCount, 1);
+    },
+  );
+
+  testWidgets(
+    'NouveauCrestEmptyState infers oops/shy/explorer moods and honors explicit mascotMood',
+    (tester) async {
+      void noop() {}
+      expect(
+        NouveauCrestEmptyState(
+          title: 'Failed to load',
+          actionIcon: Icons.refresh_rounded,
+          actionLabel: 'Retry',
+          onAction: noop,
+        ).resolvedMascotMood,
+        NouveauMascotMood.oops,
+      );
+      expect(
+        const NouveauCrestEmptyState(
+          title: 'No shows this season',
+          actionIcon: Icons.refresh_rounded,
+        ).resolvedMascotMood,
+        NouveauMascotMood.curious,
+      );
+      expect(
+        const NouveauCrestEmptyState(
+          title: 'Offline',
+          actionIcon: Icons.cloud_off_outlined,
+        ).resolvedMascotMood,
+        NouveauMascotMood.oops,
+      );
+      expect(
+        const NouveauCrestEmptyState(
+          title: 'Restricted',
+          actionIcon: Icons.lock_outline_rounded,
+        ).resolvedMascotMood,
+        NouveauMascotMood.shy,
+      );
+      expect(
+        NouveauCrestEmptyState(
+          title: 'Link detected',
+          actionIcon: Icons.open_in_new_rounded,
+          actionLabel: 'Open',
+          onAction: noop,
+        ).resolvedMascotMood,
+        NouveauMascotMood.explorer,
+      );
+      expect(
+        NouveauCrestEmptyState(
+          title: 'Explicit override',
+          actionIcon: Icons.refresh_rounded,
+          actionLabel: 'Retry',
+          onAction: noop,
+          mascotMood: NouveauMascotMood.cozy,
+        ).resolvedMascotMood,
+        NouveauMascotMood.cozy,
+      );
+
+      for (final brightness in Brightness.values) {
+        for (final mood in [
+          NouveauMascotMood.oops,
+          NouveauMascotMood.shy,
+          NouveauMascotMood.curious,
+        ]) {
+          await tester.pumpWidget(
+            _wrap(
+              NouveauCrestEmptyState(
+                title: 'State ${mood.name}',
+                subtitle: 'Subtitle',
+                mascotMood: mood,
+                actionLabel: 'Retry',
+                actionIcon: Icons.refresh_rounded,
+                onAction: noop,
+              ),
+              palette: BotanicalPalette.azure,
+              brightness: brightness,
+            ),
+          );
+          await tester.pump();
+          expect(find.byType(ShioriCrest), findsOneWidget);
+          expect(find.byType(NouveauBookmarkMascot), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
+      }
+    },
+  );
 }

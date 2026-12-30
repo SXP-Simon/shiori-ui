@@ -10,7 +10,9 @@ import '../primitives/prism_kits.dart';
 import '../primitives/prism_press.dart';
 import '../theme/nouveau_labels.dart';
 import '../theme/nouveau_metrics.dart';
+import '../theme/nouveau_oklch.dart';
 import '../theme/nouveau_ornaments.dart';
+import '../theme/nouveau_palette.dart';
 import '../theme/nouveau_signature.dart';
 import '../theme/nouveau_theme.dart';
 import 'nouveau_repo_attribution.dart';
@@ -492,7 +494,8 @@ class NouveauTasteStrip extends StatelessWidget {
     final palette = context.nouveau;
     final scheme = palette.scheme;
     final text = Theme.of(context).textTheme;
-    final accent = tone?.accentIn(context) ?? palette.accentInk;
+    final dark = palette.brightness == Brightness.dark;
+    final accent = tone?.accentIn(context) ?? palette.companionInk;
     final hasSubtitle = subtitle != null && subtitle!.isNotEmpty;
     final hasAction =
         onAction != null && actionLabel != null && actionLabel!.isNotEmpty;
@@ -522,13 +525,17 @@ class NouveauTasteStrip extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.13),
+                    color: palette.companionFill,
                     borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: palette.companionStroke,
+                      width: 0.7,
+                    ),
                   ),
                   child: Text(
                     recipeLabel!,
                     style: text.labelSmall?.copyWith(
-                      color: accent,
+                      color: palette.companionInk,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
                       height: 1.1,
@@ -559,7 +566,12 @@ class NouveauTasteStrip extends StatelessWidget {
       radius: 20,
       showVine: true,
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-      color: Color.alphaBlend(palette.accentFill, scheme.surfaceContainerLow),
+      color: dark
+          ? scheme.surfaceContainerLow
+          : Color.alphaBlend(
+              accent.withValues(alpha: 0.06),
+              scheme.surfaceContainerLow,
+            ),
       child: LayoutBuilder(
         builder: (context, bounds) {
           final stack =
@@ -569,6 +581,7 @@ class NouveauTasteStrip extends StatelessWidget {
               ? NouveauButton(
                   variant: NouveauButtonVariant.tonal,
                   size: NouveauControlSize.compact,
+                  secondary: true,
                   onPressed: onAction,
                   icon: Icon(actionIcon, size: 15),
                   label: Text(actionLabel!),
@@ -944,8 +957,12 @@ class NouveauTasteGuideBanner extends StatelessWidget {
   }
 }
 
-/// Fixed-width botanical bookplate poster for exporting an anonymized local
-/// taste portrait to PNG via [captureKey].
+/// Shareable botanical bookplate poster summarizing an anonymized taste portrait.
+///
+/// Follows the restrained 60/30/10 OKLCH dual-token system from
+/// [NouveauPalette.tokens]: quiet paper/obsidian surfaces (60%), low-chroma
+/// fused tonal stones (30%), and a single dual-token focal stone plus ring
+/// accents (10%).
 ///
 /// Mirrors [NouveauShareCard]'s scaling and [RepaintBoundary] export contract:
 /// text scaling is frozen inside the poster so exported cards stay consistent
@@ -989,13 +1006,11 @@ class NouveauTasteShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.nouveau;
+    final tokens = palette.tokens;
     final scheme = palette.scheme;
     final text = Theme.of(context).textTheme;
     final dark = palette.brightness == Brightness.dark;
-    final paper = Color.alphaBlend(
-      palette.accentInk.withValues(alpha: dark ? 0.075 : 0.055),
-      scheme.surface.withValues(alpha: 1),
-    );
+
     final hasKicker = kicker != null && kicker!.isNotEmpty;
     final hasRecipe = recipeLabel != null && recipeLabel!.isNotEmpty;
     final hasSubtitle = subtitle != null && subtitle!.isNotEmpty;
@@ -1004,10 +1019,32 @@ class NouveauTasteShareCard extends StatelessWidget {
     final hasFooterLink = footerLink != null && footerLink!.isNotEmpty;
     final hasRightFooter = hasPrivacy || hasFooterNote || hasFooterLink;
 
+    final frameColor = dark
+        ? Colors.white.withValues(alpha: 0.11)
+        : palette.goldStroke.withValues(alpha: 0.85);
+    final dividerColor = dark
+        ? Colors.white.withValues(alpha: 0.13)
+        : palette.goldStroke.withValues(alpha: 0.88);
+    final pillSurface = dark
+        ? Colors.white.withValues(alpha: 0.05)
+        : Colors.white.withValues(alpha: 0.84);
+    final pillBorder = dark
+        ? Colors.white.withValues(alpha: 0.10)
+        : palette.hairline;
+
     final poster = SizedBox(
       width: width,
-      child: ColoredBox(
-        color: paper,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: dark ? NouveauColors.obsidian : null,
+          gradient: dark
+              ? null
+              : LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [tokens.surfacePrimary, tokens.surfaceSecondary],
+                ),
+        ),
         child: Stack(
           children: [
             Positioned(
@@ -1017,7 +1054,7 @@ class NouveauTasteShareCard extends StatelessWidget {
               height: 192,
               child: IgnorePointer(
                 child: Opacity(
-                  opacity: dark ? 0.14 : 0.18,
+                  opacity: dark ? 0.09 : 0.16,
                   child: const NouveauSprig(),
                 ),
               ),
@@ -1026,11 +1063,9 @@ class NouveauTasteShareCard extends StatelessWidget {
               padding: const EdgeInsets.all(10),
               child: DecoratedBox(
                 decoration: BoxDecoration(
+                  color: dark ? Colors.white.withValues(alpha: 0.035) : null,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: palette.goldStroke.withValues(alpha: 0.78),
-                    width: 1,
-                  ),
+                  border: Border.all(color: frameColor, width: 1.0),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
@@ -1054,7 +1089,7 @@ class NouveauTasteShareCard extends StatelessWidget {
                                   Text(
                                     kicker!,
                                     style: text.labelSmall?.copyWith(
-                                      color: palette.accentInk,
+                                      color: tokens.primaryInk,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: 1.1,
                                     ),
@@ -1075,7 +1110,7 @@ class NouveauTasteShareCard extends StatelessWidget {
                                   Text(
                                     recipeLabel!,
                                     style: text.labelMedium?.copyWith(
-                                      color: palette.accentInk,
+                                      color: tokens.primaryInk,
                                     ),
                                   ),
                                 ],
@@ -1095,15 +1130,20 @@ class NouveauTasteShareCard extends StatelessWidget {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 16),
-                      const NouveauWaveDivider(blossom: true, height: 22),
+                      const SizedBox(height: 15),
+                      NouveauWaveDivider(
+                        blossom: true,
+                        height: 20,
+                        strokeColor: dividerColor,
+                        blossomColor: tokens.series[1],
+                      ),
                       if (facets.isNotEmpty) ...[
                         const SizedBox(height: 14),
                         if (facetsTitle != null && facetsTitle!.isNotEmpty) ...[
                           Text(
                             facetsTitle!,
                             style: text.labelMedium?.copyWith(
-                              color: palette.accentInk,
+                              color: tokens.primaryInk,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.4,
                             ),
@@ -1131,7 +1171,7 @@ class NouveauTasteShareCard extends StatelessWidget {
                           Text(
                             compositionTitle!,
                             style: text.labelMedium?.copyWith(
-                              color: palette.accentInk,
+                              color: tokens.primaryInk,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.4,
                             ),
@@ -1144,13 +1184,18 @@ class NouveauTasteShareCard extends StatelessWidget {
                           strokeWidth: 7.5,
                           interactive: false,
                           center: const ShioriCrest(size: 30),
+                          pillSurfaceColor: pillSurface,
+                          pillBorderColor: pillBorder,
+                          trackColor: scheme.onSurface.withValues(
+                            alpha: dark ? 0.10 : 0.08,
+                          ),
                         ),
                       ],
                       if (brand != null || hasRightFooter) ...[
                         const SizedBox(height: 18),
                         Divider(
                           height: 1,
-                          color: palette.goldStroke.withValues(alpha: 0.72),
+                          color: dividerColor.withValues(alpha: 0.72),
                         ),
                         const SizedBox(height: 13),
                         if (!hasRightFooter)
@@ -1227,7 +1272,30 @@ class NouveauTasteShareCard extends StatelessWidget {
 }
 
 /// Expression and botanical sprout charm displayed by [NouveauBookmarkMascot].
-enum NouveauMascotMood { curious, cozy, balanced, explorer, nostalgic }
+enum NouveauMascotMood {
+  /// Bright, attentive eyes for empty lists, search prompts, and fresh starts.
+  curious,
+
+  /// Soft crescent-closed eyes (`^ ^`) for cozy taste or calm cover fallbacks.
+  cozy,
+
+  /// Classic round eyes and cat-curl smile for everyday summaries.
+  balanced,
+
+  /// Starry eyes and floating star charm for discovery and open-link states.
+  explorer,
+
+  /// Serene closed-eye reminisce with a floating petal for classic taste.
+  nostalgic,
+
+  /// Squeezed `> <` eyes, wavy mouth, sweat drop, and drooping leaf for load
+  /// failures, offline states, and other recoverable experience hiccups.
+  oops,
+
+  /// Shy averted gaze with extra rosy blush for restricted (R18), private, or
+  /// account-switched states.
+  shy,
+}
 
 /// Cute interactive bookmark-sprout mascot evolved from [ShioriBookmark].
 ///
@@ -1240,12 +1308,17 @@ class NouveauBookmarkMascot extends StatefulWidget {
     this.size = 58,
     this.semanticLabel,
     this.onTap,
+    this.interactive = true,
   }) : assert(size >= 24);
 
   final NouveauMascotMood mood;
   final double size;
   final String? semanticLabel;
   final VoidCallback? onTap;
+
+  /// When false, renders as a quiet non-interactive illustration so parent
+  /// cards or placeholders keep full hit-testing control.
+  final bool interactive;
 
   @override
   State<NouveauBookmarkMascot> createState() => _NouveauBookmarkMascotState();
@@ -1304,24 +1377,47 @@ class _NouveauBookmarkMascotState extends State<NouveauBookmarkMascot>
   @override
   Widget build(BuildContext context) {
     final palette = context.nouveau;
+    final tokens = palette.tokens;
     final scheme = palette.scheme;
     final dark = palette.brightness == Brightness.dark;
-    final topColor = Color.alphaBlend(
-      palette.accentFill.withValues(alpha: dark ? 0.55 : 0.72),
-      dark ? scheme.surfaceContainerHigh : scheme.surface,
-    );
-    final bottomColor = Color.alphaBlend(
-      palette.accentHighlight.withValues(alpha: dark ? 0.30 : 0.52),
-      scheme.surface,
-    );
-    final strokeColor = Color.lerp(scheme.primary, palette.goldStroke, 0.28)!;
-    final inkColor = Color.lerp(scheme.onSurface, palette.accentInk, 0.25)!;
+    final isShy = widget.mood == NouveauMascotMood.shy;
+    final isOops = widget.mood == NouveauMascotMood.oops;
+    final topColor = dark
+        ? Color.alphaBlend(
+            palette.compositionAnchor.withValues(alpha: isOops ? 0.22 : 0.28),
+            const Color(0xFF1A1A20),
+          )
+        : Color.alphaBlend(
+            tokens.primarySoft.withValues(alpha: isOops ? 0.72 : 0.88),
+            scheme.surface,
+          );
+    final bottomColor = dark
+        ? Color.alphaBlend(
+            palette.compositionMomentum.withValues(alpha: isOops ? 0.16 : 0.20),
+            const Color(0xFF121216),
+          )
+        : Color.alphaBlend(
+            tokens.secondarySoft.withValues(alpha: isOops ? 0.50 : 0.65),
+            scheme.surface,
+          );
+    final strokeColor = dark
+        ? palette.compositionAnchor.withValues(alpha: 0.72)
+        : Color.lerp(scheme.primary, palette.goldStroke, 0.22)!;
+    final inkColor = dark
+        ? scheme.onSurface
+        : Color.lerp(scheme.onSurface, palette.accentInk, 0.25)!;
     final blushColor = Color.lerp(
-      palette.blossomFill,
+      palette.companionAccent,
       const Color(0xFFF48FB1),
-      0.38,
-    )!.withValues(alpha: dark ? 0.52 : 0.68);
-    final auraColor = palette.accentFill.withValues(alpha: dark ? 0.26 : 0.34);
+      isShy ? 0.62 : 0.42,
+    )!.withValues(alpha: dark ? (isShy ? 0.72 : 0.56) : (isShy ? 0.78 : 0.64));
+    final auraColor = (isOops ? scheme.error : palette.compositionAnchor)
+        .withValues(alpha: dark ? 0.14 : (isOops ? 0.14 : 0.22));
+    final sweatColor = Color.lerp(
+      dark ? const Color(0xFF81CCF8) : const Color(0xFF56ADE8),
+      palette.companionAccent,
+      0.16,
+    )!;
 
     final art = SizedBox(
       width: widget.size,
@@ -1340,11 +1436,16 @@ class _NouveauBookmarkMascotState extends State<NouveauBookmarkMascot>
           leafPrimary: palette.compositionAnchor,
           leafSecondary: palette.compositionMomentum,
           spark: palette.compositionSpark,
-          blossom: palette.blossomFill,
+          blossom: palette.companionAccent,
           gold: palette.goldStroke,
+          sweat: sweatColor,
         ),
       ),
     );
+
+    if (!widget.interactive) {
+      return ExcludeSemantics(child: art);
+    }
 
     final bouncy = AnimatedBuilder(
       animation: _bounce,
@@ -1411,7 +1512,7 @@ class _NouveauBookmarkMascotState extends State<NouveauBookmarkMascot>
         child: interactive,
       );
     }
-    return ExcludeSemantics(child: interactive);
+    return ExcludeFocus(child: ExcludeSemantics(child: interactive));
   }
 }
 
@@ -1431,6 +1532,7 @@ class _BookmarkMascotPainter extends CustomPainter {
     required this.spark,
     required this.blossom,
     required this.gold,
+    required this.sweat,
   });
 
   final NouveauMascotMood mood;
@@ -1447,6 +1549,7 @@ class _BookmarkMascotPainter extends CustomPainter {
   final Color spark;
   final Color blossom;
   final Color gold;
+  final Color sweat;
 
   void _drawStar(
     Canvas canvas,
@@ -1471,6 +1574,34 @@ class _BookmarkMascotPainter extends CustomPainter {
     }
     path.close();
     canvas.drawPath(path, paint);
+  }
+
+  void _drawSweatDrop(Canvas canvas, Offset tip) {
+    // Classic anime sweat drop floating crisply beside the upper-left temple.
+    canvas.save();
+    canvas.translate(tip.dx, tip.dy);
+    canvas.rotate(-0.24);
+    final drop = Path()
+      ..moveTo(0, -4.8)
+      ..cubicTo(2.0, -1.0, 3.4, 1.2, 3.2, 3.3)
+      ..cubicTo(2.9, 5.2, -2.9, 5.2, -3.2, 3.3)
+      ..cubicTo(-3.4, 1.2, -2.0, -1.0, 0, -4.8)
+      ..close();
+    canvas.drawPath(drop, Paint()..color = sweat);
+    canvas.drawPath(
+      drop,
+      Paint()
+        ..color = stroke.withValues(alpha: dark ? 0.85 : 0.76)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.15
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawCircle(
+      const Offset(-0.95, 1.85),
+      0.9,
+      Paint()..color = Colors.white.withValues(alpha: 0.92),
+    );
+    canvas.restore();
   }
 
   @override
@@ -1557,11 +1688,23 @@ class _BookmarkMascotPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
 
-    // One signature side accessory: a chunky, glossy dual-petal botanical clip
-    // tucked softly on the upper-right temple, matching ShioriBookmark's leaf.
+    // Signature side accessory: chunky, glossy dual-petal botanical clip
+    // tucked softly on the upper-right temple; droops gently in `oops`.
+    final clipOffset = switch (mood) {
+      NouveauMascotMood.oops => const Offset(45.8, 27.6),
+      NouveauMascotMood.explorer => const Offset(45.2, 25.8),
+      NouveauMascotMood.shy => const Offset(45.5, 26.8),
+      _ => const Offset(45.4, 26.2),
+    };
+    final clipAngle = switch (mood) {
+      NouveauMascotMood.oops => 0.78,
+      NouveauMascotMood.explorer => 0.30,
+      NouveauMascotMood.shy => 0.56,
+      _ => 0.42,
+    };
     canvas.save();
-    canvas.translate(45.4, 26.2);
-    canvas.rotate(0.42);
+    canvas.translate(clipOffset.dx, clipOffset.dy);
+    canvas.rotate(clipAngle);
     final upperCharm = Path()
       ..moveTo(0, 0)
       ..cubicTo(3.4, -7.2, 9.8, -8.8, 12.0, -5.0)
@@ -1598,28 +1741,44 @@ class _BookmarkMascotPainter extends CustomPainter {
 
     // Minimalist, ultra-expressive low-set face (zero clutter!).
     final blushPaint = Paint()..color = blush;
+    final blushWidth = mood == NouveauMascotMood.shy ? 8.6 : 7.4;
+    final blushHeight = mood == NouveauMascotMood.shy ? 4.3 : 3.8;
     canvas.drawOval(
       Rect.fromCenter(
         center: const Offset(19.2, 43.2),
-        width: 7.4,
-        height: 3.8,
+        width: blushWidth,
+        height: blushHeight,
       ),
       blushPaint,
     );
     canvas.drawOval(
       Rect.fromCenter(
         center: const Offset(44.8, 43.2),
-        width: 7.4,
-        height: 3.8,
+        width: blushWidth,
+        height: blushHeight,
       ),
       blushPaint,
     );
+    if (mood == NouveauMascotMood.shy) {
+      final shyLine = Paint()
+        ..color = ink.withValues(alpha: 0.28)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.05
+        ..strokeCap = StrokeCap.round;
+      for (final cx in [18.0, 20.4, 43.6, 46.0]) {
+        canvas.drawLine(
+          Offset(cx - 0.8, 44.5),
+          Offset(cx + 0.8, 42.1),
+          shyLine,
+        );
+      }
+    }
 
     final eyeFill = Paint()..color = ink;
     final eyeStroke = Paint()
       ..color = ink
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.05
+      ..strokeWidth = 2.1
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final catchlight = Paint()..color = Colors.white;
@@ -1628,9 +1787,9 @@ class _BookmarkMascotPainter extends CustomPainter {
       final dir = left ? 1.0 : -1.0;
       canvas.drawPath(
         Path()
-          ..moveTo(c.dx - 3.6 * dir, c.dy - 2.6)
-          ..lineTo(c.dx + 2.8 * dir, c.dy)
-          ..lineTo(c.dx - 3.6 * dir, c.dy + 2.6),
+          ..moveTo(c.dx - 3.7 * dir, c.dy - 2.7)
+          ..lineTo(c.dx + 2.7 * dir, c.dy)
+          ..lineTo(c.dx - 3.7 * dir, c.dy + 2.7),
         eyeStroke,
       );
     }
@@ -1644,12 +1803,26 @@ class _BookmarkMascotPainter extends CustomPainter {
       );
     }
 
-    void drawRoundEye(Offset c, {bool star = false}) {
+    void drawDreamyArc(Offset c) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(c.dx - 3.2, c.dy - 0.6)
+          ..quadraticBezierTo(c.dx, c.dy + 2.7, c.dx + 3.2, c.dy - 0.6),
+        eyeStroke,
+      );
+    }
+
+    void drawRoundEye(
+      Offset c, {
+      bool star = false,
+      double width = 4.8,
+      double height = 5.8,
+    }) {
       canvas.drawOval(
         Rect.fromCenter(
           center: c,
-          width: star ? 5.6 : 4.8,
-          height: star ? 5.6 : 5.8,
+          width: star ? 5.6 : width,
+          height: star ? 5.6 : height,
         ),
         eyeFill,
       );
@@ -1670,58 +1843,148 @@ class _BookmarkMascotPainter extends CustomPainter {
     const leftEye = Offset(24.0, 39.2);
     const rightEye = Offset(40.0, 39.2);
     if (winking) {
-      drawSqueezeEye(leftEye, left: true);
-      drawSqueezeEye(rightEye, left: false);
-    } else if (mood == NouveauMascotMood.cozy) {
-      drawHappyArc(leftEye);
-      drawHappyArc(rightEye);
-    } else if (mood == NouveauMascotMood.nostalgic) {
-      drawSqueezeEye(leftEye, left: true);
-      drawSqueezeEye(rightEye, left: false);
-    } else if (mood == NouveauMascotMood.explorer) {
-      drawRoundEye(leftEye, star: true);
-      drawRoundEye(rightEye, star: true);
+      if (mood == NouveauMascotMood.oops) {
+        // Tapping a flustered `> <` mascot gives a cheering `^ ^` bounce!
+        drawHappyArc(leftEye);
+        drawHappyArc(rightEye);
+      } else {
+        drawSqueezeEye(leftEye, left: true);
+        drawSqueezeEye(rightEye, left: false);
+      }
     } else {
-      drawRoundEye(leftEye);
-      drawRoundEye(rightEye);
+      switch (mood) {
+        case NouveauMascotMood.oops:
+          drawSqueezeEye(leftEye, left: true);
+          drawSqueezeEye(rightEye, left: false);
+        case NouveauMascotMood.cozy:
+          drawHappyArc(leftEye);
+          drawHappyArc(rightEye);
+        case NouveauMascotMood.nostalgic:
+          drawDreamyArc(leftEye);
+          drawDreamyArc(rightEye);
+        case NouveauMascotMood.explorer:
+          drawRoundEye(leftEye, star: true);
+          drawRoundEye(rightEye, star: true);
+        case NouveauMascotMood.shy:
+          drawRoundEye(
+            Offset(leftEye.dx + 0.9, leftEye.dy + 0.7),
+            width: 4.1,
+            height: 4.6,
+          );
+          drawRoundEye(
+            Offset(rightEye.dx - 0.9, rightEye.dy + 0.7),
+            width: 4.1,
+            height: 4.6,
+          );
+        case NouveauMascotMood.curious:
+          drawRoundEye(Offset(leftEye.dx + 0.5, leftEye.dy - 0.4));
+          drawRoundEye(Offset(rightEye.dx + 0.5, rightEye.dy - 0.4));
+        case NouveauMascotMood.balanced:
+          drawRoundEye(leftEye);
+          drawRoundEye(rightEye);
+      }
     }
 
-    // Tiny playful cat-curl mouth (ω) centered between the cheeks.
-    canvas.drawPath(
-      Path()
-        ..moveTo(29.6, 42.6)
-        ..quadraticBezierTo(30.8, 44.3, 32.0, 42.7)
-        ..quadraticBezierTo(33.2, 44.3, 34.4, 42.6),
-      Paint()
-        ..color = ink
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.55
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-
-    // Subtle tiny floating mood charm beside the upper-left dome.
-    if (mood == NouveauMascotMood.explorer) {
-      _drawStar(
-        canvas,
-        const Offset(11.0, 21.0),
-        3.8,
-        1.25,
-        Paint()..color = spark,
+    // Mouth tailored to the active mood.
+    final mouthPaint = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.55
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    if (!winking && mood == NouveauMascotMood.oops) {
+      // Wavy flustered mouth (`﹏`) paired with `> <` eyes.
+      canvas.drawPath(
+        Path()
+          ..moveTo(27.8, 43.7)
+          ..quadraticBezierTo(29.2, 41.9, 30.6, 43.6)
+          ..quadraticBezierTo(32.0, 45.1, 33.4, 43.6)
+          ..quadraticBezierTo(34.8, 41.9, 36.2, 43.7),
+        mouthPaint,
       );
-    } else if (mood == NouveauMascotMood.nostalgic) {
-      canvas.drawCircle(
-        const Offset(11.8, 23.0),
-        2.1,
-        Paint()..color = blossom.withValues(alpha: 0.92),
+    } else if (!winking && mood == NouveauMascotMood.shy) {
+      // Tiny quiet curve for shy / restricted states.
+      canvas.drawPath(
+        Path()
+          ..moveTo(30.3, 43.4)
+          ..quadraticBezierTo(32.0, 44.5, 33.7, 43.4),
+        mouthPaint,
+      );
+    } else if (!winking && mood == NouveauMascotMood.nostalgic) {
+      // Gentle, serene closed smile.
+      canvas.drawPath(
+        Path()
+          ..moveTo(29.8, 42.9)
+          ..quadraticBezierTo(32.0, 44.7, 34.2, 42.9),
+        mouthPaint,
       );
     } else {
-      canvas.drawCircle(const Offset(12.0, 22.8), 2.1, Paint()..color = spark);
-      canvas.drawCircle(
-        const Offset(15.4, 18.8),
-        1.05,
-        Paint()..color = spark.withValues(alpha: 0.72),
+      // Playful cat-curl mouth (ω) centered between the cheeks.
+      canvas.drawPath(
+        Path()
+          ..moveTo(29.6, 42.6)
+          ..quadraticBezierTo(30.8, 44.3, 32.0, 42.7)
+          ..quadraticBezierTo(33.2, 44.3, 34.4, 42.6),
+        mouthPaint,
       );
+    }
+
+    // Subtle floating mood charm beside the upper-left dome.
+    switch (mood) {
+      case NouveauMascotMood.oops:
+        _drawSweatDrop(canvas, const Offset(10.4, 21.8));
+      case NouveauMascotMood.explorer:
+        _drawStar(
+          canvas,
+          const Offset(11.0, 21.0),
+          3.8,
+          1.25,
+          Paint()..color = spark,
+        );
+      case NouveauMascotMood.nostalgic:
+        canvas.drawCircle(
+          const Offset(11.8, 23.0),
+          2.1,
+          Paint()..color = blossom.withValues(alpha: 0.92),
+        );
+      case NouveauMascotMood.shy:
+        canvas.drawCircle(
+          const Offset(12.4, 23.4),
+          1.8,
+          Paint()..color = blossom.withValues(alpha: 0.85),
+        );
+      case NouveauMascotMood.curious:
+        // Dainty floating question hook + dot in secondary spark accent.
+        final qPaint = Paint()
+          ..color = spark
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.75
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round;
+        canvas.drawPath(
+          Path()
+            ..moveTo(10.0, 17.8)
+            ..cubicTo(10.0, 15.0, 14.6, 15.0, 14.6, 17.6)
+            ..cubicTo(14.6, 19.3, 12.4, 19.5, 12.4, 21.1),
+          qPaint,
+        );
+        canvas.drawCircle(
+          const Offset(12.4, 23.7),
+          1.15,
+          Paint()..color = spark,
+        );
+      case NouveauMascotMood.cozy:
+      case NouveauMascotMood.balanced:
+        canvas.drawCircle(
+          const Offset(12.0, 22.8),
+          2.1,
+          Paint()..color = spark,
+        );
+        canvas.drawCircle(
+          const Offset(15.4, 18.8),
+          1.05,
+          Paint()..color = spark.withValues(alpha: 0.72),
+        );
     }
 
     canvas.restore();
@@ -1742,7 +2005,8 @@ class _BookmarkMascotPainter extends CustomPainter {
       old.leafSecondary != leafSecondary ||
       old.spark != spark ||
       old.blossom != blossom ||
-      old.gold != gold;
+      old.gold != gold ||
+      old.sweat != sweat;
 }
 
 /// Interactive rounded-arc botanical composition ring cradling a central charm
@@ -1758,6 +2022,11 @@ class NouveauCompositionRing extends StatefulWidget {
     this.strokeWidth = 9.5,
     this.interactive = true,
     this.semanticsLabel,
+    this.pillSurfaceColor,
+    this.pillBorderColor,
+    this.inkColor,
+    this.mutedInkColor,
+    this.trackColor,
   }) : assert(ringSize >= 56),
        assert(strokeWidth >= 4);
 
@@ -1769,6 +2038,11 @@ class NouveauCompositionRing extends StatefulWidget {
   final double strokeWidth;
   final bool interactive;
   final String? semanticsLabel;
+  final Color? pillSurfaceColor;
+  final Color? pillBorderColor;
+  final Color? inkColor;
+  final Color? mutedInkColor;
+  final Color? trackColor;
 
   @override
   State<NouveauCompositionRing> createState() => _NouveauCompositionRingState();
@@ -1788,6 +2062,8 @@ class _NouveauCompositionRingState extends State<NouveauCompositionRing> {
     final scheme = palette.scheme;
     final text = Theme.of(context).textTheme;
     final dark = palette.brightness == Brightness.dark;
+    final pillInk = widget.inkColor ?? scheme.onSurface;
+    final pillMutedInk = widget.mutedInkColor ?? scheme.onSurfaceVariant;
     final hasHeading =
         (widget.title != null && widget.title!.isNotEmpty) ||
         (widget.subtitle != null && widget.subtitle!.isNotEmpty);
@@ -1829,12 +2105,13 @@ class _NouveauCompositionRingState extends State<NouveauCompositionRing> {
                   entries: validEntries,
                   activeSliceIndex: _activeIndex,
                   strokeWidth: widget.strokeWidth,
-                  trackColor: scheme.surfaceContainerHighest.withValues(
-                    alpha: dark ? 0.40 : 0.65,
-                  ),
-                  goldColor: palette.goldStroke.withValues(
-                    alpha: dark ? 0.25 : 0.36,
-                  ),
+                  trackColor:
+                      widget.trackColor ??
+                      scheme.surfaceContainerHighest.withValues(
+                        alpha: dark ? 0.40 : 0.65,
+                      ),
+                  goldColor: (widget.pillBorderColor ?? palette.goldStroke)
+                      .withValues(alpha: dark ? 0.25 : 0.36),
                 ),
               ),
             ),
@@ -1858,20 +2135,21 @@ class _NouveauCompositionRingState extends State<NouveauCompositionRing> {
             ? Duration.zero
             : NouveauMotion.quick,
         padding: EdgeInsets.symmetric(
-          horizontal: hasHeading ? 7.5 : 8.0,
-          vertical: hasHeading ? 4.5 : 4.0,
+          horizontal: hasHeading ? 7.5 : 8.5,
+          vertical: hasHeading ? 4.5 : 4.2,
         ),
         decoration: BoxDecoration(
           color: selected
               ? slice.color.withValues(alpha: dark ? 0.20 : 0.13)
-              : (dark
-                    ? scheme.surfaceContainerLow
-                    : scheme.surfaceContainerLowest),
+              : (widget.pillSurfaceColor ??
+                    (dark
+                        ? scheme.surfaceContainerLow
+                        : scheme.surfaceContainerLowest)),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: selected
                 ? slice.color.withValues(alpha: 0.65)
-                : palette.hairline,
+                : (widget.pillBorderColor ?? palette.hairline),
             width: 1,
           ),
         ),
@@ -1893,7 +2171,7 @@ class _NouveauCompositionRingState extends State<NouveauCompositionRing> {
                   overflow: TextOverflow.ellipsis,
                   style: text.labelMedium?.copyWith(
                     fontSize: 12.2,
-                    color: scheme.onSurface,
+                    color: pillInk,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
@@ -1904,7 +2182,7 @@ class _NouveauCompositionRingState extends State<NouveauCompositionRing> {
                   slice.valueLabel!,
                   style: text.labelMedium?.copyWith(
                     fontSize: 12.2,
-                    color: selected ? slice.color : scheme.onSurfaceVariant,
+                    color: selected ? slice.color : pillMutedInk,
                     fontWeight: FontWeight.w700,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -2215,6 +2493,111 @@ class NouveauTasteTileData {
   final VoidCallback? onTap;
 }
 
+@immutable
+class _TileVisual {
+  const _TileVisual({
+    required this.topFill,
+    required this.bottomFill,
+    required this.borderColor,
+    required this.borderWidth,
+    required this.titleInk,
+    required this.badgeFill,
+    required this.badgeInk,
+    required this.watermarkInk,
+    required this.glintAlpha,
+  });
+
+  final Color topFill;
+  final Color bottomFill;
+  final Color borderColor;
+  final double borderWidth;
+  final Color titleInk;
+  final Color badgeFill;
+  final Color badgeInk;
+  final Color watermarkInk;
+  final double glintAlpha;
+
+  static _TileVisual fromTokens({
+    required int index,
+    required NouveauPalette palette,
+    required bool boost,
+    required bool active,
+  }) {
+    final tokens = palette.tokens;
+    final scheme = palette.scheme;
+    final dark = palette.brightness == Brightness.dark;
+    final slot = index % tokens.glazeFills.length;
+
+    // Unified same-family ceramic glaze ladder: every tile breathes within one
+    // cohesive OKLCH tonal family, stepping gently in lightness and chroma by
+    // rank instead of forcing hierarchy with an abrupt opaque brick.
+    final glaze = tokens.glazeFills[slot];
+    final glazeOklch = NouveauOklch.fromColor(glaze);
+    final isPrimary = index == 0;
+    final isSecondary = index == 1;
+    final accent = tokens.series[slot];
+    final ink = tokens.glazeInks[slot];
+    final line = tokens.glazeLines[slot];
+
+    final Color top;
+    final Color bot;
+    if (dark) {
+      // Crisp translucent smoked obsidian tiles: neutral dark glass base with
+      // restrained rank-stepped dual-token sheen, zero muddy dark gradients.
+      const smokedBase = Color(0xFF131317);
+      const rankAlphas = [0.23, 0.18, 0.13, 0.105, 0.085, 0.070, 0.060];
+      final baseAlpha = (rankAlphas[slot] + (active ? 0.07 : 0.0)).clamp(
+        0.04,
+        0.34,
+      );
+      top = Color.alphaBlend(accent.withValues(alpha: baseAlpha), smokedBase);
+      bot = Color.alphaBlend(
+        accent.withValues(alpha: (baseAlpha * 0.72).clamp(0.03, 0.28)),
+        smokedBase,
+      );
+    } else {
+      top = glazeOklch
+          .copyWith(
+            l: (glazeOklch.l + 0.015 + (active ? 0.020 : 0.0)).clamp(0.0, 1.0),
+          )
+          .toColor();
+      bot = glazeOklch
+          .copyWith(
+            l: (glazeOklch.l - 0.010 + (active ? 0.010 : 0.0)).clamp(0.0, 1.0),
+          )
+          .toColor();
+    }
+
+    return _TileVisual(
+      topFill: top,
+      bottomFill: bot,
+      borderColor: boost
+          ? palette.goldStroke.withValues(alpha: active ? 0.96 : 0.86)
+          : (dark
+                ? (isPrimary || isSecondary
+                      ? line.withValues(
+                          alpha: active ? 0.78 : (isPrimary ? 0.56 : 0.44),
+                        )
+                      : Colors.white.withValues(alpha: active ? 0.28 : 0.13))
+                : line.withValues(
+                    alpha: active
+                        ? 0.72
+                        : (isPrimary ? 0.56 : (isSecondary ? 0.44 : 0.34)),
+                  )),
+      borderWidth: active ? 1.85 : (isPrimary ? 1.3 : (boost ? 1.35 : 1.0)),
+      titleInk: (isPrimary || isSecondary) ? ink : scheme.onSurface,
+      badgeFill: accent.withValues(
+        alpha: isPrimary ? (dark ? 0.20 : 0.14) : (dark ? 0.14 : 0.11),
+      ),
+      badgeInk: ink,
+      watermarkInk: accent.withValues(
+        alpha: isPrimary ? (dark ? 0.20 : 0.18) : (dark ? 0.15 : 0.14),
+      ),
+      glintAlpha: dark ? (isPrimary ? 0.10 : 0.06) : (isPrimary ? 0.52 : 0.42),
+    );
+  }
+}
+
 /// Organic botanical pebble mosaic whose weighted stone areas directly express
 /// each topic's relative influence via a deterministic Power Diagram
 /// (Laguerre–Voronoi) packed inside a rounded superellipse cushion.
@@ -2247,6 +2630,8 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
     final tiles = widget.tiles;
     if (tiles.isEmpty) return const SizedBox.shrink();
 
+    final palette = context.nouveau;
+
     return LayoutBuilder(
       builder: (context, bounds) {
         final textScale = MediaQuery.textScalerOf(context).scale(14) / 14.0;
@@ -2257,9 +2642,10 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final tile in tiles)
+              for (var i = 0; i < tiles.length; i++)
                 _OrganicTasteCapsule(
-                  data: tile,
+                  index: i,
+                  data: tiles[i],
                   interactive: widget.interactive,
                 ),
             ],
@@ -2269,19 +2655,28 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
         final items = tiles.take(8).toList(growable: false);
         final width = bounds.maxWidth;
         final height = items.length == 2
-            ? 114.0
-            : (items.length <= 4 ? 176.0 : (items.length <= 6 ? 228.0 : 254.0));
+            ? 116.0
+            : (items.length <= 4 ? 178.0 : (items.length <= 6 ? 232.0 : 258.0));
         final cells = _computePebbleMosaic(
           items,
           width: width,
           height: height,
           gap: widget.spacing.clamp(4.0, 12.0),
         );
-        final palette = context.nouveau;
-        final dark = palette.brightness == Brightness.dark;
-        final scheme = palette.scheme;
         final text = Theme.of(context).textTheme;
         final disableMotion = MediaQuery.disableAnimationsOf(context);
+        final visuals = [
+          for (var i = 0; i < items.length; i++)
+            _TileVisual.fromTokens(
+              index: i,
+              palette: palette,
+              boost: items[i].overrideState == NouveauTasteOverrideState.boost,
+              active:
+                  _hoveredIndex == i ||
+                  _focusedIndex == i ||
+                  _pressedIndex == i,
+            ),
+        ];
 
         return SizedBox(
           width: width,
@@ -2294,16 +2689,7 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
                   child: CustomPaint(
                     painter: _TastePebbleMosaicPainter(
                       cells: cells,
-                      tiles: items,
-                      tones: [
-                        for (final item in items) item.tone.accentIn(context),
-                      ],
-                      surfaceBase: scheme.surfaceContainerLow,
-                      goldStroke: palette.goldStroke,
-                      dark: dark,
-                      hoveredIndex: _hoveredIndex,
-                      focusedIndex: _focusedIndex,
-                      pressedIndex: _pressedIndex,
+                      visuals: visuals,
                     ),
                   ),
                 ),
@@ -2314,9 +2700,8 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
                   index: i,
                   cell: cells[i],
                   data: items[i],
+                  visual: visuals[i],
                   text: text,
-                  scheme: scheme,
-                  dark: dark,
                   disableMotion: disableMotion,
                 ),
             ],
@@ -2331,12 +2716,10 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
     required int index,
     required _PebbleCell cell,
     required NouveauTasteTileData data,
+    required _TileVisual visual,
     required TextTheme text,
-    required ColorScheme scheme,
-    required bool dark,
     required bool disableMotion,
   }) {
-    final accent = data.tone.accentIn(context);
     final bounds = cell.path.getBounds();
     if (bounds.isEmpty) return const SizedBox.shrink();
 
@@ -2351,22 +2734,24 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
       NouveauTasteOverrideState.normal => null,
     };
 
-    final titleSize = index == 0 && safe.width >= 100
-        ? 16.5
-        : (safe.width >= 90 && safe.height >= 52 ? 14.2 : 12.0);
+    final titleSize = index == 0 && safe.width >= 96
+        ? 18.5
+        : (index == 1 && safe.width >= 88
+              ? 15.8
+              : (safe.width >= 86 && safe.height >= 48 ? 14.4 : 12.2));
     final inlineBadge = safe.height < 48 && safe.width >= 82;
 
     final stageChip = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6.5, vertical: 2.0),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: dark ? 0.18 : 0.12),
+        color: visual.badgeFill,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (overrideIcon != null) ...[
-            Icon(overrideIcon, size: 10.0, color: accent),
+            Icon(overrideIcon, size: 10.0, color: visual.badgeInk),
             const SizedBox(width: 1.5),
           ],
           Flexible(
@@ -2375,8 +2760,8 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: text.labelSmall?.copyWith(
-                color: accent,
-                fontSize: 10,
+                color: visual.badgeInk,
+                fontSize: 10.0,
                 fontWeight: FontWeight.w600,
                 height: 1.05,
               ),
@@ -2392,10 +2777,10 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
       maxLines: safe.height >= 50 ? 2 : 1,
       overflow: TextOverflow.ellipsis,
       style: text.titleSmall?.copyWith(
-        color: scheme.onSurface,
+        color: visual.titleInk,
         fontSize: titleSize,
         fontWeight: index == 0 ? FontWeight.w700 : FontWeight.w600,
-        height: 1.10,
+        height: 1.12,
       ),
     );
 
@@ -2414,7 +2799,10 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
             mainAxisSize: MainAxisSize.min,
             children: [
               titleText,
-              if (safe.height >= 36) ...[const SizedBox(height: 3), stageChip],
+              if (safe.height >= 36) ...[
+                const SizedBox(height: 3.5),
+                stageChip,
+              ],
             ],
           );
 
@@ -2437,7 +2825,7 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
       ],
     );
 
-    final visual = AnimatedScale(
+    final animatedVisual = AnimatedScale(
       scale: pressed ? 0.968 : 1.0,
       duration: disableMotion ? Duration.zero : NouveauMotion.quick,
       curve: NouveauMotion.curve,
@@ -2450,7 +2838,7 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
         child: Semantics(
           label: data.semanticLabel ?? '${data.label}, ${data.stageLabel}',
           excludeSemantics: true,
-          child: visual,
+          child: animatedVisual,
         ),
       );
     }
@@ -2495,7 +2883,7 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
                   setState(() => _pressedIndex = null);
                 }
               },
-              child: visual,
+              child: animatedVisual,
             ),
           ),
         ),
@@ -2505,18 +2893,26 @@ class _NouveauTasteMapState extends State<NouveauTasteMap> {
 }
 
 class _OrganicTasteCapsule extends StatelessWidget {
-  const _OrganicTasteCapsule({required this.data, required this.interactive});
+  const _OrganicTasteCapsule({
+    required this.index,
+    required this.data,
+    required this.interactive,
+  });
 
+  final int index;
   final NouveauTasteTileData data;
   final bool interactive;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.nouveau;
-    final scheme = palette.scheme;
     final text = Theme.of(context).textTheme;
-    final dark = palette.brightness == Brightness.dark;
-    final accent = data.tone.accentIn(context);
+    final visual = _TileVisual.fromTokens(
+      index: index,
+      palette: palette,
+      boost: data.overrideState == NouveauTasteOverrideState.boost,
+      active: false,
+    );
     final overrideIcon = switch (data.overrideState) {
       NouveauTasteOverrideState.boost => Icons.north_rounded,
       NouveauTasteOverrideState.snooze => Icons.south_rounded,
@@ -2532,22 +2928,11 @@ class _OrganicTasteCapsule extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(
-              accent.withValues(alpha: (dark ? 0.19 : 0.13) + strength * 0.10),
-              scheme.surfaceContainerLow,
-            ),
-            Color.alphaBlend(
-              accent.withValues(alpha: dark ? 0.08 : 0.05),
-              scheme.surfaceContainerLow,
-            ),
-          ],
+          colors: [visual.topFill, visual.bottomFill],
         ),
         border: Border.all(
-          color: data.overrideState == NouveauTasteOverrideState.boost
-              ? palette.goldStroke.withValues(alpha: 0.80)
-              : accent.withValues(alpha: dark ? 0.38 : 0.28),
-          width: 1.15,
+          color: visual.borderColor,
+          width: visual.borderWidth,
         ),
       ),
       child: Padding(
@@ -2565,21 +2950,21 @@ class _OrganicTasteCapsule extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: text.titleSmall?.copyWith(
-                color: scheme.onSurface,
-                fontWeight: FontWeight.w600,
+                color: visual.titleInk,
+                fontWeight: index == 0 ? FontWeight.w700 : FontWeight.w600,
               ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6.5, vertical: 2),
               decoration: BoxDecoration(
-                color: accent.withValues(alpha: dark ? 0.18 : 0.12),
+                color: visual.badgeFill,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (overrideIcon != null) ...[
-                    Icon(overrideIcon, size: 11, color: accent),
+                    Icon(overrideIcon, size: 11, color: visual.badgeInk),
                     const SizedBox(width: 2),
                   ],
                   Text(
@@ -2587,7 +2972,7 @@ class _OrganicTasteCapsule extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: text.labelSmall?.copyWith(
-                      color: accent,
+                      color: visual.badgeInk,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
                       height: 1.1,
@@ -3019,27 +3404,10 @@ List<_PebbleCell> _computePebbleMosaic(
 }
 
 class _TastePebbleMosaicPainter extends CustomPainter {
-  const _TastePebbleMosaicPainter({
-    required this.cells,
-    required this.tiles,
-    required this.tones,
-    required this.surfaceBase,
-    required this.goldStroke,
-    required this.dark,
-    required this.hoveredIndex,
-    required this.focusedIndex,
-    required this.pressedIndex,
-  });
+  const _TastePebbleMosaicPainter({required this.cells, required this.visuals});
 
   final List<_PebbleCell> cells;
-  final List<NouveauTasteTileData> tiles;
-  final List<Color> tones;
-  final Color surfaceBase;
-  final Color goldStroke;
-  final bool dark;
-  final int? hoveredIndex;
-  final int? focusedIndex;
-  final int? pressedIndex;
+  final List<_TileVisual> visuals;
 
   void _drawBlossomWatermark(Canvas canvas, Rect rect, Color color) {
     final cx = rect.right - rect.width * 0.22;
@@ -3108,29 +3476,19 @@ class _TastePebbleMosaicPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     for (var i = 0; i < cells.length; i++) {
       final cell = cells[i];
-      final data = tiles[i];
-      final accent = tones[i];
+      final visual = visuals[i];
       final rect = cell.path.getBounds();
       if (rect.isEmpty) continue;
-
-      final active =
-          hoveredIndex == i || focusedIndex == i || pressedIndex == i;
-      final boost = data.overrideState == NouveauTasteOverrideState.boost;
-      final topAlpha = (dark ? 0.27 : 0.19) + (active ? 0.08 : 0.0);
-      final botAlpha = (dark ? 0.12 : 0.08) + (active ? 0.04 : 0.0);
 
       final fill = Paint()
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(accent.withValues(alpha: topAlpha), surfaceBase),
-            Color.alphaBlend(accent.withValues(alpha: botAlpha), surfaceBase),
-          ],
+          colors: [visual.topFill, visual.bottomFill],
         ).createShader(rect);
       canvas.drawPath(cell.path, fill);
 
-      // Clip interior crescent glass highlight & pressed botanical watermarks.
+      // Clip interior crescent glass highlight & debossed botanical watermarks.
       canvas.save();
       canvas.clipPath(cell.path);
       final glint = Rect.fromLTWH(
@@ -3144,46 +3502,48 @@ class _TastePebbleMosaicPainter extends CustomPainter {
         Paint()
           ..shader = RadialGradient(
             colors: [
-              Colors.white.withValues(alpha: dark ? 0.10 : 0.42),
+              Colors.white.withValues(alpha: visual.glintAlpha),
               Colors.white.withValues(alpha: 0),
             ],
           ).createShader(glint),
       );
 
-      final watermarkColor = accent.withValues(alpha: dark ? 0.17 : 0.15);
       if (i == 0 && math.min(rect.width, rect.height) >= 68) {
-        _drawBlossomWatermark(canvas, rect, watermarkColor);
+        _drawBlossomWatermark(canvas, rect, visual.watermarkInk);
       } else if (i == 1 && math.min(rect.width, rect.height) >= 58) {
-        _drawLeafWatermark(canvas, rect, watermarkColor);
+        _drawLeafWatermark(canvas, rect, visual.watermarkInk);
       }
       canvas.restore();
 
-      final borderColor = boost
-          ? goldStroke.withValues(alpha: active ? 0.96 : 0.84)
-          : accent.withValues(
-              alpha: active ? (dark ? 0.72 : 0.62) : (dark ? 0.42 : 0.30),
-            );
       canvas.drawPath(
         cell.path,
         Paint()
-          ..color = borderColor
+          ..color = visual.borderColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = active ? 1.85 : (boost ? 1.45 : 1.15)
+          ..strokeWidth = visual.borderWidth
           ..strokeJoin = StrokeJoin.round,
       );
     }
   }
 
   @override
-  bool shouldRepaint(covariant _TastePebbleMosaicPainter old) =>
-      old.hoveredIndex != hoveredIndex ||
-      old.focusedIndex != focusedIndex ||
-      old.pressedIndex != pressedIndex ||
-      old.dark != dark ||
-      old.surfaceBase != surfaceBase ||
-      old.goldStroke != goldStroke ||
-      old.cells.length != cells.length ||
-      old.tiles != tiles;
+  bool shouldRepaint(covariant _TastePebbleMosaicPainter old) {
+    if (old.cells.length != cells.length ||
+        old.visuals.length != visuals.length) {
+      return true;
+    }
+    for (var i = 0; i < visuals.length; i++) {
+      final a = old.visuals[i];
+      final b = visuals[i];
+      if (a.topFill != b.topFill ||
+          a.bottomFill != b.bottomFill ||
+          a.borderColor != b.borderColor ||
+          a.borderWidth != b.borderWidth) {
+        return true;
+      }
+    }
+    return false;
+  }
 }
 
 /// Compact interactive tag token displaying neutral, boosted (`↑`), or

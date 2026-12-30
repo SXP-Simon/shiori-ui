@@ -3,9 +3,12 @@
 /// Import this entry point in a themed Flutter app. See the offline example
 /// for bookmark editing, feedback, artwork export and a media-free player.
 ///
-/// - **Theme & Palettes**: [BotanicalPalette], [NouveauColors], [NouveauPalette],
-///   [NouveauMotion], [NouveauThemeExtension], [NouveauContextX],
-///   [NouveauTypography], [buildNouveauTheme]
+/// - **Theme & Palettes**: [BotanicalPalette], [NouveauColors], [NouveauOklch],
+///   [NouveauDualTokenScale], [NouveauTokenSlot], [NouveauDualTokenSwatch],
+///   [NouveauDualTokenEditor], [NouveauPalette], [NouveauMotion],
+///   [NouveauThemeExtension], [NouveauContextX], [NouveauTypography],
+///   [buildNouveauTheme], [buildNouveauThemeFromSeeds],
+///   [buildNouveauThemeFromPalette]
 /// - **Metrics and surfaces**: [NouveauMetrics], [NouveauControlSize],
 ///   [NouveauMetricsContext], [NouveauPage], [NouveauAppBar], [NouveauCard],
 ///   [NouveauDivider], [nouveauSystemBars], [nouveauPageTransitions]
@@ -35,8 +38,9 @@
 ///   [NouveauAdaptiveShell.bottomInsetOf] as the reserved bottom space.
 ///   Use [NouveauAdaptiveShell.scrollPaddingOf] for lists without end padding.
 /// - **Reordering**: [NouveauReorderableList], [NouveauReorderableRow]
-/// - **Pills**: [NouveauTokenPill], [NouveauFactPill], [NouveauSectionLinkPill],
-///   [NouveauSelectablePill], [NouveauDayPillItem], [NouveauDayPillStrip]
+/// - **Pills**: [NouveauTokenPill], [NouveauFactTone], [NouveauFactPill],
+///   [NouveauSectionLinkPill], [NouveauSelectablePill], [NouveauDayPillItem],
+///   [NouveauDayPillStrip]
 /// - **Navigation & Search**: [NouveauAdaptiveShell], [NouveauSwipePager],
 ///   [NouveauPagerController], [NouveauTabs], [NouveauScrollStrip], [NouveauLicensePage],
 ///   [NouveauTabStyle], [NouveauSelectPill], [NouveauOptionPicker],
@@ -232,7 +236,9 @@ export 'src/theater/nouveau_theater_chrome.dart';
 export 'src/theater/nouveau_theater_console.dart';
 export 'src/theater/nouveau_theater_sources.dart';
 export 'src/theme/nouveau_contrast.dart';
+export 'src/theme/nouveau_dual_token_editor.dart';
 export 'src/theme/nouveau_metrics.dart';
+export 'src/theme/nouveau_oklch.dart';
 export 'src/theme/nouveau_ornaments.dart';
 export 'src/theme/nouveau_palette.dart';
 export 'src/theme/nouveau_signature.dart';

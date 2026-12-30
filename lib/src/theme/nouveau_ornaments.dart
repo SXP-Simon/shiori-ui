@@ -2,15 +2,25 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../cards/nouveau_taste_portrait.dart'
+    show NouveauBookmarkMascot, NouveauMascotMood;
 import '../primitives/prism_press.dart';
 import 'nouveau_palette.dart';
 import 'nouveau_theme.dart';
 
 class NouveauWaveDivider extends StatelessWidget {
-  const NouveauWaveDivider({super.key, this.height = 22, this.blossom = false});
+  const NouveauWaveDivider({
+    super.key,
+    this.height = 22,
+    this.blossom = false,
+    this.strokeColor,
+    this.blossomColor,
+  });
 
   final double height;
   final bool blossom;
+  final Color? strokeColor;
+  final Color? blossomColor;
 
   @override
   Widget build(BuildContext context) {
@@ -20,9 +30,9 @@ class NouveauWaveDivider extends StatelessWidget {
       width: double.infinity,
       child: CustomPaint(
         painter: _WaveDividerPainter(
-          strokeColor: palette.goldStroke,
-          blossomFill: palette.blossomFill,
-          goldColor: NouveauColors.gold,
+          strokeColor: strokeColor ?? palette.goldStroke,
+          blossomFill: blossomColor ?? palette.blossomFill,
+          goldColor: strokeColor ?? NouveauColors.gold,
           blossom: blossom,
         ),
       ),
@@ -439,12 +449,15 @@ class NouveauVineButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.nouveau;
+    final tokens = palette.tokens;
     final scheme = palette.scheme;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
     final enabled = onPressed != null;
     final primary = enabled && !secondary;
     final dark = palette.brightness == Brightness.dark;
-    final fgColor = enabled ? palette.accentInk : scheme.onSurfaceVariant;
+    final fgColor = enabled
+        ? (primary ? tokens.primaryInk : palette.companionInk)
+        : scheme.onSurfaceVariant;
     final multiline = maxLines != 1;
     final radius = BorderRadius.circular(multiline ? 26 : 999);
 
@@ -461,20 +474,17 @@ class NouveauVineButton extends StatelessWidget {
             : null,
         padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
         decoration: BoxDecoration(
-          color: enabled ? null : scheme.surfaceContainerHigh,
+          color: !enabled
+              ? scheme.surfaceContainerHigh
+              : (primary ? tokens.primarySoft : palette.companionFill),
           borderRadius: radius,
           border: Border.all(
-            color: primary ? palette.accentStroke : palette.hairline,
+            color: !enabled
+                ? palette.hairline
+                : (primary
+                      ? tokens.primaryLine.withValues(alpha: dark ? 0.56 : 0.48)
+                      : palette.companionStroke),
           ),
-          gradient: primary
-              ? LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: dark
-                      ? [palette.accentHighlight, palette.accentFill]
-                      : [palette.accentFill, palette.accentHighlight],
-                )
-              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -504,14 +514,91 @@ class NouveauVineButton extends StatelessWidget {
   }
 }
 
+/// Brand crest that renders the compact botanical bookmark emblem at small
+/// sizes (`<= 40`) and graduates to the theme- and dual-token-adapted
+/// [NouveauBookmarkMascot] framed in a breathable ambient halo at large display
+/// sizes (`> 40`, such as empty states and cover placeholders).
 class ShioriCrest extends StatelessWidget {
-  const ShioriCrest({super.key, this.size = 72});
+  const ShioriCrest({
+    super.key,
+    this.size = 72,
+    this.mood = NouveauMascotMood.balanced,
+    this.useMascot,
+    this.interactive = false,
+  });
 
   final double size;
+
+  /// Expression used when rendered as [NouveauBookmarkMascot].
+  final NouveauMascotMood mood;
+
+  /// Explicitly forces the mascot (`true`) or small ribbon crest (`false`).
+  /// Defaults to `size > 40`.
+  final bool? useMascot;
+
+  /// Enables playful bounce-and-wink taps when rendered as the mascot.
+  final bool interactive;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.nouveau;
+    final dark = palette.brightness == Brightness.dark;
+    final showMascot = useMascot ?? (size > 40);
+
+    if (showMascot) {
+      final mascotSize = (size * 0.78).clamp(28.0, 96.0);
+      final scheme = palette.scheme;
+      final isOops = mood == NouveauMascotMood.oops;
+      final isShy = mood == NouveauMascotMood.shy;
+      final ringBorder = isOops
+          ? scheme.error.withValues(alpha: dark ? 0.26 : 0.18)
+          : isShy
+          ? palette.companionStroke.withValues(alpha: dark ? 0.60 : 0.45)
+          : (dark
+                ? Colors.white.withValues(alpha: 0.10)
+                : palette.tokens.primaryLine.withValues(alpha: 0.22));
+      final haloFill = isOops
+          ? (dark
+                ? Colors.white.withValues(alpha: 0.035)
+                : Color.alphaBlend(
+                    scheme.error.withValues(alpha: 0.04),
+                    scheme.surfaceContainerLow,
+                  ))
+          : isShy
+          ? (dark
+                ? Colors.white.withValues(alpha: 0.04)
+                : palette.companionFill.withValues(alpha: 0.42))
+          : (dark
+                ? Colors.white.withValues(alpha: 0.04)
+                : palette.tokens.primarySoft.withValues(alpha: 0.55));
+      final secondaryGlow = isOops
+          ? scheme.error.withValues(alpha: dark ? 0.10 : 0.06)
+          : palette.companionAccent.withValues(alpha: dark ? 0.12 : 0.12);
+      return SizedBox(
+        width: size,
+        height: size,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: haloFill,
+            border: Border.all(color: ringBorder, width: 1.0),
+            gradient: RadialGradient(
+              center: const Alignment(0.35, -0.35),
+              radius: 0.95,
+              colors: [secondaryGlow, haloFill],
+            ),
+          ),
+          child: Center(
+            child: NouveauBookmarkMascot(
+              size: mascotSize,
+              mood: mood,
+              interactive: interactive,
+            ),
+          ),
+        ),
+      );
+    }
+
     return SizedBox(
       width: size,
       height: size,
@@ -646,17 +733,22 @@ class ShioriCrestPainter extends CustomPainter {
 }
 
 /// A translucent palette sample with an extra ring and check when selected.
+///
+/// Pass [secondaryColor] to preview a dual-token pair (primary upper-left,
+/// secondary lower-right) inside the botanical orb.
 class NouveauBotanicalOrb extends StatelessWidget {
   const NouveauBotanicalOrb({
     super.key,
     required this.label,
     required this.color,
+    this.secondaryColor,
     required this.selected,
     required this.onTap,
   });
 
   final String label;
   final Color color;
+  final Color? secondaryColor;
   final bool selected;
   final VoidCallback onTap;
 
@@ -664,10 +756,16 @@ class NouveauBotanicalOrb extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    // Each sample keeps its own hue, including the three inactive palettes.
+    // Each sample keeps its own hue, including the inactive palettes.
     final hue = HSLColor.fromColor(color).withAlpha(1);
     final tint = hue.withLightness(dark ? .68 : .56).toColor();
-    final ink = hue.withLightness(dark ? .8 : .28).toColor();
+    final ink = hue.withLightness(dark ? .82 : .28).toColor();
+    final companionHue = secondaryColor == null
+        ? null
+        : HSLColor.fromColor(secondaryColor!).withAlpha(1);
+    final companionTint = companionHue
+        ?.withLightness(dark ? .66 : .54)
+        .toColor();
     final disableMotion = MediaQuery.disableAnimationsOf(context);
     final duration = disableMotion ? Duration.zero : NouveauMotion.quick;
 
@@ -687,7 +785,7 @@ class NouveauBotanicalOrb extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: ink.withValues(alpha: selected ? .8 : 0),
+                color: ink.withValues(alpha: selected ? .82 : 0),
                 width: 1.5,
               ),
             ),
@@ -695,17 +793,29 @@ class NouveauBotanicalOrb extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: tint.withValues(alpha: .48)),
-                gradient: RadialGradient(
-                  center: const Alignment(-.46, -.56),
-                  radius: .88,
-                  stops: const [0, .42, .8, 1],
-                  colors: [
-                    tint.withValues(alpha: dark ? .46 : .06),
-                    tint.withValues(alpha: .25),
-                    tint.withValues(alpha: dark ? .14 : .40),
-                    tint.withValues(alpha: dark ? .36 : .16),
-                  ],
-                ),
+                gradient: companionTint != null
+                    ? LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        stops: const [0.0, 0.46, 0.56, 1.0],
+                        colors: [
+                          tint.withValues(alpha: dark ? .54 : .46),
+                          tint.withValues(alpha: dark ? .30 : .26),
+                          companionTint.withValues(alpha: dark ? .34 : .28),
+                          companionTint.withValues(alpha: dark ? .56 : .48),
+                        ],
+                      )
+                    : RadialGradient(
+                        center: const Alignment(-.46, -.56),
+                        radius: .88,
+                        stops: const [0, .42, .8, 1],
+                        colors: [
+                          tint.withValues(alpha: dark ? .46 : .06),
+                          tint.withValues(alpha: .25),
+                          tint.withValues(alpha: dark ? .14 : .40),
+                          tint.withValues(alpha: dark ? .36 : .16),
+                        ],
+                      ),
               ),
               child: CustomPaint(
                 painter: _OrbReflection(dark: dark),

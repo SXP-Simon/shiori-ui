@@ -27,9 +27,9 @@ class NouveauActiveFilter extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.nouveau;
     return Material(
-      color: palette.accentFill,
+      color: palette.companionFill,
       shape: StadiumBorder(
-        side: BorderSide(color: palette.accentStroke, width: .8),
+        side: BorderSide(color: palette.companionStroke, width: .8),
       ),
       clipBehavior: Clip.antiAlias,
       child: Row(
@@ -49,7 +49,7 @@ class NouveauActiveFilter extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: palette.accentInk,
+                      color: palette.companionInk,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -68,7 +68,7 @@ class NouveauActiveFilter extends StatelessWidget {
                 child: Icon(
                   Icons.close_rounded,
                   size: 15,
-                  color: palette.accentInk,
+                  color: palette.companionInk,
                 ),
               ),
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nouveau_labels.dart';
 import '../theme/nouveau_metrics.dart';
+import '../theme/nouveau_theme.dart';
 import 'nouveau_progress.dart';
 
 /// The emphasis of an action. Use [text] for secondary actions, [outlined] or
@@ -23,6 +24,7 @@ class NouveauButton extends StatelessWidget {
     this.loading = false,
     this.loadingLabel,
     this.destructive = false,
+    this.secondary = false,
     this.color,
     this.alignment,
     this.focusNode,
@@ -39,6 +41,11 @@ class NouveauButton extends StatelessWidget {
   final String? loadingLabel;
   final bool destructive;
 
+  /// Uses the fused secondary companion token for auxiliary/exploratory actions
+  /// (such as sharing, filtering, or secondary shortcuts). Ignored when
+  /// [destructive] is true.
+  final bool secondary;
+
   /// Optional semantic foreground color. Disabled and destructive states
   /// always use the theme, including destructive foreground contrast.
   final Color? color;
@@ -50,25 +57,49 @@ class NouveauButton extends StatelessWidget {
     final metrics = context.nouveauMetrics;
     final density = size ?? metrics.controlSize;
     final muted = variant == NouveauButtonVariant.text;
-    final scheme = Theme.of(context).colorScheme;
+    final palette = context.nouveau;
+    final scheme = palette.scheme;
     // Material shares one theme between FilledButton and FilledButton.tonal.
     // Keep the tonal wash for alternatives and a solid fill for primary actions.
     final solid = variant == NouveauButtonVariant.filled;
-    final (ink, fill) = switch (variant) {
+    final (ink, fill, borderColor) = switch (variant) {
       NouveauButtonVariant.filled when destructive => (
         scheme.onError,
         scheme.error,
+        null,
       ),
       NouveauButtonVariant.tonal when destructive => (
         scheme.onErrorContainer,
         scheme.errorContainer,
+        null,
       ),
-      _ when destructive => (scheme.error, null),
+      _ when destructive => (scheme.error, null, null),
+      NouveauButtonVariant.filled when secondary => (
+        color ?? palette.onCompanionAccent,
+        palette.companionAccent,
+        null,
+      ),
+      NouveauButtonVariant.tonal when secondary => (
+        color ?? palette.companionInk,
+        palette.companionFill,
+        palette.companionStroke,
+      ),
+      NouveauButtonVariant.outlined when secondary => (
+        color ?? palette.companionInk,
+        null,
+        palette.companionStroke,
+      ),
+      NouveauButtonVariant.text when secondary => (
+        color ?? palette.companionInk,
+        null,
+        null,
+      ),
       NouveauButtonVariant.filled => (
         color ?? scheme.onPrimary,
         scheme.primary,
+        null,
       ),
-      _ => (color, null),
+      _ => (color, null, null),
     };
     WidgetStateProperty<Color?>? enabledColor(Color? value) => value == null
         ? null
@@ -84,6 +115,12 @@ class NouveauButton extends StatelessWidget {
               WidgetState.disabled: null,
               WidgetState.focused: BorderSide(color: ink!, width: 2),
               WidgetState.any: BorderSide.none,
+            })
+          : borderColor != null
+          ? WidgetStateProperty<BorderSide?>.fromMap({
+              WidgetState.disabled: null,
+              WidgetState.focused: BorderSide(color: ink!, width: 1.5),
+              WidgetState.any: BorderSide(color: borderColor),
             })
           : null,
       visualDensity: density == NouveauControlSize.regular

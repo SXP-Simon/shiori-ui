@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../cards/nouveau_hero_carousel.dart';
 import '../cards/nouveau_poster_card.dart';
+import '../cards/nouveau_taste_portrait.dart' show NouveauMascotMood;
 import '../cards/nouveau_vine_timeline.dart';
 import '../primitives/nouveau_network_image.dart';
 import '../theme/nouveau_ornaments.dart';
@@ -111,6 +112,7 @@ class NouveauCrestEmptyState extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.crestSize = 84,
+    this.mascotMood,
     this.actionLabel,
     this.actionIcon,
     this.onAction,
@@ -148,6 +150,7 @@ class NouveauCrestEmptyState extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.crestSize = 84,
+    this.mascotMood,
     this.actionLabel,
     this.actionIcon,
     this.onAction,
@@ -168,6 +171,14 @@ class NouveauCrestEmptyState extends StatelessWidget {
   /// Preferred side length of the decorative crest, in logical pixels.
   final double crestSize;
 
+  /// Optional expression for the large [ShioriCrest] mascot.
+  ///
+  /// When omitted, retry/offline/error actions infer [NouveauMascotMood.oops]
+  /// (`> <`), lock/restricted icons infer [NouveauMascotMood.shy], open-link
+  /// actions infer [NouveauMascotMood.explorer], and standard empty states
+  /// default to [NouveauMascotMood.curious].
+  final NouveauMascotMood? mascotMood;
+
   /// Localized primary action, shown when [onAction] is supplied.
   final String? actionLabel;
   final IconData? actionIcon;
@@ -184,6 +195,34 @@ class NouveauCrestEmptyState extends StatelessWidget {
   /// Reserved space below the usable area, such as a floating navigation bar.
   /// Defaults to 96 for the original box and zero for the sliver.
   final double bottomPadding;
+
+  /// Resolves the active [NouveauMascotMood], honoring [mascotMood] first and
+  /// otherwise inferring from [actionIcon] and action presence.
+  NouveauMascotMood get resolvedMascotMood {
+    if (mascotMood != null) return mascotMood!;
+    final hasAction =
+        onAction != null && (actionLabel?.trim().isNotEmpty ?? false);
+    final icon = actionIcon;
+    if (icon == Icons.wifi_off_rounded ||
+        icon == Icons.cloud_off_outlined ||
+        icon == Icons.cloud_off_rounded ||
+        icon == Icons.error_outline_rounded ||
+        icon == Icons.sync_problem_rounded) {
+      return NouveauMascotMood.oops;
+    }
+    if (hasAction && (icon == Icons.refresh_rounded || icon == Icons.refresh)) {
+      return NouveauMascotMood.oops;
+    }
+    if (icon == Icons.lock_outline_rounded ||
+        icon == Icons.lock_rounded ||
+        icon == Icons.visibility_off_outlined) {
+      return NouveauMascotMood.shy;
+    }
+    if (hasAction && icon == Icons.open_in_new_rounded) {
+      return NouveauMascotMood.explorer;
+    }
+    return NouveauMascotMood.curious;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -240,11 +279,15 @@ class _CrestContent extends StatelessWidget {
     final scheme = theme.colorScheme;
     final text = theme.textTheme;
     final align = inline ? TextAlign.start : TextAlign.center;
-    final crest = ExcludeSemantics(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: ShioriCrest(
-          size: inline && state.crestSize > 64 ? 64 : state.crestSize,
+    final crest = ExcludeFocus(
+      child: ExcludeSemantics(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: ShioriCrest(
+            size: inline && state.crestSize > 64 ? 64 : state.crestSize,
+            mood: state.resolvedMascotMood,
+            interactive: true,
+          ),
         ),
       ),
     );
@@ -293,7 +336,7 @@ class _CrestContent extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 crest,
-                const SizedBox(width: 20),
+                const SizedBox(width: 22),
                 Flexible(child: message),
                 if (action != null) ...[
                   const SizedBox(width: 20),
@@ -306,9 +349,9 @@ class _CrestContent extends StatelessWidget {
             )
           else ...[
             crest,
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             message,
-            if (action != null) ...[const SizedBox(height: 22), action],
+            if (action != null) ...[const SizedBox(height: 24), action],
           ],
           if (state.footer != null) ...[
             const SizedBox(height: 12),

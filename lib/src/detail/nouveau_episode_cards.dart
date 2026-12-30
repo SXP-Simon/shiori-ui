@@ -79,11 +79,11 @@ class NouveauEpisodeCard extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           PositionedDirectional(
-            end: -6,
-            top: -4,
+            end: 6,
+            top: 6,
             child: Opacity(
-              opacity: isCurrent ? 0.16 : 0.08,
-              child: const ShioriCrest(size: 56),
+              opacity: isCurrent ? 0.18 : 0.10,
+              child: const ShioriCrest(size: 36, useMascot: false),
             ),
           ),
           if (item.subtitle.trim().isNotEmpty)

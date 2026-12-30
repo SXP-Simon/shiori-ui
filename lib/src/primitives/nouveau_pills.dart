@@ -44,28 +44,66 @@ class NouveauTokenPill extends StatelessWidget {
   }
 }
 
+/// Functional tone for [NouveauFactPill].
+enum NouveauFactTone {
+  /// Neutral factual metadata (year, studio, episode count).
+  neutral,
+
+  /// Primary status cue (currently watching, active rule, airing now).
+  primary,
+
+  /// Secondary/auxiliary cue (wishlist, companion tag, recommendation hint).
+  secondary,
+}
+
 /// Subtle metadata chip extracted from AnimeDetailScreen header.
 class NouveauFactPill extends StatelessWidget {
-  const NouveauFactPill({super.key, required this.label});
+  const NouveauFactPill({
+    super.key,
+    required this.label,
+    this.tone = NouveauFactTone.neutral,
+  });
 
   final String label;
+  final NouveauFactTone tone;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.nouveau;
     final scheme = palette.scheme;
+    final (bg, border, ink) = switch (tone) {
+      NouveauFactTone.neutral => (
+        scheme.surfaceContainer,
+        null,
+        scheme.onSurfaceVariant,
+      ),
+      NouveauFactTone.primary => (
+        palette.accentFill,
+        palette.accentStroke,
+        palette.accentInk,
+      ),
+      NouveauFactTone.secondary => (
+        palette.companionFill,
+        palette.companionStroke,
+        palette.companionInk,
+      ),
+    };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
+        color: bg,
         borderRadius: BorderRadius.circular(9),
+        border: border == null ? null : Border.all(color: border, width: 0.8),
       ),
       child: Text(
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: scheme.onSurfaceVariant,
+          color: ink,
+          fontWeight: tone == NouveauFactTone.neutral
+              ? FontWeight.w500
+              : FontWeight.w600,
           height: 1.1,
         ),
       ),
@@ -74,6 +112,9 @@ class NouveauFactPill extends StatelessWidget {
 }
 
 /// Section header link pill extracted from HomeScreen (e.g. '全部 →').
+///
+/// Uses the fused secondary token so section navigation links visually read as
+/// auxiliary jump cues rather than competing with primary page CTAs.
 class NouveauSectionLinkPill extends StatelessWidget {
   const NouveauSectionLinkPill({
     super.key,
@@ -96,9 +137,9 @@ class NouveauSectionLinkPill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: palette.accentFill,
+          color: palette.companionFill,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: palette.accentStroke, width: 0.9),
+          border: Border.all(color: palette.companionStroke, width: 0.9),
         ),
         child: Text(
           label,
@@ -108,7 +149,7 @@ class NouveauSectionLinkPill extends StatelessWidget {
               : TextOverflow.ellipsis,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: palette.accentInk,
+            color: palette.companionInk,
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
           ),
@@ -119,6 +160,9 @@ class NouveauSectionLinkPill extends StatelessWidget {
 }
 
 /// Selectable filter/tag capsule pill extracted from DiscoverScreen.
+///
+/// Selected filter capsules use the secondary companion token by default so
+/// active filters remain visually distinct from primary page navigation tabs.
 class NouveauSelectablePill extends StatelessWidget {
   const NouveauSelectablePill({
     super.key,
@@ -153,20 +197,20 @@ class NouveauSelectablePill extends StatelessWidget {
     final disabledColor = enabled ? null : Theme.of(context).disabledColor;
     final bgColor = Color.lerp(
       scheme.surfaceContainer,
-      palette.accentFill,
+      palette.companionFill,
       weight,
     );
     final borderColor = Color.lerp(
       palette.hairline,
-      palette.accentStroke,
+      palette.companionStroke,
       weight,
     )!;
     final iconColor =
         disabledColor ??
-        Color.lerp(scheme.onSurfaceVariant, palette.accentInk, weight);
+        Color.lerp(scheme.onSurfaceVariant, palette.companionInk, weight);
     final textColor =
         disabledColor ??
-        Color.lerp(scheme.onSurface, palette.accentInk, weight);
+        Color.lerp(scheme.onSurface, palette.companionInk, weight);
 
     final decoration = BoxDecoration(
       color: bgColor,

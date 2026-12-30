@@ -544,7 +544,9 @@ class _NouveauTabsState<T> extends State<NouveauTabs<T>>
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: ink,
+                      gradient: LinearGradient(
+                        colors: [ink, context.nouveau.companionAccent],
+                      ),
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),

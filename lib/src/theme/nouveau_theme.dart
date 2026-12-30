@@ -139,15 +139,48 @@ const nouveauPageTransitions = PageTransitionsTheme(
   },
 );
 
-/// Build a complete theme. Hosts can tune geometry and route transitions
-/// without copying palette, component or typography configuration.
+/// Build a complete theme from a preset [BotanicalPalette]. Hosts can tune
+/// geometry and route transitions without copying palette, component or
+/// typography configuration.
 ThemeData buildNouveauTheme(
   BotanicalPalette palette,
   Brightness brightness, {
   NouveauMetrics metrics = const NouveauMetrics(),
   PageTransitionsTheme pageTransitions = nouveauPageTransitions,
+}) => buildNouveauThemeFromPalette(
+  NouveauPalette.of(palette, brightness),
+  metrics: metrics,
+  pageTransitions: pageTransitions,
+);
+
+/// Build a complete theme from any arbitrary dual-token ([primary], [secondary])
+/// seed pair via OKLCH color fusion.
+ThemeData buildNouveauThemeFromSeeds({
+  required Color primary,
+  required Color secondary,
+  required Brightness brightness,
+  BotanicalPalette kind = BotanicalPalette.defaultPalette,
+  NouveauMetrics metrics = const NouveauMetrics(),
+  PageTransitionsTheme pageTransitions = nouveauPageTransitions,
+}) => buildNouveauThemeFromPalette(
+  NouveauPalette.fromSeeds(
+    primary: primary,
+    secondary: secondary,
+    brightness: brightness,
+    kind: kind,
+  ),
+  metrics: metrics,
+  pageTransitions: pageTransitions,
+);
+
+/// Build a complete [ThemeData] from a resolved [NouveauPalette].
+ThemeData buildNouveauThemeFromPalette(
+  NouveauPalette p, {
+  NouveauMetrics metrics = const NouveauMetrics(),
+  PageTransitionsTheme pageTransitions = nouveauPageTransitions,
 }) {
-  final p = NouveauPalette.of(palette, brightness);
+  final palette = p.kind;
+  final brightness = p.brightness;
   final scheme = p.scheme;
   // Standard Material overlays have no backdrop blur. Composite the card
   // against paper once so the text beneath a modal cannot show through it.

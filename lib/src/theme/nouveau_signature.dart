@@ -11,20 +11,23 @@ import 'nouveau_theme.dart';
 /// The regular mark uses the wordmark's calligraphic glyph. [ShioriBookmark.launch]
 /// draws every stroke as a vector, so the first frame needs no fonts or assets.
 class ShioriBookmark extends StatelessWidget {
-  const ShioriBookmark({super.key, this.height = 40})
+  const ShioriBookmark({super.key, this.height = 40, this.color})
     : _launch = false,
       assert(height > 0);
 
-  const ShioriBookmark.launch({super.key, this.height = 80})
+  const ShioriBookmark.launch({super.key, this.height = 80, this.color})
     : _launch = true,
       assert(height > 0);
 
   final double height;
+  final Color? color;
   final bool _launch;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.nouveau;
+    final tokens = palette.tokens;
+    final override = color;
     return SizedBox(
       width: height * 34 / 40,
       height: height,
@@ -32,9 +35,11 @@ class ShioriBookmark extends StatelessWidget {
         child: CustomPaint(
           size: const Size(34, 40),
           painter: _BookmarkPainter(
-            fill: palette.accentFill,
-            highlight: palette.accentHighlight,
-            edge: palette.scheme.primary,
+            fill: override?.withValues(alpha: 0.14) ?? tokens.primarySoft,
+            highlight:
+                override?.withValues(alpha: 0.22) ?? tokens.secondarySoft,
+            edge: override ?? palette.scheme.primary,
+            leafColor: override ?? palette.companionAccent,
             launch: _launch,
           ),
           child: _launch
@@ -50,7 +55,7 @@ class ShioriBookmark extends StatelessWidget {
                         textScaler: TextScaler.noScaling,
                         style: TextStyle(
                           fontFamily: kNouveauCjkFont,
-                          color: palette.accentInk,
+                          color: override ?? palette.accentInk,
                           fontWeight: FontWeight.w500,
                           fontSize: 21,
                           height: 1,
@@ -67,12 +72,15 @@ class ShioriBookmark extends StatelessWidget {
 
 /// A glass bookmark and matching wordmark for the masthead and navigation rail.
 class ShioriWordmark extends StatelessWidget {
-  const ShioriWordmark({super.key});
+  const ShioriWordmark({super.key, this.color});
+
+  /// Optional ink override for vivid or custom-tinted poster canvases.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.nouveau;
-    final ink = palette.accentInk;
+    final ink = color ?? palette.accentInk;
     return Semantics(
       label: 'Shiori 栞',
       excludeSemantics: true,
@@ -83,11 +91,11 @@ class ShioriWordmark extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           textDirection: TextDirection.ltr,
           children: [
-            const ShioriBookmark(),
+            ShioriBookmark(color: color),
             const SizedBox(width: 7),
             CustomPaint(
               painter: _ShioriScriptPainter(
-                Color.lerp(ink, palette.scheme.onSurface, .35)!,
+                color ?? Color.lerp(ink, palette.scheme.onSurface, .35)!,
               ),
               size: _ShioriScriptPainter.designSize,
             ),
@@ -243,12 +251,14 @@ class _BookmarkPainter extends CustomPainter {
     required this.fill,
     required this.highlight,
     required this.edge,
+    required this.leafColor,
     required this.launch,
   });
 
   final Color fill;
   final Color highlight;
   final Color edge;
+  final Color leafColor;
   final bool launch;
 
   @override
@@ -270,7 +280,7 @@ class _BookmarkPainter extends CustomPainter {
       paper.shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [fill.withValues(alpha: .04), fill, highlight],
+        colors: [fill.withValues(alpha: .35), fill, highlight],
       ).createShader(Offset.zero & size);
     }
     final ink = Paint()
@@ -288,7 +298,7 @@ class _BookmarkPainter extends CustomPainter {
       ..cubicTo(31.6, 7.1, 28.5, 9.5, 22.5, 9.5);
     canvas.drawPath(
       leaf,
-      Paint()..color = launch ? edge : edge.withValues(alpha: .86),
+      Paint()..color = launch ? edge : leafColor.withValues(alpha: .88),
     );
     canvas.drawCircle(
       const Offset(32, 10.5),
@@ -330,7 +340,8 @@ class _BookmarkPainter extends CustomPainter {
       launch != oldDelegate.launch ||
       fill != oldDelegate.fill ||
       highlight != oldDelegate.highlight ||
-      edge != oldDelegate.edge;
+      edge != oldDelegate.edge ||
+      leafColor != oldDelegate.leafColor;
 }
 
 /// A pressed flower drawn with the active palette, without bitmap assets.
