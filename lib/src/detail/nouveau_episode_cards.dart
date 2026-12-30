@@ -336,14 +336,18 @@ class NouveauEpisodeStrip extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            resolvedSummary,
-                            style: textTheme.labelMedium?.copyWith(
-                              color: palette.accentInk,
-                              fontWeight: FontWeight.w600,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
+                          Flexible(
+                            child: Text(
+                              resolvedSummary,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.labelMedium?.copyWith(
+                                color: palette.accentInk,
+                                fontWeight: FontWeight.w600,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
                           ),
                           Icon(

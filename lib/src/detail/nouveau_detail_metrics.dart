@@ -42,9 +42,10 @@ class NouveauStarRating extends StatelessWidget {
     return Semantics(
       label: caption.isNotEmpty ? '$scoreLabel, $caption' : scoreLabel,
       excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
             scoreLabel,
@@ -55,43 +56,39 @@ class NouveauStarRating extends StatelessWidget {
               height: 1.05,
             ),
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < 5; i++)
-                      Icon(
-                        stars >= i + 0.75
-                            ? Icons.star_rounded
-                            : stars >= i + 0.25
-                            ? Icons.star_half_rounded
-                            : Icons.star_outline_rounded,
-                        size: starSize,
-                        color: stars >= i + 0.25
-                            ? scheme.primary
-                            : scheme.onSurfaceVariant.withValues(alpha: 0.42),
-                      ),
-                  ],
-                ),
-                if (caption.trim().isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    caption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Wrap(
+                children: [
+                  for (var i = 0; i < 5; i++)
+                    Icon(
+                      stars >= i + 0.75
+                          ? Icons.star_rounded
+                          : stars >= i + 0.25
+                          ? Icons.star_half_rounded
+                          : Icons.star_outline_rounded,
+                      size: starSize,
+                      color: stars >= i + 0.25
+                          ? scheme.primary
+                          : scheme.onSurfaceVariant.withValues(alpha: 0.42),
                     ),
-                  ),
                 ],
+              ),
+              if (caption.trim().isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
               ],
-            ),
+            ],
           ),
         ],
       ),
