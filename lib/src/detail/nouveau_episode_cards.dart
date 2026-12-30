@@ -14,14 +14,16 @@ import '../theme/nouveau_theme.dart';
 import 'nouveau_episode_pill_grid.dart';
 
 /// Compact 16:9 episode card displaying an optional thumbnail (with a calm
-/// botanical fallback when unavailable), episode number + title, watched pill,
-/// optional `DUB` badge, and active playing highlight.
+/// botanical fallback when unavailable and a flowing shimmer while loading),
+/// episode number + title, watched pill, optional `DUB` badge, and active
+/// playing highlight.
 class NouveauEpisodeCard extends StatelessWidget {
   const NouveauEpisodeCard({
     super.key,
     required this.item,
     this.isCurrent = false,
     this.isWatched = false,
+    this.isLoadingThumbnail = false,
     this.watchedLabel,
     this.dubLabel,
     this.onTap,
@@ -31,6 +33,12 @@ class NouveauEpisodeCard extends StatelessWidget {
   final NouveauEpisodeItem item;
   final bool isCurrent;
   final bool isWatched;
+
+  /// When `true` and [NouveauEpisodeItem.thumbnailUrl] is empty, renders a
+  /// flowing [NouveauStreamingShimmer] surface while episode still metadata is
+  /// being resolved.
+  final bool isLoadingThumbnail;
+
   final String? watchedLabel;
   final String? dubLabel;
   final VoidCallback? onTap;
@@ -142,7 +150,9 @@ class NouveauEpisodeCard extends StatelessWidget {
                     )
                   : _buildOverlay(
                       context: context,
-                      background: fallbackSurface(),
+                      background: isLoadingThumbnail
+                          ? const NouveauStreamingShimmer()
+                          : fallbackSurface(),
                       hasPhoto: false,
                       labelText: labelText,
                       resolvedWatched: resolvedWatched,
@@ -283,6 +293,7 @@ class NouveauEpisodeStrip extends StatelessWidget {
     required this.onSelectEpisode,
     this.currentEpisodeNumber,
     this.watchedEpisodes = const <int>{},
+    this.loadingThumbnails = false,
     this.sectionTitle,
     this.sectionIcon = Icons.view_carousel_outlined,
     this.summaryLabel,
@@ -299,6 +310,11 @@ class NouveauEpisodeStrip extends StatelessWidget {
   final ValueChanged<NouveauEpisodeItem> onSelectEpisode;
   final int? currentEpisodeNumber;
   final Set<int> watchedEpisodes;
+
+  /// When `true`, cards without a thumbnail URL render a flowing shimmer
+  /// while episode still metadata is being resolved.
+  final bool loadingThumbnails;
+
   final String? sectionTitle;
   final IconData sectionIcon;
   final String? summaryLabel;
@@ -396,6 +412,7 @@ class NouveauEpisodeStrip extends StatelessWidget {
                     item: ep,
                     isCurrent: ep.number == currentEpisodeNumber,
                     isWatched: watchedEpisodes.contains(ep.number),
+                    isLoadingThumbnail: loadingThumbnails,
                     watchedLabel: watchedLabel,
                     dubLabel: dubLabel,
                     headers: headers,
@@ -419,6 +436,7 @@ Future<NouveauEpisodeItem?> showNouveauEpisodeSheet({
   required List<NouveauEpisodeItem> episodes,
   int? currentEpisodeNumber,
   Set<int> watchedEpisodes = const <int>{},
+  bool loadingThumbnails = false,
   String? title,
   String? watchedLabel,
   String? dubLabel,
@@ -456,6 +474,7 @@ Future<NouveauEpisodeItem?> showNouveauEpisodeSheet({
                 item: ep,
                 isCurrent: ep.number == currentEpisodeNumber,
                 isWatched: watchedEpisodes.contains(ep.number),
+                isLoadingThumbnail: loadingThumbnails,
                 watchedLabel: watchedLabel,
                 dubLabel: dubLabel,
                 headers: headers,

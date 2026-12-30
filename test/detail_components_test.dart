@@ -177,4 +177,37 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'NouveauEpisodeCard shows streaming shimmer only while loadingThumbnails is true',
+    (tester) async {
+      const episodes = [
+        NouveauEpisodeItem(number: 1, title: '初来乍到'),
+        NouveauEpisodeItem(number: 2, title: '心绪不宁'),
+      ];
+      await tester.pumpWidget(
+        _wrap(
+          NouveauEpisodeStrip(
+            episodes: episodes,
+            loadingThumbnails: true,
+            onSelectEpisode: (_) {},
+          ),
+        ),
+      );
+      expect(find.byType(NouveauStreamingShimmer), findsNWidgets(2));
+      expect(find.text('01  初来乍到'), findsOneWidget);
+
+      await tester.pumpWidget(
+        _wrap(
+          NouveauEpisodeStrip(
+            episodes: episodes,
+            loadingThumbnails: false,
+            onSelectEpisode: (_) {},
+          ),
+        ),
+      );
+      expect(find.byType(NouveauStreamingShimmer), findsNothing);
+      expect(find.byType(ShioriCrest), findsNWidgets(2));
+    },
+  );
 }
