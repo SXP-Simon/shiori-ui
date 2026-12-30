@@ -81,8 +81,8 @@ class NouveauEpisodeCard extends StatelessWidget {
           if (item.subtitle.trim().isNotEmpty)
             PositionedDirectional(
               start: 10,
-              top: 10,
-              end: isWatched ? 66 : 10,
+              end: 10,
+              bottom: 28,
               child: Text(
                 item.subtitle,
                 maxLines: 1,
