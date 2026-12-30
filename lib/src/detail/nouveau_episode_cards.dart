@@ -97,8 +97,6 @@ class NouveauEpisodeCard extends StatelessWidget {
       ),
     );
 
-    final labelInk = hasThumb ? NouveauColors.softIvory : scheme.onSurface;
-
     return Semantics(
       button: onTap != null,
       selected: isCurrent,
@@ -124,138 +122,153 @@ class NouveauEpisodeCard extends StatelessWidget {
             borderRadius: innerRadius,
             child: AspectRatio(
               aspectRatio: 16 / 9,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (hasThumb)
-                    NouveauNetworkImage(
+              child: hasThumb
+                  ? NouveauNetworkImage(
                       url: item.thumbnailUrl,
                       headers: headers,
                       decodeToDisplaySize: true,
                       fit: BoxFit.cover,
                       placeholder: fallbackSurface(),
+                      frameBuilder: (context, image, decoded) => _buildOverlay(
+                        context: context,
+                        background: image,
+                        hasPhoto: decoded,
+                        labelText: labelText,
+                        resolvedWatched: resolvedWatched,
+                        palette: palette,
+                        scheme: scheme,
+                        textTheme: textTheme,
+                      ),
                     )
-                  else
-                    fallbackSurface(),
-                  if (hasThumb)
-                    const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          stops: [0.35, 1.0],
-                          colors: [Colors.transparent, Color(0xC9000000)],
-                        ),
-                      ),
+                  : _buildOverlay(
+                      context: context,
+                      background: fallbackSurface(),
+                      hasPhoto: false,
+                      labelText: labelText,
+                      resolvedWatched: resolvedWatched,
+                      palette: palette,
+                      scheme: scheme,
+                      textTheme: textTheme,
                     ),
-                  if (item.hasDub)
-                    PositionedDirectional(
-                      top: 6,
-                      start: 6,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: hasThumb
-                              ? NouveauColors.cinemaPopup
-                              : scheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: hasThumb
-                                ? palette.glassBorder
-                                : palette.hairline,
-                          ),
-                        ),
-                        child: Text(
-                          dubLabel ?? 'DUB',
-                          style: textTheme.labelSmall?.copyWith(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
-                            color: hasThumb
-                                ? NouveauColors.softIvory
-                                : scheme.onSecondaryContainer,
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (isWatched)
-                    PositionedDirectional(
-                      top: 6,
-                      end: 6,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: hasThumb
-                              ? const Color(0xB8181C20)
-                              : scheme.surfaceContainerHighest.withValues(
-                                  alpha: 0.92,
-                                ),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          resolvedWatched,
-                          style: textTheme.labelSmall?.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: hasThumb
-                                ? NouveauColors.softIvory
-                                : scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ),
-                  PositionedDirectional(
-                    start: 10,
-                    end: 10,
-                    bottom: 8,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        if (isCurrent) ...[
-                          PlayingWaveBars(
-                            size: 13,
-                            color: hasThumb
-                                ? NouveauColors.softIvory
-                                : palette.accentInk,
-                          ),
-                          const SizedBox(width: 6),
-                        ],
-                        Expanded(
-                          child: Text(
-                            labelText,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.labelMedium?.copyWith(
-                              color: labelInk,
-                              fontWeight: FontWeight.w600,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                              shadows: hasThumb
-                                  ? const [
-                                      Shadow(
-                                        color: Color(0x88000000),
-                                        blurRadius: 4,
-                                      ),
-                                    ]
-                                  : null,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildOverlay({
+    required BuildContext context,
+    required Widget background,
+    required bool hasPhoto,
+    required String labelText,
+    required String resolvedWatched,
+    required NouveauPalette palette,
+    required ColorScheme scheme,
+    required TextTheme textTheme,
+  }) {
+    final labelInk = hasPhoto ? NouveauColors.softIvory : scheme.onSurface;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        background,
+        if (hasPhoto)
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0.35, 1.0],
+                colors: [Colors.transparent, Color(0xC9000000)],
+              ),
+            ),
+          ),
+        if (item.hasDub)
+          PositionedDirectional(
+            top: 6,
+            start: 6,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: hasPhoto
+                    ? NouveauColors.cinemaPopup
+                    : scheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: hasPhoto ? palette.glassBorder : palette.hairline,
+                ),
+              ),
+              child: Text(
+                dubLabel ?? 'DUB',
+                style: textTheme.labelSmall?.copyWith(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w700,
+                  color: hasPhoto
+                      ? NouveauColors.softIvory
+                      : scheme.onSecondaryContainer,
+                ),
+              ),
+            ),
+          ),
+        if (isWatched)
+          PositionedDirectional(
+            top: 6,
+            end: 6,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: hasPhoto
+                    ? const Color(0xB8181C20)
+                    : scheme.surfaceContainerHighest.withValues(alpha: 0.92),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                resolvedWatched,
+                style: textTheme.labelSmall?.copyWith(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: hasPhoto
+                      ? NouveauColors.softIvory
+                      : scheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
+        PositionedDirectional(
+          start: 10,
+          end: 10,
+          bottom: 8,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (isCurrent) ...[
+                PlayingWaveBars(
+                  size: 13,
+                  color: hasPhoto ? NouveauColors.softIvory : palette.accentInk,
+                ),
+                const SizedBox(width: 6),
+              ],
+              Expanded(
+                child: Text(
+                  labelText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelMedium?.copyWith(
+                    color: labelInk,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    shadows: hasPhoto
+                        ? const [
+                            Shadow(color: Color(0x88000000), blurRadius: 4),
+                          ]
+                        : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
