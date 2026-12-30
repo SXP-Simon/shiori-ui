@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/nouveau_theme.dart';
@@ -5,12 +6,17 @@ import 'nouveau_drag_scroll.dart';
 
 /// The sliding glass inset shared by navigation and segmented controls.
 /// It paints behind the press targets, leaving the full slot interactive.
+///
+/// When [progress] is supplied (for example from a `NouveauPagerController`),
+/// the glass inset tracks the continuous fractional page position 1:1 with the
+/// user's finger instead of snapping only on discrete integer indices.
 class PrismSelectionStrip extends StatelessWidget {
   const PrismSelectionStrip({
     super.key,
     required this.index,
     required this.children,
     required this.radius,
+    this.progress,
     this.vertical = false,
     this.inset = EdgeInsets.zero,
   });
@@ -18,6 +24,7 @@ class PrismSelectionStrip extends StatelessWidget {
   final int index;
   final List<Widget> children;
   final BorderRadius radius;
+  final ValueListenable<double>? progress;
   final bool vertical;
   final EdgeInsets inset;
 
@@ -27,7 +34,14 @@ class PrismSelectionStrip extends StatelessWidget {
     final strip = Stack(
       fit: StackFit.expand,
       children: [
-        if (index >= 0) _indicator(context),
+        if (index >= 0)
+          progress != null
+              ? ValueListenableBuilder<double>(
+                  valueListenable: progress!,
+                  builder: (context, value, _) =>
+                      _indicator(context, continuous: value),
+                )
+              : _indicator(context),
         Flex(
           direction: axis,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -56,49 +70,55 @@ class PrismSelectionStrip extends StatelessWidget {
     );
   }
 
-  Widget _indicator(BuildContext context) {
+  Widget _indicator(BuildContext context, {double? continuous}) {
     final palette = context.nouveau;
     final count = children.length;
-    final position = count > 1 ? 2.0 * index / (count - 1) - 1 : 0.0;
+    final activePos = continuous != null
+        ? continuous.clamp(0.0, (count - 1).clamp(0, count).toDouble())
+        : index.toDouble();
+    final position = count > 1 ? 2.0 * activePos / (count - 1) - 1 : 0.0;
     final dark = palette.brightness == Brightness.dark;
-    return AnimatedAlign(
-      alignment: vertical
-          ? AlignmentDirectional(0, position)
-          : AlignmentDirectional(position, 0),
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : NouveauMotion.quick,
-      curve: NouveauMotion.curve,
-      child: FractionallySizedBox(
-        widthFactor: vertical ? 1 : 1 / count,
-        heightFactor: vertical ? 1 / count : 1,
-        child: Padding(
-          padding: inset,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border: Border.all(color: palette.accentStroke),
-              // Catch the light at the top edge in either brightness.
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: dark
-                    ? [palette.accentHighlight, palette.accentFill]
-                    : [palette.accentFill, palette.accentHighlight],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: palette.shadowColor,
-                  blurStyle: BlurStyle.outer,
-                  blurRadius: 6,
-                  spreadRadius: -2,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+    final pill = FractionallySizedBox(
+      widthFactor: vertical ? 1 : 1 / count,
+      heightFactor: vertical ? 1 / count : 1,
+      child: Padding(
+        padding: inset,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(color: palette.accentStroke),
+            // Catch the light at the top edge in either brightness.
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: dark
+                  ? [palette.accentHighlight, palette.accentFill]
+                  : [palette.accentFill, palette.accentHighlight],
             ),
+            boxShadow: [
+              BoxShadow(
+                color: palette.shadowColor,
+                blurStyle: BlurStyle.outer,
+                blurRadius: 6,
+                spreadRadius: -2,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
         ),
       ),
+    );
+    final alignment = vertical
+        ? AlignmentDirectional(0, position)
+        : AlignmentDirectional(position, 0);
+    if (continuous != null || MediaQuery.disableAnimationsOf(context)) {
+      return Align(alignment: alignment, child: pill);
+    }
+    return AnimatedAlign(
+      alignment: alignment,
+      duration: NouveauMotion.quick,
+      curve: NouveauMotion.curve,
+      child: pill,
     );
   }
 }

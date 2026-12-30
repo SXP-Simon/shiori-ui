@@ -27,7 +27,8 @@
 ///   [NouveauGlassCircleButton], [PillOption], [PrismSegmentedPill],
 ///   [PrismGlyphBadge], [PrismSectionHeader], [NouveauNoticeBanner], [PrismGroupedCard], [PrismListRow],
 ///   [PlayingWaveBars], [NouveauDragScroll], [NouveauNetworkImage], [NouveauStreamingShimmer],
-///   [NouveauSkeletonLine], [NouveauImageReveal], [NouveauEmptyImageFrame], [NouveauBotanicalPlaceholder]
+///   [NouveauSkeletonLine], [NouveauImageReveal], [NouveauEmptyImageFrame], [NouveauBotanicalPlaceholder],
+///   [NouveauSensitiveMask]
 /// - **Refresh**: [NouveauRefreshIndicator], [NouveauRefreshIndicatorState]
 /// - **Empty lists**: Use [NouveauCrestEmptyState.sliver] or
 ///   [NouveauSliverRemainingSpace] after the header. Pass
@@ -37,7 +38,7 @@
 /// - **Pills**: [NouveauTokenPill], [NouveauFactPill], [NouveauSectionLinkPill],
 ///   [NouveauSelectablePill], [NouveauDayPillItem], [NouveauDayPillStrip]
 /// - **Navigation & Search**: [NouveauAdaptiveShell], [NouveauSwipePager],
-///   [NouveauTabs], [NouveauScrollStrip], [NouveauLicensePage],
+///   [NouveauPagerController], [NouveauTabs], [NouveauScrollStrip], [NouveauLicensePage],
 ///   [NouveauTabStyle], [NouveauSelectPill], [NouveauOptionPicker],
 ///   [NouveauSearchBar],
 ///   [NouveauSearchHint],
@@ -205,6 +206,7 @@ export 'src/primitives/nouveau_progress.dart';
 export 'src/primitives/nouveau_refresh_indicator.dart';
 export 'src/primitives/nouveau_reorderable_list.dart';
 export 'src/primitives/nouveau_rows.dart';
+export 'src/primitives/nouveau_sensitive_mask.dart';
 export 'src/primitives/nouveau_text.dart';
 export 'src/primitives/prism_glass_bar.dart';
 export 'src/primitives/prism_grouped_sliver.dart';

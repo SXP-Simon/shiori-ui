@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/nouveau_theme.dart';
@@ -126,6 +127,7 @@ class NouveauSelectablePill extends StatelessWidget {
     required this.onTap,
     this.enabled = true,
     this.icon,
+    this.selectionWeight,
   });
 
   final String label;
@@ -136,63 +138,83 @@ class NouveauSelectablePill extends StatelessWidget {
   final bool enabled;
   final IconData? icon;
 
+  /// Optional continuous selection weight in `[0.0, 1.0]` driven by a linked
+  /// swipe pager for real-time fill, border, and ink interpolation.
+  final double? selectionWeight;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.nouveau;
     final scheme = palette.scheme;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
+    final weight = (selectionWeight ?? (selected ? 1.0 : 0.0)).clamp(0.0, 1.0);
+    final live = selectionWeight != null;
 
     final disabledColor = enabled ? null : Theme.of(context).disabledColor;
+    final bgColor = Color.lerp(
+      scheme.surfaceContainer,
+      palette.accentFill,
+      weight,
+    );
+    final borderColor = Color.lerp(
+      palette.hairline,
+      palette.accentStroke,
+      weight,
+    )!;
+    final iconColor =
+        disabledColor ??
+        Color.lerp(scheme.onSurfaceVariant, palette.accentInk, weight);
+    final textColor =
+        disabledColor ??
+        Color.lerp(scheme.onSurface, palette.accentInk, weight);
+
+    final decoration = BoxDecoration(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: borderColor, width: 0.9),
+    );
+    final child = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 13, color: iconColor),
+          const SizedBox(width: 5),
+        ],
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: textColor,
+              fontSize: 12.5,
+              fontWeight: weight > 0.5 ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    );
+
     return PrismPress(
       onTap: enabled ? onTap : null,
       selected: selected,
       scaleDown: 0.94,
       borderRadius: BorderRadius.circular(999),
-      child: AnimatedContainer(
-        key: ValueKey(palette.brightness),
-        duration: disableMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 280),
-        curve: NouveauMotion.curve,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-        decoration: BoxDecoration(
-          color: selected ? palette.accentFill : scheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected ? palette.accentStroke : palette.hairline,
-            width: 0.9,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(
-                icon,
-                size: 13,
-                color:
-                    disabledColor ??
-                    (selected ? palette.accentInk : scheme.onSurfaceVariant),
-              ),
-              const SizedBox(width: 5),
-            ],
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color:
-                      disabledColor ??
-                      (selected ? palette.accentInk : scheme.onSurface),
-                  fontSize: 12.5,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
+      child: live || disableMotion
+          ? Container(
+              key: ValueKey(palette.brightness),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: decoration,
+              child: child,
+            )
+          : AnimatedContainer(
+              key: ValueKey(palette.brightness),
+              duration: const Duration(milliseconds: 240),
+              curve: NouveauMotion.curve,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: decoration,
+              child: child,
             ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -214,12 +236,17 @@ class NouveauDayPillItem {
 }
 
 /// Horizontal scrolling day selector strip extracted from ScheduleScreen.
-class NouveauDayPillStrip extends StatelessWidget {
+///
+/// Automatically reveals the active day pill when [selectedIndex] changes.
+/// Supply [progress] (e.g. from `NouveauPagerController`) to interpolate day
+/// highlights 1:1 with horizontal day swipes.
+class NouveauDayPillStrip extends StatefulWidget {
   const NouveauDayPillStrip({
     super.key,
     required this.items,
     required this.selectedIndex,
     required this.onSelect,
+    this.progress,
     this.height = 42,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
   });
@@ -227,27 +254,112 @@ class NouveauDayPillStrip extends StatelessWidget {
   final List<NouveauDayPillItem> items;
   final int selectedIndex;
   final ValueChanged<int> onSelect;
+  final ValueListenable<double>? progress;
   final double height;
   final EdgeInsetsGeometry padding;
 
   @override
+  State<NouveauDayPillStrip> createState() => _NouveauDayPillStripState();
+}
+
+class _NouveauDayPillStripState extends State<NouveauDayPillStrip> {
+  final _selectedKey = GlobalKey();
+  bool _pendingReveal = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _reveal(false);
+  }
+
+  @override
+  void didUpdateWidget(covariant NouveauDayPillStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndex != widget.selectedIndex) {
+      _reveal(true);
+    } else if (oldWidget.items.length != widget.items.length) {
+      _reveal(false);
+    }
+  }
+
+  void _reveal(bool animate) {
+    if (_pendingReveal) return;
+    _pendingReveal = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pendingReveal = false;
+      if (!mounted) return;
+      final ctx = _selectedKey.currentContext;
+      final render = ctx?.findRenderObject();
+      final viewport = context.findRenderObject();
+      if (ctx == null ||
+          render is! RenderBox ||
+          !render.attached ||
+          viewport is! RenderBox ||
+          !viewport.attached) {
+        return;
+      }
+      final left = render.localToGlobal(Offset.zero, ancestor: viewport).dx;
+      if (left >= 0 && left + render.size.width <= viewport.size.width) return;
+      final position = Scrollable.maybeOf(ctx, axis: Axis.horizontal)?.position;
+      if (position == null || !position.hasContentDimensions) return;
+      position.ensureVisible(
+        render,
+        alignment: 0.5,
+        duration: animate && !MediaQuery.disableAnimationsOf(ctx)
+            ? NouveauMotion.quick
+            : Duration.zero,
+        curve: NouveauMotion.ease,
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (widget.items.isEmpty) return const SizedBox.shrink();
+    final progress = widget.progress;
+    if (progress != null) {
+      return ValueListenableBuilder<double>(
+        valueListenable: progress,
+        builder: (context, value, _) => _buildStrip(context, livePage: value),
+      );
+    }
+    return _buildStrip(context);
+  }
+
+  Widget _buildStrip(BuildContext context, {double? livePage}) {
     final palette = context.nouveau;
     final scheme = palette.scheme;
     final textTheme = Theme.of(context).textTheme;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
+    final items = widget.items;
 
-    if (items.isEmpty) return const SizedBox.shrink();
     final withDates = items.any((item) => item.dateLabel != null);
     final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
-    final rowHeight = withDates ? height.clamp(64.0, double.infinity) : height;
+    final rowHeight = withDates
+        ? widget.height.clamp(64.0, double.infinity)
+        : widget.height;
 
     Widget day(int index) {
       final item = items[index];
-      final selected = index == selectedIndex;
-      final ink = selected || item.isToday
+      final selected = index == widget.selectedIndex;
+      final weight = livePage != null
+          ? (1.0 - (index - livePage).abs()).clamp(0.0, 1.0)
+          : (selected ? 1.0 : 0.0);
+      final ink = item.isToday
           ? palette.accentInk
-          : scheme.onSurfaceVariant;
+          : Color.lerp(scheme.onSurfaceVariant, palette.accentInk, weight)!;
+      final dateInk = item.isToday
+          ? palette.accentInk
+          : Color.lerp(scheme.onSurface, palette.accentInk, weight)!;
+      final fillColor = Color.lerp(
+        scheme.surfaceContainerLow,
+        palette.accentFill,
+        weight,
+      );
+      final strokeColor = item.isToday
+          ? palette.accentStroke
+          : Color.lerp(palette.hairline, palette.accentStroke, weight)!;
+
       final radius = BorderRadius.circular(withDates ? 15 : 999);
       final label = Text(
         item.label,
@@ -255,70 +367,75 @@ class NouveauDayPillStrip extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: textTheme.labelMedium?.copyWith(
           fontSize: withDates ? 12 : 13,
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          fontWeight: weight > 0.5 ? FontWeight.w700 : FontWeight.w500,
           color: ink,
         ),
       );
+      final decoration = BoxDecoration(
+        color: fillColor,
+        borderRadius: radius,
+        border: Border.all(color: strokeColor),
+      );
+      final inner = Center(
+        child: withDates
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  label,
+                  const SizedBox(height: 4),
+                  Text(
+                    item.dateLabel ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontSize: 19,
+                      height: 1.15,
+                      color: dateInk,
+                    ),
+                  ),
+                ],
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (item.isToday) ...[
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: ink,
+                      ),
+                      child: const SizedBox.square(dimension: 5),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  label,
+                ],
+              ),
+      );
+
       return Semantics(
+        key: selected ? _selectedKey : null,
         label: item.semanticLabel,
         child: PrismPress(
           selected: selected,
-          onTap: () => onSelect(index),
+          onTap: () => widget.onSelect(index),
           scaleDown: .94,
           borderRadius: radius,
-          child: AnimatedContainer(
-            key: ValueKey(palette.brightness),
-            duration: disableMotion ? Duration.zero : NouveauMotion.quick,
-            curve: NouveauMotion.curve,
-            padding: EdgeInsets.symmetric(horizontal: withDates ? 2 : 15),
-            decoration: BoxDecoration(
-              color: selected ? palette.accentFill : scheme.surfaceContainerLow,
-              borderRadius: radius,
-              border: Border.all(
-                color: selected || item.isToday
-                    ? palette.accentStroke
-                    : palette.hairline,
-              ),
-            ),
-            child: Center(
-              child: withDates
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        label,
-                        const SizedBox(height: 4),
-                        Text(
-                          item.dateLabel ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.titleMedium?.copyWith(
-                            fontSize: 19,
-                            height: 1.15,
-                            color: selected || item.isToday
-                                ? ink
-                                : scheme.onSurface,
-                          ),
-                        ),
-                      ],
-                    )
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (item.isToday) ...[
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: ink,
-                            ),
-                            child: const SizedBox.square(dimension: 5),
-                          ),
-                          const SizedBox(width: 6),
-                        ],
-                        label,
-                      ],
-                    ),
-            ),
-          ),
+          child: livePage != null || disableMotion
+              ? Container(
+                  key: ValueKey(palette.brightness),
+                  padding: EdgeInsets.symmetric(horizontal: withDates ? 2 : 15),
+                  decoration: decoration,
+                  child: inner,
+                )
+              : AnimatedContainer(
+                  key: ValueKey(palette.brightness),
+                  duration: NouveauMotion.quick,
+                  curve: NouveauMotion.curve,
+                  padding: EdgeInsets.symmetric(horizontal: withDates ? 2 : 15),
+                  decoration: decoration,
+                  child: inner,
+                ),
         ),
       );
     }
@@ -327,13 +444,13 @@ class NouveauDayPillStrip extends StatelessWidget {
       height: rowHeight * scale.clamp(1.0, double.infinity),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final available = constraints.maxWidth - padding.horizontal;
+          final available = constraints.maxWidth - widget.padding.horizontal;
           final gap = available < 375 ? 4.0 : 8.0;
           final dayWidth =
               (available - gap * (items.length - 1)) / items.length;
           if (withDates && dayWidth >= 34 * scale) {
             return Padding(
-              padding: padding,
+              padding: widget.padding,
               child: Row(
                 spacing: gap,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -347,8 +464,8 @@ class NouveauDayPillStrip extends StatelessWidget {
           return NouveauDragScroll(
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              padding: padding,
+              physics: const ClampingScrollPhysics(),
+              padding: widget.padding,
               itemCount: items.length,
               separatorBuilder: (_, _) => SizedBox(width: gap),
               itemBuilder: (context, i) => withDates
