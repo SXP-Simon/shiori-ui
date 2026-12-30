@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0-pre.16
+
+- Add optional `infoTrailer` slot to `NouveauDetailHeroHeader` so air date, watch status, and score can sit directly beneath the title beside the poster.
+- Add `NouveauStarRating`, `NouveauDetailMetricsBar`, and `NouveauDetailActionBar` for actionable above-the-fold detail layouts.
+- Extend `NouveauEpisodeItem` with optional `thumbnailUrl`, `subtitle`, and `hasDub`, and add `NouveauEpisodeCard`, `NouveauEpisodeStrip`, and `showNouveauEpisodeSheet` with graceful botanical fallbacks, watched badges, active playing highlight, and optional `DUB` tags.
+- Add `NouveauRecommendationRow` displaying thumbnail, title, air date, and collection/score stats.
+- Add `NouveauRelationTimeline` and `NouveauRelationTimelineNode` for vertical multi-season series relation graphs.
+
 ## 0.3.0-pre.15
 
 - Add optional `brightness`, `onBrightnessChanged`, `lightLabel`, and `darkLabel` parameters to `NouveauShareDialog` so users can switch between light and dark artwork previews and export the selected appearance directly. The toggle disables automatically while `busy`.

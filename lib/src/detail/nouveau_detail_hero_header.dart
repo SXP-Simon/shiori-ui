@@ -22,6 +22,7 @@ class NouveauDetailHeroHeader extends StatelessWidget {
     this.posterPlaceholder,
     this.headers,
     this.factChips = const <String>[],
+    this.infoTrailer,
     this.primaryActionLabel,
     this.primaryActionIcon = Icons.play_arrow_rounded,
     this.onPrimaryAction,
@@ -49,6 +50,10 @@ class NouveauDetailHeroHeader extends StatelessWidget {
   final Widget? posterPlaceholder;
   final Map<String, String>? headers;
   final List<String> factChips;
+
+  /// Optional compact metadata block rendered beneath [title] beside the
+  /// poster (for example, an air-date pill, progress summary, and star score).
+  final Widget? infoTrailer;
   final String? primaryActionLabel;
   final IconData primaryActionIcon;
   final VoidCallback? onPrimaryAction;
@@ -322,6 +327,10 @@ class NouveauDetailHeroHeader extends StatelessWidget {
                                 ),
                               ),
                             ),
+                          if (infoTrailer != null) ...[
+                            const SizedBox(height: 8),
+                            infoTrailer!,
+                          ],
                           if (factChips.isNotEmpty) ...[
                             const SizedBox(height: 12),
                             Wrap(

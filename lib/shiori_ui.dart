@@ -85,9 +85,12 @@
 ///   [NouveauTasteSeedOption], [NouveauTasteGuideBanner],
 ///   [NouveauTasteFacetSummary], [NouveauTasteShareCard]
 /// - **Search and identity**: [NouveauActiveFilter], [ShioriWordmarkButton]
-/// - **Detail**: [NouveauDetailHeroHeader], [NouveauSeasonItem],
-///   [NouveauSeasonStrip], [NouveauExpandableText], [NouveauEpisodeItem],
-///   [NouveauFactHighlights],
+/// - **Detail**: [NouveauDetailHeroHeader], [NouveauStarRating],
+///   [NouveauDetailMetricsBar], [NouveauDetailActionBar], [NouveauSeasonItem],
+///   [NouveauSeasonStrip], [NouveauRelationTimelineNode],
+///   [NouveauRelationTimeline], [NouveauExpandableText], [NouveauEpisodeItem],
+///   [NouveauEpisodeCard], [NouveauEpisodeStrip], [showNouveauEpisodeSheet],
+///   [NouveauRecommendationRow], [NouveauFactHighlights],
 ///   [NouveauEpisodePillGrid]
 /// - **Choices & Dialogs**: [NouveauChoiceCard], [NouveauDialog],
 ///   [showNouveauDialog], [showNouveauConfirmation], [showNouveauMessage]
@@ -162,10 +165,14 @@ export 'src/cards/nouveau_thread_feed.dart';
 export 'src/cards/nouveau_vine_timeline.dart';
 export 'src/cards/resume_backdrop_card.dart';
 export 'src/detail/nouveau_detail_hero_header.dart';
+export 'src/detail/nouveau_detail_metrics.dart';
+export 'src/detail/nouveau_episode_cards.dart';
 export 'src/detail/nouveau_episode_pill_grid.dart';
 export 'src/detail/nouveau_episode_row.dart';
 export 'src/detail/nouveau_expandable_text.dart';
 export 'src/detail/nouveau_fact_highlights.dart';
+export 'src/detail/nouveau_recommendation_row.dart';
+export 'src/detail/nouveau_relation_timeline.dart';
 export 'src/detail/nouveau_season_strip.dart';
 export 'src/navigation/nouveau_actions.dart';
 export 'src/navigation/nouveau_adaptive_shell.dart';

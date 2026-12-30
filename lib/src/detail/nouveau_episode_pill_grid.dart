@@ -14,16 +14,33 @@ class NouveauEpisodeItem {
     required this.number,
     this.title = '',
     this.label,
+    this.thumbnailUrl = '',
+    this.subtitle = '',
+    this.hasDub = false,
     this.data,
   });
 
   final int number;
   final String title;
   final String? label;
+
+  /// Optional 16:9 still image URL for episode cards and sheets.
+  final String thumbnailUrl;
+
+  /// Optional secondary caption (such as airdate or duration).
+  final String subtitle;
+
+  /// Whether an English dub track is available for this episode.
+  final bool hasDub;
   final Object? data;
 
   String get displayLabel =>
       (label != null && label!.trim().isNotEmpty) ? label!.trim() : '$number';
+
+  /// Two-digit episode label used on compact thumbnail cards (e.g. `01`).
+  String get paddedLabel => (label != null && label!.trim().isNotEmpty)
+      ? label!.trim()
+      : number.toString().padLeft(2, '0');
 }
 
 /// Episode picker with watched badge, sort toggle, range chunking, filter field,
