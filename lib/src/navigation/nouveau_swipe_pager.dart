@@ -4,6 +4,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 /// Live progress controller shared between a [NouveauSwipePager] and any linked
@@ -22,6 +23,8 @@ class NouveauPagerController extends ChangeNotifier
   double _value;
   bool _dragging = false;
   int _count = 0;
+  bool _disposed = false;
+  bool _deferredNotify = false;
 
   @override
   double get value => _value;
@@ -35,7 +38,14 @@ class NouveauPagerController extends ChangeNotifier
   /// Current page count reported by the attached [NouveauSwipePager].
   int get count => _count;
 
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   void _sync(double page, {bool? dragging, int? count, bool notify = true}) {
+    if (_disposed) return;
     final nextDragging = dragging ?? _dragging;
     final nextCount = count ?? _count;
     final changed =
@@ -46,7 +56,19 @@ class NouveauPagerController extends ChangeNotifier
     _value = page;
     _dragging = nextDragging;
     _count = nextCount;
-    if (notify) notifyListeners();
+    if (!notify) return;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      if (!_deferredNotify) {
+        _deferredNotify = true;
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          _deferredNotify = false;
+          if (!_disposed) notifyListeners();
+        });
+      }
+      return;
+    }
+    notifyListeners();
   }
 }
 
@@ -166,6 +188,7 @@ class _NouveauSwipePagerState extends State<NouveauSwipePager> {
   double? _jumpIndicatorFrom;
   double? _jumpIndicatorTo;
   double? _jumpSlideFrom;
+  bool _suppressScrollNotify = false;
 
   // Nested edge-handoff state.
   _NouveauPagerHost? _parentHost;
@@ -267,7 +290,12 @@ class _NouveauSwipePagerState extends State<NouveauSwipePager> {
     if (disableMotion) {
       _animatingTo = next;
       _clearJumpRemap();
-      _pageController.jumpToPage(next);
+      _suppressScrollNotify = true;
+      try {
+        _pageController.jumpToPage(next);
+      } finally {
+        _suppressScrollNotify = false;
+      }
       _animatingTo = null;
       widget.controller?._sync(
         next.toDouble(),
@@ -287,7 +315,12 @@ class _NouveauSwipePagerState extends State<NouveauSwipePager> {
       _jumpIndicatorFrom = livePage;
       _jumpIndicatorTo = next.toDouble();
       _jumpSlideFrom = stepStart.toDouble();
-      _pageController.jumpToPage(stepStart);
+      _suppressScrollNotify = true;
+      try {
+        _pageController.jumpToPage(stepStart);
+      } finally {
+        _suppressScrollNotify = false;
+      }
     } else {
       _clearJumpRemap();
     }
@@ -329,6 +362,7 @@ class _NouveauSwipePagerState extends State<NouveauSwipePager> {
   }
 
   void _handleScroll() {
+    if (_suppressScrollNotify) return;
     final ctrl = widget.controller;
     if (ctrl == null ||
         !_pageController.hasClients ||
