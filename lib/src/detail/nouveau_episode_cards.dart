@@ -325,37 +325,39 @@ class NouveauEpisodeStrip extends StatelessWidget {
                   const SizedBox(width: 4),
                 ],
                 if (onViewAll != null)
-                  PrismPress(
-                    onTap: onViewAll,
-                    borderRadius: BorderRadius.circular(999),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              resolvedSummary,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.labelMedium?.copyWith(
-                                color: palette.accentInk,
-                                fontWeight: FontWeight.w600,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+                  Flexible(
+                    child: PrismPress(
+                      onTap: onViewAll,
+                      borderRadius: BorderRadius.circular(999),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                resolvedSummary,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: palette.accentInk,
+                                  fontWeight: FontWeight.w600,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            size: 18,
-                            color: palette.accentInk,
-                          ),
-                        ],
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: 18,
+                              color: palette.accentInk,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
