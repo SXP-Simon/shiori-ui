@@ -82,10 +82,15 @@ class PrismGlassDock extends StatelessWidget {
     this.labels = const <String>[],
     this.vertical = false,
     this.expanded = false,
+    this.onReselect,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onSelect;
+
+  /// Optional callback invoked when the user taps the already-active tab.
+  final ValueChanged<int>? onReselect;
+
   final List<IconData> icons;
   final List<String> labels;
   final bool vertical;
@@ -132,7 +137,13 @@ class PrismGlassDock extends StatelessWidget {
         excludeFromSemantics: true,
         child: PrismPress(
           onTap: () {
-            if (active) return;
+            if (active) {
+              if (onReselect != null) {
+                HapticFeedback.selectionClick();
+                onReselect!(i);
+              }
+              return;
+            }
             HapticFeedback.selectionClick();
             onSelect(i);
           },

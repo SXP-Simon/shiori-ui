@@ -7,9 +7,10 @@ import 'resume_backdrop_card.dart';
 
 /// A continue-watching image with source badges and a time summary.
 ///
-/// The caller formats all labels and supplies actions. [onDelete] also handles
-/// long press and dismissal on the backdrop. Use [gridDelegate] for a grid
-/// that reserves space for the metadata and actions at the current text size.
+/// The caller formats all labels and supplies actions. Removal is exposed
+/// through the bottom-right delete button so the artwork stays unobstructed.
+/// Use [gridDelegate] for a grid that reserves space for the metadata and
+/// actions at the current text size.
 class NouveauHistoryCard extends StatelessWidget {
   const NouveauHistoryCard({
     super.key,
@@ -138,7 +139,6 @@ class NouveauHistoryCard extends StatelessWidget {
           progressRatio: progressRatio,
           width: double.infinity,
           onTap: onResume,
-          onDismiss: onDelete,
         ),
         const SizedBox(height: 6),
         Row(

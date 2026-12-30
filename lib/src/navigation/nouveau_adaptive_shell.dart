@@ -19,6 +19,7 @@ class NouveauAdaptiveShell extends StatelessWidget {
     this.dockBottomInset = 14,
     this.railHeader,
     this.railDecoration,
+    this.onReselect,
   });
 
   static const double railBreakpoint = 1100;
@@ -44,6 +45,11 @@ class NouveauAdaptiveShell extends StatelessWidget {
 
   final int selectedIndex;
   final ValueChanged<int> onSelect;
+
+  /// Optional callback invoked when the user taps the already-active tab
+  /// (useful for scrolling the active page back to top).
+  final ValueChanged<int>? onReselect;
+
   final List<Widget> pages;
   final List<IconData> icons;
   final List<String> labels;
@@ -82,6 +88,7 @@ class NouveauAdaptiveShell extends StatelessWidget {
           final dock = PrismGlassDock(
             selectedIndex: safeIndex,
             onSelect: onSelect,
+            onReselect: onReselect,
             icons: icons,
             labels: labels,
             vertical: wide,

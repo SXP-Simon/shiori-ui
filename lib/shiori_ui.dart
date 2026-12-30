@@ -36,8 +36,8 @@
 /// - **Reordering**: [NouveauReorderableList], [NouveauReorderableRow]
 /// - **Pills**: [NouveauTokenPill], [NouveauFactPill], [NouveauSectionLinkPill],
 ///   [NouveauSelectablePill], [NouveauDayPillItem], [NouveauDayPillStrip]
-/// - **Navigation & Search**: [NouveauAdaptiveShell], [NouveauTabs], [NouveauScrollStrip],
-///   [NouveauLicensePage],
+/// - **Navigation & Search**: [NouveauAdaptiveShell], [NouveauSwipePager],
+///   [NouveauTabs], [NouveauScrollStrip], [NouveauLicensePage],
 ///   [NouveauTabStyle], [NouveauSelectPill], [NouveauOptionPicker],
 ///   [NouveauSearchBar],
 ///   [NouveauSearchHint],
@@ -180,6 +180,7 @@ export 'src/navigation/nouveau_heading_bar.dart';
 export 'src/navigation/nouveau_license_page.dart';
 export 'src/navigation/nouveau_option_picker.dart';
 export 'src/navigation/nouveau_page.dart';
+export 'src/navigation/nouveau_swipe_pager.dart';
 export 'src/navigation/nouveau_tabs.dart';
 export 'src/navigation/shiori_wordmark_button.dart';
 export 'src/overlays/nouveau_dialog.dart';
