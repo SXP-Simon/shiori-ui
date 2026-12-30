@@ -2,8 +2,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme/nouveau_theme.dart';
-
 /// Controlled horizontal swipe pager for switching between sibling tabs or
 /// schedule days while preserving each visited page's scroll state.
 ///
@@ -103,25 +101,9 @@ class _NouveauSwipePagerState extends State<NouveauSwipePager> {
       _animatingTo = null;
       return;
     }
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final distance = page == null ? 1 : (page - next).abs();
-    if (reduceMotion || distance > 2) {
-      _animatingTo = null;
-      _controller.jumpToPage(next);
-    } else {
-      _animatingTo = next;
-      _controller
-          .animateToPage(
-            next,
-            duration: NouveauMotion.quick,
-            curve: NouveauMotion.curve,
-          )
-          .whenComplete(() {
-            if (mounted && _animatingTo == next) {
-              setState(() => _animatingTo = null);
-            }
-          });
-    }
+    _animatingTo = next;
+    _controller.jumpToPage(next);
+    _animatingTo = null;
   }
 
   @override
