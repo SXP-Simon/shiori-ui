@@ -2,7 +2,7 @@
 
 This Flutter package owns Shiori’s reusable UI. Read the [component standards](doc/components.zh-CN.md). Keep the public API, example, tests and documentation in sync. Runtime dependencies are limited to the Flutter SDK.
 
-本仓库是 [Shiori](https://github.com/SXP-Simon/shiori) 的 Flutter 组件库。界面控件及其交互、样式和适配统一在这里维护。先查 [组件目录](README.zh-CN.md) 和 [组件开发规范](doc/components.zh-CN.md)。
+本仓库是 [Shiori](https://github.com/umbrae-lab/shiori) 的 Flutter 组件库。界面控件及其交互、样式和适配统一在这里维护。先查 [组件目录](README.zh-CN.md) 和 [组件开发规范](doc/components.zh-CN.md)。
 
 - 先复用现有控件和主题。风格相同的需求优先扩展可选参数或命名构造函数，保持已有调用可用。新组件需要稳定的公开名称、DartDoc、可运行的用法和测试，从 `lib/shiori_ui.dart` 导出。
 - 组件使用受控值、回调、插槽和不可变的展示数据。保持运行时依赖为 Flutter SDK。账号、播放、网络授权、磁盘、站点模型、资源路径绑定、路由决策和业务文案留在宿主。示例只用虚构数据。

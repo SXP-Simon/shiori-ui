@@ -814,7 +814,7 @@ void main() {
                         ),
                       ],
                       footerNote: '来查查最近你的成分',
-                      footerLink: 'github.com/SXP-Simon/shiori',
+                      footerLink: 'github.com/umbrae-lab/shiori',
                     );
                   },
                 ),

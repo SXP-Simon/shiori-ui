@@ -1,6 +1,6 @@
 # Shiori UI（栞）
 
-> [Shiori（栞）](https://github.com/SXP-Simon/shiori) 的独立 Flutter 组件库。手机与桌面共用同一套主题和交互组件。
+> [Shiori（栞）](https://github.com/umbrae-lab/shiori) 的独立 Flutter 组件库。手机与桌面共用同一套主题和交互组件。
 
 [English](README.md) · **简体中文** · [更新日志](CHANGELOG.md) · [MIT 许可证](LICENSE)
 
@@ -27,7 +27,7 @@
 在宿主 Flutter 项目根目录执行下面的命令。安装时读取主干当前提交，并把完整哈希写入依赖声明。检查并提交宿主的 `pubspec.yaml` 与 `pubspec.lock`。
 
 ```sh
-repo=https://github.com/SXP-Simon/shiori-ui.git
+repo=https://github.com/umbrae-lab/shiori-ui.git
 rev=$(git ls-remote --exit-code "$repo" refs/heads/main | cut -f1)
 test -n "$rev" && flutter pub add "shiori_ui@{git: {url: $repo, ref: '$rev'}}"
 ```

@@ -1,12 +1,12 @@
 # Shiori UI（栞）
 
-> The Flutter component library for [Shiori](https://github.com/SXP-Simon/shiori). Mobile and desktop layouts share the same palette and controls.
+> The Flutter component library for [Shiori](https://github.com/umbrae-lab/shiori). Mobile and desktop layouts share the same palette and controls.
 
-**English** · [简体中文](https://github.com/SXP-Simon/shiori-ui/blob/main/README.zh-CN.md) · [Changelog](https://github.com/SXP-Simon/shiori-ui/blob/main/CHANGELOG.md) · [MIT License](https://github.com/SXP-Simon/shiori-ui/blob/main/LICENSE)
+**English** · [简体中文](https://github.com/umbrae-lab/shiori-ui/blob/main/README.zh-CN.md) · [Changelog](https://github.com/umbrae-lab/shiori-ui/blob/main/CHANGELOG.md) · [MIT License](https://github.com/umbrae-lab/shiori-ui/blob/main/LICENSE)
 
 ---
 
-**For contributors** · [Repository guidance](https://github.com/SXP-Simon/shiori-ui/blob/main/AGENTS.md) · [Component standards](https://github.com/SXP-Simon/shiori-ui/blob/main/doc/components.zh-CN.md) · [Offline showcase](https://github.com/SXP-Simon/shiori-ui/blob/main/example/lib/main.dart) · [All exports](https://github.com/SXP-Simon/shiori-ui/blob/main/lib/shiori_ui.dart)
+**For contributors** · [Repository guidance](https://github.com/umbrae-lab/shiori-ui/blob/main/AGENTS.md) · [Component standards](https://github.com/umbrae-lab/shiori-ui/blob/main/doc/components.zh-CN.md) · [Offline showcase](https://github.com/umbrae-lab/shiori-ui/blob/main/example/lib/main.dart) · [All exports](https://github.com/umbrae-lab/shiori-ui/blob/main/lib/shiori_ui.dart)
 
 Open “组件体验” from the example home page. Select English and try the four palettes, light or dark mode, larger text and compact density. Open **Try controls** to find a widget by name, change its state and expand **Show usage** for selectable Dart snippets. Bookmark data, reorderable items and the playback clock are simulated locally.
 
@@ -18,16 +18,16 @@ Shiori UI pairs a hand-lettered wordmark with botanical line art, translucent se
 - Set `enabled: false` on a segmented control during an update. For pasteable tokens, `NouveauTextField(sensitive: true)` requests no autocorrection, autofill or keyboard learning. Android keeps the standard keyboard for visible text. Use `obscureText` separately for masking.
 - Keyboard focus, mouse dragging and reduced motion work across controls and carousels.
 - Built-in labels and tooltips follow the host’s Flutter locale. Chinese locales use Simplified Chinese, with English as the default. Pass a label explicitly to keep it unchanged when the locale switches.
-- The library bundles Playfair Display and [Shiori Text](https://github.com/SXP-Simon/shiori-ui/blob/main/assets/fonts/README.md), derived from LXGW WenKai Lite. Its only runtime dependency is the Flutter SDK.
+- The library bundles Playfair Display and [Shiori Text](https://github.com/umbrae-lab/shiori-ui/blob/main/assets/fonts/README.md), derived from LXGW WenKai Lite. Its only runtime dependency is the Flutter SDK.
 
 ## Installation
 
-See [pubspec.yaml](https://github.com/SXP-Simon/shiori-ui/blob/main/pubspec.yaml) for the supported SDKs.
+See [pubspec.yaml](https://github.com/umbrae-lab/shiori-ui/blob/main/pubspec.yaml) for the supported SDKs.
 
 In the host Flutter project, resolve the current main commit once. Review and commit the resulting `pubspec.yaml` and `pubspec.lock` with the same full Git revision.
 
 ```sh
-repo=https://github.com/SXP-Simon/shiori-ui.git
+repo=https://github.com/umbrae-lab/shiori-ui.git
 rev=$(git ls-remote --exit-code "$repo" refs/heads/main | cut -f1)
 test -n "$rev" && flutter pub add "shiori_ui@{git: {url: $repo, ref: '$rev'}}"
 ```

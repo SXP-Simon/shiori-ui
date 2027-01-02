@@ -1,4 +1,4 @@
-/// Shiori (栞) UI component library for `SXP-Simon/shiori`.
+/// Shiori (栞) UI component library for `umbrae-lab/shiori`.
 ///
 /// Import this entry point in a themed Flutter app. See the offline example
 /// for bookmark editing, feedback, artwork export and a media-free player.

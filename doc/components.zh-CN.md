@@ -1,6 +1,6 @@
 # Shiori UI 组件开发规范
 
-先读[仓库约定](../AGENTS.md)。本库提供 Shiori 全部可复用界面与交互，运行时只依赖 Flutter SDK。宿主接入要求见 [Shiori 界面开发规范](https://github.com/SXP-Simon/shiori/blob/main/docs/ui.zh-CN.md)。用[组件目录](../README.zh-CN.md)、[公开导出](../lib/shiori_ui.dart)和[离线示例](../example/lib/main.dart)查找已有能力。
+先读[仓库约定](../AGENTS.md)。本库提供 Shiori 全部可复用界面与交互，运行时只依赖 Flutter SDK。宿主接入要求见 [Shiori 界面开发规范](https://github.com/umbrae-lab/shiori/blob/main/docs/ui.zh-CN.md)。用[组件目录](../README.zh-CN.md)、[公开导出](../lib/shiori_ui.dart)和[离线示例](../example/lib/main.dart)查找已有能力。
 
 ## 开发顺序
 
